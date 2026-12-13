@@ -33,10 +33,12 @@
           <i aria-hidden="true" class="mdi mdi-magnify"></i>
           <input v-model="filters.q" name="q" type="search" :aria-label="$gettext('Search managed files')" :placeholder="$gettext('Search names and tags')" />
         </label>
-        <select v-model="filters.status" name="status" :aria-label="$gettext('Approval status')">
-          <option value="">{{ $gettext("All statuses") }}</option>
-          <option v-for="(title, value) in states" :key="value" :value="value">{{ title }}</option>
-        </select>
+        <span class="asset-picker">
+          <select v-model="filters.status" name="status" :aria-label="$gettext('Approval status')">
+            <option value="">{{ $gettext("All statuses") }}</option>
+            <option v-for="(title, value) in states" :key="value" :value="value">{{ title }}</option>
+          </select>
+        </span>
         <input v-model="filters.brand" type="search" name="brand" :placeholder="$gettext('Brand')" :aria-label="$gettext('Brand')" />
         <input v-model="filters.campaign" type="search" name="campaign" :placeholder="$gettext('Campaign')" :aria-label="$gettext('Campaign')" />
         <button v-if="hasFilters" type="button" class="clear" @click="reset">{{ $gettext("Clear Filters") }}</button>
@@ -480,7 +482,8 @@ header { justify-content: space-between; flex-wrap: wrap; margin: 12px 0 24px; }
 }
 .search-field { flex: 2 1 220px; gap: 7px; }
 .search-tools .search-field input { flex: 1; padding: 0; background: none; outline: none; }
-.search-tools select { appearance: auto; cursor: pointer; }
+.search-tools .asset-picker { flex: 1 0 146px; }
+.search-tools select { padding-inline-end: 36px; }
 .search-tools option { background-color: rgb(var(--v-theme-background)); }
 input::placeholder { color: var(--subtle); }
 .bulk input { flex: 1 0 158px; }
@@ -548,7 +551,7 @@ input[type=checkbox] { appearance: auto; height: 17px; width: 17px; cursor: poin
   .file-row { grid-template-columns: 23px minmax(0, 1fr) 74px; }
   .details, .column-labels span:last-child, .file-icon { display: none; }
   .search-tools { display: grid; grid-template-columns: 1fr 1fr; }
-  .search-field, .search-tools select { grid-column: 1 / -1; width: 100%; }
+  .search-field, .search-tools .asset-picker { grid-column: 1 / -1; width: 100%; }
   header { margin-block: 8px 19px; }
   .action-filled { padding-inline: 10px; }
   .clear { justify-self: start; }

@@ -18,7 +18,7 @@ const paths = {
   help: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M9.5 9a2.5 2.5 0 1 1 3.5 2.3q-1 .4-1 2 M12 16.5v.1",
   chevron: "M14 6l-6 6 6 6",
   right: "M10 6l6 6-6 6",
-  down: "M6 10l6 6 6-6",
+  down: "M5.5 8.75 12 15.25l6.5-6.5",
   search: "M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0 M16 16l5 5",
   keyboard:
     "M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8",
@@ -61,6 +61,7 @@ const S = {
   sub: false,
   approved: false,
   type: "All",
+  collection: "",
   color: "",
   sort: "Featured",
   favorites: new Set(["listening", "wordmark"]),
@@ -170,12 +171,20 @@ function nav() {
         active = S.page === name;
       const total = name === "Pending Review" ? assets.filter((a) => pending(a) && !S.trash.has(a.id)).length : 0;
       const num = total ? `<span class="badge">${total}</span>` : "";
-      return (
-        `<button class="row ${active ? "active" : ""}" data-action="page:${name}" title="${name}" ${group ? `aria-expanded="${S.sub}"` : ""}>${icon(i)}<span>${name}</span>${num}${group ? `<span class="small">${icon(S.sub ? "down" : "right")}</span>` : ""}</button>` +
-        (group && S.sub
-          ? `<div class="subnav">${collections.map((c, i) => `<button data-action="collection:${i}" class="row ${S.page === c ? "active" : ""}" title="${esc(c)}">${cover(members(c)[0])}<span>${esc(c)}</span></button>`).join("")}</div>`
-          : "")
-      );
+      const row = `<button class="row ${active ? "active" : ""}" data-action="page:${name}" title="${name}" ${active ? 'aria-current="page"' : ""}>${icon(i)}<span>${name}</span>${num}</button>`;
+      if (!group) return row;
+      const children = collections
+        .map((c, index) => {
+          const selected = S.page === c;
+          return `<button data-action="collection:${index}" class="row ${selected ? "active" : ""}" title="${esc(c)}" ${selected ? 'aria-current="page"' : ""}>
+          ${cover(members(c)[0])}<span>${esc(c)}</span>
+        </button>`;
+        })
+        .join("");
+      return `<div class="collection-nav">${row}
+        <button class="branch-toggle" data-action="toggle-collections" aria-label="Toggle collections" aria-controls="collection-nav" aria-expanded="${S.sub}">${icon("down")}</button>
+      </div>
+      <div id="collection-nav" class="subnav" ${S.sub ? "" : "hidden"}>${children}</div>`;
     })
     .join("");
 }
@@ -234,6 +243,7 @@ function items() {
       (collections.includes(S.page) ? inCollection(a, S.page) : !pages[S.page] || pages[S.page](a)) &&
       (!S.approved || pm(a)) &&
       (S.type === "All" || a.type === S.type) &&
+      (!S.collection || inCollection(a, S.collection)) &&
       (!S.color || a.colors.split(" ").includes(S.color)) &&
       matches(a, $("#q").value),
   );
@@ -296,10 +306,13 @@ function library() {
   $("#approved").ariaPressed = String(S.approved);
   $("#chips").innerHTML = [
     ["type", S.type === "All" ? "" : S.type],
+    ["collection", S.collection],
     ["color", S.color],
     ["sort", S.sort === "Featured" ? "" : S.sort],
   ]
-    .map(([k, v]) => (v ? `<button class="chip on" data-action="clear:${k}">${esc(v)} ${icon("x")}</button>` : ""))
+    .map(([k, v]) =>
+      v ? `<button class="chip on" data-action="clear:${k}"><span>${esc(v)}</span> ${icon("x")}</button>` : "",
+    )
     .join("");
   $("#breadcrumb").innerHTML = collections.includes(S.page)
     ? '<button data-action="page:Collections">Collections</button>' + icon("right")
@@ -317,7 +330,10 @@ function library() {
             .join("")
         : S.page === "Guidelines"
           ? guidelines
-              .map((g) => `<details class="guide"><summary>${esc(g.title)}</summary><p>${esc(g.text)}</p></details>`)
+              .map(
+                (g) =>
+                  `<details class="guide"><summary>${esc(g.title)}${icon("down")}</summary><p>${esc(g.text)}</p></details>`,
+              )
               .join("")
           : ["Brand Kits", "Press"].includes(S.page)
             ? `<div class="between"><p>${S.page === "Press" ? "Logos, copy, screenshots and motion" : "BrandPrism identity and templates"}</p>${action("kit", "Download kit", "outline", "download")}</div>`
@@ -453,6 +469,7 @@ function focusOn(a) {
 function reset() {
   S.color = "";
   S.type = "All";
+  S.collection = "";
   S.approved = false;
   S.sort = "Featured";
   $("#q").value = "";
@@ -492,6 +509,7 @@ function show(k, title, body, foot = "", wide = "") {
   cancelExports();
   popup = k;
   dialog.className = wide;
+  dialog.dataset.view = k;
   dialog.innerHTML = `<section><div class="between"><h2>${esc(title)}</h2>${btn("dismiss", "x", "Close")}</div>${body}${foot ? `<footer>${foot}</footer>` : ""}</section>`;
   dialog.setAttribute("aria-label", title);
   if (!dialog.open) dialog.showModal();
@@ -501,14 +519,101 @@ function hide() {
   cancelExports();
   dialog.close();
   dialog.innerHTML = "";
+  delete dialog.dataset.view;
   popup = "";
 }
 function choice(act, label, desc, im = "right") {
   return `<button class="choice" data-action="${act}"><div><b>${esc(label)}</b><span class="muted">${esc(desc)}</span></div>${icon(im)}</button>`;
 }
-function selector(id, label, opts, val) {
-  return `<label>${label}<select id="${id}">${opts.map((x) => `<option ${x === val ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
+// Keep keyboard navigation, type-ahead and touch pickers native.
+function menuField(id, options, value, label) {
+  const choices = options.map((option) => {
+    const [key, text] = Array.isArray(option) ? option : [option, option];
+    return `<option value="${esc(key)}"${key === value ? " selected" : ""}>${esc(text)}</option>`;
+  });
+  const accessibleName = label ? ` aria-label="${esc(label)}"` : "";
+  // Customizable selects need an explicit text box to ellipsize the selected
+  // value independently of the full, wrapping option in the open menu.
+  const content =
+    "HTMLSelectedContentElement" in window ? '<button type="button"><selectedcontent></selectedcontent></button>' : "";
+  return `<span class="menu-field"><select id="${id}"${accessibleName}>${content}${choices.join("")}</select>${icon("down")}</span>`;
 }
+function selector(id, label, options, value) {
+  return `<label class="field-row" for="${id}"><span>${esc(label)}</span>${menuField(id, options, value)}</label>`;
+}
+function thumbnailSize() {
+  return selector(
+    "density",
+    "Thumbnails",
+    ["Small", "Medium", "Large"],
+    S.scale === 1 ? "Medium" : S.scale < 1 ? "Small" : "Large",
+  );
+}
+function showFilters() {
+  const kinds = [
+    ["All", "All categories"],
+    ["Image", "Images"],
+    ["Video", "Videos"],
+    ["Logo", "Logos"],
+    ["Template", "Templates"],
+    ["Document", "Documents"],
+    ["Archive", "Archives"],
+  ];
+  const collectionField =
+    S.page === "All Assets"
+      ? selector(
+          "collection-filter",
+          "Collection",
+          [["", "All collections"], ...collections, "Brand kit"],
+          S.collection,
+        )
+      : "";
+  show(
+    "filters",
+    "Filter library",
+    selector("kind", "Category", kinds, S.type) +
+      collectionField +
+      thumbnailSize() +
+      `<label class="field-row">Approved only<input role="switch" id="approvedCheck" type="checkbox" ${S.approved ? "checked" : ""}></label>`,
+    action("reset", "Clear filters", "quiet") + action("apply", "Apply", "primary"),
+  );
+}
+function showDisplaySettings() {
+  const layouts = [
+    ["grid", "Cards"],
+    ["list", "List"],
+    ["mosaic", "Mosaic"],
+    ["masonry", "Masonry"],
+  ];
+  show(
+    "settings",
+    "Display settings",
+    selector("layout", "Layout", layouts, S.mode) + thumbnailSize(),
+    action("dismiss", "Cancel", "outline") + action("apply", "Apply", "primary"),
+  );
+}
+function showSort() {
+  const options = [
+    ["Featured", "Featured"],
+    ["Name", "Name, A to Z"],
+    ["Oldest", "Oldest first"],
+    ["Largest", "Largest first"],
+  ];
+  const rows = options.map(
+    ([key, text]) =>
+      `<button data-action="order:${key}" aria-pressed="${S.sort === key}">${text}${icon("check")}</button>`,
+  );
+  show("sort", "Sort by", `<div class="sort-options">${rows.join("")}</div>`);
+  positionSort();
+  dialog.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+}
+function positionSort() {
+  if (popup !== "sort") return;
+  const anchor = $("#sort").getBoundingClientRect();
+  dialog.style.setProperty("--sort-right", Math.max(12, innerWidth - anchor.right) + "px");
+  dialog.style.setProperty("--sort-top", Math.min(anchor.bottom + 6, innerHeight - dialog.offsetHeight - 12) + "px");
+}
+window.addEventListener("resize", positionSort);
 function compare(a) {
   S.id = a.id;
   show(
@@ -594,7 +699,7 @@ function deliver(keys, sharing = false, preview = false) {
     : preview
       ? "Saved in Shared until you reload. No live link was created."
       : sharing
-        ? "Choose permissions, then preview the handoff. This preview stays in this tab."
+        ? "Preview what recipients can see. No link will be sent."
         : "Check the files before downloading.";
   show(
     preview ? "preview" : sharing ? "share" : "batch",
@@ -602,7 +707,7 @@ function deliver(keys, sharing = false, preview = false) {
     `<p>${text}</p>${rows}` +
       (sharing && !bad.length && !preview
         ? selector("permission", "Access", ["View and download", "View only"]) +
-          selector("expiration", "Expires in", ["7 days", "24 hours", "30 days"])
+          selector("expiration", "Expires in", ["24 hours", "7 days", "30 days"], "7 days")
         : "") +
       (preview ? `<p>${esc(S.access)} · Expires in ${esc(S.expiry)}</p>` : ""),
     bad.length
@@ -741,14 +846,13 @@ async function run(code) {
     filterItems();
     toast("Preview revoked");
   }
+  if (k === "toggle-collections") {
+    S.sub = !S.sub;
+    $(".branch-toggle").setAttribute("aria-expanded", String(S.sub));
+    $("#collection-nav").hidden = !S.sub;
+  }
   if (k === "page") {
-    if (v === "Collections") {
-      S.sub = S.page === "Collections" ? !S.sub : true;
-      if (S.page === "Collections") {
-        nav();
-        return;
-      }
-    }
+    if (v === "Collections") S.sub = true;
     hide();
     route(v);
   }
@@ -797,47 +901,35 @@ async function run(code) {
     $("#q").value = decodeURIComponent(v);
     filterItems();
   }
-  if (k === "sort") {
-    show(
-      "sort",
-      "Sort by",
-      ["Featured", "Name", "Oldest", "Largest"]
-        .map((n) => choice("order:" + n, n, n === S.sort ? "Selected" : "", n === S.sort ? "check" : "right"))
-        .join(""),
-    );
-  }
+  if (k === "sort") showSort();
   if (k === "order") {
     S.sort = v;
     hide();
     filterItems();
   }
-  if (k === "filter" || k === "settings")
-    show(
-      "filters",
-      k === "settings" ? "Display settings" : "Filter library",
-      selector("kind", "File type", ["All", "Image", "Video", "Logo", "Template", "Document", "Archive"], S.type) +
-        selector(
-          "density",
-          "Thumbnails",
-          ["Small", "Medium", "Large"],
-          S.scale === 1 ? "Medium" : S.scale < 1 ? "Small" : "Large",
-        ) +
-        '<label>Approved only<input id="approvedCheck" type="checkbox" ' +
-        (S.approved ? "checked" : "") +
-        "></label>",
-      action("reset", "Clear") + action("apply", "Apply", "primary"),
-    );
+  if (k === "filter") showFilters();
+  if (k === "settings") {
+    $("#app").classList.remove("open");
+    showDisplaySettings();
+  }
   if (k === "apply") {
-    S.type = $("#kind").value;
     S.scale = { Small: 0.74, Medium: 1, Large: 1.35 }[$("#density").value];
-    S.approved = $("#approvedCheck").checked;
-    if (S.approved) preferApproved();
+    if (popup === "settings") {
+      S.mode = $("#layout").value;
+    } else {
+      S.type = $("#kind").value;
+      S.collection = $("#collection-filter")?.value || "";
+      S.approved = $("#approvedCheck").checked;
+      if (S.approved) preferApproved();
+    }
     hide();
     filterItems();
   }
   if (k === "reset") {
     hide();
-    reset();
+    S.color = S.collection = "";
+    S.type = "All";
+    S.approved = false;
     filterItems();
   }
   if (k === "pick") pick(key(find(v)));
@@ -925,11 +1017,22 @@ async function run(code) {
       "add",
       "Add to collection",
       selector("destination", "Collection", collections) +
-        '<label>Or create new<input id="newCol" type="text" maxlength="36" placeholder="New collection"></label>',
-      action("commit", "Add selection", "primary"),
+        '<label class="field-row" hidden for="newCol">Name<input id="newCol" type="text" maxlength="36" placeholder="Collection name"></label>' +
+        '<button class="textlink new-collection" data-action="new-collection">' +
+        icon("plus") +
+        "New collection</button>",
+      action("dismiss", "Cancel", "outline") + action("commit", "Add selection", "primary"),
     );
+  if (k === "new-collection") {
+    const create = !$("#destination").closest("label").hidden;
+    $("#destination").closest("label").hidden = create;
+    $("#newCol").closest("label").hidden = !create;
+    $(".new-collection").innerHTML = create ? icon("folder") + "Choose existing" : icon("plus") + "New collection";
+    $('[data-action="commit"]').textContent = create ? "Create and add" : "Add selection";
+    $(create ? "#newCol" : "#destination").focus();
+  }
   if (k === "commit") {
-    const name = $("#newCol").value.trim() || $("#destination").value;
+    const name = $("#newCol").closest("label").hidden ? $("#destination").value : $("#newCol").value.trim();
     if (
       !name ||
       navs.some((entry) => entry?.[0].toLowerCase() === name.toLowerCase()) ||
@@ -1011,6 +1114,22 @@ dialog.oncancel = (e) => {
 };
 document.addEventListener("keydown", (e) => {
   if (dialog.open) {
+    if (popup === "sort" && ["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
+      e.preventDefault();
+      const choices = Array.from(dialog.querySelectorAll(".sort-options button"));
+      const i = choices.indexOf(document.activeElement);
+      const next =
+        e.key === "Home"
+          ? 0
+          : e.key === "End"
+            ? choices.length - 1
+            : (i + choices.length + (e.key === "ArrowDown" ? 1 : -1)) % choices.length;
+      choices[next].focus();
+    }
+    if (popup === "add" && e.key === "Enter" && e.target.id === "newCol") {
+      e.preventDefault();
+      run("commit");
+    }
     if (popup === "full" && current().files.length > 1 && ["ArrowLeft", "ArrowRight"].includes(e.key)) {
       e.preventDefault();
       run(e.key === "ArrowLeft" ? "prev" : "next");
@@ -1062,6 +1181,7 @@ nav();
 inspect();
 library();
 
+if (location.hash === "#filters") showFilters();
 if (location.hash === "#download") formats(current());
 if (location.hash === "#review") route("Pending Review");
 if (location.hash === "#logos") route("Logos");

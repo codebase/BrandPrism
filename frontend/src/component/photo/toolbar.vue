@@ -144,11 +144,12 @@
             <v-row class="align-center" density="compact">
               <v-col v-if="showMediaType" cols="12" sm="6" md="3" class="p-media-type-select">
                 <v-select
+                  menu-icon="mdi-chevron-down"
                   :model-value="fixedMediaType || filter.type"
                   :label="$gettext('Type')"
                   :disabled="loading && !fixedMediaType"
                   :readonly="!!fixedMediaType"
-                  :menu-props="{ maxHeight: 400 }"
+                  :menu-props="{ maxHeight: 400, offset: 6, contentClass: 'asset-filter-menu' }"
                   single-line
                   hide-details
                   variant="solo-filled"
@@ -161,9 +162,10 @@
               </v-col>
               <v-col cols="12" sm="6" md="3" class="p-countries-select">
                 <v-select
+                  menu-icon="mdi-chevron-down"
                   :model-value="filter.country"
                   :label="$gettext('Country')"
-                  :menu-props="{ maxHeight: 346 }"
+                  :menu-props="{ maxHeight: 346, offset: 6, contentClass: 'asset-filter-menu' }"
                   single-line
                   hide-details
                   variant="solo-filled"
@@ -182,9 +184,10 @@
               </v-col>
               <v-col cols="12" sm="6" md="3" class="p-camera-select">
                 <v-select
+                  menu-icon="mdi-chevron-down"
                   :model-value="filter.camera"
                   :label="$gettext('Camera')"
-                  :menu-props="{ maxHeight: 346 }"
+                  :menu-props="{ maxHeight: 346, offset: 6, contentClass: 'asset-filter-menu' }"
                   single-line
                   hide-details
                   variant="solo-filled"
@@ -203,6 +206,8 @@
               <v-col cols="12" sm="6" md="3" class="p-view-select">
                 <v-select
                   id="viewSelect"
+                  menu-icon="mdi-chevron-down"
+                  :menu-props="{ offset: 6, contentClass: 'asset-filter-menu' }"
                   :model-value="settings.view"
                   :label="$gettext('View')"
                   single-line
@@ -222,9 +227,10 @@
               </v-col>
               <v-col cols="12" sm="6" md="3" class="p-year-select">
                 <v-select
+                  menu-icon="mdi-chevron-down"
                   :model-value="filter.year"
                   :label="$gettext('Year')"
-                  :menu-props="{ maxHeight: 346 }"
+                  :menu-props="{ maxHeight: 346, offset: 6, contentClass: 'asset-filter-menu' }"
                   single-line
                   variant="solo-filled"
                   :density="density"
@@ -241,9 +247,10 @@
               </v-col>
               <v-col cols="12" sm="6" md="3" class="p-month-select">
                 <v-select
+                  menu-icon="mdi-chevron-down"
                   :model-value="filter.month"
                   :label="$gettext('Month')"
-                  :menu-props="{ maxHeight: 346 }"
+                  :menu-props="{ maxHeight: 346, offset: 6, contentClass: 'asset-filter-menu' }"
                   single-line
                   variant="solo-filled"
                   :density="density"
@@ -274,9 +281,10 @@
             </v-col -->
               <v-col cols="12" sm="6" md="3" class="p-color-select">
                 <v-select
+                  menu-icon="mdi-chevron-down"
                   :model-value="filter.color"
                   :label="$gettext('Color')"
-                  :menu-props="{ maxHeight: 346 }"
+                  :menu-props="{ maxHeight: 346, offset: 6, contentClass: 'asset-filter-menu' }"
                   single-line
                   hide-details
                   variant="solo-filled"
@@ -294,9 +302,10 @@
               </v-col>
               <v-col cols="12" sm="6" md="3" class="p-category-select">
                 <v-select
+                  menu-icon="mdi-chevron-down"
                   :model-value="filter.label"
                   :label="$gettext('Category')"
-                  :menu-props="{ maxHeight: 346 }"
+                  :menu-props="{ maxHeight: 346, offset: 6, contentClass: 'asset-filter-menu' }"
                   single-line
                   hide-details
                   variant="solo-filled"

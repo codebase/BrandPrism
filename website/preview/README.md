@@ -1,6 +1,6 @@
 # BrandPrism library preview
 
-[Open preview](https://preview.brandprism.app/) · [Try image downloads](https://preview.brandprism.app/#download) · [Review queue](https://preview.brandprism.app/#review)
+[Open preview](https://preview.brandprism.app/) · [Try library filters](https://preview.brandprism.app/#filters) · [Try image downloads](https://preview.brandprism.app/#download) · [Review queue](https://preview.brandprism.app/#review)
 
 The preview builds on the public demo catalog and the app’s brand resources, version eligibility and ZIP functions. It uses 400 px thumbnails for browsing. Only approved original files can be exported through the interface. All sample files are public. Sample approvals, dates, rights and ownership demonstrate the interface and confer no license.
 

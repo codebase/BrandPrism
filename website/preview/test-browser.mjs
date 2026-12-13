@@ -30,6 +30,76 @@ async function enter(page) {
   await layout(page);
 }
 
+async function checkSelects(page, ...ids) {
+  for (const id of ids) {
+    const field = page.locator("dialog[open] select#" + id);
+    await field.waitFor();
+    const { appearance, inset, fits } = await field.evaluate((select) => {
+      const style = getComputedStyle(select);
+      const box = select.getBoundingClientRect();
+      const fits = [select.parentElement, select.closest("dialog")].every((container) => {
+        const bounds = container.getBoundingClientRect();
+        return box.left >= bounds.left - 1 && box.right <= bounds.right + 1;
+      });
+      return { appearance: style.appearance, inset: parseFloat(style.paddingInlineEnd), fits };
+    });
+    assert.ok(["none", "base-select"].includes(appearance), id + " uses the shared chevron");
+    assert.ok(inset >= 30, id + " reserves space for the chevron");
+    assert.ok(fits, id + " fits its row and dialog");
+  }
+  await layout(page);
+}
+
+async function dropdowns(page) {
+  await page.locator("#filter").click();
+  await page.selectOption("#kind", "Document");
+  await page.selectOption("#density", "Small");
+  await checkSelects(page, "kind", "collection-filter", "density");
+  await click(page, "apply");
+  const results = await page.locator(cards).evaluateAll((rows) => rows.map((row) => row.dataset.asset));
+  assert.deepEqual(results.sort(), ["about", "css", "guidelines"]);
+  await page.locator("#filter").click();
+  assert.equal(await page.inputValue("#density"), "Small");
+  await click(page, "reset");
+  assert.equal(await page.locator(cards).count(), 52);
+
+  for (const id of ["citrus", "listening"]) {
+    if (page.viewportSize().width > 600) await page.locator(`[data-asset="${id}"]`).hover();
+    await click(page, "pick:" + id);
+  }
+  await page.locator('#tray [data-action="add"]').click();
+  await checkSelects(page, "destination");
+  const longName = "W".repeat(36);
+  await click(page, "new-collection");
+  await page.fill("#newCol", longName);
+  await page.press("#newCol", "Enter");
+  await page.locator('#tray [data-action="add"]').click();
+  await page.selectOption("#destination", longName);
+  const clear = await page.locator("#destination").evaluate((select) => {
+    if (getComputedStyle(select).appearance !== "base-select") return true; // System picker.
+    const label = select.querySelector("selectedcontent");
+    const arrow = select.parentElement.querySelector("svg");
+    return (
+      label.getBoundingClientRect().right <= arrow.getBoundingClientRect().left - 4 &&
+      getComputedStyle(label).overflow === "hidden" &&
+      getComputedStyle(label).textOverflow === "ellipsis"
+    );
+  });
+  assert.ok(clear, "Long collection names stop before the chevron");
+  await click(page, "dismiss");
+  await click(page, "send");
+  await checkSelects(page, "permission", "expiration");
+  await click(page, "dismiss");
+  await click(page, "cleartray");
+  await page.locator("#filter").click();
+  await page.selectOption("#collection-filter", longName);
+  await click(page, "apply");
+  assert.equal(await page.locator(cards).count(), 2);
+  await layout(page);
+  await click(page, "clear:collection");
+  assert.equal(await page.locator(cards).count(), 52);
+}
+
 async function managedFiles(page) {
   const upload = (name) => ({ name, mimeType: "text/plain", buffer: Buffer.from("Local document " + name) });
   const state = (value) => page.locator("#inspector .pill").filter({ hasText: value }).waitFor();
@@ -102,7 +172,7 @@ async function imageDownload(page, logo = false) {
   await page.locator("#limit-toggle").check();
   await click(page, "cap:50KB");
   await ready.waitFor();
-  await layout(page);
+  await checkSelects(page, "format-type", "limit-unit");
   const [download] = await Promise.all([page.waitForEvent("download"), ready.click()]);
   const chunks = [];
   for await (const chunk of await download.createReadStream()) chunks.push(chunk);
@@ -128,6 +198,7 @@ try {
       }
     });
     await enter(page);
+    await dropdowns(page);
     if (!mobile) await managedFiles(page);
     await page.locator('[data-asset="citrus"]').first().click();
     await layout(page);

@@ -172,10 +172,43 @@ nav {
 .row.active .ic {
   color: #17191c;
 }
-.row .small {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--muted);
+.collection-nav {
+  position: relative;
+}
+.collection-nav .row {
+  padding-inline-end: 39px;
+}
+.branch-toggle {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #5c636e;
+}
+.branch-toggle .ic,
+.guide summary .ic {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.1;
+  transition: transform 0.17s ease;
+}
+.branch-toggle[aria-expanded="false"] .ic {
+  transform: rotate(-90deg);
+}
+@media (min-width: 951px) {
+  .mini .branch-toggle {
+    display: none;
+  }
+}
+@media (max-width: 950px) {
+  .branch-toggle {
+    width: 38px;
+    height: 36px;
+    top: 0;
+    right: 1px;
+  }
 }
 .row .badge {
   margin-left: auto;
@@ -191,21 +224,56 @@ nav hr {
   border-top: 1px solid #1a233114;
   margin: 13px 10px;
 }
-.subnav .row {
+.subnav {
+  margin: 3px 0 6px 20px;
+  padding-left: 7px;
+  border-inline-start: 1px solid #cfd5df;
+}
+#nav .subnav .row {
+  min-width: 0;
+  padding: 0 7px;
   font-size: 13px;
   height: 32px;
-  padding-left: 28px;
-  gap: 9px;
+  gap: 8px;
+  border-radius: 8px;
 }
-.subnav img {
-  width: 19px;
-  height: 19px;
+.subnav img,
+.subnav .row .ic {
+  width: 20px;
+  height: 20px;
   object-fit: cover;
   border-radius: 5px;
+  flex: none;
 }
-.subnav .row span {
+.subnav .row span,
+#chips .chip span {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.subnav .row.active {
+  color: #095fbc;
+  background-color: #dcecff;
+}
+@media (max-width: 1190px) and (min-width: 951px) {
+  .subnav {
+    padding-left: 4px;
+  }
+  #nav .subnav .row {
+    padding-inline: 5px;
+    gap: 6px;
+  }
+  #nav .row {
+    gap: 9px;
+  }
+  .row .badge {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 950px) {
+  #nav .subnav .row {
+    height: 38px;
+  }
 }
 .foot {
   padding: 8px 12px 13px;
@@ -442,6 +510,7 @@ main {
   margin: -5px 0 16px;
 }
 #chips .chip {
+  max-width: 100%;
   height: 28px;
   font-size: 12px;
   padding: 0 10px;
@@ -958,15 +1027,6 @@ dialog label {
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
 }
-dialog select,
-dialog input[type="text"] {
-  background: #f3f4f7;
-  border: none;
-  border-radius: 9px;
-  padding: 9px;
-  font-size: 13px;
-  max-width: 62%;
-}
 dialog .choice {
   display: flex;
   justify-content: space-between;
@@ -1100,12 +1160,13 @@ dialog.full {
   left: 50%;
   top: 14px;
   max-width: 90vw;
+  overflow-wrap: anywhere;
   background: #202226f5;
   color: white;
   padding: 13px 18px;
   border-radius: 14px;
   box-shadow: 0 12px 40px #1112;
-  transform: translate(-50%, -90px);
+  transform: translate(-50%, calc(-100% - 20px));
   opacity: 0;
   transition: all 0.2s;
   pointer-events: none;
@@ -1510,23 +1571,17 @@ dialog.full {
 }
 .export-dialog label {
   border-bottom: none;
-  height: 54px;
+  height: 60px;
   padding: 0;
 }
 .ex-format {
   border-bottom: 1px solid var(--line) !important;
 }
-.ex-format select,
-.cap-edit select {
-  font-weight: 520;
-  min-width: 86px;
-  padding: 7px 10px;
+.ex-toggle,
+.field-row:has([role="switch"]) {
   cursor: pointer;
 }
-.ex-toggle {
-  cursor: pointer;
-}
-#limit-toggle {
+dialog input[role="switch"] {
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
@@ -1538,10 +1593,10 @@ dialog.full {
   position: relative;
   margin: 0;
 }
-#limit-toggle:checked {
+dialog input[role="switch"]:checked {
   background: var(--accent);
 }
-#limit-toggle:before {
+dialog input[role="switch"]:before {
   position: absolute;
   content: "";
   background: white;
@@ -1551,9 +1606,6 @@ dialog.full {
   width: 18px;
   height: 18px;
   box-shadow: 0 1px 3px #0003;
-}
-#limit-toggle:checked:before {
-  left: 19px;
 }
 .cap-edit {
   background: #f3f4f7;
@@ -1575,12 +1627,6 @@ dialog.full {
   text-align: right;
   font-variant-numeric: tabular-nums;
   font-weight: 550;
-}
-.cap-edit select {
-  background: white;
-  min-width: 68px;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px #12182011;
 }
 .shortcuts {
   margin-top: 9px;
@@ -1643,7 +1689,7 @@ dialog.full {
     gap: 2px;
   }
   .export-dialog label {
-    height: 50px;
+    height: 58px;
   }
   .cap-edit input {
     font-size: 16px;
@@ -1894,8 +1940,27 @@ dialog.full {
   letter-spacing: -0.065em;
 }
 .guide summary {
-  font-weight: 560;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
   cursor: pointer;
+  font-weight: 560;
+  border-radius: 4px;
+}
+.guide summary::-webkit-details-marker {
+  display: none;
+}
+.guide summary .ic {
+  color: var(--muted);
+}
+.guide[open] summary .ic {
+  transform: rotate(180deg);
+}
+.guide summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 .guide p {
   margin-top: 8px;
@@ -2207,5 +2272,369 @@ dialog.full {
   }
   .list .photo img {
     scale: 1;
+  }
+}
+
+/* Shared fields. Reserve an end gutter in every picker, even with long values. */
+dialog .field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 57%);
+  gap: 12px;
+  min-height: 62px;
+  border-color: var(--line);
+  padding: 10px 0;
+  font-size: 14px;
+  font-weight: 520;
+  letter-spacing: -0.2px;
+}
+dialog .field-row[hidden] {
+  display: none;
+}
+dialog .between + .field-row {
+  margin-top: 11px;
+}
+dialog .field-row:last-of-type {
+  border-bottom: 0;
+}
+dialog .field-row input[role="switch"] {
+  justify-self: end;
+}
+.menu-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.menu-field select,
+#newCol {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background-color: #f6f7f9;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+  letter-spacing: -0.17px;
+  transition:
+    background-color 0.14s,
+    border-color 0.14s,
+    box-shadow 0.14s;
+}
+.menu-field select {
+  padding-inline-end: 38px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.menu-field > .ic {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  margin-top: -8px;
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.1;
+  color: #606672;
+  pointer-events: none;
+  transition:
+    transform 0.16s ease,
+    color 0.16s ease;
+}
+@media (hover: hover) {
+  .menu-field select:hover,
+  #newCol:hover {
+    border-color: #cfd3da;
+    background-color: #f0f2f5;
+  }
+}
+.menu-field select:focus-visible,
+#newCol:focus {
+  background-color: white;
+  border-color: #438fea;
+  outline: 0;
+  box-shadow: 0 0 0 3px #096be224;
+}
+.menu-field select:open {
+  background-color: white;
+  border-color: #438fea;
+  box-shadow: 0 0 0 3px #096be224;
+}
+.menu-field select:open + .ic {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+@media (forced-colors: active) {
+  .menu-field select:focus-visible,
+  #newCol:focus {
+    outline: 2px solid Highlight;
+  }
+  .menu-field > .ic {
+    color: ButtonText;
+  }
+}
+/* Leave touch devices on their system pickers. Desktop browsers with
+   customizable selects render the same native keyboard-accessible menu. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  @media (pointer: fine) {
+    .menu-field select:has(selectedcontent),
+    .menu-field select:has(selectedcontent)::picker(select) {
+      appearance: base-select;
+    }
+    .menu-field select {
+      display: block;
+      align-content: center;
+    }
+    .menu-field select > button {
+      all: unset;
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+    .menu-field select selectedcontent {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-field select::picker-icon {
+      display: none;
+    }
+    .menu-field select::picker(select) {
+      margin-block: 5px;
+      padding: 5px;
+      box-sizing: border-box;
+      border: 1px solid #19283b17;
+      border-radius: 14px;
+      background: #fff;
+      color: var(--fg);
+      box-shadow:
+        0 3px 10px #1423380d,
+        0 12px 32px #14233824;
+      width: anchor-size(width);
+      max-width: calc(100vw - 26px);
+      max-height: min(310px, 50dvh);
+      scrollbar-width: thin;
+      overscroll-behavior: contain;
+    }
+    .menu-field option {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 35px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 450;
+      line-height: 1.35;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+      background: white;
+      color: var(--fg);
+    }
+    .menu-field option::checkmark {
+      display: none;
+    }
+    .menu-field option:checked {
+      color: #075fbf;
+      font-weight: 550;
+      background: #eff6ff;
+    }
+    .menu-field option::after {
+      content: "";
+      flex: none;
+      margin-inline-start: auto;
+      width: 10px;
+      height: 5px;
+      border-inline-start: 2px solid transparent;
+      border-bottom: 2px solid transparent;
+      transform: translateY(-2px) rotate(-45deg);
+    }
+    .menu-field option:checked::after {
+      border-color: currentColor;
+    }
+    .menu-field option:hover,
+    .menu-field option:focus-visible {
+      outline: none;
+      background: #edf0f5;
+    }
+    .menu-field option:checked:is(:hover, :focus-visible) {
+      background: #deedff;
+    }
+    .cap-edit option {
+      gap: 6px;
+      padding-inline: 7px;
+    }
+  }
+}
+dialog .new-collection {
+  height: 34px;
+  margin: 3px 0 0;
+  padding: 0 7px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.new-collection .ic {
+  width: 16px;
+  height: 16px;
+}
+dialog:is([data-view="filters"], [data-view="settings"], [data-view="share"], [data-view="add"]) footer {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 8px;
+}
+dialog footer .quiet {
+  margin-right: auto;
+  background: transparent;
+  color: var(--accent);
+  padding: 0 5px;
+}
+dialog footer .action {
+  height: 38px;
+}
+dialog[data-view="filters"] footer .primary {
+  min-width: 86px;
+}
+dialog[data-view="share"] .itemrow:last-of-type {
+  margin-bottom: 14px;
+}
+dialog[data-view="add"] .field-row {
+  border-bottom: 0;
+}
+.ex-format .menu-field {
+  width: clamp(136px, 42%, 166px);
+}
+.cap-edit .menu-field {
+  width: 78px;
+  flex: none;
+}
+.cap-edit select {
+  height: 34px;
+  background-color: white;
+  border-radius: 8px;
+  padding-inline-start: 10px;
+  box-shadow: 0 1px 3px #12182011;
+}
+.cap-edit .menu-field > .ic {
+  inset-inline-end: 10px;
+}
+.field-row input[role="switch"],
+.ex-toggle input[role="switch"] {
+  transition: background-color 0.17s;
+}
+dialog input[role="switch"]::before {
+  transition: transform 0.17s;
+}
+dialog input[role="switch"]:checked::before {
+  transform: translateX(16px);
+}
+dialog input[role="switch"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  dialog .field-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 62%);
+    gap: 8px;
+  }
+  .menu-field select,
+  #newCol {
+    height: 42px;
+    font-size: 16px;
+  }
+  .ex-format .menu-field {
+    width: 46%;
+  }
+  .cap-edit {
+    height: 48px;
+  }
+  .cap-edit .menu-field select {
+    height: 38px;
+  }
+  dialog footer .action {
+    height: 42px;
+  }
+}
+@media (max-width: 370px) {
+  dialog[data-view="share"] .field-row,
+  dialog[data-view="add"] .field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .menu-field select {
+    padding-inline: 10px 33px;
+  }
+  .menu-field > .ic {
+    inset-inline-end: 10px;
+  }
+  .ex-format .menu-field {
+    width: 52%;
+  }
+}
+.sort-options {
+  display: grid;
+  gap: 3px;
+}
+.sort-options button {
+  justify-content: space-between;
+  padding: 0 11px;
+  min-height: 40px;
+  border-radius: 9px;
+  letter-spacing: -0.18px;
+}
+.sort-options button[aria-pressed="true"] {
+  background: #edf5ff;
+  color: #065fc9;
+  font-weight: 560;
+}
+.sort-options button[aria-pressed="false"] .ic {
+  visibility: hidden;
+}
+.sort-options button:focus-visible {
+  outline-offset: -2px;
+}
+.sort-options button .ic {
+  stroke-width: 2;
+  width: 16px;
+}
+@media (min-width: 601px) {
+  dialog[data-view="sort"] {
+    position: fixed;
+    inset: max(10px, var(--sort-top)) var(--sort-right) auto auto;
+    width: 205px;
+    margin: 0;
+    border-radius: 15px;
+    box-shadow:
+      0 5px 24px #202a3a1f,
+      0 2px 6px #202a3a0d;
+  }
+  dialog[data-view="sort"]::backdrop {
+    background: transparent;
+    backdrop-filter: none;
+  }
+  dialog[data-view="sort"] section {
+    padding: 6px;
+  }
+  dialog[data-view="sort"] .between {
+    display: none;
+  }
+  .sort-options button {
+    min-height: 35px;
+  }
+}
+@media (max-width: 600px) {
+  .sort-options {
+    margin-top: 14px;
+  }
+  .sort-options button {
+    min-height: 46px;
   }
 }

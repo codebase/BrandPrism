@@ -4,11 +4,13 @@
     <template v-if="asset.ApprovalState === 'approved' && !expired(asset)">
       <p>{{ $gettext("Anyone with the link can download this approved version until the link or usage rights expire.") }}</p>
       <div class="controls">
-        <select v-model.number="days" :aria-label="$gettext('Link Lifetime')" :disabled="busy">
-          <option :value="1">{{ $gettext("1 day") }}</option>
-          <option :value="7">{{ $gettext("7 days") }}</option>
-          <option :value="30">{{ $gettext("30 days") }}</option>
-        </select>
+        <span class="asset-picker">
+          <select v-model.number="days" :aria-label="$gettext('Link Lifetime')" :disabled="busy">
+            <option :value="1">{{ $gettext("1 day") }}</option>
+            <option :value="7">{{ $gettext("7 days") }}</option>
+            <option :value="30">{{ $gettext("30 days") }}</option>
+          </select>
+        </span>
         <button type="button" :disabled="busy" class="create-link" @click="create">{{ $gettext("Create Link") }}</button>
       </div>
     </template>
@@ -158,8 +160,8 @@ export default {
   padding-inline: 12px;
   background: rgba(var(--v-theme-on-surface), .06);
 }
-.controls :is(select, input) { flex: 1; }
-.controls select { appearance: auto; }
+.controls :is(.asset-picker, input) { flex: 1; }
+.controls select { color: inherit; padding-inline-end: 36px; }
 .share-links button { font-weight: 550; }
 .share-links button:disabled { opacity: .48; }
 .active-link button { color: rgb(var(--v-theme-error)); min-height: 34px; }

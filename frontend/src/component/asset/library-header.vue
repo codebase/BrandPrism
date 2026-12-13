@@ -43,10 +43,9 @@
           {{ item.text }}
         </button>
       </div>
-      <label v-if="$staticDemo && filter.kind !== 'files' && $config.values.collections?.length" class="collection-filter" :class="{ chosen: filter.collection }">
+      <label v-if="$staticDemo && filter.kind !== 'files' && $config.values.collections?.length" class="collection-filter asset-picker" :class="{ chosen: filter.collection }">
         <i class="mdi mdi-folder-outline" aria-hidden="true"></i>
         <span>{{ filter.collection || $gettext("All collections") }}</span>
-        <i class="mdi mdi-chevron-down" aria-hidden="true"></i>
         <select :aria-label="$gettext('Image collection')" :value="filter.collection || ''" @change="$emit('change', { collection: $event.target.value })">
           <option value="">{{ $gettext("All collections") }}</option>
           <option v-for="name in $config.values.collections" :key="name" :value="name">{{ name }}</option>
@@ -260,24 +259,24 @@ export default {
 .collection-filter {
   display: flex;
   align-items: center;
-  position: relative;
   gap: 6px;
-  padding: 0 4px;
+  max-width: 100%;
+  padding-inline: 12px 36px;
+  background: rgba(var(--v-theme-on-background), 0.05);
   font-size: 14px;
   font-weight: 500;
   border-radius: 10px;
   height: 42px;
 }
-.collection-filter i { font-size: 17px; }
+.collection-filter i { flex: none; font-size: 17px; }
+.collection-filter span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .collection-filter select {
   position: absolute;
   inset: 0;
-  width: 100%;
-  cursor: pointer;
   opacity: 0;
 }
-.collection-filter:hover { background: rgba(var(--v-theme-on-background), 0.05); }
-.collection-filter:focus-within { outline: 2px solid currentColor; }
+.collection-filter:hover { background: rgba(var(--v-theme-on-background), 0.085); }
+.collection-filter:focus-within { outline: 2px solid currentColor; outline-offset: 2px; }
 @media (min-width: 720px) {
   .demo-controls .asset-colors {
     flex: 1 0 284px;

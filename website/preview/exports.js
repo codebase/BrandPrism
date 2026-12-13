@@ -281,9 +281,17 @@ function exportDialog(keys) {
   const markup = `<div id="out-summary" aria-live="polite"></div>
  <div class="ex-size"><strong>Image size</strong><span>Longest edge · No upscaling</span></div>
  <div class="presets" role="group" aria-label="Image size">${sizeBtns}</div>
- <label class="ex-format"><strong>Format</strong><select id="format-type"><option value="auto">Automatic</option>${alpha ? "" : '<option value="jpeg">JPEG</option>'}<option value="webp">WebP</option><option value="png">PNG</option></select></label>
+ <label class="ex-format"><strong>Format</strong>${menuField("format-type", [["auto", "Automatic"], ...(alpha ? [] : [["jpeg", "JPEG"]]), ["webp", "WebP"], ["png", "PNG"]], "auto")}</label>
  <label class="ex-toggle"><strong>${batch ? "Limit each image to" : "Limit file size"}</strong><input type="checkbox" role="switch" id="limit-toggle"></label>
- <div id="constraints" hidden><div class="cap-edit"><span>Under</span><input aria-label="Maximum file size" inputmode="decimal" id="limit-val" type="number" min="0.001" step="any" value="500"><select id="limit-unit" aria-label="File size unit"><option value="1000">KB</option><option value="1000000">MB</option></select></div>
+ <div id="constraints" hidden><div class="cap-edit"><span>Under</span><input aria-label="Maximum file size" inputmode="decimal" id="limit-val" type="number" min="0.001" step="any" value="500">${menuField(
+   "limit-unit",
+   [
+     ["1000", "KB"],
+     ["1000000", "MB"],
+   ],
+   "1000",
+   "File size unit",
+ )}</div>
  <div class="shortcuts">${[
    [50, "KB"],
    [100, "KB"],
