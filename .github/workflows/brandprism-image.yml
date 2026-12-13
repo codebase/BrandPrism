@@ -1,0 +1,69 @@
+name: BrandPrism image
+
+# Only publish on explicit dispatch from the default branch.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/codebase/brandprism
+
+jobs:
+  build:
+    if: github.repository == 'codebase/BrandPrism' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build on the target architecture
+        run: |
+          docker build -f docker/brandprism/Dockerfile \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.description=Self-hosted BrandPrism digital asset library" \
+            -t "$IMAGE:sha-$GITHUB_SHA-$ARCH" .
+          test "$(docker image inspect --format '{{.Architecture}}' "$IMAGE:sha-$GITHUB_SHA-$ARCH")" = "$ARCH"
+      - name: Verify a private first run and restart
+        run: |
+          printf 'services:\n  app:\n    image: %s\n' "$IMAGE:sha-$GITHUB_SHA-$ARCH" > "$RUNNER_TEMP/image.yaml"
+          export COMPOSE_FILE="compose.brandprism.yaml:$RUNNER_TEMP/image.yaml"
+          docker compose up --no-build --pull never -d --wait --wait-timeout 180
+          docker compose restart app
+          docker compose up --no-build --pull never -d --wait --wait-timeout 180
+          docker compose down
+      - name: Publish the tested platform
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:sha-$GITHUB_SHA-$ARCH"
+
+  index:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Assemble and inspect the multi-platform image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="$IMAGE:sha-$GITHUB_SHA"
+          docker buildx imagetools create -t "$tag" "$tag-amd64" "$tag-arm64"
+          docker buildx imagetools inspect "$tag"
+          docker buildx imagetools inspect --raw "$tag" | jq -e '
+            [.manifests[].platform | select(.os == "linux") | .architecture] | sort == ["amd64","arm64"]'
