@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 const site = new URL("../build/brandprism-site/", import.meta.url);
 const landing = new URL("../build/brandprism-public/", import.meta.url);
 const canonical = "https://brandprism.app/";
-const demo = "/library/browse?view=cards";
+const demo = "/library";
 
 function checkCrawlers() {
   const robots = readFileSync(new URL("robots.txt", landing),"utf8");
@@ -34,9 +34,8 @@ async function checkMenu(page) {
 
 async function checkLibrary(page, isPublic) {
   const route = isPublic ? demo : "http://127.0.0.1:8787"+demo;
-  const brand = route.split("browse?")[0]+"brand/";
   assert.deepEqual(await page.locator(".examples a").evaluateAll(links => links.map(a => a.getAttribute("href"))),
-    [route+"&q=wave",brand+"colors",brand+"kits"]);
+    [route+"#videos",route+"#files",route+"/browse?view=cards&q=wave",route+"/brand/kits"]);
   const hero = await page.locator(".hero").evaluate(async root => {
     const img = root.querySelector(".spectrum");
     await img.decode();
@@ -58,7 +57,7 @@ async function checkLibrary(page, isPublic) {
   assert.ok(Math.abs(hero.buttonOffset) < 1, "Center the demo button under the headline");
   assert.equal(await page.locator(".hero a").count(), 1);
   assert.equal(await page.locator(".hero .button").getAttribute("href"),route);
-  assert.equal(await page.locator(".screenshot").getAttribute("href"),route.replace("view=cards","view=masonry"));
+  assert.equal(await page.locator(".screenshot").getAttribute("href"),route+"/browse?view=masonry");
   assert.equal(await page.locator("#cards, #viewer, #swatches").count(),0);
   assert.equal(await page.locator("h1").textContent(),"Your brand, in one place.");
   assert.equal(await page.locator('header nav a[href$="#library"]').count(), 1);
@@ -84,6 +83,8 @@ async function checkLibrary(page, isPublic) {
     return;
   }
   assert.equal(await page.locator("header .button").getAttribute("href"),demo);
+  assert.deepEqual(await page.locator("footer a[download]").evaluateAll(links => links.map(a => a.getAttribute("href"))),
+    ["/brandprism-preview.zip", "/source.tar.gz"]);
   assert.equal(await page.getByRole("link", { name: "Brand assets", includeHidden: true }).getAttribute("href"),"/library/brand/logos");
   assert.doesNotMatch(await page.content(), /private repository|roadmap\.html|start\.html|localhost/i);
   assert.equal(await page.locator('header nav a[href="/install"]').count(), 1);
@@ -115,6 +116,7 @@ async function checkLibrary(page, isPublic) {
 
 async function checkInstall(page) {
   const url = canonical + "install";
+  assert.equal(await page.locator("header .button").getAttribute("href"),demo);
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), url);
   assert.equal(await page.locator('meta[property="og:url"]').getAttribute("content"), url);
   assert.equal(await page.locator('header [aria-current="page"]').getAttribute("href"), "/install");

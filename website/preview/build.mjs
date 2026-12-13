@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import {
+  constants,
+  copyFileSync,
   existsSync,
   rmSync,
   readdirSync,
@@ -24,6 +26,11 @@ process.chdir(root);
 const hash = (b) => createHash("sha256").update(b).digest("hex").slice(0, 20);
 const code = (name) => readFileSync("website/preview/" + name, "utf8");
 const pub = "build/brandprism-public/";
+const production = process.argv.includes("--production");
+if (production) {
+  assert(existsSync(pub + "index.html") && existsSync(pub + "demo.html"), "Build the public gallery first");
+  assert(!existsSync(pub + "library.html"), "Use a fresh public build for production");
+}
 const { config, photos } = JSON.parse(readFileSync(pub + "demo.json", "utf8"));
 assert(
   config.staticDemo &&
@@ -97,13 +104,16 @@ const script = "library-" + hash(js) + ".js",
   style = "library-" + hash(css) + ".css";
 write(script, js);
 write(style, css);
-write(
-  "index.html",
-  code("shell.html")
+// Render the two entry points from the same template and fingerprinted bundles.
+function shell(url) {
+  return code("shell.html")
     .replace("%%LOGO%%", () => logo)
     .replace("%%STYLE%%", style)
-    .replace("%%SCRIPT%%", script),
-);
+    .replace("%%SCRIPT%%", script)
+    .replace("%%URL%%", url.href)
+    .replace("%%IMAGE%%", new URL("/preview.jpg", url).href);
+}
+write("index.html", shell(new URL("https://preview.brandprism.app/")));
 write("rails.svg", logo);
 write("preview.jpg", readFileSync("design/spectrum-og.jpg"));
 write("_headers", code("_headers"));
@@ -189,4 +199,16 @@ if (existsSync(target)) {
 }
 renameSync(out, target);
 rmSync(stage, { recursive: true });
+
+// Copy only the workspace assets. The public site owns /, the license and crawler rules.
+if (production) {
+  assert.deepEqual(readFileSync(pub + "LICENSE.txt"), readFileSync(target + "/LICENSE.txt"));
+  const files = [script, style, "rails.svg", "preview.jpg", "brandprism-preview.zip", "art-1.zip", "art-2.zip"];
+  for (const name of readdirSync(target + "/media")) {
+    assert(/^[0-9a-f]{20}\.(jpg|jpeg|svg|mp4|webp|css|txt|zip)$/.test(name));
+    files.push("media/" + name);
+  }
+  for (const file of files) copyFileSync(target + "/" + file, pub + file, constants.COPYFILE_EXCL);
+  writeFileSync(pub + "library.html", shell(new URL("https://brandprism.app/library")), { flag: "wx" });
+}
 console.log("Built", assets.length, "assets,", assets.flatMap((a) => a.files).length, "files.", script, style);

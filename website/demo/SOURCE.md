@@ -14,6 +14,8 @@ npx wrangler@4 dev --local --config website/wrangler.jsonc
 
 Open [the demo](http://127.0.0.1:8787/library/browse?view=cards). With Chrome installed, run `node website/demo/test-browser.mjs` from a second terminal. To rebuild, move the previous build/brandprism-public directory aside first.
 
+The homepage opens the workspace at /library. To include that demo, unpack the [workspace source](https://brandprism.app/brandprism-preview.zip) and both [artwork part 1](https://brandprism.app/art-1.zip) and [artwork part 2](https://brandprism.app/art-2.zip) in this directory after running `node website/demo/rebuild.mjs`. Keep existing files when extracting. Run `node website/preview/build.mjs --production` before starting Wrangler. The gallery at /library/browse works independently.
+
 The sample directory contains the rendered shell, public site, catalog and one sanitized preview per image. To keep the download within the Worker asset limit, larger collections can include compact WebP copies of the `fit_1280` JPEGs. The packager keeps the JPEG when it is smaller. If needed, it reduces the longer side to 1024 or 800 pixels. The hosted gallery keeps its full set of previews.
 
 The local rebuild uses `@napi-rs/canvas` from the locked frontend dependencies to restore JPEGs and center-crop 224px and 500px square tiles. Keep npm’s optional packages enabled for the native canvas module. The other two uncropped JPEG routes reuse the bundled preview. The hosted build generates all five JPEG sizes in an isolated PhotoPrism export.

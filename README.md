@@ -4,7 +4,7 @@
 
 **Your brand, in one place.** BrandPrism is a self-hosted digital asset library for creative teams. Keep logos, photos, videos and templates together. Find a file by color, media type or keyword even if you’ve forgotten its name.
 
-[Open the live demo](https://brandprism.app/library/browse?view=cards) · [Install BrandPrism](https://brandprism.app/install) · [Connect an agent](#connect-an-agent) · [Website](https://brandprism.app/) · [Feature roadmap](docs/brandprism/README.md) · [Contribute](CONTRIBUTING.md)
+[Open the live demo](https://brandprism.app/library) · [Install BrandPrism](https://brandprism.app/install) · [Connect an agent](#connect-an-agent) · [Website](https://brandprism.app/) · [Feature roadmap](docs/brandprism/README.md) · [Contribute](CONTRIBUTING.md)
 
 > **Developer preview.** BrandPrism is an independent project built on [PhotoPrism](https://github.com/photoprism/photoprism). Use sample data in an isolated environment. The private preview supports managed files and review. Brand names are filters only. Use one trusted team per installation while workspace isolation and production hosting are in development.
 
@@ -36,6 +36,8 @@ Open [Logos](https://brandprism.app/library/brand/logos) to compare the four ver
 In a self-hosted library with label search enabled, tag an asset with `logo`, `palette`, `typography`, `template`, `guidelines`, `brand-kit` or `press-kit`. The corresponding section shows up to six matches under **Your Library**. Use **View All** to open the filtered library. Only the bundled BrandPrism artwork and copy go into the downloadable kits.
 
 ## Try the Website
+
+Try the [live workspace](https://brandprism.app/library). Watch [campaign videos](https://brandprism.app/library#videos), look inside [documents and ZIP files](https://brandprism.app/library#files) or [export a photo under a file size limit](https://brandprism.app/library#download). Any files you add and changes you make stay in the current tab until you reload.
 
 The [live gallery](https://brandprism.app/library/browse?view=cards) runs the BrandPrism web app on a read-only collection of 148 campaign images in 37 sets and 15 brand files. Search for **headphones**, open **Tangerine** and choose one of four images. Use the arrows or swipe to compare. Close the viewer to return to all four choices.
 

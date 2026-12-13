@@ -1,10 +1,10 @@
 # BrandPrism library preview
 
-[Open preview](https://preview.brandprism.app/) · [Watch videos](https://preview.brandprism.app/#videos) · [Preview documents and ZIPs](https://preview.brandprism.app/#files) · [Try library filters](https://preview.brandprism.app/#filters) · [Try image downloads](https://preview.brandprism.app/#download) · [Review queue](https://preview.brandprism.app/#review)
+[Open live demo](https://brandprism.app/library) · [Open preview](https://preview.brandprism.app/) · [Watch videos](https://preview.brandprism.app/#videos) · [Preview documents and ZIPs](https://preview.brandprism.app/#files) · [Try library filters](https://preview.brandprism.app/#filters) · [Try image downloads](https://preview.brandprism.app/#download) · [Review queue](https://preview.brandprism.app/#review)
 
 The preview builds on the public demo catalog and the app’s brand resources, version eligibility and ZIP functions. It uses 400 px thumbnails for browsing. Only approved original files can be exported through the interface. All sample files are public. Sample approvals, dates, rights and ownership demonstrate the interface and confer no license.
 
-Uploads and changes live in memory for a single tab. Sharing previews have no public link or server. Reload to start over. Keep the production Worker and its data separate.
+Uploads and changes live in memory for a single tab. Sharing previews have no public link or server. Reload to start over. The production Worker serves the same workspace at /library and the read-only gallery at /library/browse.
 
 ## Videos
 
@@ -20,7 +20,7 @@ Open **Documents & archives** in the Category filter, then select a card and ope
 
 ## Build
 
-Use Node.js 24.15 or later and the zip command. In the full repository, generate the public demo as described in website/README.md. The standalone [source archive](https://preview.brandprism.app/brandprism-preview.zip) includes the corresponding public metadata, thumbnails, original MP4s and posters. For the standalone build, unpack both [artwork part 1](https://preview.brandprism.app/art-1.zip) and [artwork part 2](https://preview.brandprism.app/art-2.zip) beside the source, preserving their directory structure.
+Use Node.js 24.15 or later and the zip command. In the full repository, generate the public demo as described in website/README.md. The standalone [source archive](https://brandprism.app/brandprism-preview.zip) includes the corresponding public metadata, thumbnails, original MP4s and posters. For the standalone build, unpack both [artwork part 1](https://brandprism.app/art-1.zip) and [artwork part 2](https://brandprism.app/art-2.zip) beside the source, preserving their directory structure.
 
 Run these commands from the project root.
 
@@ -28,5 +28,7 @@ Run these commands from the project root.
 node website/preview/build.mjs
 python3 -m http.server 4179 --bind 127.0.0.1 --directory build/brandprism-preview
 ```
+
+To include the workspace in a fresh public gallery build, run `node website/preview/build.mjs --production` after the gallery export. This copies the fingerprinted scripts, styles and media, the Rails icon, social image and three archives into the public directory. The Worker serves the workspace shell at /library and leaves the homepage and its crawler rules intact.
 
 Open [the local preview](http://127.0.0.1:4179/). The optional browser tests use Playwright and Chrome. In a repository with the JavaScript dependencies installed, run `BASE_URL=http://127.0.0.1:4179/ node website/preview/test-browser.mjs`. The preview Worker uses only the public build directory and the configuration in website/preview/wrangler.jsonc.

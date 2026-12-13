@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const publicBuild = process.argv.includes("--public");
 const output = resolve(root, publicBuild ? "build/brandprism-public" : "build/brandprism-site");
 const canonical = "https://brandprism.app/";
-const demo = "/library/browse?view=cards";
+const demo = "/library";
 const brand = "/library/brand/";
 const demoHost = publicBuild ? "" : "http://127.0.0.1:8787";
 const base = publicBuild ? new URL(canonical) : process.env.SITE_URL ? new URL(process.env.SITE_URL) : null;
@@ -45,7 +45,7 @@ const questions = [
   ["What does self-hosted mean?", "You run the application on your own server and choose where to store the original files. The live demo uses a separate sample collection."],
   ["How do I find an image by color?", "Open the gallery and choose a color swatch. Add a keyword to narrow your search. Select the same swatch again to clear the color filter."],
   ["What’s in the BrandPrism brand kit?", "The Spectrum kit includes four logos, three editable SVG templates, usage guidelines and CSS for our colors and typefaces. Open Brand Kits in the demo to download the ZIP."],
-  ["What can I try in the live demo?", "Browse 148 AI-generated images in 37 sets across six collections. Search 15 brand files, play a motion logo or download a kit. The read-only demo uses sample files."],
+  ["What can I try in the live demo?", "Compare 148 images in 37 sets, play campaign videos and preview documents and ZIP files. You can also add your own files and try a review. Your files and edits stay in this browser tab and disappear when you reload."],
   ["How do I manage versions and approvals?", "Sign in to the self-hosted preview and open Managed Files. Version history is on by default. Administrators can change it in Settings under Content and see how much storage previous versions use. AI search, image generation and separate brand workspaces are planned."]
 ];
 const answers = questions.map(([question, answer], i) =>
@@ -139,7 +139,7 @@ const pages = [
 let sections = "";
 if (publicBuild) {
   pages.push(["install","Install BrandPrism · Self-hosted digital asset management","Start a private BrandPrism library with Docker Compose on macOS, Windows or Linux. Get the agent skill and connect your local agent over MCP."]);
-  write(resolve(output, "robots.txt"), "User-agent: *\nAllow: /\nDisallow: /library/\nDisallow: /api/\n\nSitemap: "+canonical+"sitemap.xml\n");
+  write(resolve(output, "robots.txt"), "User-agent: *\nAllow: /\nDisallow: /library\nDisallow: /api/\n\nSitemap: "+canonical+"sitemap.xml\n");
   const urls = [canonical, canonical + "install"].map(url => "<url><loc>"+url+"</loc></url>");
   write(resolve(output, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.join("")+"</urlset>\n");
 } else {
@@ -164,7 +164,6 @@ for (const [name, title, description] of pages) {
     .replace("{{CONTENT}}", () => content)
     .replaceAll("{{INSTALL}}", publicBuild ? "/install" : "start.html")
     .replaceAll("{{DEMO}}", demoHost + demo)
-    .replaceAll("{{MASONRY}}", demoHost + "/library/browse?view=masonry")
     .replaceAll("{{BRAND}}", demoHost + brand);
   assert(!page.includes("{{"), "Missing template variable");
   if (publicBuild) {
@@ -175,7 +174,7 @@ for (const [name, title, description] of pages) {
 // The Worker also serves release artifacts assembled separately from the marketing pages.
 const workerRoutes = [
   "/source.tar.gz", "/install", "/llms.txt", "/compose.yaml", "/install.sh", "/install.ps1", "/SKILL.md", "/brandprism-skill.zip", "/SHA256SUMS",
-  demo.split("?")[0], ...["logos", "colors", "kits"].map(section => brand + section)
+  demo, "/library/browse", "/brandprism-preview.zip", ...["logos", "colors", "kits"].map(section => brand + section)
 ];
 for (const [name] of pages) {
   for (const [,ref] of read(resolve(output, name+".html"),"utf8").matchAll(/(?:src|srcset|href)="([^"]+)"/g)) {

@@ -3,6 +3,18 @@ const previews = /^\/api\/v1\/t\/([a-f0-9]{40})\/public\/(tile_224|tile_500|fit_
 const details = /^\/api\/v1\/photos\/(p[a-z0-9]{15})$/;
 const brandPage = /^\/library\/brand\/(logos|colors|fonts|templates|guidelines|kits|press)\/?$/;
 const noIndex = { "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff" };
+const workspaceFiles = /^\/(?:library-[a-f0-9]{20}\.(?:js|css)|media\/[a-f0-9]{20}\.(?:jpg|jpeg|webp|svg|mp4|css|txt|zip))$/;
+const workspaceArchives = new Set(["/brandprism-preview.zip", "/art-1.zip", "/art-2.zip"]);
+const workspaceHeaders = {
+  ...noIndex,
+  "Content-Type": "text/html; charset=utf-8",
+  "Cache-Control": "no-cache",
+  "X-Robots-Tag": "noindex, nofollow, noarchive",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+};
 const installFiles = new Map([
   ["/llms.txt", "text/plain; charset=utf-8"],
   ["/SKILL.md", "text/markdown; charset=utf-8"],
@@ -66,6 +78,30 @@ export function search({ photos, details }, params) {
   } });
 }
 
+// Cloudflare can return a complete static MP4 even for a browser's single-range request.
+async function videoResponse(request, response) {
+  if (response.status !== 200) return response;
+  const headers = new Headers(response.headers);
+  headers.set("Accept-Ranges", "bytes");
+  const range = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get("Range") || "");
+  const validator = request.headers.get("If-Range");
+  if (request.method !== "GET" || !range || !(range[1] || range[2]) ||
+      (validator && validator !== headers.get("ETag") && validator !== headers.get("Last-Modified"))) {
+    return new Response(response.body, { headers });
+  }
+
+  // Only the bundled, size-limited demo clips reach this fallback.
+  const file = await response.blob();
+  const start = range[1] ? Number(range[1]) : Math.max(0, file.size - Number(range[2]));
+  const end = range[1] && range[2] ? Math.min(Number(range[2]), file.size - 1) : file.size - 1;
+  if (start > end) {
+    return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + file.size } });
+  }
+  headers.set("Content-Range", "bytes " + start + "-" + end + "/" + file.size);
+  headers.set("Content-Length", String(end - start + 1));
+  return new Response(file.slice(start, end + 1), { status: 206, headers });
+}
+
 async function serve(url, assets) {
   const path = url.pathname;
   const asset = file => assets.fetch(new URL(file, url));
@@ -90,7 +126,18 @@ async function serve(url, assets) {
       ...noIndex, "Content-Type": "application/gzip", "Content-Disposition": 'attachment; filename="BrandPrism-demo-source.tar.gz"'
     } });
   }
-  if (path === "/library" || path === "/library/") return Response.redirect(new URL("/library/browse?view=cards", url), 302);
+  if (path === "/library" || path === "/library/") {
+    const response = await asset("/library.html");
+    return response.ok ? new Response(response.body, { headers: workspaceHeaders }) : notFound();
+  }
+  if (workspaceArchives.has(path)) {
+    const response = await asset(path);
+    if (!response.ok) return notFound();
+    return new Response(response.body, { headers: {
+      ...noIndex, "Content-Type": "application/zip", "Cache-Control": "no-cache",
+      "Content-Disposition": 'attachment; filename="' + path.slice(1) + '"'
+    } });
+  }
   if (path === "/library/browse" || brandPage.test(path)) {
     const response = await asset("/demo.html");
     return new Response(response.body, { status: response.status, headers: {
@@ -120,7 +167,7 @@ async function serve(url, assets) {
     return search(library, url.searchParams);
   }
   if (path.startsWith("/media/") || path.startsWith("/static/") ||
-      ["/styles.css", "/nav.js", "/robots.txt", "/sitemap.xml", "/LICENSE.txt"].includes(path)) {
+      ["/rails.svg", "/preview.jpg", "/styles.css", "/nav.js", "/robots.txt", "/sitemap.xml", "/LICENSE.txt"].includes(path)) {
     return assets.fetch(url);
   }
   return notFound();
@@ -132,8 +179,16 @@ export default {
       return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     }
     const url = new URL(request.url);
-    // Preserve byte ranges for native video playback and seeking.
-    if (url.pathname === "/media/rails-motion.mp4") return env.ASSETS.fetch(request);
+    const fingerprinted = workspaceFiles.test(url.pathname);
+    if (fingerprinted || url.pathname === "/media/rails-motion.mp4") {
+      let response = await env.ASSETS.fetch(request);
+      if (url.pathname.endsWith(".mp4")) response = await videoResponse(request, response);
+      if (!fingerprinted || !response.ok) return response;
+      const cached = new Response(response.body, response);
+      cached.headers.set("Cache-Control", "public, max-age=31536000, immutable");
+      cached.headers.set("X-Content-Type-Options", "nosniff");
+      return cached;
+    }
     const response = await serve(url, env.ASSETS);
     return request.method === "HEAD" ? new Response(null, response) : response;
   }

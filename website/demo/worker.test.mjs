@@ -66,13 +66,78 @@ test("only the seven public brand sections open the demo shell, including direct
   }
 });
 
-test("preserves the browser's byte range when seeking through the motion logo", async () => {
-  const url = "https://example.com/media/rails-motion.mp4";
+test("the workspace and original gallery are separate, read-only routes", async () => {
+  const env = { ASSETS: { fetch: url => new Response(url.pathname) } };
+  const get = (path, method = "GET") => worker.fetch(new Request("https://example.com" + path, { method }), env);
+  for (const path of ["/library", "/library/", "/library?demo=1"]) {
+    const response = await get(path);
+    assert.equal(await response.text(), "/library.html");
+    assert.match(response.headers.get("content-security-policy"), /frame-ancestors 'none'/);
+    assert.match(response.headers.get("x-robots-tag"), /noindex/);
+    assert.equal(response.headers.get("cache-control"), "no-cache");
+    assert.equal((await get(path, "HEAD")).body, null);
+    assert.equal((await get(path, "POST")).status, 405);
+  }
+  assert.equal(await (await get("/")).text(), "/index.html");
+  assert.equal(await (await get("/library/browse?view=cards")).text(), "/demo.html");
+  for (const path of ["/art-1.zip", "/art-2.zip", "/brandprism-preview.zip"]) {
+    const response = await get(path);
+    assert.equal(await response.text(), path);
+    assert.match(response.headers.get("content-disposition"), /attachment/);
+    assert.equal(response.headers.get("content-type"), "application/zip");
+  }
+  for (const path of ["/library.html", "/library.js", "/library-abcdef.js", "/art-3.zip", "/_headers"]) {
+    assert.equal((await get(path)).status, 404);
+  }
+});
+
+test("only fingerprinted assets receive an immutable cache policy", async () => {
+  const env = { ASSETS: { fetch: () => new Response("ok") } };
+  for (const path of ["/library-0123456789abcdef0123.css", "/library-0123456789abcdef0123.js", "/media/0123456789abcdef0123.webp"]) {
+    const response = await worker.fetch(new Request("https://example.com" + path), env);
+    assert.match(response.headers.get("cache-control"), /immutable/);
+    assert.equal(await response.text(), "ok");
+  }
+  const missing = { ASSETS: { fetch: () => new Response(null, { status: 404 }) } };
+  const response = await worker.fetch(new Request("https://example.com/library-0123456789abcdef0123.js"), missing);
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("cache-control"), null);
+});
+
+test("preserves the browser's byte range when seeking through the motion logo and spots", async () => {
   const env = { ASSETS: { fetch(request) {
     assert.equal(request.headers.get("range"), "bytes=30-200");
     return new Response(null, { status: 206 });
   } } };
-  assert.equal((await worker.fetch(new Request(url, { headers: { Range: "bytes=30-200" } }), env)).status, 206);
+  for (const path of ["rails-motion.mp4", "0123456789abcdef0123.mp4"]) {
+    const url = "https://example.com/media/" + path;
+    assert.equal((await worker.fetch(new Request(url, { headers: { Range: "bytes=30-200" } }), env)).status, 206);
+  }
+});
+
+test("video seeking works even when the static asset binding ignores the requested range", async () => {
+  const url = "https://example.com/media/0123456789abcdef0123.mp4";
+  const env = { ASSETS: { fetch: () => new Response("0123456789", { headers: {
+    "Content-Length": "10", "Content-Type": "video/mp4", ETag: '"clip"'
+  } }) } };
+  for (const [value, expected, bounds] of [["0-1", "01", "0-1"], ["3-6", "3456", "3-6"],
+    ["7-", "789", "7-9"], ["-2", "89", "8-9"], ["8-15", "89", "8-9"]]) {
+    const res = await worker.fetch(new Request(url, { headers: { Range: "bytes=" + value } }), env);
+    assert.equal(res.status, 206);
+    assert.equal(res.headers.get("Content-Type"), "video/mp4");
+    assert.equal(res.headers.get("Content-Range"), "bytes " + bounds + "/10");
+    assert.equal(res.headers.get("Content-Length"), String(expected.length));
+    assert.equal(await res.text(), expected);
+  }
+  const head = await worker.fetch(new Request(url, { method: "HEAD" }), { ASSETS: { fetch: () => new Response(null) } });
+  assert.equal(head.headers.get("Accept-Ranges"), "bytes");
+  assert.equal(head.body, null);
+  const past = await worker.fetch(new Request(url, { headers: { Range: "bytes=10-" } }), env);
+  assert.equal(past.status, 416);
+  assert.equal(past.headers.get("Content-Range"), "bytes */10");
+  const old = await worker.fetch(new Request(url, { headers: { Range: "bytes=4-5", "If-Range": '"other"' } }), env);
+  assert.equal(old.status, 200);
+  assert.equal(await old.text(), "0123456789");
 });
 
 test("Masonry serves cached WebP previews and keeps the JPEG routes intact", async () => {

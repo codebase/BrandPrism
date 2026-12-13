@@ -458,10 +458,10 @@ async function run(width) {
   });
   try {
     await page.goto("/");
-    assert.equal(await page.locator('a[download]').getAttribute("href"), "/source.tar.gz");
+    assert.equal(await page.locator('a[download][href="/source.tar.gz"]').count(), 1);
     await checkLayout(page);
-    await page.locator(".hero .button").click();
-    await page.waitForURL(url => url.pathname === "/library/browse");
+    assert.equal(await page.locator(".hero .button").getAttribute("href"), "/library");
+    await page.goto("/library/browse?view=cards");
     await page.locator(".nav-sidebar .nav-menu").waitFor({ state: "attached" });
     await page.locator(".splash-loading").waitFor({ state: "hidden" });
     await page.locator(".demo-attribution a[download]").waitFor({ state: "attached" });

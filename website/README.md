@@ -1,12 +1,14 @@
 # BrandPrism website and gallery
 
-[Website](https://brandprism.app/) · [Read-only app](https://brandprism.app/library/browse?view=cards) · [Demo source](https://brandprism.app/source.tar.gz) · [Social preview](../design/spectrum-og.jpg)
+[Website](https://brandprism.app/) · [Live demo](https://brandprism.app/library) · [Workspace source](https://brandprism.app/brandprism-preview.zip) · [Read-only app](https://brandprism.app/library/browse?view=cards) · [Demo source](https://brandprism.app/source.tar.gz) · [Social preview](../design/spectrum-og.jpg)
 
 The public Cloudflare Worker serves the Spectrum website and the Vue application. Its gallery contains 37 groups of four AI-generated images. Search, filters and sorting return one cover per group. Opening a cover reveals all four variations. The viewer follows the group until you close it.
 
 Search for [wave](https://brandprism.app/library/browse?view=cards&q=wave) to compare the four 2304 × 1024 Prism Wave and four 1536 × 768 Color Rhythm images generated with MOSS on Comfy Cloud. The homepage and social cards use the [overlapping glass panels](../design/spectrum.png) generated with GPT Image. The website serves a lossless WebP of the same artwork.
 
-The demo has no accounts, uploads, paid generation or live library connection. Its [Worker](demo/worker.mjs) only accepts GET and HEAD requests. It serves the approved previews and public metadata through a limited set of routes.
+The [workspace](preview/README.md) at /library includes [videos](https://brandprism.app/library#videos), [document and ZIP previews](https://brandprism.app/library#files), [reviews](https://brandprism.app/library#review) and [image exports](https://brandprism.app/library#download). Files you add and changes you make stay in memory in one browser tab. Reloading resets the demo.
+
+The demo has no accounts, server uploads, paid generation or live library connection. Its [Worker](demo/worker.mjs) only accepts GET and HEAD requests. It serves the approved previews and public metadata through a limited set of routes.
 
 The [Brand section](https://brandprism.app/library/brand/logos) uses the same Rails logo and Spectrum palette as the app and site. Direct links under `/library/brand/` open `logos`, `colors`, `fonts`, `templates`, `guidelines`, `kits` or `press`. The browser renders transparent PNGs and builds ZIP files from the bundled BrandPrism resources. The self-hosted app also displays matching tagged assets in each section.
 
@@ -22,6 +24,7 @@ npm run build --workspace frontend
 node website/build.mjs --public
 BRANDPRISM_BIN=./.local/brandprism/photoprism node website/demo/build.mjs
 node website/demo/source.mjs
+node website/preview/build.mjs --production
 npx wrangler@4 dev --local --config website/wrangler.jsonc
 ```
 
@@ -60,6 +63,7 @@ Build both outputs and run the local Worker. The browser tests use Playwright an
 ```sh
 node website/test-browser.mjs
 node --test --test-concurrency=1 website/demo/worker.test.mjs website/installation.test.mjs scripts/test/brandprism-*.test.mjs
+BASE_URL=http://127.0.0.1:8787/library node website/preview/test-browser.mjs
 EXPECTED_COUNT=37 node website/demo/test-browser.mjs
 BASE_URL=https://brandprism.app EXPECTED_COUNT=37 node website/demo/test-browser.mjs
 ```
