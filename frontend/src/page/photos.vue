@@ -1,5 +1,5 @@
 <template>
-  <div ref="page" tabindex="-1" class="p-page p-page-photos not-selectable" :class="[$config.aclClasses('photos'), { 'asset-library': isLibrary }]">
+  <div ref="page" tabindex="-1" class="p-page p-page-photos not-selectable" :class="[$config.aclClasses('photos'), { 'asset-library': isLibrary, 'demo-library': $staticDemo }]">
     <p-photo-toolbar
       ref="toolbar"
       :context="context"
@@ -17,7 +17,7 @@
       class="p-page__navigation"
     />
 
-    <asset-library-header v-if="isLibrary" :filter="filter" :loading="loading" @change="updateQuery" />
+    <asset-library-header v-if="isLibrary" :filter="filter" :loading="loading" :result-count="results.length" @change="updateQuery" />
     <div v-if="loading" class="p-page__loading">
       <p-loading></p-loading>
     </div>
@@ -25,10 +25,14 @@
       <p-scroll :hide-panel="hideExpansionPanel" :load-more="loadMore" :load-disabled="scrollDisabled" :load-distance="scrollDistance" :loading="loading">
       </p-scroll>
 
-      <p-photo-clipboard :context="context" :refresh="refresh"></p-photo-clipboard>
+      <p-photo-clipboard v-if="!$staticDemo" :context="context" :refresh="refresh"></p-photo-clipboard>
 
+      <div v-if="$staticDemo && !results.length" class="empty-library no-results">
+        <h2>{{ $gettext("No matching assets") }}</h2>
+        <p>{{ $gettext("Try another keyword or color.") }}</p>
+      </div>
       <p-photo-view-mosaic
-        v-if="settings.view === 'mosaic'"
+        v-else-if="settings.view === 'mosaic'"
         :context="context"
         :photos="results"
         :select-mode="selectMode"
@@ -61,12 +65,17 @@
         :open-location="openLocation"
         :is-shared-view="isShared"
       ></p-photo-view-cards>
+      <footer v-if="$staticDemo" class="demo-attribution">
+        BrandPrism · PhotoPrism® · <a href="/source.tar.gz" download>{{ $gettext("Download demo source") }}</a>
+      </footer>
     </div>
+    <variant-picker v-if="batch" :title="batch.title" :items="batch.items" @dismiss="batch = null" />
   </div>
 </template>
 
 <script>
 import AssetLibraryHeader from "component/asset/library-header.vue";
+import VariantPicker from "component/asset/variant-picker.vue";
 import { Photo } from "model/photo";
 import { $gettext } from "common/gettext";
 import Thumb from "model/thumb";
@@ -103,6 +112,7 @@ export default {
   name: "PPagePhotos",
   components: {
     AssetLibraryHeader,
+    VariantPicker,
     PPhotoToolbar,
     PPhotoClipboard,
     PPhotoViewCards,
@@ -171,8 +181,8 @@ export default {
     const batchSize = Photo.batchSize();
 
     return {
-      isShared: this.$config.deny("photos", "manage"),
-      canEdit: this.$config.allow("photos", "update") && features.edit,
+      isShared: this.$staticDemo || this.$config.deny("photos", "manage"),
+      canEdit: !this.$staticDemo && this.$config.allow("photos", "update") && features.edit,
       hasPlaces: this.$config.allow("places", "view") && features.places,
       canSearchPlaces: this.$config.allow("places", "search") && features.places,
       subscriptions: [],
@@ -193,6 +203,7 @@ export default {
       filter: filter,
       lastFilter: {},
       routeName: routeName,
+      batch: null,
       loading: true,
       lightbox: {
         results: [],
@@ -210,10 +221,11 @@ export default {
     },
     // sortOptions returns the entries available on this photo route.
     sortOptions() {
-      return photoOptions(this.$route.name);
+      const options = photoOptions(this.$route.name);
+      return this.$staticDemo ? options.filter((option) => ["newest", "name", "size"].includes(option.value)) : options;
     },
     selectMode: function () {
-      return this.selection.length > 0;
+      return !this.$staticDemo && this.selection.length > 0;
     },
     context: function () {
       return this.getContext();
@@ -226,7 +238,9 @@ export default {
         return;
       }
 
-      this.$view.focus(this.$refs?.page);
+      if (!this.$staticDemo || !document.activeElement?.matches(".input-search input")) {
+        this.$view.focus(this.$refs?.page);
+      }
 
       const query = this.$route.query;
       const settings = this.$config.getSettings();
@@ -314,6 +328,9 @@ export default {
   },
   methods: {
     onShortCut(ev) {
+      if (this.batch) {
+        return false;
+      }
       switch (ev.code) {
         case "Escape":
           if (document.activeElement instanceof HTMLInputElement) {
@@ -325,13 +342,13 @@ export default {
           this.refresh();
           return true;
         case "KeyF":
-          if (ev.shiftKey) {
+          if (!this.$staticDemo && ev.shiftKey) {
             this.showExpansionPanel();
           }
           this.$view.focus(this.$refs?.toolbar, ".input-search input", true);
           return true;
         case "KeyU":
-          if (this.$config.allow("files", "upload") && this.$config.feature("upload")) {
+          if (!this.$staticDemo && this.$config.allow("files", "upload") && this.$config.feature("upload")) {
             this.$event.publish("dialog.upload");
           }
           return true;
@@ -367,7 +384,7 @@ export default {
         return queryParam;
       } else if (storedType) {
         return storedType;
-      } else if (window.innerWidth < 960) {
+      } else if (!this.$staticDemo && window.innerWidth < 960) {
         return "mosaic";
       }
 
@@ -403,6 +420,9 @@ export default {
       return photoTypeOptions(this.staticFilter, query.q).some((item) => item.value === query.type) ? query.type : "";
     },
     openDate(index) {
+      if (this.$staticDemo) {
+        return this.openPhoto(index);
+      }
       const photo = this.results[index];
 
       if (!photo) {
@@ -424,6 +444,9 @@ export default {
       }
     },
     openLocation(index) {
+      if (this.$staticDemo) {
+        return this.openPhoto(index);
+      }
       if (!this.hasPlaces || !this.canSearchPlaces) {
         return;
       }
@@ -461,14 +484,19 @@ export default {
 
       const selected = this.results[index];
 
-      // Do not open as stack if there is only one JPEG or if multiple pictures are selected.
-      if (this.selection.length > 0 || selected.jpegFiles().length < 2) {
-        showMerged = false;
+      // Both exported concepts and library stacks use the same comparison grid.
+      if (this.$staticDemo && selected.Variants?.length > 1) {
+        const variants = selected.Variants.map((photo) => new Photo(photo));
+        this.batch = { title: selected.Title, items: Thumb.fromPhotos(variants) };
+        return true;
       }
 
-      if (showMerged) {
+      const hasStack = !this.selection.length && selected.jpegFiles().length > 1;
+      if (this.isLibrary && hasStack && selected.Type === "image") {
+        this.batch = { title: selected.Title, items: Thumb.fromFiles([selected]) };
+      } else if (showMerged && hasStack) {
         this.$lightbox.openModels(Thumb.fromFiles([selected]), 0);
-      } else if (orderKey(this.filter?.order) === "random") {
+      } else if (this.$staticDemo || orderKey(this.filter?.order) === "random") {
         this.$lightbox.openModels(Thumb.fromPhotos(this.results), index);
       } else {
         this.$lightbox.openView(this, index);
@@ -528,7 +556,7 @@ export default {
 
           if (this.complete) {
             this.setOffset(response.offset);
-            if (!this.embedded && this.results.length > 1) {
+            if (!this.$staticDemo && !this.embedded && this.results.length > 1) {
               if (!this.lightbox.open) {
                 this.$notify.info(this.$gettext("%{n} pictures found", { n: this.results.length }));
               }
@@ -599,7 +627,7 @@ export default {
         }
         switch (typeof value) {
           case "string":
-            this.filter[key] = value.trim();
+            this.filter[key] = this.$staticDemo && key === "q" ? value : value.trim();
             break;
           default:
             this.filter[key] = value;
@@ -608,7 +636,7 @@ export default {
     },
     // updateQuery replaces the route with the current filter values.
     updateQuery(props) {
-      if (this.loading) {
+      if (this.loading && !this.$staticDemo) {
         return false;
       }
 
@@ -656,6 +684,11 @@ export default {
     },
     refresh(props) {
       this.updateSettings(props);
+
+      // Switching layouts reuses the same assets. Keep them clickable while the URL changes.
+      if (this.isLibrary && props?.view) {
+        return this.updateQuery();
+      }
 
       // Do not refresh results if the view is already loading
       // or should not be listening for events.
@@ -741,7 +774,9 @@ export default {
           this.complete = response.count < response.limit;
           this.scrollDisabled = this.complete;
 
-          if (this.complete) {
+          if (!this.complete) {
+            loadNext = true;
+          } else if (!this.$staticDemo) {
             if (!this.results.length) {
               this.$notify.warn(this.$gettext("No pictures found"));
             } else if (!this.embedded && this.results.length === 1) {
@@ -749,8 +784,6 @@ export default {
             } else if (!this.embedded) {
               this.$notify.info(this.$gettext("%{n} pictures found", { n: this.results.length }));
             }
-          } else {
-            loadNext = true;
           }
         })
         .catch(() => {
@@ -950,31 +983,4 @@ export default {
 };
 </script>
 
-<style>
-.v-main > .asset-library.p-page .p-page__navigation {
-  box-shadow: none !important;
-  border-bottom: 1px solid rgb(var(--v-theme-on-background) / 9%);
-  background: rgb(var(--v-theme-background) / 88%);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-}
-.asset-library .p-page__navigation .page-toolbar {
-  background: transparent !important;
-  color: rgb(var(--v-theme-on-background)) !important;
-  padding-inline: clamp(8px, 1.5vw, 28px);
-}
-.asset-library .search-results:is(.cards-view, .mosaic-view) {
-  padding-inline: calc(clamp(16px, 2vw, 36px) - 5px);
-}
-.asset-library .search-results:is(.cards-view, .mosaic-view) > div {
-  padding: 5px;
-}
-.asset-library .mosaic-view .result-container,
-.asset-library .cards-view .result {
-  border-radius: 12px;
-  background: rgb(var(--v-theme-surface));
-}
-.asset-library .cards-view .result {
-  box-shadow: 0 1px 4px #0001, 0 0 0 1px rgb(var(--v-theme-on-background) / 7%) !important;
-}
-</style>
+<style src="../css/asset-library.css"></style>

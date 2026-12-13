@@ -6,20 +6,48 @@ import * as themes from "../../../src/options/themes";
 import { customDark, customLight } from "../helpers/themes";
 
 describe("options/themes", () => {
-  beforeEach(() => {
-    themes.SetOptions([
-      {
-        text: "Default",
-        value: "default",
-        disabled: false,
-      },
-    ]);
+  const builtInOptions = themes.Options();
 
-    themes.Set("default", {
-      name: "default",
-      title: "Default",
-      colors: {},
-      variables: {},
+  beforeEach(() => {
+    themes.SetOptions([...builtInOptions]);
+  });
+
+  it("starts the library and sign-in page with dark ink on light surfaces", () => {
+    const theme = themes.Get("default");
+    expect(themes.Get("unknown").name).toBe(theme.name);
+    const vuetify = createVuetify({ theme: { defaultTheme: theme.name, themes: themes.All(), variations: themes.variations } });
+    const { default: library, login } = vuetify.theme.computedThemes.value;
+
+    for (const entry of [library, login]) {
+      expect(entry.dark).toBe(false);
+      expect(entry.colors).toMatchObject({
+        "background": "#fafaf9",
+        "on-background": "#1c1c1e",
+        "surface": "#ffffff",
+        "on-surface": "#1c1c1e",
+        "primary": "#1c1c1e",
+        "highlight": "#1c1c1e",
+        "on-highlight": "#FFFFFF",
+        "navigation": "#ffffff",
+        "on-navigation": "#1c1c1e",
+      });
+      expect(entry.variables["border-color"]).toBe("#1c1c1e");
+      expect(entry.variables["border-opacity"]).toBeCloseTo(0.12);
+    }
+    expect(login.colors.secondary).not.toBe(library.colors.secondary);
+    expect(vuetify.theme.styles.value).toContain(".v-theme--default");
+  });
+
+  it("offers a neutral dark theme, keeps the lightbox dark and preserves alternate palettes", () => {
+    expect(themes.Options().map((option) => option.value)).toContain("dark");
+    for (const name of ["dark", "lightbox"]) {
+      const theme = themes.Get(name);
+      expect(theme.dark).toBe(true);
+      expect(theme.colors.primary).toBe("#fafaf9");
+    }
+    expect(themes.Get("carbon")).toMatchObject({
+      dark: true,
+      colors: { primary: "#8a6eff" },
     });
   });
 

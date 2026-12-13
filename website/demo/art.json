@@ -1,0 +1,626 @@
+{
+  "citrus-2": {
+    "group": "citrus",
+    "title": "Tangerine",
+    "caption": "Orange headphones on blush pink",
+    "keywords": "audio, listening, music, headphones, electronics, product, sound, studio, industrial design, citrus"
+  },
+  "citrus-1": {
+    "group": "citrus",
+    "title": "Tangerine",
+    "caption": "Orange headphones on blush pink",
+    "keywords": "audio, listening, music, headphones, electronics, product, sound, studio, industrial design, citrus"
+  },
+  "citrus-3": {
+    "group": "citrus",
+    "title": "Tangerine",
+    "caption": "Orange headphones on blush pink",
+    "keywords": "audio, listening, music, headphones, electronics, product, sound, studio, industrial design, citrus"
+  },
+  "citrus-4": {
+    "group": "citrus",
+    "title": "Tangerine",
+    "caption": "Orange headphones on blush pink",
+    "keywords": "audio, listening, music, headphones, electronics, product, sound, studio, industrial design, citrus"
+  },
+  "relay-4": {
+    "group": "relay",
+    "title": "Final Sprint",
+    "caption": "A sprinter in motion on a red track",
+    "keywords": "running, sports, red, runner, portrait, track, athlete, sprint, motion, fitness, stadium"
+  },
+  "relay-1": {
+    "group": "relay",
+    "title": "Final Sprint",
+    "caption": "A sprinter in motion on a red track",
+    "keywords": "running, sports, red, runner, portrait, track, athlete, sprint, motion, fitness, stadium"
+  },
+  "relay-2": {
+    "group": "relay",
+    "title": "Final Sprint",
+    "caption": "A sprinter in motion on a red track",
+    "keywords": "running, sports, red, runner, portrait, track, athlete, sprint, motion, fitness, stadium"
+  },
+  "relay-3": {
+    "group": "relay",
+    "title": "Final Sprint",
+    "caption": "A sprinter in motion on a red track",
+    "keywords": "running, sports, red, runner, portrait, track, athlete, sprint, motion, fitness, stadium"
+  },
+  "dew-1": {
+    "group": "dew",
+    "title": "Forest Dew",
+    "caption": "Green glass skincare on fresh moss",
+    "keywords": "moss, green, skincare, serum, beauty, bottle, product, still life, botanical, cosmetics, nature"
+  },
+  "dew-2": {
+    "group": "dew",
+    "title": "Forest Dew",
+    "caption": "Green glass skincare on fresh moss",
+    "keywords": "moss, green, skincare, serum, beauty, bottle, product, still life, botanical, cosmetics, nature"
+  },
+  "dew-3": {
+    "group": "dew",
+    "title": "Forest Dew",
+    "caption": "Green glass skincare on fresh moss",
+    "keywords": "moss, green, skincare, serum, beauty, bottle, product, still life, botanical, cosmetics, nature"
+  },
+  "dew-4": {
+    "group": "dew",
+    "title": "Forest Dew",
+    "caption": "Green glass skincare on fresh moss",
+    "keywords": "moss, green, skincare, serum, beauty, bottle, product, still life, botanical, cosmetics, nature"
+  },
+  "foil-1": {
+    "group": "foil",
+    "title": "Iris Press",
+    "caption": "Foil on lavender stationery",
+    "keywords": "print, business cards, violet, purple, lavender, paper, identity, branding, foil, holographic, stationery"
+  },
+  "foil-2": {
+    "group": "foil",
+    "title": "Iris Press",
+    "caption": "Foil on lavender stationery",
+    "keywords": "print, business cards, violet, purple, lavender, paper, identity, branding, foil, holographic, stationery"
+  },
+  "foil-3": {
+    "group": "foil",
+    "title": "Iris Press",
+    "caption": "Foil on lavender stationery",
+    "keywords": "print, business cards, violet, purple, lavender, paper, identity, branding, foil, holographic, stationery"
+  },
+  "foil-4": {
+    "group": "foil",
+    "title": "Iris Press",
+    "caption": "Foil on lavender stationery",
+    "keywords": "print, business cards, violet, purple, lavender, paper, identity, branding, foil, holographic, stationery"
+  },
+  "haze-1": {
+    "group": "haze",
+    "title": "Afterlight",
+    "caption": "A studio portrait in prismatic light",
+    "keywords": "portrait, blue, spectrum, rainbow, woman, people, light, fashion, prism, studio"
+  },
+  "haze-2": {
+    "group": "haze",
+    "title": "Afterlight",
+    "caption": "A studio portrait in prismatic light",
+    "keywords": "portrait, blue, spectrum, rainbow, woman, people, light, fashion, prism, studio"
+  },
+  "haze-3": {
+    "group": "haze",
+    "title": "Afterlight",
+    "caption": "A studio portrait in prismatic light",
+    "keywords": "portrait, blue, spectrum, rainbow, woman, people, light, fashion, prism, studio"
+  },
+  "haze-4": {
+    "group": "haze",
+    "title": "Afterlight",
+    "caption": "A studio portrait in prismatic light",
+    "keywords": "portrait, blue, spectrum, rainbow, woman, people, light, fashion, prism, studio"
+  },
+  "ember-1": {
+    "group": "ember",
+    "title": "Solar Paper",
+    "caption": "A yellow packaging study",
+    "keywords": "paper, identity, box, bag, yellow, orange, shopping, branding, packaging, retail, studio"
+  },
+  "ember-2": {
+    "group": "ember",
+    "title": "Solar Paper",
+    "caption": "A yellow packaging study",
+    "keywords": "paper, identity, box, bag, yellow, orange, shopping, branding, packaging, retail, studio"
+  },
+  "ember-3": {
+    "group": "ember",
+    "title": "Solar Paper",
+    "caption": "A yellow packaging study",
+    "keywords": "paper, identity, box, bag, yellow, orange, shopping, branding, packaging, retail, studio"
+  },
+  "ember-4": {
+    "group": "ember",
+    "title": "Solar Paper",
+    "caption": "A yellow packaging study",
+    "keywords": "paper, identity, box, bag, yellow, orange, shopping, branding, packaging, retail, studio"
+  },
+  "field-3": {
+    "group": "field",
+    "title": "Blue Hour",
+    "caption": "An expedition tent against glacial ice",
+    "keywords": "glacier, ice, winter, tent, alpine, outdoor, camping, travel, blue, mountain, expedition, adventure"
+  },
+  "field-1": {
+    "group": "field",
+    "title": "Blue Hour",
+    "caption": "An expedition tent against glacial ice",
+    "keywords": "glacier, ice, winter, tent, alpine, outdoor, camping, travel, blue, mountain, expedition, adventure"
+  },
+  "field-2": {
+    "group": "field",
+    "title": "Blue Hour",
+    "caption": "An expedition tent against glacial ice",
+    "keywords": "glacier, ice, winter, tent, alpine, outdoor, camping, travel, blue, mountain, expedition, adventure"
+  },
+  "field-4": {
+    "group": "field",
+    "title": "Blue Hour",
+    "caption": "An expedition tent against glacial ice",
+    "keywords": "glacier, ice, winter, tent, alpine, outdoor, camping, travel, blue, mountain, expedition, adventure"
+  },
+  "bloom-1": {
+    "group": "bloom",
+    "title": "Anthurium",
+    "caption": "Glossy pink flowers against soft blue",
+    "keywords": "botanical, pink, flower, anthurium, bloom, beauty, fragrance, blue, nature, floral, studio"
+  },
+  "bloom-2": {
+    "group": "bloom",
+    "title": "Anthurium",
+    "caption": "Glossy pink flowers against soft blue",
+    "keywords": "botanical, pink, flower, anthurium, bloom, beauty, fragrance, blue, nature, floral, studio"
+  },
+  "bloom-3": {
+    "group": "bloom",
+    "title": "Anthurium",
+    "caption": "Glossy pink flowers against soft blue",
+    "keywords": "botanical, pink, flower, anthurium, bloom, beauty, fragrance, blue, nature, floral, studio"
+  },
+  "bloom-4": {
+    "group": "bloom",
+    "title": "Anthurium",
+    "caption": "Glossy pink flowers against soft blue",
+    "keywords": "botanical, pink, flower, anthurium, bloom, beauty, fragrance, blue, nature, floral, studio"
+  },
+  "vinyl-1": {
+    "group": "vinyl",
+    "title": "Side A",
+    "caption": "Pink vinyl and sleeve artwork",
+    "keywords": "music, vinyl, album, pink, yellow, identity, sleeve, packaging, sound, record, studio, print"
+  },
+  "vinyl-2": {
+    "group": "vinyl",
+    "title": "Side A",
+    "caption": "Pink vinyl and sleeve artwork",
+    "keywords": "music, vinyl, album, pink, yellow, identity, sleeve, packaging, sound, record, studio, print"
+  },
+  "vinyl-3": {
+    "group": "vinyl",
+    "title": "Side A",
+    "caption": "Pink vinyl and sleeve artwork",
+    "keywords": "music, vinyl, album, pink, yellow, identity, sleeve, packaging, sound, record, studio, print"
+  },
+  "vinyl-4": {
+    "group": "vinyl",
+    "title": "Side A",
+    "caption": "Pink vinyl and sleeve artwork",
+    "keywords": "music, vinyl, album, pink, yellow, identity, sleeve, packaging, sound, record, studio, print"
+  },
+  "carbon-4": {
+    "group": "carbon",
+    "title": "Signal",
+    "caption": "Brushed metal on a dark amplifier",
+    "keywords": "black, macro, audio, industrial design, amplifier, product, metal, dial, studio, sound, music"
+  },
+  "carbon-1": {
+    "group": "carbon",
+    "title": "Signal",
+    "caption": "Brushed metal on a dark amplifier",
+    "keywords": "black, macro, audio, industrial design, amplifier, product, metal, dial, studio, sound, music"
+  },
+  "carbon-2": {
+    "group": "carbon",
+    "title": "Signal",
+    "caption": "Brushed metal on a dark amplifier",
+    "keywords": "black, macro, audio, industrial design, amplifier, product, metal, dial, studio, sound, music"
+  },
+  "carbon-3": {
+    "group": "carbon",
+    "title": "Signal",
+    "caption": "Brushed metal on a dark amplifier",
+    "keywords": "black, macro, audio, industrial design, amplifier, product, metal, dial, studio, sound, music"
+  },
+  "linen-4": {
+    "group": "linen",
+    "title": "Saffron",
+    "caption": "Flowing yellow fabric in the dunes",
+    "keywords": "fashion, desert, sand, yellow, gold, dress, travel, lifestyle, textile, woman, people"
+  },
+  "linen-1": {
+    "group": "linen",
+    "title": "Saffron",
+    "caption": "Flowing yellow fabric in the dunes",
+    "keywords": "fashion, desert, sand, yellow, gold, dress, travel, lifestyle, textile, woman, people"
+  },
+  "linen-2": {
+    "group": "linen",
+    "title": "Saffron",
+    "caption": "Flowing yellow fabric in the dunes",
+    "keywords": "fashion, desert, sand, yellow, gold, dress, travel, lifestyle, textile, woman, people"
+  },
+  "linen-3": {
+    "group": "linen",
+    "title": "Saffron",
+    "caption": "Flowing yellow fabric in the dunes",
+    "keywords": "fashion, desert, sand, yellow, gold, dress, travel, lifestyle, textile, woman, people"
+  },
+  "ink-2": {
+    "group": "ink",
+    "title": "Ultramarine",
+    "caption": "Blue and white pigment in motion",
+    "keywords": "blue, ink, abstract, texture, fluid, water, macro, marbling, print, studio, design"
+  },
+  "ink-1": {
+    "group": "ink",
+    "title": "Ultramarine",
+    "caption": "Blue and white pigment in motion",
+    "keywords": "blue, ink, abstract, texture, fluid, water, macro, marbling, print, studio, design"
+  },
+  "ink-3": {
+    "group": "ink",
+    "title": "Ultramarine",
+    "caption": "Blue and white pigment in motion",
+    "keywords": "blue, ink, abstract, texture, fluid, water, macro, marbling, print, studio, design"
+  },
+  "ink-4": {
+    "group": "ink",
+    "title": "Ultramarine",
+    "caption": "Blue and white pigment in motion",
+    "keywords": "blue, ink, abstract, texture, fluid, water, macro, marbling, print, studio, design"
+  },
+  "sienna-2": {
+    "group": "sienna",
+    "title": "Rouge",
+    "caption": "A sculptural chair in saturated red",
+    "keywords": "furniture, product, interior, design, red, chair, velvet, upholstery, form, studio"
+  },
+  "sienna-1": {
+    "group": "sienna",
+    "title": "Rouge",
+    "caption": "A sculptural chair in saturated red",
+    "keywords": "furniture, product, interior, design, red, chair, velvet, upholstery, form, studio"
+  },
+  "sienna-3": {
+    "group": "sienna",
+    "title": "Rouge",
+    "caption": "A sculptural chair in saturated red",
+    "keywords": "furniture, product, interior, design, red, chair, velvet, upholstery, form, studio"
+  },
+  "sienna-4": {
+    "group": "sienna",
+    "title": "Rouge",
+    "caption": "A sculptural chair in saturated red",
+    "keywords": "furniture, product, interior, design, red, chair, velvet, upholstery, form, studio"
+  },
+  "mist-3": {
+    "group": "mist",
+    "title": "Golden Hour",
+    "caption": "Perfume in warm window light",
+    "keywords": "fragrance, scent, perfume, beauty, cream, ivory, gold, glass, bottle, product, luxury, studio"
+  },
+  "mist-1": {
+    "group": "mist",
+    "title": "Golden Hour",
+    "caption": "Perfume in warm window light",
+    "keywords": "fragrance, scent, perfume, beauty, cream, ivory, gold, glass, bottle, product, luxury, studio"
+  },
+  "mist-2": {
+    "group": "mist",
+    "title": "Golden Hour",
+    "caption": "Perfume in warm window light",
+    "keywords": "fragrance, scent, perfume, beauty, cream, ivory, gold, glass, bottle, product, luxury, studio"
+  },
+  "mist-4": {
+    "group": "mist",
+    "title": "Golden Hour",
+    "caption": "Perfume in warm window light",
+    "keywords": "fragrance, scent, perfume, beauty, cream, ivory, gold, glass, bottle, product, luxury, studio"
+  },
+  "aero-2": {
+    "group": "aero",
+    "title": "Slipstream",
+    "caption": "Cycling eyewear against blue sky",
+    "keywords": "cyclist, sunglasses, blue, sports, athlete, eyewear, helmet, cycling, people, portrait, performance"
+  },
+  "aero-1": {
+    "group": "aero",
+    "title": "Slipstream",
+    "caption": "Cycling eyewear against blue sky",
+    "keywords": "cyclist, sunglasses, blue, sports, athlete, eyewear, helmet, cycling, people, portrait, performance"
+  },
+  "aero-3": {
+    "group": "aero",
+    "title": "Slipstream",
+    "caption": "Cycling eyewear against blue sky",
+    "keywords": "cyclist, sunglasses, blue, sports, athlete, eyewear, helmet, cycling, people, portrait, performance"
+  },
+  "aero-4": {
+    "group": "aero",
+    "title": "Slipstream",
+    "caption": "Cycling eyewear against blue sky",
+    "keywords": "cyclist, sunglasses, blue, sports, athlete, eyewear, helmet, cycling, people, portrait, performance"
+  },
+  "matcha-1": {
+    "group": "matcha",
+    "title": "First Pour",
+    "caption": "Matcha and ceramics in daylight",
+    "keywords": "matcha, green, tea, food, drink, beverage, ceramic, cup, still life, lifestyle"
+  },
+  "matcha-2": {
+    "group": "matcha",
+    "title": "First Pour",
+    "caption": "Matcha and ceramics in daylight",
+    "keywords": "matcha, green, tea, food, drink, beverage, ceramic, cup, still life, lifestyle"
+  },
+  "matcha-3": {
+    "group": "matcha",
+    "title": "First Pour",
+    "caption": "Matcha and ceramics in daylight",
+    "keywords": "matcha, green, tea, food, drink, beverage, ceramic, cup, still life, lifestyle"
+  },
+  "matcha-4": {
+    "group": "matcha",
+    "title": "First Pour",
+    "caption": "Matcha and ceramics in daylight",
+    "keywords": "matcha, green, tea, food, drink, beverage, ceramic, cup, still life, lifestyle"
+  },
+  "sunset-1": {
+    "group": "sunset",
+    "title": "Salt Fields",
+    "caption": "Pink salt ponds from above",
+    "keywords": "landscape, salt, pink, peach, aerial, travel, geometry, abstract, texture, lavender"
+  },
+  "sunset-2": {
+    "group": "sunset",
+    "title": "Salt Fields",
+    "caption": "Pink salt ponds from above",
+    "keywords": "landscape, salt, pink, peach, aerial, travel, geometry, abstract, texture, lavender"
+  },
+  "sunset-3": {
+    "group": "sunset",
+    "title": "Salt Fields",
+    "caption": "Pink salt ponds from above",
+    "keywords": "landscape, salt, pink, peach, aerial, travel, geometry, abstract, texture, lavender"
+  },
+  "sunset-4": {
+    "group": "sunset",
+    "title": "Salt Fields",
+    "caption": "Pink salt ponds from above",
+    "keywords": "landscape, salt, pink, peach, aerial, travel, geometry, abstract, texture, lavender"
+  },
+  "beam-1": {
+    "group": "beam",
+    "title": "Prism Study",
+    "caption": "Refracted light through optical glass",
+    "keywords": "spectrum, prism, glass, optics, rainbow, light, identity, color, reflection, still life, studio"
+  },
+  "beam-2": {
+    "group": "beam",
+    "title": "Prism Study",
+    "caption": "Refracted light through optical glass",
+    "keywords": "spectrum, prism, glass, optics, rainbow, light, identity, color, reflection, still life, studio"
+  },
+  "beam-3": {
+    "group": "beam",
+    "title": "Prism Study",
+    "caption": "Refracted light through optical glass",
+    "keywords": "spectrum, prism, glass, optics, rainbow, light, identity, color, reflection, still life, studio"
+  },
+  "beam-4": {
+    "group": "beam",
+    "title": "Prism Study",
+    "caption": "Refracted light through optical glass",
+    "keywords": "spectrum, prism, glass, optics, rainbow, light, identity, color, reflection, still life, studio"
+  },
+  "pulp-2": {
+    "group": "pulp",
+    "title": "Blood Orange",
+    "caption": "Citrus slices in bright juice",
+    "keywords": "orange, fruit, citrus, food, juice, red, macro, beverage, summer, studio"
+  },
+  "pulp-1": {
+    "group": "pulp",
+    "title": "Blood Orange",
+    "caption": "Citrus slices in bright juice",
+    "keywords": "orange, fruit, citrus, food, juice, red, macro, beverage, summer, studio"
+  },
+  "pulp-3": {
+    "group": "pulp",
+    "title": "Blood Orange",
+    "caption": "Citrus slices in bright juice",
+    "keywords": "orange, fruit, citrus, food, juice, red, macro, beverage, summer, studio"
+  },
+  "pulp-4": {
+    "group": "pulp",
+    "title": "Blood Orange",
+    "caption": "Citrus slices in bright juice",
+    "keywords": "orange, fruit, citrus, food, juice, red, macro, beverage, summer, studio"
+  },
+  "form-1": {
+    "group": "form",
+    "title": "Violet Fold",
+    "caption": "Purple performance fabric in close-up",
+    "keywords": "purple, violet, fashion, fabric, textile, detail, macro, material, ripstop, texture, abstract"
+  },
+  "form-2": {
+    "group": "form",
+    "title": "Violet Fold",
+    "caption": "Purple performance fabric in close-up",
+    "keywords": "purple, violet, fashion, fabric, textile, detail, macro, material, ripstop, texture, abstract"
+  },
+  "form-3": {
+    "group": "form",
+    "title": "Violet Fold",
+    "caption": "Purple performance fabric in close-up",
+    "keywords": "purple, violet, fashion, fabric, textile, detail, macro, material, ripstop, texture, abstract"
+  },
+  "form-4": {
+    "group": "form",
+    "title": "Violet Fold",
+    "caption": "Purple performance fabric in close-up",
+    "keywords": "purple, violet, fashion, fabric, textile, detail, macro, material, ripstop, texture, abstract"
+  },
+  "polar-2": {
+    "group": "polar",
+    "title": "Lift Off",
+    "caption": "A skier above a ridge of snow",
+    "keywords": "ski, sports, snow, white, skier, winter, mountain, action, alpine, outdoor, adventure"
+  },
+  "polar-1": {
+    "group": "polar",
+    "title": "Lift Off",
+    "caption": "A skier above a ridge of snow",
+    "keywords": "ski, sports, snow, white, skier, winter, mountain, action, alpine, outdoor, adventure"
+  },
+  "polar-3": {
+    "group": "polar",
+    "title": "Lift Off",
+    "caption": "A skier above a ridge of snow",
+    "keywords": "ski, sports, snow, white, skier, winter, mountain, action, alpine, outdoor, adventure"
+  },
+  "polar-4": {
+    "group": "polar",
+    "title": "Lift Off",
+    "caption": "A skier above a ridge of snow",
+    "keywords": "ski, sports, snow, white, skier, winter, mountain, action, alpine, outdoor, adventure"
+  },
+  "serve-2": {
+    "group": "serve",
+    "title": "Match Point",
+    "caption": "A tennis ball on a blue court",
+    "keywords": "tennis, sports, yellow, teal, blue, shadow, court, ball, athletic, still life"
+  },
+  "serve-1": {
+    "group": "serve",
+    "title": "Match Point",
+    "caption": "A tennis ball on a blue court",
+    "keywords": "tennis, sports, yellow, teal, blue, shadow, court, ball, athletic, still life"
+  },
+  "serve-3": {
+    "group": "serve",
+    "title": "Match Point",
+    "caption": "A tennis ball on a blue court",
+    "keywords": "tennis, sports, yellow, teal, blue, shadow, court, ball, athletic, still life"
+  },
+  "serve-4": {
+    "group": "serve",
+    "title": "Match Point",
+    "caption": "A tennis ball on a blue court",
+    "keywords": "tennis, sports, yellow, teal, blue, shadow, court, ball, athletic, still life"
+  },
+  "mesa-4": {
+    "group": "mesa",
+    "title": "Sandstone",
+    "caption": "Sunlight on sculpted canyon walls",
+    "keywords": "canyon, desert, orange, sunset, travel, landscape, nature, stone, sky"
+  },
+  "mesa-1": {
+    "group": "mesa",
+    "title": "Sandstone",
+    "caption": "Sunlight on sculpted canyon walls",
+    "keywords": "canyon, desert, orange, sunset, travel, landscape, nature, stone, sky"
+  },
+  "mesa-2": {
+    "group": "mesa",
+    "title": "Sandstone",
+    "caption": "Sunlight on sculpted canyon walls",
+    "keywords": "canyon, desert, orange, sunset, travel, landscape, nature, stone, sky"
+  },
+  "mesa-3": {
+    "group": "mesa",
+    "title": "Sandstone",
+    "caption": "Sunlight on sculpted canyon walls",
+    "keywords": "canyon, desert, orange, sunset, travel, landscape, nature, stone, sky"
+  },
+  "tidal-2": {
+    "group": "tidal",
+    "title": "Poolside",
+    "caption": "A water bottle in turquoise ripples",
+    "keywords": "bottle, water, sport, fitness, swim, pool, product, summer, cyan, blue, turquoise"
+  },
+  "tidal-1": {
+    "group": "tidal",
+    "title": "Poolside",
+    "caption": "A water bottle in turquoise ripples",
+    "keywords": "bottle, water, sport, fitness, swim, pool, product, summer, cyan, blue, turquoise"
+  },
+  "tidal-3": {
+    "group": "tidal",
+    "title": "Poolside",
+    "caption": "A water bottle in turquoise ripples",
+    "keywords": "bottle, water, sport, fitness, swim, pool, product, summer, cyan, blue, turquoise"
+  },
+  "tidal-4": {
+    "group": "tidal",
+    "title": "Poolside",
+    "caption": "A water bottle in turquoise ripples",
+    "keywords": "bottle, water, sport, fitness, swim, pool, product, summer, cyan, blue, turquoise"
+  },
+  "tote-3": {
+    "group": "tote",
+    "title": "Canvas",
+    "caption": "An indigo bag with a yellow strap",
+    "keywords": "bag, lifestyle, blue, canvas, yellow, street, fashion, people, tote, textile"
+  },
+  "tote-1": {
+    "group": "tote",
+    "title": "Canvas",
+    "caption": "An indigo bag with a yellow strap",
+    "keywords": "bag, lifestyle, blue, canvas, yellow, street, fashion, people, tote, textile"
+  },
+  "tote-2": {
+    "group": "tote",
+    "title": "Canvas",
+    "caption": "An indigo bag with a yellow strap",
+    "keywords": "bag, lifestyle, blue, canvas, yellow, street, fashion, people, tote, textile"
+  },
+  "tote-4": {
+    "group": "tote",
+    "title": "Canvas",
+    "caption": "An indigo bag with a yellow strap",
+    "keywords": "bag, lifestyle, blue, canvas, yellow, street, fashion, people, tote, textile"
+  },
+  "fern-2": {
+    "group": "fern",
+    "title": "New Growth",
+    "caption": "A fern uncurling in the forest",
+    "keywords": "green, fern, macro, moss, nature, forest, leaf, botanical, dew, wellness"
+  },
+  "fern-1": {
+    "group": "fern",
+    "title": "New Growth",
+    "caption": "A fern uncurling in the forest",
+    "keywords": "green, fern, macro, moss, nature, forest, leaf, botanical, dew, wellness"
+  },
+  "fern-3": {
+    "group": "fern",
+    "title": "New Growth",
+    "caption": "A fern uncurling in the forest",
+    "keywords": "green, fern, macro, moss, nature, forest, leaf, botanical, dew, wellness"
+  },
+  "fern-4": {
+    "group": "fern",
+    "title": "New Growth",
+    "caption": "A fern uncurling in the forest",
+    "keywords": "green, fern, macro, moss, nature, forest, leaf, botanical, dew, wellness"
+  }
+}

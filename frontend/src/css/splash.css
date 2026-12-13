@@ -31,7 +31,8 @@
     display: none;
 }
 
-#photoprism.container {
+#photoprism.container,
+.splash-loading {
     position: fixed;
     max-width: 100%;
     top: 0;
@@ -60,6 +61,23 @@ div.logo-large {
 
 #photoprism.container.splash-screen {
     background: #141417;
+}
+
+/* Only the startup screen uses the light canvas. Error pages share the dark container. */
+.splash-screen.splash-loading {
+    z-index: 100;
+    --splash-ink: #1c1c1e;
+    --splash-muted: #646466;
+    color-scheme: light;
+    color: var(--splash-ink);
+    background: #fafaf9;
+}
+
+.splash-screen.splash-loading.theme-dark {
+    --splash-ink: #fafaf9;
+    --splash-muted: #b7b7bb;
+    color-scheme: dark;
+    background: #19191a;
 }
 
 /* Error Screen */
@@ -93,22 +111,8 @@ a.logo-large {
     right: 0;
 }
 
-.days > span {
-    display: none;
-}
-
 #splash-info > .legal-info {
     display: inline-block;
-}
-
-#splash-info.day-0 .quote-0,
-#splash-info.day-1 .quote-1,
-#splash-info.day-2 .quote-3,
-#splash-info.day-3 .quote-3,
-#splash-info.day-4 .quote-4,
-#splash-info.day-5 .quote-5,
-#splash-info.day-6 .quote-6 {
-    display: block;
 }
 
 #splash-info {
@@ -135,16 +139,11 @@ a.logo-large {
 #splash-info,
 #splash-info a {
     text-align: center;
-    color: #858581;
+    color: var(--splash-muted);
 }
 
 #splash-info .about {
-    font-weight: 600;
-    margin-bottom: 4px;
-}
-
-#splash-info .highlight {
-    color: #bbbbb5;
+    font-size: 0.8125rem;
 }
 
 #noscript-info {
@@ -154,13 +153,13 @@ a.logo-large {
 
 #splash-info .legal-info,
 #noscript-info a {
-    color: #bbbbb5;
+    color: var(--splash-ink);
 }
 
 .splash-warning {
     display: block;
     font-weight: 600;
-    color: #bbbaba;
+    color: var(--splash-ink);
     margin: 0 auto;
     max-width: 580px;
     line-height: 1.5;
@@ -184,38 +183,178 @@ a.logo-large {
     text-align: center !important;
 }
 
-.splash-center .splash-logo,
-#busy-overlay .splash-center .splash-logo {
-    width: 125px;
-    height: 125px;
-    left: 50%;
-    right: 50%;
-    margin: auto auto 42px auto;
-    text-align: center !important;
+.splash-center .splash-logo {
+    width: clamp(80px, 10vw, 104px);
+    aspect-ratio: 1;
 }
 
-#splash-animation .splash-logo svg {
-    -webkit-animation: hue 4s infinite linear;
-    -moz-animation: hue 4s infinite linear;
-    animation: hue 4s infinite linear;
+.splash-center .splash-logo :is(img, svg) {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
-.splash-center progress,
-#busy-overlay .splash-center progress {
-    width: 180px;
-    accent-color: #c8c2e8;
-    color-scheme: dark;
+.splash-center progress {
+    display: block;
+    width: 156px;
+    height: 5px;
+    accent-color: var(--splash-ink, rgb(var(--v-theme-primary, 28, 28, 30)));
 }
 
-@media (min-width: 900px) {
-    .splash-center .splash-logo {
-        width: 140px;
-        height: 140px;
+/* The splash is a sibling of the Vue mount point. As soon as Vue owns the app,
+   let input through and reveal the live page beneath the outgoing mark. */
+#app[data-v-app] + .splash-loading {
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.splash-loading #progress {
+    position: absolute;
+    top: calc(100% + 18px);
+    inset-inline-start: 10%;
+    width: 80%;
+    height: 3px;
+    opacity: 0;
+}
+
+.splash-loading #progress[value] {
+    opacity: 0.48;
+}
+
+/* The same six overlapping panes serve the initial HTML and in-app searches.
+   Use percentage positions on the icon's 64-unit grid so both sizes align. */
+.prism-panes {
+    position: relative;
+    display: inline-block;
+    width: 64px;
+    aspect-ratio: 1;
+    pointer-events: none;
+    vertical-align: middle;
+}
+
+.splash-loading .prism-panes {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+}
+
+.prism-panes > span {
+    position: absolute;
+    left: calc(3.125% + var(--pane) * 14.0625%);
+    width: 23.4375%;
+    height: 57%;
+    border-radius: 23% / 10%;
+    transform: skewY(-26deg);
+    opacity: 0.93;
+    background: linear-gradient(90deg, #ffffff80, #ffffff10 16%, transparent 76%, #00143c2e), linear-gradient(165deg, var(--top), var(--bottom));
+}
+
+.prism-panes > :nth-child(1) {
+    --pane: 0;
+    --top: #ff335e;
+    --bottom: #ff5523;
+    top: 15%;
+}
+
+.prism-panes > :nth-child(2) {
+    --pane: 1;
+    --top: #ff8b05;
+    --bottom: #ffd605;
+    top: 23%;
+}
+
+.prism-panes > :nth-child(3) {
+    --pane: 2;
+    --top: #b7ed09;
+    --bottom: #14dc72;
+    top: 29%;
+}
+
+.prism-panes > :nth-child(4) {
+    --pane: 3;
+    --top: #00e5c8;
+    --bottom: #00b3dc;
+    top: 21%;
+}
+
+.prism-panes > :nth-child(5) {
+    --pane: 4;
+    --top: #00bbff;
+    --bottom: #0081f0;
+    top: 13%;
+}
+
+.prism-panes > :nth-child(6) {
+    --pane: 5;
+    --top: #207cff;
+    --bottom: #2048ed;
+    top: 21%;
+}
+
+@keyframes prism-lift {
+    0%,
+    56%,
+    100% {
+        translate: 0 0;
+        opacity: 0.93;
+    }
+    23% {
+        translate: 0 -19%;
+        opacity: 1;
+    }
+    43% {
+        translate: 0 3%;
+        opacity: 0.86;
+    }
+}
+
+@keyframes prism-appear {
+    from {
+        opacity: 0;
+        scale: 0.93;
+    }
+    to {
+        opacity: 1;
+        scale: 1;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Preserve custom logo templates and the static mark for unsupported browsers. */
+    html:not(.reduce-motion) body:not(.unsupported-browser) .splash-loading:not(.reduce-motion, :has(#noscript-info)) {
+        & .splash-logo:has(> .brandprism-mark, > img[src$="/icons/logo.svg"]) {
+            visibility: hidden;
+        }
+
+        & .splash-logo:has(> .brandprism-mark, > img[src$="/icons/logo.svg"]) + .prism-panes {
+            display: block;
+            animation: prism-appear 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+
+        & #progress {
+            transition: opacity 240ms ease;
+        }
     }
 
-    .splash-center progress,
-    #busy-overlay .splash-center progress {
-        width: 230px;
+    html:not(.reduce-motion) #app[data-v-app] + .splash-loading:not(.reduce-motion) {
+        transition:
+            opacity 200ms ease-out,
+            visibility 0s 200ms;
+    }
+
+    html:not(.reduce-motion) .prism-panes.page-loader {
+        /* Fast searches finish before a second spinner would flash on screen. */
+        animation: prism-appear 180ms 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    html:not(.reduce-motion) .prism-panes > span {
+        animation: prism-lift 1.6s cubic-bezier(0.45, 0, 0.28, 1) calc(var(--pane) * 82ms - 140ms) infinite;
+    }
+
+    #app[data-v-app] + .splash-loading .prism-panes > span {
+        animation-play-state: paused;
     }
 }
 

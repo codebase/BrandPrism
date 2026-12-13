@@ -49,6 +49,7 @@
             @mouseleave="pauseLive(m)"
           >
             <div class="preview__overlay"></div>
+            <p-variant-badge v-if="$staticDemo && m.Variants?.length > 1" :count="m.Variants.length" @open="openPhoto(index)" />
             <div v-if="m.Type === 'live' || m.Type === 'animated'" class="live-player">
               <video :id="'live-player-' + m.ID" width="224" height="224" preload="none" loop muted playsinline>
                 <source :type="m.videoContentType()" :src="m.videoUrl()" />
@@ -90,6 +91,7 @@
               use css to show it when it is being hovered.
             -->
             <button
+              v-if="!$staticDemo"
               class="input-select"
               @mousedown.stop="input.mouseDown($event, index)"
               @touchstart.stop="input.touchStart($event, index)"
@@ -122,12 +124,14 @@
 import { orderKey } from "common/sort";
 import { Input, InputInvalid, ClickShort, ClickLong } from "common/input";
 import { virtualizationTools } from "common/virtualization-tools";
+import PVariantBadge from "component/asset/variant-badge.vue";
 import IconLivePhoto from "component/icon/live-photo.vue";
 
 export default {
   name: "PPhotoViewMosaic",
   components: {
     IconLivePhoto,
+    PVariantBadge,
   },
   props: {
     photos: {
@@ -330,7 +334,7 @@ export default {
         return;
       }
 
-      if (longClick || this.selectMode) {
+      if (!this.$staticDemo && (longClick || this.selectMode)) {
         if (longClick || ev.shiftKey) {
           this.selectRange(index);
         } else {
@@ -341,7 +345,7 @@ export default {
       }
     },
     onContextMenu(ev, index) {
-      if (this.$isMobile) {
+      if (!this.$staticDemo && this.$isMobile) {
         ev.preventDefault();
         ev.stopPropagation();
         this.selectRange(index);

@@ -1,5 +1,7 @@
 <template>
-  <v-progress-circular size="112" :width="5" color="surface-variant" indeterminate tabindex="-1" class="opacity-60"></v-progress-circular>
+  <span class="prism-panes page-loader" role="progressbar" :aria-label="$gettext('Loading…')">
+    <span v-for="pane in 6" :key="pane" aria-hidden="true"></span>
+  </span>
 </template>
 
 <script>

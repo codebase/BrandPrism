@@ -1,4 +1,4 @@
-/* Global Theme Styles - BrandPrism */
+/* Global Theme Styles */
 
 :-webkit-autofill,
 :-webkit-autofill:hover,
@@ -9,114 +9,8 @@ input:-webkit-autofill:focus {
     transition: background-color 9999s !important;
 }
 
-/* BrandPrism Theme Variables - Unified Purple Palette */
-:root {
-    /* Primary Purple Scale */
-    --bp-purple-50: #f5f3ff;
-    --bp-purple-100: #ede9fe;
-    --bp-purple-200: #ddd6fe;
-    --bp-purple-300: #c4b5fd;
-    --bp-purple-400: #a78bfa;
-    --bp-purple-500: #8b5cf6;
-    --bp-purple-600: #7c3aed;
-    --bp-purple-700: #6d28d9;
-    --bp-purple-800: #5b21b6;
-    --bp-purple-900: #4c1d95;
-
-    /* Main Brand Colors */
-    --bp-primary: #a78bfa;
-    --bp-primary-light: #c4b5fd;
-    --bp-primary-dark: #8b5cf6;
-    --bp-accent: #a78bfa;
-
-    /* Surfaces */
-    --bp-surface: #0f0a1a;
-    --bp-surface-light: #1a1425;
-    --bp-surface-elevated: #231c30;
-
-    /* Text */
-    --bp-text: #f3f0ff;
-    --bp-text-muted: rgba(167, 139, 250, 0.6);
-    --bp-text-subtle: rgba(255, 255, 255, 0.5);
-}
-
-/* Navigation accent colors */
-.theme--dark .v-list-item--active,
-.theme--dark .v-list-item--active > .v-list-item__overlay {
-    background-color: rgba(167, 139, 250, 0.12) !important;
-}
-
-.theme--dark .v-list-item--active .v-list-item-title,
-.theme--dark .v-list-item--active .v-icon {
-    color: var(--bp-primary) !important;
-}
-
-/* Non-active navigation icons and text are white */
-#p-navigation .nav-menu .v-icon {
-    color: rgba(255, 255, 255, 0.7) !important;
-}
-
-#p-navigation .nav-menu .v-list-item-title,
-#p-navigation .nav-menu .nav-item-title {
-    color: rgba(255, 255, 255, 0.85) !important;
-}
-
-/* Hover state - slightly brighter white */
-#p-navigation .nav-menu .v-list-item:hover .v-icon {
-    color: rgba(255, 255, 255, 0.95) !important;
-}
-
-#p-navigation .nav-menu .v-list-item:hover .v-list-item-title,
-#p-navigation .nav-menu .v-list-item:hover .nav-item-title {
-    color: #fff !important;
-}
-
-/* Active state - purple */
-#p-navigation .nav-menu .v-list-item--active .v-icon {
-    color: var(--bp-primary) !important;
-}
-
-#p-navigation .nav-menu .v-list-item--active .v-list-item-title,
-#p-navigation .nav-menu .v-list-item--active .nav-item-title {
-    color: var(--bp-primary) !important;
-}
-
-/* Logo styling - match nav icon colors */
-#p-navigation .nav-logo img {
-    filter: brightness(1) saturate(1);
-}
-
-/* Primary button overrides */
-.v-btn--variant-flat.bg-primary,
-.v-btn--variant-flat.bg-highlight {
-    background: linear-gradient(135deg, var(--bp-primary-dark) 0%, var(--bp-primary) 100%) !important;
-}
-
-/* Card and surface styling */
-.v-card.v-theme--dark {
-    background-color: var(--bp-surface-light) !important;
-    border: 1px solid rgba(167, 139, 250, 0.08);
-}
-
-/* App bar styling */
-.v-app-bar.v-theme--dark {
-    background-color: var(--bp-surface) !important;
-    border-bottom: 1px solid rgba(167, 139, 250, 0.08);
-}
-
-/* Navigation drawer styling */
-.v-navigation-drawer.v-theme--dark {
-    background-color: var(--bp-surface) !important;
-    border-right: 1px solid rgba(167, 139, 250, 0.08) !important;
-}
-
-/* Links and interactive elements */
-a, .clickable {
-    color: var(--bp-primary) !important;
-}
-
-/* Selection/highlight colors */
+/* Prefer the local Vuetify theme, including in dialogs and the dark viewer. */
 ::selection {
-    background-color: rgba(167, 139, 250, 0.3);
-    color: #fff;
+    background-color: rgb(var(--v-theme-primary));
+    color: rgb(var(--v-theme-on-primary));
 }

@@ -4,7 +4,7 @@
 
 **Find it in color.** BrandPrism is a self-hosted digital asset library for creative teams. Use a color swatch, a media type and a few keywords to find an image even if you’ve forgotten its filename.
 
-[Explore the library](#explore-the-library) · [Run locally](#run-locally) · [Website](website/README.md) · [Feature roadmap](docs/brandprism/README.md) · [Contribute](CONTRIBUTING.md)
+[Open the live demo](https://brandprism.app/library/browse?view=cards) · [Run locally](#run-locally) · [Website](https://brandprism.app/) · [Feature roadmap](docs/brandprism/README.md) · [Contribute](CONTRIBUTING.md)
 
 > **Developer preview.** BrandPrism is an independent project built on [PhotoPrism](https://github.com/photoprism/photoprism). Use sample data in an isolated environment. Brand-level permissions, approval workflows and public asset delivery still need end-to-end validation.
 
@@ -12,12 +12,12 @@
 
 Looking for a coastal campaign photo? Open **All Assets**, choose **Image**, then select the cyan swatch. Add a keyword to narrow the results. Switch to **Cards** to see file dimensions, or choose **Mosaic** to compare more shots. Tap the swatch again to clear the color and keep the rest of the search.
 
-![The running BrandPrism developer build showing filters and PhotoPrism sample images](design/library.jpg)
+![BrandPrism running locally with media filters, color swatches and campaign artwork](design/library.jpg)
 
 | Available in the preview | Scope |
 | --- | --- |
 | Search | Combine 16 color filters with media types and text. Copy the URL to return to the same search. |
-| Browse | Open previews, inspect metadata and switch between cards, mosaic and list views. |
+| Browse | Compare images in a stack, open any variation full size and move through the set. Switch between cards, mosaic and a responsive list with file details. |
 | Organize | Use PhotoPrism albums, favorites, labels and optional image classification. |
 | Developer tools | Test DAM version lookup, draft defaults and soft deletion. Version records include fields for an AI model and prompt. |
 
@@ -25,13 +25,15 @@ The PhotoPrism media index and general-purpose DAM records are separate. Connect
 
 ## Try the Website
 
-The [Spectrum website](website/README.md) includes eight interactive samples, a searchable roadmap and the setup guide. You only need Node.js 22 or later to build it. From the repository root, run the following command and open `build/brandprism-site/index.html` in your browser.
+The [live gallery](https://brandprism.app/library/browse?view=cards) runs the BrandPrism web app on a read-only collection of 104 campaign images. Search for **headphones**, open **Tangerine** and choose one of four images. Use the arrows or swipe to compare. Close the viewer to return to all four choices.
+
+The [website guide](website/README.md) covers the public Worker and the internal site with its searchable roadmap and setup guide. To build the internal site with Node.js 22 or later, run this command and open `build/brandprism-site/index.html`.
 
 ```sh
 node website/build.mjs
 ```
 
-[![Try filtering the sample collection by color or keyword](website/demo.jpg)](website/README.md)
+[![Compare four variations of the Tangerine campaign in the live gallery](website/demo.jpg)](https://brandprism.app/library/browse?view=cards)
 
 [Desktop preview](website/desktop.jpg) · [Mobile preview](website/mobile.jpg) · [Design archive](design/README.md)
 
@@ -65,7 +67,7 @@ make build-go
 ./photoprism start
 ```
 
-Open [the local library](http://localhost:2342/library/browse). Use the development account configured in [compose.yaml](compose.yaml). To try the filters, upload a few images from [the sample directory](assets/samples/). Stop the server with Ctrl+C, exit the container shell and run `docker compose down` from the host.
+Open [the local library](http://localhost:2342/library/browse). Use the development account configured in [compose.yaml](compose.yaml). To try the filters, upload a few images from [the campaign collection](website/demo/art/). Stop the server with Ctrl+C, exit the container shell and run `docker compose down` from the host.
 
 ### Focused Tests
 

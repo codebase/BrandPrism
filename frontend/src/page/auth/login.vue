@@ -1,5 +1,5 @@
 <template>
-  <v-container id="auth-login" theme="login" fluid fill-height class="auth-login wallpaper background-welcome pa-6" :style="wallpaper()">
+  <v-container id="auth-login" fluid fill-height class="v-theme--login auth-login wallpaper background-welcome pa-6" :style="wallpaper()">
     <v-theme-provider theme="login">
       <div class="auth-language">
         <v-select
@@ -21,7 +21,7 @@
       <v-row id="auth-layout" class="auth-layout">
         <v-col cols="12" sm="9" md="6" lg="5" xl="3">
           <v-form ref="form" class="auth-login-form" accept-charset="UTF-8" @submit.prevent="onLogin">
-            <v-card id="auth-login-box" class="elevation-12 auth-login-box pa-1 blur-7">
+            <v-card id="auth-login-box" color="surface" class="auth-login-box pa-1">
               <v-card-text>
                 <p-auth-header></p-auth-header>
                 <v-spacer></v-spacer>

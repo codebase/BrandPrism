@@ -32,6 +32,7 @@
         class="p-lightbox__content no-transition"
         :class="{
           'hide-caption': hideCaption,
+          'is-batch': context === 'variations',
           'sidebar-visible': sidebarVisible,
           'face-marker-mode': faceMarkers.active,
           'slideshow-active': slideshow.active,
@@ -262,7 +263,7 @@ export default {
       busy: false,
       closing: false,
       visible: false,
-      sidebarVisible: shouldShowSidebar(),
+      sidebarVisible: !this.$staticDemo && shouldShowSidebar(),
       hideCaption: shouldHideCaption() || shouldShowSidebar(),
       menuElement: null,
       menuVisible: false,
@@ -459,7 +460,7 @@ export default {
       this.closing = false;
       this.visible = true;
       this.wasFullscreen = $fullscreen.isEnabled();
-      this.sidebarVisible = shouldShowSidebar();
+      this.sidebarVisible = !this.$staticDemo && shouldShowSidebar();
       this.hideCaption = shouldHideCaption() || this.sidebarVisible;
 
       // Publish init event.
@@ -556,7 +557,7 @@ export default {
         escKey: false,
         arrowKeys: false,
         pinchToClose: false,
-        counter: false,
+        counter: this.context === "variations",
         trapFocus: false,
         returnFocus: false,
         allowPanToNext: false,
@@ -587,6 +588,17 @@ export default {
     },
     // Updates lightbox permissions and capabilities (e.g., batch edit disables selecting and editing).
     applyContext(ctx = {}) {
+      if (this.$staticDemo) {
+        this.contextAllowsSelect = false;
+        this.contextAllowsEdit = false;
+        this.canEdit = false;
+        this.canLike = false;
+        this.canDownload = false;
+        this.canArchive = false;
+        this.canManageAlbums = false;
+        return;
+      }
+
       this.contextAllowsSelect = ctx?.allowSelect !== false;
       this.contextAllowsEdit = ctx?.allowEdit !== false;
 
@@ -1600,7 +1612,7 @@ export default {
         });
 
         // Add sidebar toggle control.
-        if (window.innerWidth > this.mobileBreakpoint) {
+        if (!this.$staticDemo && window.innerWidth > this.mobileBreakpoint) {
           lightbox.pswp.ui.registerElement({
             name: "sidebar-button",
             className: "pswp__button--info-button pswp__button--mdi", // Sets the icon style/size in lightbox.css.
@@ -1747,6 +1759,10 @@ export default {
     },
     // menuActions returns available actions for the current photo and permissions.
     menuActions() {
+      if (this.$staticDemo) {
+        return [];
+      }
+
       return [
         {
           name: "cover",
@@ -3028,7 +3044,7 @@ export default {
     },
     // onExport pauses media and opens image export for the current photo's stack.
     onExport() {
-      if (!this.visible || !this.model?.UID || this.exportBlocking || !canExport(this.$config)) {
+      if (this.$staticDemo || !this.visible || !this.model?.UID || this.exportBlocking || !canExport(this.$config)) {
         return;
       }
       this.pauseLightbox();
@@ -3431,7 +3447,7 @@ export default {
     },
     // Shows the lightbox sidebar, if hidden.
     showSidebar() {
-      if (!this.visible || this.sidebarVisible) {
+      if (this.$staticDemo || !this.visible || this.sidebarVisible) {
         return;
       }
 

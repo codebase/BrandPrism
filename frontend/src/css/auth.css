@@ -1,169 +1,128 @@
-/* Auth Form Styles */
+/* Sign-in and authorization */
 
 main .auth-login {
-    min-height: 100px;
     position: absolute;
-    color-scheme: light;
+    inset: 0;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    right: 0;
     overflow: auto;
 }
 
-/* Auth Form Colors - BrandPrism Theme */
-
-main .auth-login .accent {
-    background-color: #a78bfa !important;
+.auth-login .auth-language {
+    align-self: flex-end;
+    flex: none;
+    width: auto;
 }
 
-main .auth-login .accent--text {
-    caret-color: #a78bfa !important;
-    color: #a78bfa !important;
+.auth-login .auth-layout {
+    width: 100%;
+    margin: auto 0;
+    flex: none;
+    padding-block: 28px;
+    justify-content: center;
 }
 
-main .auth-login .primary {
-    background-color: #8b5cf6 !important;
+.auth-login .auth-login-form {
+    max-width: 400px;
+    margin: auto;
 }
 
-main .auth-login .primary--text {
-    caret-color: #a78bfa !important;
-    color: #a78bfa !important;
-}
-
-main .auth-login .secondary {
-    background-color: #231c30 !important;
-}
-
-main .auth-login .secondary--text {
-    caret-color: #c4b5fd !important;
-    color: #c4b5fd !important;
-}
-
-main .auth-login .link {
-    background-color: #a78bfa !important;
-}
-
-main .auth-login .link--text {
-    caret-color: #a78bfa !important;
-    color: #a78bfa !important;
-}
-
-/* BrandPrism button styles */
-main .auth-login .v-btn.bg-highlight,
-main .auth-login .action-confirm {
-    background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 50%, #c4b5fd 100%) !important;
-    color: white !important;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    border-radius: 12px;
+.auth-login .auth-login-box {
+    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+    border-radius: 20px;
     box-shadow:
-        0 4px 16px rgba(139, 92, 246, 0.35),
-        0 0 0 1px rgba(255, 255, 255, 0.1) inset;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    text-transform: none;
-    font-size: 0.95rem;
-    padding: 12px 24px;
-    min-height: 48px;
+        0 12px 40px rgba(28, 28, 30, 0.06),
+        0 2px 6px rgba(28, 28, 30, 0.03);
 }
 
-main .auth-login .v-btn.bg-highlight:hover,
-main .auth-login .action-confirm:hover {
-    box-shadow:
-        0 8px 28px rgba(139, 92, 246, 0.45),
-        0 0 0 1px rgba(255, 255, 255, 0.15) inset;
-    transform: translateY(-2px);
-}
-
-main .auth-login .v-btn.bg-highlight:active,
-main .auth-login .action-confirm:active {
-    transform: translateY(0);
-    box-shadow:
-        0 2px 8px rgba(139, 92, 246, 0.3),
-        0 0 0 1px rgba(255, 255, 255, 0.1) inset;
-}
-
-main .auth-login .v-btn--variant-outlined {
-    border-color: rgba(255, 255, 255, 0.2) !important;
-    color: rgba(255, 255, 255, 0.8) !important;
+.auth-login .v-btn:is(.bg-highlight, .v-btn--variant-outlined) {
     border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    min-height: 44px;
 }
 
-/* Input field styling */
-main .auth-login .v-text-field .v-field {
-    border-radius: 12px;
+/* Avoid stacking Vuetify's disabled button and label opacity on a white form. */
+.auth-login .v-btn--disabled.v-btn--variant-flat {
+    background: rgb(var(--v-theme-button)) !important;
+    color: rgb(var(--v-theme-secondary)) !important;
+    opacity: 1;
 }
 
-main .auth-login .v-field--variant-solo {
-    background: rgba(255, 255, 255, 0.04) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    transition: all 0.2s ease;
+.auth-login .v-btn--disabled.v-btn--variant-flat .v-btn__overlay {
+    opacity: 0;
 }
 
-main .auth-login .v-field--variant-solo:hover {
-    background: rgba(255, 255, 255, 0.06) !important;
-    border-color: rgba(255, 255, 255, 0.12);
+@media (max-width: 359px) {
+    .auth-login .auth-layout {
+        padding-block: 12px;
+    }
+
+    .auth-login .auth-layout > .v-col {
+        padding-inline: 0;
+    }
+
+    .auth-login .input-stay-signed-in .v-label {
+        font-size: 0.875rem;
+    }
 }
 
-main .auth-login .v-field--variant-solo.v-field--focused {
-    background: rgba(255, 255, 255, 0.06) !important;
-    border-color: rgba(129, 140, 248, 0.5);
-    box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.15);
+.auth-login .v-field--variant-solo {
+    background-color: rgb(var(--v-theme-surface));
+    border: 1px solid rgba(var(--v-border-color), 0.2);
+    border-radius: 10px;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
-main .auth-actions .auth-links {
+.auth-login .v-field--variant-solo:hover {
+    border-color: rgba(var(--v-border-color), 0.4);
+}
+
+.auth-login .v-field--variant-solo.v-field--focused {
+    border-color: rgb(var(--v-theme-primary));
+    box-shadow: 0 0 0 3px rgba(var(--v-theme-primary), 0.1);
+}
+
+.auth-login .auth-actions .auth-links {
     min-height: 24px;
 }
 
-main .auth-actions__options {
-    opacity: 0.95;
+.auth-login .auth-actions__options {
     padding-bottom: 4px;
     align-items: center;
     justify-content: center;
     display: flex;
 }
 
-main .auth-login a,
-main .auth-login .clickable {
-    color: rgb(var(--v-theme-secondary, #c8e3e7));
+.auth-login a,
+.auth-login .clickable {
+    color: rgb(var(--v-theme-secondary));
     text-decoration: none;
     cursor: pointer;
 }
 
-/* Auth Form Logo - BrandPrism */
-
-.auth-login .logo {
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-    width: 280px;
-    height: auto;
-    max-height: none;
-    margin: 0 auto 24px auto;
-    position: relative;
-    left: unset;
+.auth-login a:hover,
+.auth-login .auth-links.clickable:hover {
+    text-decoration: underline;
 }
 
-.auth-login .auth-language {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    width: auto;
-    height: auto;
-    margin: auto;
-    z-index: 2;
+.auth-login .auth-footer {
+    width: 100%;
 }
 
-.auth-layout {
-    justify-content: center;
-    align-items: center;
+.auth-login .auth-language,
+.auth-login .auth-footer {
+    background-color: rgba(var(--v-theme-background), 0.92);
+    border-radius: 18px;
 }
 
-.auth-login .action-buttons {
-    margin: 20px auto 16px auto;
+.auth-login .auth-footer footer {
+    padding: 6px 12px;
 }
 
 .oidc-actions .oidc-icon {
@@ -180,79 +139,6 @@ main .auth-login .clickable {
     border-style: none;
 }
 
-main .auth-login .logo img {
-    height: 100%;
-}
-
-main .auth-login .auth-login-form .v-card {
-    background: rgba(255, 255, 255, 0.02) !important;
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 24px;
-    z-index: 1;
-    box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
-        0 32px 64px rgba(0, 0, 0, 0.5),
-        0 8px 24px rgba(0, 0, 0, 0.3);
-}
-
-main .auth-login .auth-login-form .v-text-field input {
-    color: #000000de !important;
-}
-
-main .auth-login a {
-    text-decoration: none !important;
-}
-
-main .auth-login,
-main .auth-login form,
-main .auth-login footer,
-main .auth-login .v-input__prepend-outer .v-icon,
-main .auth-login .text-subtitle-1,
-main .auth-login .text-subtitle-2,
-#photoprism main .auth-login .text-body-1,
-#photoprism main .auth-login .text-body-2,
-#photoprism main .auth-login .text-body-2,
-#photoprism main .auth-login .text-subtitle-2 {
-    caret-color: #ffffff;
-    color: #ffffff;
-}
-
-#photoprism main .auth-login form input {
-    color: rgb(var(--v-theme-on-surface));
-    caret-color: rgb(var(--v-theme-on-surface));
-}
-
-#photoprism main .auth-login .theme--light.v-icon,
-#photoprism main .auth-login .theme--light.v-label,
-#photoprism main .auth-login .v-input__append-inner .v-icon {
-    color: rgba(0, 0, 0, 0.54);
-}
-
-#photoprism .v-application main .auth-login .v-btn.v-btn--disabled,
-#photoprism .v-application main .auth-login .v-btn.v-btn--disabled .v-icon {
-    color: rgba(255, 255, 255, 0.36) !important;
-}
-
-#photoprism .v-application main .auth-login .v-btn.v-btn--disabled {
-    background-color: rgba(255, 255, 255, 0.16) !important;
-}
-
-#photoprism main .auth-login footer {
-    position: absolute;
-    bottom: 16px;
-    left: 16px;
-    right: 16px;
-    padding: 0;
-    margin: 0;
-}
-
-#photoprism main .auth-login footer p {
-    padding: 0;
-    margin: 0;
-}
-
 /* Instance Chooser */
 
 main .auth-login .instance-results.v-table {
@@ -261,17 +147,17 @@ main .auth-login .instance-results.v-table {
 
 main .auth-login .instance-results .v-table__wrapper > table > thead > tr > th {
     background: transparent !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity)) !important;
     font-size: 0.72rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.6) !important;
+    color: rgb(var(--v-theme-secondary)) !important;
 }
 
 main .auth-login .instance-results .v-table__wrapper > table > tbody > tr > td {
     background: transparent !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-    color: #ffffff;
+    border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity)) !important;
+    color: rgb(var(--v-theme-on-surface));
 }
 
 main .auth-login .instance-results .v-table__wrapper > table > tbody > tr:last-child > td {
@@ -284,12 +170,12 @@ main .auth-login .instance-chooser-row {
 
 main .auth-login .instance-results .action-open-instance {
     font-weight: 500;
-    color: rgb(var(--v-theme-secondary, #c8e3e7));
+    color: rgb(var(--v-theme-primary));
     cursor: pointer;
 }
 
 main .auth-login .instance-results .instance-url {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgb(var(--v-theme-secondary));
 }
 
 /* Account Page */

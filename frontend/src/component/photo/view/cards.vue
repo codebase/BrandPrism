@@ -31,7 +31,8 @@
             <button v-if="showCaptions && m.Caption" class="meta-caption">
               <bdi>{{ $util.balanceBidi(m.Caption) }}</bdi>
             </button>
-            <div class="meta-details">
+            <span v-if="$staticDemo" class="meta-details" dir="ltr">{{ m.Width }} × {{ m.Height }}</span>
+            <div v-else class="meta-details">
               <button v-if="m.Year > 0" class="action-open-date meta-date text-truncate">
                 <i :title="$gettext('Taken')" class="mdi mdi-calendar-range" />
                 {{ m.getDateString(true) }}
@@ -94,6 +95,7 @@
             @mouseleave="pauseLive(m)"
           >
             <div class="preview__overlay"></div>
+            <p-variant-badge v-if="$staticDemo && m.Variants?.length > 1" :count="m.Variants.length" @open="openPhoto(index)" />
             <div v-if="m.Type === 'live' || m.Type === 'animated'" class="live-player">
               <video :id="'live-player-' + m.ID" width="500" height="500" preload="none" loop muted playsinline>
                 <source :type="m.videoContentType()" :src="m.videoUrl()" />
@@ -135,6 +137,7 @@
               use css to show it when it is being hovered.
             -->
             <button
+              v-if="!$staticDemo"
               class="input-select"
               @touchstart.stop="input.touchStart($event, index)"
               @touchend.stop="onSelect($event, index)"
@@ -192,10 +195,11 @@
             >
               <bdi :dir="showTitles ? 'auto' : 'ltr'">{{ showTitles ? $util.balanceBidi(m.Title) : m.getOriginalName() }}</bdi>
             </button>
-            <button v-if="showCaptions && m.Caption" :title="$gettext('Caption')" class="meta-caption" @click.exact="editPhoto(index)">
+            <button v-if="showCaptions && m.Caption" :title="$gettext('Caption')" class="meta-caption" @click.exact="isSharedView ? openPhoto(index) : editPhoto(index)">
               <bdi>{{ $util.balanceBidi(m.Caption) }}</bdi>
             </button>
-            <div class="meta-details">
+            <span v-if="$staticDemo" class="meta-details" dir="ltr">{{ m.Width }} × {{ m.Height }}</span>
+            <div v-else class="meta-details">
               <button v-if="m.Year > 0" class="action-open-date meta-date text-truncate" @click.exact="openDate(index)">
                 <i :title="$gettext('Taken')" class="mdi mdi-calendar-range" />
                 {{ m.getDateString(true) }}
@@ -276,12 +280,14 @@ import $notify from "common/notify";
 import { Input, InputInvalid, ClickShort, ClickLong } from "common/input";
 import { virtualizationTools } from "common/virtualization-tools";
 import * as contexts from "options/contexts";
+import PVariantBadge from "component/asset/variant-badge.vue";
 import IconLivePhoto from "component/icon/live-photo.vue";
 
 export default {
   name: "PPhotoViewCards",
   components: {
     IconLivePhoto,
+    PVariantBadge,
   },
   props: {
     photos: {
@@ -518,7 +524,7 @@ export default {
         return;
       }
 
-      if (longClick || this.selectMode) {
+      if (!this.$staticDemo && (longClick || this.selectMode)) {
         if (longClick || ev.shiftKey) {
           this.selectRange(index);
         } else {
@@ -529,7 +535,7 @@ export default {
       }
     },
     onContextMenu(ev, index) {
-      if (this.$isMobile) {
+      if (!this.$staticDemo && this.$isMobile) {
         ev.preventDefault();
         ev.stopPropagation();
         this.selectRange(index);

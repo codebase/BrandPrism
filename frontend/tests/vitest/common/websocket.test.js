@@ -36,6 +36,19 @@ describe("common/websocket.js", () => {
     });
   });
 
+  it("does not create a connection for a static demo", async () => {
+    const original = window.__CONFIG__;
+    try {
+      window.__CONFIG__ = { ...original, staticDemo: true };
+      vi.resetModules();
+      const { default: socket } = await import("common/websocket");
+      expect(socket).toBeNull();
+    } finally {
+      window.__CONFIG__ = original;
+      vi.resetModules();
+    }
+  });
+
   describe("Sockette options", () => {
     it("updates the reconnect timeout from server messages", () => {
       const opts = sockette.opts;

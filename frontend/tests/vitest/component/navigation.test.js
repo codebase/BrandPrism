@@ -14,6 +14,7 @@ function setDisplayWidth(wrapper, width) {
 
 function mountNavigation({
   routeName = "photos",
+  routeQuery = {},
   routeMeta = { hideNav: false },
   isPublic = false,
   isRestricted = false,
@@ -131,7 +132,7 @@ function mountNavigation({
         $config: configMock,
         $session: session,
         $router: { push },
-        $route: { name: routeName, meta: routeMeta },
+        $route: { name: routeName, meta: routeMeta, query: routeQuery },
         $vuetify: { display: { smAndDown: !!vuetifyDisplay.smAndDown } },
         $event: eventBus,
         $util: util,
@@ -202,6 +203,29 @@ describe("component/navigation", () => {
   });
 
   describe("drawer behavior", () => {
+    it("opens expanded by default and restores a saved compact mode", () => {
+      const { wrapper } = mountNavigation();
+      expect(wrapper.vm.isMini).toBe(false);
+      wrapper.vm.toggleIsMini();
+      expect(mountNavigation().wrapper.vm.isMini).toBe(true);
+    });
+
+    it("keeps restricted accounts compact even with a saved expanded mode", () => {
+      localStorage.setItem(navigationModeKey, "false");
+      expect(mountNavigation({ isRestricted: true }).wrapper.vm.isMini).toBe(true);
+    });
+
+    it.each([
+      ["browse", {}, true],
+      ["browse", { q: "shoe" }, true],
+      ["browse", { q: "documents" }, false],
+      ["browse", { q: "vectors" }, false],
+      ["photos", {}, false],
+    ])("sets the All Assets selection for %s %j", (routeName, routeQuery, expected) => {
+      const { wrapper } = mountNavigation({ routeName, routeQuery });
+      expect(wrapper.vm.browseActive).toBe(expected);
+    });
+
     it("toggleDrawer toggles drawer on small screens", () => {
       const { wrapper } = mountNavigation({
         vuetifyDisplay: { smAndDown: true },

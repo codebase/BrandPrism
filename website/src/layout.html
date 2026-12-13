@@ -6,14 +6,21 @@
 <title>{{TITLE}}</title>
 <meta name="description" content="{{DESCRIPTION}}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="BrandPrism">
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESCRIPTION}}">
 <meta property="og:image" content="{{BASE}}media/spectrum-og.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="BrandPrism digital asset management">
+<meta property="og:image:alt" content="BrandPrism digital asset management with translucent rainbow file dividers">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="media/logo.svg">
+<meta name="twitter:title" content="{{TITLE}}">
+<meta name="twitter:description" content="{{DESCRIPTION}}">
+<meta name="twitter:image" content="{{BASE}}media/spectrum-og.jpg">
+<meta name="twitter:image:alt" content="BrandPrism digital asset management with translucent rainbow file dividers">
+{{SEO}}
+<link rel="icon" type="image/svg+xml" href="media/logo.svg">
 <link rel="stylesheet" href="styles.css">
 <script defer src="nav.js"></script>
 </head>
@@ -21,23 +28,26 @@
 <a class="skip" href="#main">Skip to content</a>
 <header>
   <div class="container bar">
-    <a class="brand" href="index.html"><img width="31" height="31" src="media/logo.svg" alt="">BrandPrism</a>
+    <a class="brand" href="{{HOME}}"><img width="31" height="31" src="media/logo.svg" alt="">BrandPrism</a>
     <button id="menu" aria-controls="navigation" aria-expanded="false" type="button">Menu</button>
     <nav id="navigation" aria-label="Main">
-      <a href="index.html#library">Library demo</a>
-      <a href="roadmap.html">Roadmap</a>
-      <a href="https://github.com/codebase/BrandPrism" title="Private repository">GitHub ↗</a>
+      <a href="{{HOME}}#library">Library</a>
+      <a href="{{HOME}}#faq">FAQ</a>
+      {{INTERNAL}}<a href="roadmap.html">Roadmap</a>
+      <a href="https://github.com/codebase/BrandPrism" title="Private repository">GitHub ↗</a>{{/INTERNAL}}
     </nav>
-    <a class="button" href="start.html">Get started</a>
+    {{PUBLIC}}<a class="button" href="{{DEMO}}">Open live demo</a>{{/PUBLIC}}
+    {{INTERNAL}}<a class="button" href="start.html">Get started</a>{{/INTERNAL}}
   </div>
 </header>
 <main id="main">{{CONTENT}}</main>
 <footer>
   <div class="container bar">
     <div>BrandPrism · Developer preview<br>Built on <a href="https://github.com/photoprism/photoprism">PhotoPrism</a></div>
-    <a href="start.html">Setup guide</a>
+    {{INTERNAL}}<a href="start.html">Setup guide</a>
     <a href="roadmap.html">Roadmap</a>
-    <a href="https://github.com/codebase/BrandPrism">Private repository ↗</a>
+    <a href="https://github.com/codebase/BrandPrism">Private repository ↗</a>{{/INTERNAL}}
+    {{PUBLIC}}<a href="/source.tar.gz" download>Download demo source</a>{{/PUBLIC}}
     <a href="LICENSE.txt">AGPL-3.0</a>
   </div>
 </footer>

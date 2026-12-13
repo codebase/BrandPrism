@@ -1,39 +1,51 @@
-# BrandPrism Website
+# BrandPrism website and gallery
 
-The Spectrum website includes an interactive library of eight sample images, a searchable [feature roadmap](../docs/brandprism/README.md) and a local setup guide. It runs independently of the DAM. The demo uses AI-generated artwork with example keywords and color tags. Searches and downloads work in the browser.
+[Website](https://brandprism.app/) · [Read-only app](https://brandprism.app/library/browse?view=cards) · [Demo source](https://brandprism.app/source.tar.gz) · [Social preview](../design/spectrum-og.jpg)
 
-[Desktop](desktop.jpg) · [Mobile](mobile.jpg) · [Library demo](demo.jpg) · [Open Graph image](../design/spectrum-og.jpg)
+The public Cloudflare Worker serves the Spectrum website and the Vue application. Its gallery contains 26 groups of four AI-generated images. Search, filters and sorting return one cover per group. Opening a cover reveals all four variations. The viewer follows the group until you close it.
 
-## Preview
+The demo has no accounts, uploads, paid generation or live library connection. Its [Worker](demo/worker.mjs) only accepts GET and HEAD requests. It serves the approved previews and public metadata through a limited set of routes.
 
-Run the build from the repository root with Node.js 22 or later. It uses only Node built-ins.
+## Build the public site
+
+Use a clean output directory. From the repository root, build the Go executable as described in [the main README](../README.md). Install Node.js 24.15 or later, npm and Wrangler 4.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build --workspace frontend
+node website/build.mjs --public
+BRANDPRISM_BIN=./photoprism node website/demo/build.mjs
+node website/demo/source.mjs
+npx wrangler@4 dev --local --config website/wrangler.jsonc
+```
+
+Open [the local Worker](http://127.0.0.1:8787/). To build again, move the previous build/brandprism-public directory aside. The build checks for stale files before publishing.
+
+- Add approved artwork to [the gallery](demo/art) and describe every image in [the catalog](demo/art.json). Use a common group ID and list the preferred cover first.
+- The [exporter](demo/export.mjs) indexes an isolated copy through the local PhotoPrism binary. It validates original hashes, exports five JPEG sizes per image and limits metadata to public fields.
+- [Source packaging](demo/source.mjs) uses a list of tracked client files, the Worker, build scripts, public sample data and licensing information. Stage new frontend files before packaging. See [standalone build instructions](demo/SOURCE.md).
+- Review [the deployment target](wrangler.jsonc), then publish the tested build with `npx wrangler@4 deploy --config website/wrangler.jsonc`. Check the source archive, canonical URL, social preview and gallery on the live domain.
+
+## Internal preview
+
+This build includes a searchable roadmap, repository links and setup instructions. Its demo links target the local Worker. Keep this output private.
 
 ```sh
 node website/build.mjs
 python3 -m http.server 4173 --bind 127.0.0.1 --directory build/brandprism-site
 ```
 
-Open [the website](http://127.0.0.1:4173/), or open `build/brandprism-site/index.html` directly in a browser. Stop the preview server with Control+C.
+Open [the internal website](http://127.0.0.1:4173/). The [layout](src/layout.html), [home page](src/index.html) and [styles](src/styles.css) are shared. The roadmap is generated from the [project checklists](../docs/brandprism).
 
-## Source Files
+## Verification
 
-- Edit the shared navigation, metadata and footer in [layout.html](src/layout.html).
-- Edit the [home page](src/index.html), [demo tags](src/library.js) and [styles](src/styles.css).
-- Keep the [setup guide](src/start.html) aligned with the project README.
-- Update the three source checklists in [docs/brandprism](../docs/brandprism). The build renders their numbered sections and task lines as HTML. Search also matches subheadings.
-- The artwork in [media](media) uses WebP copies of the [originals](../design). The build copies only the website assets, product screenshot, logo and license into the output directory.
-
-## Browser Tests
-
-The site tests use Playwright from the root workspace and a local Chrome installation. If workspace packages are missing, run `npm ci --ignore-scripts --no-audit --no-fund` at the repository root. Then run the following commands.
+Build both outputs and run the local Worker. The browser tests use Playwright and Chrome.
 
 ```sh
-node website/build.mjs
 node website/test-browser.mjs
+node --test website/demo/worker.test.mjs
+EXPECTED_COUNT=26 node website/demo/test-browser.mjs
+BASE_URL=https://brandprism.app EXPECTED_COUNT=26 node website/demo/test-browser.mjs
 ```
 
-The tests exercise search, swatches, previews, empty results, reset, roadmap filters and mobile navigation at 375 and 1440 pixels.
-
-## Publishing
-
-Set `SITE_URL` to the final HTTPS site URL, including any project subdirectory, when building for a host. This makes the Open Graph image URL absolute. Only serve the generated `build/brandprism-site` directory. The output contains the full product checklist and links to private source code. Review both before sharing outside the organization.
+The tests cover public metadata, internal navigation, gallery search, swatches, reset, list margins, mosaic thumbnails, choosing a variation, full-screen navigation and returning to the gallery.

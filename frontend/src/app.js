@@ -66,6 +66,7 @@ passiveSupport({ events: ["touchstart", "touchmove", "wheel", "mousewheel"] });
 
 // Check if running on a mobile device.
 const $isMobile = $util.isMobile();
+const staticDemo = window.__CONFIG__?.staticDemo === true;
 
 window.$isMobile = $isMobile;
 
@@ -94,6 +95,7 @@ if (window.__PHOTOPRISM_SUPPORTS__ !== false) {
     window.Hls = Hls;
 
     // Assign helpers to VueJS prototype.
+    app.config.globalProperties.$staticDemo = staticDemo;
     app.config.globalProperties.$isRtl = $isRtl;
     app.config.globalProperties.$isMobile = $isMobile;
     app.config.globalProperties.$event = $event;
@@ -226,6 +228,8 @@ if (window.__PHOTOPRISM_SUPPORTS__ !== false) {
       if ($view.preventNavigation) {
         // Disable navigation when a fullscreen dialog or lightbox is open.
         return false;
+      } else if (staticDemo && to.name !== "browse") {
+        return { name: "browse" };
       } else if (to.matched.some((record) => record.meta.settings) && $config.values.disable.settings) {
         return { name: "home" };
       } else if (to.matched.some((record) => record.meta.admin)) {
@@ -279,7 +283,7 @@ if (window.__PHOTOPRISM_SUPPORTS__ !== false) {
     if ($isMobile) {
       // Add "mobile" class to body if running on a mobile device.
       document.body.classList.add("mobile");
-    } else {
+    } else if (!staticDemo) {
       // Pull client config every 10 minutes in case push fails (except on mobile to save battery).
       setInterval(() => $config.update(), 600000);
     }
@@ -288,6 +292,8 @@ if (window.__PHOTOPRISM_SUPPORTS__ !== false) {
     app.mount("#app");
 
     // Allows the application to be installed as a PWA.
-    registerServiceWorker(typeof navigator === "undefined" ? undefined : navigator, $config, $log);
+    if (!staticDemo) {
+      registerServiceWorker(typeof navigator === "undefined" ? undefined : navigator, $config, $log);
+    }
   });
 }

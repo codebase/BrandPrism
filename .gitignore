@@ -122,3 +122,7 @@ Dockerfile.local*
 # Written by scripts/dist/install-sudoers.sh when run from a checkout:
 scripts/dist/.env
 scripts/dist/.init-lock
+
+# Local Cloudflare Worker state and secrets
+/website/.wrangler/
+/website/.dev.vars*

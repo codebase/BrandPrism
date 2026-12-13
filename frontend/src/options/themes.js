@@ -11,57 +11,110 @@ export const variations = {
 
 /* User Interface Themes */
 
+// The library and sign-in screens share a paper canvas, white surfaces and ink accents.
+const ink = "#1c1c1e";
+const paper = "#fafaf9";
+const brandColors = {
+  "background": paper,
+  "on-background": ink,
+  "surface": "#ffffff",
+  "on-surface": ink,
+  "surface-bright": "#ffffff",
+  "surface-light": "#f4f4f3",
+  "surface-variant": ink,
+  "on-surface-variant": "#ffffff",
+  "primary": ink,
+  "secondary": "#f4f4f3",
+  "secondary-light": paper,
+  "accent": "#49494c",
+  "card": "#ffffff",
+  "selected": "#e3e3e2",
+  "highlight": ink,
+  "switch": "#858588",
+  "button": "#ededec",
+  "table": "#ffffff",
+  "error": "#b3261e",
+  "danger": "#b3261e",
+  "info": "#424245",
+  "success": "#187349",
+  "warning": "#955300",
+  "favorite": "#b07100",
+  "add": "#187349",
+  "remove": "#b3261e",
+  "on-remove": "#ffffff",
+  "restore": "#187349",
+  "album": "#424245",
+  "download": ink,
+  "private": "#49494c",
+  "edit": ink,
+  "share": ink,
+  "terminal": ink,
+  "navigation": "#ffffff",
+  "navigation-home": "#ffffff",
+};
+
+const brandVariables = {
+  "theme-on-light": ink,
+  "border-color": ink,
+  "border-opacity": 0.12,
+  "high-emphasis-opacity": 1,
+  "medium-emphasis-opacity": 0.72,
+  "disabled-opacity": 0.48,
+  "hover-opacity": 0.045,
+  "focus-opacity": 0.1,
+  "overlay-color": ink,
+  "overlay-opacity": 0.28,
+};
+
 let themes = {
-  /* Default user interface theme */
   default: {
-    dark: true,
+    dark: false,
     title: "Default",
     name: "default",
+    colors: brandColors,
+    variables: brandVariables,
+  },
+
+  dark: {
+    dark: true,
+    title: "Dark",
+    name: "dark",
     colors: {
-      "background": "#19191a", // Page canvas; the lowest elevation level (cards and data tables fall back to this).
-      "on-background": "#f9fafb", // Text and icon color readable against `background`.
-      "surface": "#262628", // Default container surface for sheets, dialogs, and list items (sits above `background`).
-      "on-surface": "#f9fafb", // Body text and icon color on `surface`, `surface-bright`, and `surface-light`.
-      "surface-bright": "#333333", // Lifted variant of `surface`; raised tiles, hover states, inline editors.
-      "surface-variant": "#7852cd", // Muted brand-purple foreground tone consumed by Vuetify defaults for active dropdown rows, focus rings, and `color="surface-variant"` props.
-      "on-surface-variant": "#f6f7e8", // Text/icon color that contrasts with `surface-variant` when used as a background.
-      "primary": "#9E7BEA", // Brand/identity accent (icons, active-tab text, chip focus ring).
-      "secondary": "#19191a", // Background for secondary panels (tab strips, expansion-panel headers, nav drawer sections).
-      "secondary-light": "#202022", // Lifted variant of `secondary`; used for raised surfaces inside secondary panels.
-      "accent": "#303136", // Small-decoration tint for hover/focus subtleties; not a primary action color.
-      "card": "#27272a", // Dedicated card-container background; a third tier between `surface` and `background`.
-      "selected": "#5e319b", // Active list-item background; pairs with `on-selected` for text inside the row.
-      "highlight": "#5e319b", // Primary call-to-action accent (Confirm/Save/Apply buttons, chips, active toggle).
-      "switch": "#101112", // VSwitch track background when off.
-      "button": "#262628", // Secondary button color (Cancel, dismiss) — the neutral companion to `highlight`.
-      "table": "#202021", // VDataTable row and header background.
-      "on-table": "#f9fafb", // Text and icon color on `table` rows.
-      "error": "#e57373", // Error state for banners, validation errors, and error toasts.
-      "info": "#00acc1", // Informational notification color (snackbars, info-level log icons, neutral badges).
-      "success": "#4db6ac", // Successful-outcome notification color (saved toast, completed-job indicator).
-      "warning": "#bc9714", // Caution / recoverable-concern notification color (warning banners, paused indicators).
-      "favorite": "#FFD600", // Favorite-star color.
-      "add": "#00897B", // User-initiated "add to collection" action color (paired with `remove`; distinct from `download` and `success`).
-      "remove": "#d35150", // Destructive "remove from collection" action color (distinct from `error`, which is a fault state).
-      "restore": "#00d48a", // Restore-from-trash / undo-remove action color.
-      "album": "#ed9e00", // Album identity color (album icons, chips, thumbnail accents).
-      "on-album": "#ffffff", // Text/icon color on album-tinted backgrounds.
-      "download": "#00bfa5", // Download affordance (buttons, progress).
-      "private": "#00b8d4", // Private badge / lock indicator.
-      "edit": "#2196F3", // Edit affordance (usually muted; rarely tinted).
-      "share": "#3F51B5", // Share affordance (share links, share dialog accents).
-      "love": "#ef5350", // Love / heart indicator (emotional emphasis only).
-      "terminal": "#282730", // Background for terminal / code blocks (log views, code samples).
-      "navigation": "#19191a", // App bar / top toolbar background; matches `background` for a flat look in this theme.
-      "navigation-home": "#19191a", // "Home" navigation-state background; matches `navigation` in this theme.
+      "background": "#19191a",
+      "on-background": paper,
+      "surface": "#262628",
+      "on-surface": paper,
+      "surface-bright": "#333335",
+      "surface-variant": "#dedede",
+      "on-surface-variant": ink,
+      "primary": paper,
+      "secondary": ink,
+      "secondary-light": "#242426",
+      "accent": "#bdbdbf",
+      "card": "#272729",
+      "selected": "#414143",
+      "highlight": paper,
+      "switch": "#656568",
+      "button": "#333335",
+      "table": "#222224",
+      "info": "#d4d4d5",
+      "album": "#d4d4d5",
+      "on-album": ink,
+      "download": paper,
+      "private": "#d4d4d5",
+      "edit": paper,
+      "share": paper,
+      "terminal": "#121214",
+      "navigation": ink,
+      "navigation-home": ink,
     },
     variables: {
-      "border-color": "#363636", // Divider and outlined-variant border color.
-      "border-opacity": 0.46, // Alpha applied to `border-color`.
-      "fill-opacity": 0, // Background fill alpha for `solo-filled` inputs (0 = no fill in this theme).
-      "hover-opacity": 0.03, // Hover-overlay alpha on list items, buttons, and rows.
-      "disabled-opacity": 0.65, // Alpha applied to disabled controls.
-      "focus-opacity": 0.05, // Keyboard-focus overlay alpha on inputs and rows.
+      "theme-on-light": ink,
+      "border-color": "#ffffff",
+      "border-opacity": 0.13,
+      "disabled-opacity": 0.52,
+      "hover-opacity": 0.06,
+      "focus-opacity": 0.12,
     },
   },
 
@@ -84,13 +137,13 @@ let themes = {
       "button": "#242424", // Secondary button color (e.g. dialog "Cancel"); the neutral companion to `highlight`.
       "highlight": "#3c3c3c", // Primary button color (Save / Confirm); muted dark grey to keep the action calm.
       "switch": "#101112", // VSwitch track background when off.
-      "primary": "#9E8FC9", // Brand/identity accent and base color for face-marker `__rect--named` / `__handle` strokes; muted purple chosen to match the lightbox aesthetic.
+      "primary": paper, // Face-marker strokes and handles must stand out against the dark canvas.
       "secondary": "#191919", // Background for secondary panels (tab strips, expansion-panel headers, nav drawer sections).
       "secondary-light": "#1e1e1e", // Lifted variant of `secondary`; backs `.meta-chip` and the chip-selector chips.
-      "accent": "#BDAFE4", // Light-lavender accent; consumed by face-marker `__rect--draft` (drag-to-create state).
+      "accent": "#c6c6c8", // Draft face markers.
       "error": "#e57373", // Error state for banners, validation errors, and error toasts.
-      "info": "#9E7BEA", // Informational notification color (info toasts); purple matches the `primary` family.
-      "success": "#8763d5", // Successful-outcome notification color (matches the `info` purple cast).
+      "info": "#d4d4d5",
+      "success": "#62c898",
       "warning": "#ecc434", // Caution / recoverable-concern notification color.
       "favorite": "#FFD600", // Favorite-star color.
       "remove": "#cd4645", // Destructive "remove from collection" action color (also consumed by face-marker `__rect--removing` and the Remove pill; distinct from `error`, a fault state).
@@ -100,9 +153,9 @@ let themes = {
       "download": "#00bfa5", // Download affordance (buttons, progress).
       "private": "#00b8d4", // Private badge / lock indicator.
       "edit": "#2196F3", // Edit affordance (usually muted; rarely tinted).
-      "share": "#3F51B5", // Share affordance (share links, share dialog accents).
+      "share": paper,
       "love": "#ef5350", // Love / heart indicator (emotional emphasis only).
-      "terminal": "#4A464F", // Background for terminal / code blocks (log views, code samples).
+      "terminal": "#303032",
       "navigation": "#0c0d0d", // App bar / top toolbar background; matches `background` for a flat lightbox look.
       "navigation-home": "#0c0d0d", // "Home" navigation-state background; matches `navigation` / `background` in this theme.
     },
@@ -122,50 +175,13 @@ let themes = {
     },
   },
 
-  /* Special theme used on the login page */
+  // Login and consent use secondary for text and links on the white form.
   login: {
     dark: false,
     title: "Login",
     name: "login",
-    colors: {
-      "background": "#2f3031",
-      "surface": "#fafafa",
-      "on-surface": "#333333",
-      "surface-bright": "#fafafa",
-      "surface-variant": "#00a6a9",
-      "on-surface-variant": "#c8e3e7",
-      "card": "#505050",
-      "table": "#505050",
-      "button": "#c8e3e7",
-      "primary": "#05dde1",
-      "highlight": "#00a6a9",
-      "secondary": "#c8e3e7",
-      "secondary-light": "#2a2b2c",
-      "accent": "#05dde1",
-      "error": "#e57373",
-      "info": "#00acc1",
-      "success": "#4db6ac",
-      "warning": "#bc9714",
-      "remove": "#DF5353",
-      "restore": "#3EA2F4",
-      "album": "#ffab00",
-      "download": "#00bfa5",
-      "private": "#00b8d4",
-      "edit": "#0AA9FF",
-      "share": "#9575cd",
-      "love": "#ef5350",
-      "terminal": "#4A464F",
-      "navigation": "#141417",
-      "navigation-home": "#0e0f10",
-    },
-    variables: {
-      "border-color": "#ffffff",
-      "border-opacity": 0.08,
-      "high-emphasis-opacity": 0.96,
-      "medium-emphasis-opacity": 0.7,
-      "hover-opacity": 0.08,
-      "focus-opacity": 0.1,
-    },
+    colors: { ...brandColors, secondary: "#545457" },
+    variables: brandVariables,
   },
 
   /* Special light theme, e.g. used for map controls in Places */
@@ -862,6 +878,11 @@ let options = [
   {
     text: $gettext("Default"),
     value: "default",
+    disabled: false,
+  },
+  {
+    text: "Dark",
+    value: "dark",
     disabled: false,
   },
   {

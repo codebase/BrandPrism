@@ -5,7 +5,7 @@
     autocomplete="off"
     class="p-photo-toolbar"
     accept-charset="UTF-8"
-    :class="{ embedded: embedded }"
+    :class="{ embedded: embedded, 'gallery-toolbar': $staticDemo }"
     @submit.prevent="updateQuery()"
   >
     <v-toolbar
@@ -15,6 +15,13 @@
       color="secondary"
     >
       <template v-if="!embedded">
+        <nav v-if="$staticDemo" class="demo-nav" :aria-label="$gettext('Library')">
+          <router-link :to="{ name: 'browse' }" :aria-label="$gettext('All Assets')" class="demo-wordmark">
+            <img :src="$config.getIcon()" alt="" width="37" height="37" />
+            BrandPrism
+          </router-link>
+          <span>{{ $gettext("Read-only demo") }}</span>
+        </nav>
         <v-text-field
           :model-value="filter.q"
           :density="density"
@@ -29,14 +36,10 @@
           autocorrect="off"
           autocapitalize="none"
           autocomplete="off"
-          :placeholder="$gettext('Search')"
+          :placeholder="$staticDemo ? $gettext('Search assets') : $gettext('Search')"
           class="input-search background-inherit elevation-0"
           :class="{ 'input-search--expanded': expanded }"
-          @update:model-value="
-            (v) => {
-              updateFilter({ q: v });
-            }
-          "
+          @update:model-value="onSearch"
           @keyup.enter="() => onUpdate()"
           @keyup.esc.exact="() => hideExpansionPanel()"
           @click:clear="
@@ -46,7 +49,9 @@
           "
         >
           <template #prepend-inner>
+            <v-icon v-if="$staticDemo" icon="mdi-magnify" size="20"></v-icon>
             <p-input-action
+              v-else
               icon="mdi-tune"
               :label="$gettext('Search Filters')"
               :aria-expanded="expanded ? 'true' : 'false'"
@@ -66,7 +71,7 @@
               v-bind="props"
               :title="$gettext('Toggle View')"
               :aria-label="$gettext('Toggle View')"
-              :icon="settings.view === 'cards' ? 'mdi-view-column' : settings.view === 'list' ? 'mdi-view-list' : 'mdi-view-comfy'"
+              :icon="settings.view === 'cards' ? 'mdi-view-grid-outline' : settings.view === 'list' ? 'mdi-view-list-outline' : 'mdi-dots-grid'"
               variant="plain"
               rounded="pill"
               border
@@ -101,12 +106,16 @@
           mandatory
           border
           group
-          class="ms-1"
+          class="ms-1 view-switch"
         >
-          <v-btn value="cards" icon="mdi-view-column" class="ps-1 action-view-cards" @click="setView('cards')"></v-btn>
-          <v-btn v-if="listView" value="list" icon="mdi-view-list" class="action-view-list" @click="setView('list')"></v-btn>
-          <v-btn value="mosaic" icon="mdi-view-comfy" class="pe-1 action-view-mosaic" @click="setView('mosaic')"></v-btn>
+          <v-btn value="cards" :aria-label="$gettext('Cards')" icon="mdi-view-grid-outline" class="ps-1 action-view-cards" @click="setView('cards')"></v-btn>
+          <v-btn v-if="listView" value="list" :aria-label="$gettext('List')" icon="mdi-view-list-outline" class="action-view-list" @click="setView('list')"></v-btn>
+          <v-btn value="mosaic" :aria-label="$gettext('Mosaic')" icon="mdi-dots-grid" class="pe-1 action-view-mosaic" @click="setView('mosaic')"></v-btn>
         </v-btn-toggle>
+
+        <a v-if="$staticDemo" href="/" class="demo-home" :aria-label="$gettext('Back to BrandPrism')">
+          {{ $gettext("Exit demo") }} <v-icon icon="mdi-arrow-top-right" size="16"></v-icon>
+        </a>
 
         <v-btn
           v-if="canDelete && context === contexts.Archive && config.count.archived > 0"
@@ -117,7 +126,7 @@
         >
         </v-btn>
 
-        <p-action-menu v-if="$vuetify.display.mdAndUp" :items="menuActions" button-class="ms-1"></p-action-menu>
+        <p-action-menu v-if="!$staticDemo && $vuetify.display.mdAndUp" :items="menuActions" button-class="ms-1"></p-action-menu>
       </template>
       <template v-else>
         <v-spacer></v-spacer>
@@ -130,7 +139,7 @@
       </template>
     </v-toolbar>
 
-    <div class="toolbar-expansion-panel">
+    <div v-if="!$staticDemo" class="toolbar-expansion-panel">
       <v-expand-transition>
         <v-card v-show="expanded" flat color="secondary">
           <v-card-text class="dense">
@@ -389,6 +398,7 @@ export default {
 
     return {
       contexts,
+      searchTimer: null,
       expanded: false,
       experimental: this.$config.get("experimental"),
       isFullScreen: !!document.fullscreenElement,
@@ -458,6 +468,9 @@ export default {
       const types = photoTypeOptions(this.staticFilter, this.filter?.q);
       return types.length ? [{ value: "", text: this.$gettext("All Media") }, ...types] : [];
     },
+  },
+  beforeUnmount() {
+    clearTimeout(this.searchTimer);
   },
   methods: {
     showExpansionPanel() {
@@ -558,7 +571,15 @@ export default {
         }
       }
     },
+    onSearch(q) {
+      this.updateFilter({ q });
+      if (this.$staticDemo) {
+        clearTimeout(this.searchTimer);
+        this.searchTimer = setTimeout(() => this.updateQuery(), 240);
+      }
+    },
     onUpdate(v) {
+      clearTimeout(this.searchTimer);
       this.updateQuery(v);
     },
     batchDelete() {

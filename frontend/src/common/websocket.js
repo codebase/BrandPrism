@@ -69,6 +69,6 @@ const options = {
   },
 };
 
-const Socket = new Sockette(socketUrl, options);
+const Socket = window.__CONFIG__?.staticDemo === true ? null : new Sockette(socketUrl, options);
 
 export default Socket;

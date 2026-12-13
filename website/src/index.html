@@ -2,8 +2,8 @@
   <h1>Find it in color.</h1>
   <p>One self-hosted library for your brand. Search photos, videos and artwork by color, file type or keyword.</p>
   <div class="actions">
-    <a class="button" href="#library">Try the library <span aria-hidden="true">↓</span></a>
-    <a href="roadmap.html">Explore the roadmap <span aria-hidden="true">›</span></a>
+    <a class="button" href="{{DEMO}}">Open live demo <span aria-hidden="true">↗</span></a>
+    <a href="#library">See the library <span aria-hidden="true">↓</span></a>
   </div>
   <img class="spectrum" width="1774" height="887" alt="A wave of translucent file dividers arranged in rainbow order" src="media/spectrum.webp" fetchpriority="high">
 </section>
@@ -11,52 +11,18 @@
 <section id="library" class="demo space">
   <div class="container">
     <div class="section-heading">
-      <div><p class="eyebrow">Interactive demo</p><h2>Start with a color.</h2></div>
-      <p>Remember a yellow jacket or a blue mountain range? Try a swatch, then open a sample to see its details.</p>
+      <div><p class="eyebrow">Developer preview</p><h2>Start with a color.</h2></div>
+      <p>Pick a color, refine your search with a keyword, then open a cover to compare four variations. Copy the search URL to revisit your selection.</p>
     </div>
-    <div class="sample-library">
-      <div class="filters">
-        <label class="search">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
-          <input id="search" type="search" placeholder="Search sample assets" aria-label="Search sample assets">
-        </label>
-        <div id="swatches" role="group" aria-label="Filter by color"></div>
-      </div>
-      <div class="results"><span id="count" role="status"></span><button type="button" class="text" id="reset">Reset filters</button></div>
-      <div id="cards"></div>
-      <noscript>Enable JavaScript to filter the sample collection. You can also <a href="media/library.jpg">view the library screenshot</a>.</noscript>
-      <p class="empty" id="empty" hidden>No matching assets. Try another color or a shorter search.</p>
-    </div>
-    <p class="note">These samples use AI-generated artwork and example tags. Filtering runs entirely in your browser.</p>
+    <a class="screenshot" href="{{DEMO}}"><img loading="lazy" src="media/library.jpg?v=library" alt="Open the BrandPrism demo in card view with file details and color filters"></a>
+    <p class="note">Explore the read-only gallery of AI-generated campaign images.</p>
   </div>
 </section>
 
-<dialog id="viewer" aria-labelledby="photo-title">
-  <button type="button" aria-label="Close preview" id="close">×</button>
-  <img id="photo" alt="">
-  <div class="details">
-    <div><h3 id="photo-title"></h3><p id="metadata"></p></div>
-    <a class="button" id="download" download>Download <span aria-hidden="true">↓</span></a>
-  </div>
-</dialog>
-
-<section class="container product space">
+<section class="container questions space" id="faq">
   <div>
-    <p class="eyebrow">Developer preview</p>
-    <h2>Keep your originals close.</h2>
-    <p>Run BrandPrism on your own machine. Search your PhotoPrism media index, collect favorites and check file details before you choose a shot.</p>
-    <p>Combine 16 color filters with media types and keywords. Copy the URL to return to the same search.</p>
-    <a class="more" href="start.html">Set up BrandPrism <span aria-hidden="true">›</span></a>
+    <p class="eyebrow">Common questions</p>
+    <h2>About BrandPrism.</h2>
   </div>
-  <a href="media/library.jpg" class="screenshot"><img width="1360" height="860" loading="lazy" src="media/library.jpg" alt="Open a full-size screenshot of the BrandPrism asset library in card view"></a>
+  <div class="answers">{{QUESTIONS}}</div>
 </section>
-
-<section class="future space">
-  <div class="container">
-    <p class="eyebrow">On the roadmap</p>
-    <h2>From first draft to brand kit.</h2>
-    <p>We’re building toward a library that connects revisions, tracks approval and helps teams discover related work with AI.</p>
-    <a class="button" href="roadmap.html">Browse all 38 areas <span aria-hidden="true">→</span></a>
-  </div>
-</section>
-<script defer src="library.js"></script>

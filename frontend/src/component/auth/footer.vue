@@ -2,7 +2,7 @@
   <div class="auth-footer">
     <footer>
       <v-row class="pa-0 ma-0 align-start">
-        <v-col xs="12" class="pa-0 text-subtitle-2 text-selectable text-start hidden-xs">
+        <v-col class="pa-0 text-subtitle-2 text-selectable text-center text-sm-start" :class="{ 'hidden-xs': loginInfo || legalInfo || caption }">
           <span class="footer-text">Powered by PhotoPrism® · AGPL-3.0</span>
         </v-col>
         <v-col v-if="loginInfo" xs="12" class="pa-0 text-subtitle-2 text-center text-sm-end">
@@ -16,11 +16,6 @@
         <v-col v-else-if="caption" xs="12" class="pa-0 text-subtitle-2 text-selectable text-center text-sm-end">
           <strong>{{ caption }}</strong>
         </v-col>
-        <v-col v-else xs="12" class="pa-0 text-subtitle-2 text-selectable text-center text-sm-end">
-          <router-link to="/about" class="text-link text-ltr">
-            <span class="text-white">Made with ❤️ in Berlin</span>
-          </router-link>
-        </v-col>
       </v-row>
     </footer>
   </div>
@@ -29,26 +24,23 @@
 export default {
   name: "PAuthFooter",
   data() {
-    const config = this.$config;
+    const { siteCaption, siteTitle, legalUrl, legalInfo, loginInfo } = this.$config.values;
+    // Keep custom captions without repeating the wordmark or the upstream default tagline.
+    const caption = siteCaption || siteTitle;
     return {
-      about: config.getAbout(),
-      sponsor: config.isSponsor(),
-      caption: config.values.siteCaption ? config.values.siteCaption : config.values.siteTitle,
-      legalUrl: config.values.legalUrl,
-      legalInfo: config.values.legalInfo,
-      loginInfo: config.values.loginInfo,
-      config: config.values,
-      rtl: this.$isRtl,
+      caption: ["AI-Powered Photos App", "Digital Asset Management", "BrandPrism"].includes(caption) ? "" : caption,
+      legalUrl,
+      legalInfo,
+      loginInfo,
     };
   },
-  methods: {},
 };
 </script>
 <style lang="scss" scoped>
 .auth-footer {
   .footer-text {
     font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.35);
+    color: rgb(var(--v-theme-secondary));
     letter-spacing: 0.02em;
   }
 }

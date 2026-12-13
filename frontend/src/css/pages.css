@@ -10,7 +10,7 @@
     margin-bottom: 1px;
 }
 
-.v-main > .p-page .p-page__navigation,
+.v-main > .p-page:not(.asset-library) .p-page__navigation,
 .v-main > .p-page .p-page__navigation .toolbar-expansion-panel .v-card {
     box-shadow:
         0 2px 1px -1px var(--v-shadow-key-umbra-opacity, #0003),

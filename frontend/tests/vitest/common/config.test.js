@@ -242,7 +242,7 @@ describe("common/config", () => {
   });
 
   it("should return app about", () => {
-    expect(defaultConfig.getAbout()).toBe("PhotoPrism® CE");
+    expect(defaultConfig.getAbout()).toBe("BrandPrism DAM");
   });
 
   it("honors forced themes when setting theme", () => {

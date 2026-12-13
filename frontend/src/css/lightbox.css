@@ -1003,3 +1003,21 @@
 .pswp--touch.pswp--sphere .pswp__button--arrow {
     visibility: visible;
 }
+
+/* Keep the same batch navigation on touch screens as on the desktop. */
+.p-lightbox__content.is-batch .pswp--touch .pswp__button--arrow:not(:disabled) {
+    display: block;
+    visibility: visible;
+    width: 44px;
+    height: 48px;
+    margin-top: -24px;
+}
+
+.p-lightbox__content.is-batch .pswp--touch .pswp__button--arrow .pswp__icn {
+    display: block;
+    width: 34px;
+    height: 34px;
+    margin-top: -17px;
+    background: rgb(0 0 0 / 35%);
+    border-radius: 50%;
+}

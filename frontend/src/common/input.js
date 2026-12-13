@@ -86,7 +86,8 @@ export class Input {
 
     const clickDuration = ev.timeStamp - this.timeStamp;
 
-    if (clickDuration > 0 && clickDuration < 333) {
+    // A fast click can share the same rounded timestamp as its pointer down.
+    if (clickDuration >= 0 && clickDuration < 333) {
       return ClickShort;
     } else if (clickDuration >= 333) {
       return ClickLong;
@@ -98,6 +99,10 @@ export class Input {
   eval(ev, index) {
     // log.debug("input.eval", [ev, ev.type, index]);
     const result = this.clickType(ev, index);
+    // A handled tap must not send a second click to a newly opened dialog.
+    if (result !== InputInvalid && ev.type === "touchend" && ev.cancelable) {
+      ev.preventDefault();
+    }
     this.reset();
     return result;
   }
