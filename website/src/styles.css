@@ -117,7 +117,6 @@ h3 {
   top: 0;
 }
 .bar,
-.actions,
 .filters,
 .section-heading {
   display: flex;
@@ -232,12 +231,6 @@ footer .bar div {
   max-width: 24em;
   margin: 18px auto 23px;
   text-wrap: balance;
-}
-.actions {
-  justify-content: center;
-  gap: 30px;
-  font-weight: 510;
-  letter-spacing: -0.015em;
 }
 .spectrum {
   position: relative;
@@ -548,29 +541,12 @@ pre button {
     max-width: 80vw;
     margin-top: 3%;
   }
-  .actions {
-    gap: 16px;
-    font-size: 14px;
-    flex-wrap: wrap;
-  }
   .button {
     padding: 13px 17px;
     font-size: 14px;
   }
-  .hero .actions {
-    gap: 8px 12px;
-    font-size: 13px;
-  }
   .hero .button {
-    gap: 5px;
-    padding: 12px 13px;
-    font-size: inherit;
-  }
-  .hero .actions a {
-    display: inline-flex;
-    align-items: center;
     min-height: 44px;
-    white-space: nowrap;
   }
   .roadmap .search {
     flex-basis: 100%;
@@ -597,12 +573,6 @@ pre button {
   }
 }
 @media (max-width: 380px) {
-  .hero .actions {
-    gap: 4px 8px;
-  }
-  .hero .button {
-    padding-inline: 10px;
-  }
   header .bar {
     gap: 8px;
   }

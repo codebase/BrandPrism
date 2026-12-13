@@ -40,12 +40,12 @@ async function checkLibrary(page, isPublic) {
     await img.decode();
     const rect = img.getBoundingClientRect();
     const title = root.querySelector("h1").getBoundingClientRect();
-    const links = [...root.querySelectorAll(".actions a")].map(a => a.getBoundingClientRect());
+    const button = root.querySelector(".button").getBoundingClientRect();
     return {
       original: [img.naturalWidth, img.naturalHeight],
       width: rect.width, left: rect.left, right: rect.right,
       center: (title.left + title.width / 2 - rect.left) / rect.width,
-      sameRow: Math.abs(links[0].top + links[0].height / 2 - links[1].top - links[1].height / 2) < 1
+      buttonOffset: button.left + button.width / 2 - title.left - title.width / 2
     };
   });
   const width = page.viewportSize().width;
@@ -53,12 +53,14 @@ async function checkLibrary(page, isPublic) {
   assert.ok(hero.width <= 920 && hero.left > 0 && hero.right < width, "The complete wave needs visible margins");
   if (width <= 720) assert.ok(hero.width <= width * 0.8 + 1, "Keep at least 10% on each side of the mobile wave");
   assert.ok(Math.abs(hero.center - (width <= 720 ? 0.5 : 0.357)) < 0.005, "Align desktop copy above the green valley and center phone copy");
-  assert.ok(hero.sameRow, "Hero actions must fit on one line");
+  assert.ok(Math.abs(hero.buttonOffset) < 1, "Center the demo button under the headline");
+  assert.equal(await page.locator(".hero a").count(), 1);
   assert.equal(await page.locator(".hero .button").getAttribute("href"),route);
   assert.equal(await page.locator(".screenshot").getAttribute("href"),route);
   assert.equal(await page.locator("#cards, #viewer, #swatches").count(),0);
   assert.equal(await page.locator("h1").textContent(),"Your brand, in one place.");
-  await page.locator('.hero a[href="#library"]').click();
+  assert.equal(await page.locator('header nav a[href$="#library"]').count(), 1);
+  await page.locator("#library").scrollIntoViewIfNeeded();
   await page.locator(".screenshot img").evaluate(img => img.decode());
   const faq = page.locator(".answers details");
   assert.equal(await faq.count(),5);
