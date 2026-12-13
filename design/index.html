@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrandPrism · Digital Asset Management</title>
+<meta property="og:title" content="BrandPrism">
+<meta property="og:description" content="A self-hosted digital asset library for creative teams.">
+<meta property="og:image" content="spectrum-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BrandPrism digital asset management">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+body{--bg:#f6f5fc;--ink:#18171f;--accent:#6646cb;--muted:#575665;margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+.layers{--bg:#080b11;--ink:#fafaff;--muted:#b6bbca;--accent:#b6a6ff}
+.studio{--bg:#f8f3e8;--ink:#201e19;--muted:#584c41;--accent:#ba4211}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+nav,footer,.brand,.cta,.switch{display:flex;align-items:center;gap:28px}
+nav,footer{margin:auto;width:87%;height:86px;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);font-size:14px;font-weight:500}
+.brand{font-size:23px;letter-spacing:-.055em;gap:6px;font-weight:680;margin-right:auto}
+.brand img{width:30px}
+.studio .brand img{filter:hue-rotate(125deg) saturate(3)}
+.hero{min-height:clamp(580px,48vw,850px);display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden}
+.copy{margin-left:6.5%;width:47%;padding:65px 0}
+.art{width:65%;position:absolute;right:-6%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 24%),linear-gradient(transparent,#000 15%,#000 84%,transparent);mask-composite:intersect}
+.layers .art{width:59%;right:-2%;mask-image:linear-gradient(90deg,transparent,#000 12%),linear-gradient(transparent,#000 9%,#000 92%,transparent)}
+.studio .art{mask:none;width:46%;right:6.5%;height:82%;object-fit:cover}
+.studio .copy{width:39%}
+small{display:block;color:var(--accent);font-weight:650;letter-spacing:.12em;font-size:12px;text-transform:uppercase}
+h1,h2{font-size:clamp(54px,6.2vw,120px);line-height:1.01;letter-spacing:-.067em;margin:22px 0}
+.studio h1,.studio h2{font:normal 6.1vw/.98 Georgia,serif;letter-spacing:-.06em}
+p{font-size:clamp(18px,1.45vw,26px);letter-spacing:-.02em;line-height:1.5;color:var(--muted);max-width:24em}
+.cta{margin-top:32px;font-size:15px;font-weight:550}
+.btn{display:inline-block;border-radius:100px;background:var(--ink);color:var(--bg);padding:15px 23px}
+nav .btn{padding:10px 18px}
+.studio .btn{border-radius:1px;background:#bb400e;color:white}
+.preview{padding:65px 6.5%;background:color-mix(in srgb,var(--bg) 95%,var(--ink));text-align:center;overflow:hidden}
+h2,.studio h2{font-size:clamp(36px,4vw,68px)}
+.preview p{margin:16px auto 40px;max-width:38em}
+.preview img{width:min(100%,1360px);border-radius:18px;box-shadow:0 20px 45px #0002}
+footer{justify-content:space-between}
+.switch{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);padding:5px;background:#24242bea;color:white;border-radius:32px;gap:3px;font-size:13px;box-shadow:0 5px 18px #0002;backdrop-filter:blur(14px)}
+.switch a{padding:9px 16px;border-radius:25px;white-space:nowrap}
+.switch [aria-current]{background:white;color:#111}
+.switch:empty{display:none}
+@media(max-width:850px){
+nav{height:68px}nav>a:not(.brand,.btn){display:none}
+.hero{flex-direction:column;align-items:start}
+.copy,.studio .copy{width:87%;padding:42px 0 16px}
+h1,.studio h1{font-size:clamp(46px,11.5vw,78px)}
+.art,.layers .art,.studio .art{position:static;width:100%;height:auto}
+.studio .art{width:87%;margin:20px auto 40px}
+.cta{gap:17px;font-size:14px}
+footer{margin-bottom:60px}
+}
+.social nav,.social .switch,.social .preview,.social footer,.social .cta{display:none}
+.social .hero{height:100vh;min-height:0}
+.social .copy{width:48%}
+.social h1{font-size:7.15vw;letter-spacing:-.07em}
+.social p{font-size:2.4vw;margin:0}
+.social small{font-size:1.25vw}
+.social.studio .art{width:43%;right:0;height:100%}
+.social.layers .art{width:52%;right:0}
+.social.glass .art{right:-8%}
+.social.studio h1{font-size:7vw}
+</style>
+<link rel="stylesheet" href="concepts.css">
+</head>
+<body class="spectrum">
+<nav><a class="brand" href="#"><img src="../assets/static/icons/logo.svg" alt="">BrandPrism</a><a href="#library">Library</a><a href="../README.md">Documentation</a><a class="btn" href="../README.md#run-locally">Get started ↗</a></nav>
+<main>
+<section class="hero">
+<div class="copy">
+<small>Self-hosted digital asset management</small>
+<h1>Find it in color.</h1>
+<p>One self-hosted library for your brand. Search photos, videos and artwork by color, file type or keyword.</p>
+<div class="cta"><a class="btn" href="#library">Explore the library ↓</a><a href="../README.md#roadmap">Roadmap →</a></div>
+</div>
+<img class="art" src="spectrum.png" alt="">
+</section>
+<section class="preview" id="library">
+<small>Inside BrandPrism</small>
+<h2>Start with a color.</h2>
+<p>Looking for a blue image for the next campaign? Choose Image, tap the blue swatch and narrow the results with a keyword.</p>
+<a href="library.jpg"><img src="library.jpg" alt="The live BrandPrism library with PhotoPrism sample images and media and color filters"></a>
+</section>
+</main>
+<footer><a href="../README.md">BrandPrism · Developer preview</a><a href="https://github.com/photoprism/photoprism">Built on PhotoPrism ↗</a></footer>
+<div class="switch" aria-label="Design options" role="group"></div>
+<template id="drift-tag">
+  <a class="image-tag" href="drift.png" aria-label="View Alpine Ridge campaign photo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="8" cy="9" r="2"/><path d="M3 18l5-4 3 2 5-6 6 6"/></svg>
+    <div><b>Alpine Ridge</b><span>Campaign photography</span></div>
+    <i aria-hidden="true">↗</i>
+  </a>
+</template>
+<template id="campaign">
+  <div class="campaign" role="group" aria-label="Choose a campaign photo"></div>
+  <div class="campaign-bar">
+    <b>Velocity <span class="details">/ Campaign selects</span></b>
+    <span class="selection" aria-live="polite"></span>
+    <button type="button" aria-label="Previous photo">←</button>
+    <button type="button" aria-label="Next photo">→</button>
+  </div>
+</template>
+<script src="concepts.js"></script>
+</body>
+</html>

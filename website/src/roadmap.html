@@ -1,0 +1,21 @@
+<section class="container roadmap space">
+  <p class="eyebrow">Product roadmap</p>
+  <h1>Inside BrandPrism.</h1>
+  <p class="lead">Explore 38 areas of the project. Verified items have evidence in the developer preview. Open items are ideas or work that still needs testing.</p>
+  <div class="filters">
+    <label class="search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input id="feature-search" placeholder="Search features, e.g. video" aria-label="Search features" type="search">
+    </label>
+    <select id="status" aria-label="Filter by status">
+      <option value="all">All statuses</option>
+      <option value="verified">Verified</option>
+      <option value="open">Open</option>
+    </select>
+    <button type="button" class="text" id="clear">Clear</button>
+  </div>
+  <p id="summary" role="status"></p>
+  <div id="sections">{{SECTIONS}}</div>
+  <p class="note">Based on the <a href="https://github.com/codebase/BrandPrism/tree/main/docs/brandprism">project checklists</a>. Source links require repository access. The roadmap can change as the team tests each workflow.</p>
+</section>
+<script defer src="roadmap.js"></script>

@@ -1,0 +1,24 @@
+<article class="guide container space">
+  <p class="eyebrow">Developer guide</p>
+  <h1>Run BrandPrism locally.</h1>
+  <p class="lead">Try the library on your machine with Docker Compose and a few sample photos. The development setup includes test credentials. Keep it on localhost with non-sensitive data.</p>
+  <h2>1. Get the source</h2>
+  <p>You’ll need <a href="https://docs.docker.com/compose/install/">Docker with Compose</a>, Git and access to the <a href="https://github.com/codebase/BrandPrism">private repository</a>. Sign in to GitHub before cloning.</p>
+  <pre><code>git clone https://github.com/codebase/BrandPrism.git
+cd BrandPrism
+docker compose up -d --build photoprism
+docker compose exec photoprism bash</code></pre>
+  <h2>2. Build the app</h2>
+  <p>Run these commands inside the development container. The initial build downloads dependencies.</p>
+  <pre><code>make -C frontend install
+make build-js
+make build-go
+./photoprism start</code></pre>
+  <h2>3. Explore the library</h2>
+  <p>Open <a href="http://localhost:2342/library/browse">localhost:2342/library/browse</a>. Use the development account in <a href="https://github.com/codebase/BrandPrism/blob/main/compose.yaml">compose.yaml</a>. Upload a few JPEGs from <code>assets/samples</code> and try a color swatch in All Assets.</p>
+  <p>To stop the app, press Control+C, then type <code>exit</code> to leave the container. Run this command from the project folder on your machine.</p>
+  <pre><code>docker compose down</code></pre>
+  <h2>What’s in this preview?</h2>
+  <p>Search and browsing use the PhotoPrism media index. The new asset records are separate. Brand permissions, AI workflows and public distribution are still in development.</p>
+  <a href="roadmap.html" class="more">See the feature checklist <span aria-hidden="true">›</span></a>
+</article>
