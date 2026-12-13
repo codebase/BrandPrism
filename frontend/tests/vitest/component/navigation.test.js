@@ -212,7 +212,7 @@ describe("component/navigation", () => {
       expect(wrapper.findAll(".nav-small img")).toHaveLength(1);
       expect(wrapper.get(".nav-small .nav-logo img").attributes("src")).toBe(wrapper.vm.appIcon);
       expect(wrapper.get(".nav-small .nav-logo .nav-menu-face").attributes("aria-hidden")).toBe("true");
-      expect(wrapper.find(".nav-small .nav-logo .mdi-chevron-down").exists()).toBe(true);
+      expect(wrapper.find(".nav-small .nav-menu-face svg").exists()).toBe(true);
       expect(wrapper.get(".nav-small .nav-logo").attributes("aria-label")).toBe("Menu");
       expect(wrapper.get(".nav-demo-label").text()).toBe("Read-only demo");
       expect(wrapper.find(".nav-mobile-menu-trigger, #mobile-menu").exists()).toBe(false);

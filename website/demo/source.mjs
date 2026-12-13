@@ -26,6 +26,7 @@ const files = [
 const publicFiles = [
   "demo.html", "demo.json", "index.html", "nav.js", "styles.css", "robots.txt", "sitemap.xml", "LICENSE.txt",
   "media/logo.svg", "media/library.jpg", "media/spectrum-og.jpg", "media/spectrum.webp",
+  "media/library-mobile.jpg", "media/citrus-1.webp", "media/citrus-2.webp", "media/citrus-3.webp",
   "static/js/browser-check.js", "static/icons/logo.svg", "static/img/404.jpg", "static/img/avatar/tile_50.jpg"
 ];
 const data = JSON.parse(read(output + "demo.json"));

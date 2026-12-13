@@ -34,7 +34,9 @@ async function checkMenu(page) {
 
 async function checkLibrary(page, isPublic) {
   const route = isPublic ? demo : "http://127.0.0.1:8787"+demo;
-  assert.equal(await page.locator(".demo .note a").getAttribute("href"),route+"&q=wave");
+  const brand = route.split("browse?")[0]+"brand/";
+  assert.deepEqual(await page.locator(".examples a").evaluateAll(links => links.map(a => a.getAttribute("href"))),
+    [route+"&q=wave",brand+"colors",brand+"kits"]);
   const hero = await page.locator(".hero").evaluate(async root => {
     const img = root.querySelector(".spectrum");
     await img.decode();
@@ -61,9 +63,21 @@ async function checkLibrary(page, isPublic) {
   assert.equal(await page.locator("h1").textContent(),"Your brand, in one place.");
   assert.equal(await page.locator('header nav a[href$="#library"]').count(), 1);
   await page.locator("#library").scrollIntoViewIfNeeded();
-  await page.locator(".screenshot img").evaluate(img => img.decode());
+  const preview = await page.locator(".screenshot img").evaluate(async img => {
+    await img.decode();
+    return new URL(img.currentSrc).pathname.split("/").pop();
+  });
+  assert.equal(preview, width <= 720 ? "library-mobile.jpg" : "library.jpg");
+  assert.equal(await page.locator('header nav a[href$="#next"]').count(), 1);
+  await page.locator("#next").scrollIntoViewIfNeeded();
+  assert.equal(await page.locator("#next .plans p").count(), 5);
+  const images = page.locator(".proofs img");
+  assert.equal(await images.count(),3);
+  await images.evaluateAll(items => Promise.all(items.map(img => img.decode())));
+  const {x, width: size} = await page.locator(".campaign").boundingBox();
+  assert.ok(size > 250 && x > 0 && x + size < width, "Keep the full campaign illustration in view");
   const faq = page.locator(".answers details");
-  assert.equal(await faq.count(),5);
+  assert.equal(await faq.count(),6);
   await faq.last().locator("summary").click();
   assert.ok(await faq.last().locator("p").isVisible());
   if (!isPublic) {
@@ -90,6 +104,7 @@ async function checkLibrary(page, isPublic) {
   assert.equal(byType("WebSite").url,canonical);
   assert.equal(byType("SoftwareApplication").description,await faq.first().locator("p").textContent());
   assert.equal(byType("SoftwareApplication").screenshot,canonical+"media/library.jpg?v=wave");
+  assert.doesNotMatch(byType("SoftwareApplication").featureList.join(", "), /approvals|version history|AI search|AI image generation|brand workspaces/i);
   const visibleQuestions=await faq.evaluateAll(rows=>rows.map(row=>[row.querySelector("summary").textContent,row.querySelector("p").textContent]));
   assert.deepEqual(byType("FAQPage").mainEntity.map(item=>[item.name,item.acceptedAnswer.text]),visibleQuestions);
 }

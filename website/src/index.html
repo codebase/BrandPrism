@@ -1,20 +1,60 @@
 <section class="hero container">
   <div class="hero-copy">
     <h1>Your brand, in one place.</h1>
-    <p>Keep logos, photos, videos and templates together in a self-hosted library for your team.</p>
+    <p>Find campaign photos, compare variations and share brand kits from one self-hosted library.</p>
     <a class="button" href="{{DEMO}}">Open live demo <span aria-hidden="true">↗</span></a>
   </div>
   <img class="spectrum" width="1881" height="836" alt="A wave of overlapping glass panels arranged in rainbow order" src="media/spectrum.webp?v=wave" fetchpriority="high">
 </section>
 
 <section id="library" class="demo space">
-  <div class="container">
-    <div class="section-heading">
-      <div><p class="eyebrow">Developer preview</p><h2>Start with a color.</h2></div>
-      <p>Pick a color, refine your search with a keyword, then open a cover to compare four variations. Copy the search URL to revisit your selection.</p>
+  <div class="container showcase">
+    <div class="library-copy">
+      <p class="eyebrow">In the live demo</p>
+      <h2>Explore the library.</h2>
+      <p>Search 112 campaign images by color or keyword. Open a set to compare four variations, then see your pick at full size.</p>
+      <p>Copy a brand color, try a headline in our typefaces or download logos, templates and guidelines in one kit.</p>
+      <div class="examples">
+        <a href="{{DEMO}}&amp;q=wave">Compare the wave designs <span aria-hidden="true">↗</span></a>
+        <a href="{{BRAND}}colors">Explore the palette <span aria-hidden="true">↗</span></a>
+        <a href="{{BRAND}}kits">Open the brand kit <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
-    <a class="screenshot" href="{{DEMO}}"><img loading="lazy" src="media/library.jpg?v=wave" alt="Open the BrandPrism demo with brand resources, campaign images and color filters"></a>
-    <p class="note">Explore 112 AI-generated images in the read-only demo, including <a href="{{DEMO}}&amp;q=wave">eight variations of the wave</a>.</p>
+    <a class="screenshot" href="{{DEMO}}">
+      <picture>
+        <source media="(max-width: 720px)" srcset="media/library-mobile.jpg" width="780" height="1234">
+        <img loading="lazy" src="media/library.jpg?v=wave" width="1360" height="892" alt="Open the read-only demo of BrandPrism’s asset library with campaign images and color filters">
+      </picture>
+    </a>
+  </div>
+</section>
+
+<section id="next" class="container upcoming space" aria-labelledby="next-title">
+  <div class="next-title">
+    <p class="eyebrow">What’s next</p>
+    <h2 id="next-title">From first draft to sign-off.</h2>
+  </div>
+  <div class="campaign" role="img" aria-label="Concept for AI search and approval. A search for orange headphones on pink returns three variations of the Tangerine campaign with version 3 approved.">
+    <div class="query">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      Orange headphones on pink
+    </div>
+    <div class="proofs">
+      <img loading="lazy" src="media/citrus-1.webp" alt="" width="1024" height="1024">
+      <img loading="lazy" src="media/citrus-3.webp" alt="" width="1024" height="1024">
+      <img loading="lazy" src="media/citrus-2.webp" alt="" width="1024" height="1024">
+    </div>
+    <div class="decision">
+      <div>Tangerine <small>Version 3</small></div>
+      <span><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10"/><path d="m5.5 10 3 3 6-6"/></svg>Approved</span>
+    </div>
+  </div>
+  <div class="plans">
+    <p><strong>AI search.</strong> Describe a shot in your own words, find similar images or search for text inside artwork.</p>
+    <p><strong>Version history.</strong> Compare edits side by side and restore an earlier version while keeping the original.</p>
+    <p><strong>AI image generation.</strong> Create variations in the library and keep the prompt and model with each result.</p>
+    <p><strong>Brand workspaces.</strong> Keep each brand’s logos, guidelines and kits together. Choose who can access each workspace.</p>
+    <p><strong>Approvals and sharing.</strong> Sign off on a specific version and send partners a link that expires when the campaign ends.</p>
   </div>
 </section>
 

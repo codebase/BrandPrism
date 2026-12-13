@@ -61,11 +61,17 @@
 }
 
 #p-navigation .nav-small .nav-menu-toggle {
-    width: 60px;
-    min-width: 60px;
+    width: 52px;
+    min-width: 52px;
     min-height: 48px;
-    margin-inline: 10px;
-    border-radius: 14px;
+    margin-inline: 12px 10px;
+    border-radius: 12px;
+    overflow: visible;
+}
+
+/* Keep the full toolbar height tappable. Draw feedback inside the glass. */
+#p-navigation .nav-menu-toggle .v-btn__overlay {
+    display: none;
 }
 
 #p-navigation .nav-menu-face {
@@ -73,13 +79,19 @@
     align-items: center;
     justify-content: center;
     gap: 2px;
-    width: 60px;
-    height: 36px;
-    padding-inline-start: 2px;
-    border-radius: 12px;
+    width: 52px;
+    height: 34px;
+    border-radius: 11px;
     color: rgb(var(--v-theme-on-navigation));
-    background: rgba(var(--v-theme-on-navigation), 0.055);
-    box-shadow: inset 0 0 0 1px rgba(var(--v-theme-on-navigation), 0.09);
+    background:
+        linear-gradient(155deg, #ffffff4d, transparent 48%, #ffffff1a), radial-gradient(ellipse at 32% 120%, #42cbff45, transparent 65%),
+        rgba(var(--v-theme-on-navigation), 0.035);
+    backdrop-filter: saturate(160%) blur(12px);
+    box-shadow:
+        inset 0 1px 1px #ffffffc9,
+        inset 0 -1px 2px #ffffff85,
+        0 0 0 1px rgba(var(--v-theme-on-navigation), 0.1),
+        0 2px 5px #10244021;
 }
 
 #p-navigation .nav-menu-face img {
@@ -87,14 +99,31 @@
     height: 26px;
 }
 
-#p-navigation .nav-menu-face i {
-    font-size: 18px;
-    letter-spacing: normal;
-    opacity: 0.8;
+#p-navigation .nav-menu-face svg {
+    opacity: 0.74;
 }
 
-#p-navigation .nav-menu-toggle:is(:hover, :active, [aria-expanded="true"]) .nav-menu-face {
-    background: rgba(var(--v-theme-on-navigation), 0.12);
+@media (hover: hover) {
+    #p-navigation .nav-menu-toggle:hover .nav-menu-face {
+        background-color: rgba(var(--v-theme-on-navigation), 0.08);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #p-navigation .nav-menu-face,
+    #p-navigation .nav-menu-face svg {
+        transition:
+            transform 160ms ease-out,
+            background-color 160ms ease-out;
+    }
+
+    #p-navigation .nav-menu-toggle:active .nav-menu-face {
+        transform: scale(0.96);
+    }
+}
+
+#p-navigation .nav-menu-toggle:is(:active, [aria-expanded="true"]) .nav-menu-face {
+    background-color: rgba(var(--v-theme-on-navigation), 0.14);
 }
 
 #p-navigation .nav-menu-toggle:focus-visible .nav-menu-face {
@@ -102,7 +131,7 @@
     outline-offset: 2px;
 }
 
-#p-navigation .nav-menu-toggle[aria-expanded="true"] i {
+#p-navigation .nav-menu-toggle[aria-expanded="true"] svg {
     transform: rotate(180deg);
 }
 

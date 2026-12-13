@@ -8,6 +8,7 @@
             icon
             variant="text"
             class="bg-transparent nav-logo nav-menu-toggle"
+            :ripple="false"
             :aria-label="$gettext('Menu')"
             :title="$gettext('Menu')"
             aria-controls="library-navigation"
@@ -16,7 +17,9 @@
           >
             <span class="nav-menu-face" aria-hidden="true">
               <img :src="appIcon" alt="" width="26" height="26" :class="{ 'animate-hue': indexing }" />
-              <i class="mdi mdi-chevron-down"></i>
+              <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+                <path d="m1 1 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
             </span>
           </v-btn>
           <v-toolbar-title class="nav-toolbar-title">

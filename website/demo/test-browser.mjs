@@ -30,8 +30,12 @@ async function navigateLibrary(page, mobile, section = "browse") {
     assert.equal(await trigger.locator("img").getAttribute("src"), "/static/icons/logo.svg");
     assert.equal(await trigger.getAttribute("aria-label"), "Menu");
     assert.equal(await trigger.getAttribute("aria-expanded"), "false");
-    const chevron = trigger.locator(".mdi-chevron-down");
+    const chevron = trigger.locator(".nav-menu-face svg");
     assert.ok(await chevron.isVisible(), "Show a menu affordance beside Rails");
+    const mark = await trigger.locator("img").boundingBox();
+    const arrow = await chevron.boundingBox();
+    const gap = arrow.x - mark.x - mark.width;
+    assert.ok(gap >= 0 && gap <= 4, "Keep the chevron close to the mark");
     const target = await trigger.boundingBox();
     assert.ok(target.width >= 44 && target.height >= 44, "The Rails menu needs a full tap target");
     await (section === "logos" ? chevron : trigger).tap();

@@ -56,7 +56,7 @@ The [38-area feature inventory](docs/brandprism/README.md) separates verified be
 
 ## Run Locally
 
-Clone the private repository with your GitHub account and open its root directory. You’ll need Docker with Compose. The included Compose file is for local development and contains development credentials. Keep it on a trusted machine with the default loopback bindings.
+Clone the repository and open its root directory. You’ll need Docker with Compose. The included Compose file is for local development and contains development credentials. Keep it on a trusted machine with the default loopback bindings.
 
 ```sh
 git clone https://github.com/codebase/BrandPrism.git

@@ -10,6 +10,8 @@ The demo has no accounts, uploads, paid generation or live library connection. I
 
 The [Brand section](https://brandprism.app/library/brand/logos) uses the same Rails logo and Spectrum palette as the app and site. Direct links under `/library/brand/` open `logos`, `colors`, `fonts`, `templates`, `guidelines`, `kits` or `press`. The browser renders transparent PNGs and builds ZIP files from the bundled BrandPrism resources. The self-hosted app also displays matching tagged assets in each section.
 
+The [library section](https://brandprism.app/#library) shows the demo in Cards view on desktop and Mosaic view on phones. The [What’s next section](https://brandprism.app/#next) illustrates planned features using the Tangerine campaign. Keep planned features out of the structured list of available software features until they ship. The public build never reads the project checklists.
+
 ## Build the public site
 
 Use a clean output directory. From the repository root, build the Go executable as described in [the main README](../README.md). Install Node.js 24.15 or later, npm and Wrangler 4.

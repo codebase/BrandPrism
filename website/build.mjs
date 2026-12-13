@@ -8,6 +8,8 @@ const publicBuild = process.argv.includes("--public");
 const output = resolve(root, publicBuild ? "build/brandprism-public" : "build/brandprism-site");
 const canonical = "https://brandprism.app/";
 const demo = "/library/browse?view=cards";
+const brand = "/library/brand/";
+const demoHost = publicBuild ? "" : "http://127.0.0.1:8787";
 const base = publicBuild ? new URL(canonical) : process.env.SITE_URL ? new URL(process.env.SITE_URL) : null;
 if (base) {
   assert(["https:", "http:"].includes(base.protocol) && !base.username && !base.password);
@@ -21,6 +23,10 @@ const asset = (src, dest) => copy(resolve(root, src), resolve(output, dest));
 const assets = {
   "media/spectrum.webp": "website/media/spectrum.webp",
   "media/library.jpg": "website/media/browse.jpg",
+  "media/library-mobile.jpg": "website/media/browse-mobile.jpg",
+  "media/citrus-1.webp": "website/demo/art/citrus-1.webp",
+  "media/citrus-2.webp": "website/demo/art/citrus-2.webp",
+  "media/citrus-3.webp": "website/demo/art/citrus-3.webp",
   "media/spectrum-og.jpg": "design/spectrum-og.jpg",
   "media/logo.svg": "assets/static/icons/logo.svg",
   "LICENSE.txt": "LICENSE",
@@ -33,11 +39,12 @@ for (const [dest, src] of Object.entries(assets)) {
 }
 
 const questions = [
-  ["What is BrandPrism?", "BrandPrism is a self-hosted digital asset management (DAM) application built on PhotoPrism. It helps creative teams organize, search and preview photos, videos and artwork in one library."],
+  ["What is BrandPrism?", "BrandPrism is a self-hosted digital asset management (DAM) app built on PhotoPrism. Creative teams can find campaign images, compare variations and keep logos, templates and brand guidelines in one library."],
   ["What does self-hosted mean?", "You run the application on your own server and choose where to store the original files. The live demo uses a separate sample collection."],
   ["How do I find an image by color?", "Open the gallery and choose a color swatch. Add a keyword to narrow your search. Select the same swatch again to clear the color filter."],
   ["What’s in the BrandPrism brand kit?", "The Spectrum kit includes four logos, three editable SVG templates, usage guidelines and CSS for our colors and typefaces. Open Brand Kits in the demo to download the ZIP."],
-  ["What’s available in the developer preview?", "The preview supports keyword search, color filters, grouped images, file details and multiple library views. You can also explore the BrandPrism identity and download the brand and press kits. Custom kit publishing and brand approvals are planned features."]
+  ["What can I try in the live demo?", "Browse 112 AI-generated images in 28 sets, explore seven brand sections and download our brand or press kit. The demo is read-only and uses sample files."],
+  ["Which features are planned?", "We’re planning AI search, version history, AI image generation, separate brand workspaces and approvals with expiring links. The Tangerine example illustrates these plans. The live demo doesn’t include them yet."]
 ];
 const answers = questions.map(([question, answer], i) =>
   "<details" + (i === 0 ? " open" : "") + "><summary>" + html(question) + "</summary><p>" + html(answer) + "</p></details>"
@@ -56,7 +63,7 @@ function publicMetadata(description) {
         description: questions[0][1], url: canonical, applicationCategory: "MultimediaApplication",
         operatingSystem: "Web browser", softwareVersion: "Developer preview",
         image: canonical+"media/spectrum-og.jpg?v=wave", screenshot: canonical+"media/library.jpg?v=wave",
-        featureList: ["Color filtering", "Keyword search", "File metadata", "Media previews", "Logo downloads", "Brand guidelines", "Editable SVG templates", "Brand and press kits"]
+        featureList: ["Color filtering", "Keyword search", "Grouped image variations", "File metadata", "Media previews", "Logo downloads", "Brand guidelines", "Editable SVG templates", "Brand and press kits"]
       },
       {
         "@type": "FAQPage", "@id": canonical+"#faq", isPartOf: { "@id": canonical+"#website" },
@@ -117,7 +124,7 @@ function buildRoadmap() {
 }
 
 const pages = [
-  ["index","BrandPrism · Self-Hosted Digital Asset Management","Search photos, videos and artwork by color, file type or keyword. Explore BrandPrism, a self-hosted digital asset management app for creative teams."]
+  ["index","BrandPrism · Self-Hosted Digital Asset Management","Find campaign photos, compare variations and explore brand kits with BrandPrism, a self-hosted DAM. See what’s planned for AI search and approvals."]
 ];
 let sections = "";
 if (publicBuild) {
@@ -142,17 +149,19 @@ for (const [name, title, description] of pages) {
     .replace("{{SEO}}", publicBuild ? publicMetadata(description) : '<meta name="robots" content="noindex,nofollow">')
     .replaceAll("{{HOME}}", publicBuild ? "/" : "index.html")
     .replace("{{CONTENT}}", () => content)
-    .replaceAll("{{DEMO}}", publicBuild ? demo : "http://127.0.0.1:8787"+demo);
+    .replaceAll("{{DEMO}}", demoHost + demo)
+    .replaceAll("{{BRAND}}", demoHost + brand);
   assert(!page.includes("{{"), "Missing template variable");
   if (publicBuild) {
     assert(!/codebase\/BrandPrism|roadmap\.|start\.html|localhost|private repository/i.test(page), "Private reference in public site");
   }
   write(resolve(output, name+".html"), page);
 }
+const demoRoutes = [demo.split("?")[0], ...["logos", "colors", "kits"].map(section => brand + section)];
 for (const [name] of pages) {
-  for (const [,ref] of read(resolve(output, name+".html"),"utf8").matchAll(/(?:src|href)="([^"]+)"/g)) {
+  for (const [,ref] of read(resolve(output, name+".html"),"utf8").matchAll(/(?:src|srcset|href)="([^"]+)"/g)) {
     const local = ref.split("#")[0].split("?")[0];
-    if (local && local !== "/" && local !== "/source.tar.gz" && local !== "/library/brand/logos" && local !== demo.split("?")[0] && !local.startsWith("http")) {
+    if (local && local !== "/" && local !== "/source.tar.gz" && !demoRoutes.includes(local) && !local.startsWith("http")) {
       assert(existsSync(resolve(output,local)), "Broken link "+ref);
     }
   }
