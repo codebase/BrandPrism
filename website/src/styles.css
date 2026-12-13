@@ -742,3 +742,227 @@ pre button {
     font-size: 13px;
   }
 }
+
+/* Keep the navigation centered between the wordmark and the action at tablet widths. */
+@media (min-width: 721px) and (max-width: 840px) {
+  header .bar,
+  header nav {
+    gap: 12px;
+    font-size: 13px;
+  }
+  header .brand {
+    font-size: 21px;
+  }
+}
+header nav [aria-current="page"] {
+  color: var(--blue);
+  font-weight: 600;
+}
+.install {
+  max-width: 800px;
+  padding-block: clamp(42px, 5vw, 84px);
+  overflow-wrap: anywhere;
+}
+.install-intro,
+.install-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.install-intro {
+  justify-content: space-between;
+}
+.install-intro img {
+  width: 30%;
+  mask-image: linear-gradient(transparent, black 18%, black 86%, transparent);
+}
+.install h1 {
+  font-size: clamp(31px, 6.1vw, 60px);
+}
+.install .lead {
+  max-width: 100%;
+  margin-block: 16px 0;
+  font-size: clamp(18px, 2vw, 21px);
+}
+.install section {
+  padding-top: clamp(34px, 4vw, 48px);
+}
+.install section + section {
+  border-top: 1px solid var(--line);
+  margin-top: clamp(26px, 4vw, 44px);
+}
+.install h2 {
+  font-size: clamp(27px, 3vw, 34px);
+  letter-spacing: -0.045em;
+  margin-bottom: 14px;
+}
+.install p:not(.lead, .eyebrow),
+.install li {
+  font-size: 17px;
+  letter-spacing: -0.014em;
+  line-height: 1.52;
+  color: var(--muted);
+}
+.install strong {
+  color: var(--text);
+  font-weight: 590;
+}
+.install ol {
+  padding-inline-start: 24px;
+}
+.install li {
+  margin: 16px 0;
+  padding-inline-start: 5px;
+}
+.install li::marker {
+  color: var(--text);
+  font-weight: 600;
+}
+.install pre {
+  margin: 16px 0;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 14px 20px;
+  line-height: 1.5;
+  background: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.install pre button {
+  margin: 0;
+  min-width: 76px;
+  min-height: 40px;
+  font: 520 14px/1.2 -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.install pre button:hover {
+  background: #535357;
+}
+.install pre code {
+  min-width: 0;
+  user-select: all;
+}
+.install-method {
+  min-width: 0;
+  margin: 24px 0 0;
+  padding: clamp(14px, 3vw, 24px);
+  border: none;
+  border-radius: 24px;
+  background: var(--soft);
+}
+.install-method legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.install .install-method p {
+  font-size: 15px;
+}
+.methods {
+  display: none;
+}
+.install-method h3 {
+  margin-top: 20px;
+}
+@supports selector(:has(*)) {
+  .methods {
+    display: inline-flex;
+    gap: 3px;
+    padding: 3px;
+    background: #e7e7eb;
+    border-radius: 13px;
+  }
+  .methods label {
+    display: grid;
+    place-items: center;
+    position: relative;
+    padding: 6px 16px;
+    min-height: 36px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+  .methods input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .methods label:has(:checked) {
+    background: white;
+    box-shadow: 0 1px 5px #0001;
+  }
+  .methods label:has(:focus-visible) {
+    outline: 2px solid var(--blue);
+    outline-offset: 1px;
+  }
+  .install-method h3,
+  .install-method [data-method] {
+    display: none;
+  }
+  .install-method:has([value="shell"]:checked) [data-method="shell"],
+  .install-method:has([value="windows"]:checked) [data-method="windows"],
+  .install-method:has([value="prompt"]:checked) [data-method="prompt"] {
+    display: block;
+  }
+}
+.install [data-method="prompt"] code {
+  font: inherit;
+}
+.manual {
+  margin-top: 14px;
+}
+.manual summary {
+  justify-content: space-between;
+  color: var(--blue);
+  padding-block: 12px;
+  font-weight: 520;
+  letter-spacing: -0.015em;
+}
+.install-links {
+  flex-wrap: wrap;
+  margin-top: 24px;
+  gap: 12px 25px;
+  font-weight: 520;
+}
+@media (max-width: 600px) {
+  .install-intro {
+    gap: 6px;
+  }
+  .install-intro img {
+    width: 26%;
+  }
+  .install-method .methods {
+    width: 100%;
+  }
+  .methods label {
+    flex: 1;
+    font-size: clamp(12px, 3.3vw, 14px);
+    padding: 5px 2px;
+  }
+  .install pre {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 14px;
+  }
+  .install pre button {
+    align-self: flex-end;
+  }
+}
+@media (max-width: 444px) {
+  .install-intro img {
+    display: none;
+  }
+  .install h1 {
+    font-size: 9vw;
+  }
+}

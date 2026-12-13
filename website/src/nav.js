@@ -13,21 +13,23 @@ document.addEventListener('keydown', event => {
     menu.focus();
   }
 });
-if (navigator.clipboard) {
-  for (const block of document.querySelectorAll('pre')) {
-    const copy = document.createElement('button');
-    copy.textContent = 'Copy';
-    copy.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(block.querySelector('code').textContent);
-        copy.textContent = 'Copied';
-      } catch {
-        const selection = window.getSelection();
-        selection.selectAllChildren(block.querySelector('code'));
-        copy.textContent = 'Selected';
-      }
-      setTimeout(() => copy.textContent = 'Copy', 1800);
-    });
-    block.prepend(copy);
-  }
+for (const block of document.querySelectorAll('pre')) {
+  const code = block.querySelector('code');
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.textContent = 'Copy';
+  copy.setAttribute('aria-live', 'polite');
+  let feedback;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      copy.textContent = 'Copied';
+    } catch {
+      window.getSelection().selectAllChildren(code);
+      copy.textContent = 'Selected';
+    }
+    clearTimeout(feedback);
+    feedback = setTimeout(() => copy.textContent = 'Copy', 1800);
+  });
+  block.prepend(copy);
 }

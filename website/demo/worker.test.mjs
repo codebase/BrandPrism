@@ -98,6 +98,30 @@ test("Masonry serves cached WebP previews and keeps the JPEG routes intact", asy
   assert.equal((await worker.fetch(new Request(base + "width_400"), missing)).status, 404);
 });
 
+test("the install guide, agent instructions and release files are served only by name", async () => {
+  const base = "https://brandprism.app";
+  const env = { ASSETS: { fetch: url => new Response(url.pathname) } };
+  const get = (path, method = "GET") => worker.fetch(new Request(base + path, { method }), env);
+  assert.equal(await (await get("/install")).text(), "/install.html");
+  for (const path of ["/install/", "/install.html"]) {
+    assert.equal((await get(path)).headers.get("location"), base + "/install");
+  }
+  for (const path of ["/llms.txt", "/SKILL.md", "/brandprism-skill.zip", "/install.sh", "/install.ps1", "/compose.yaml", "/SHA256SUMS"]) {
+    const response = await get(path);
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), path);
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.match(response.headers.get("cache-control"), /no-transform/);
+    assert.equal((await get(path, "HEAD")).body, null);
+    assert.equal((await get(path, "POST")).status, 405);
+  }
+  assert.match((await get("/install.ps1")).headers.get("content-type"), /^text\/plain/);
+  assert.match((await get("/brandprism-skill.zip")).headers.get("content-disposition"), /attachment/);
+  for (const path of ["/setup.md", "/install.env", "/compose.local.yaml", "/.env", "/api/v1/mcp"]) {
+    assert.equal((await get(path)).status, 404);
+  }
+});
+
 test("demo does not expose the export files, local settings, or write operations", async () => {
   for (const path of ["/demo.json", "/demo.html", "/api/v1/settings", "/api/v1/ws", "/api/v1/t/not-a-hash/public/tile_500", "/.env", "/roadmap.html"]) {
     const response = await worker.fetch(new Request("https://example.com" + path), {});

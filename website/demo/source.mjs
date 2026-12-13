@@ -25,6 +25,7 @@ const files = [
   "website/demo/rebuild.mjs", "website/demo/masonry.mjs", "website/wrangler.jsonc", ...code
 ];
 const publicFiles = [
+  "install.html", "llms.txt", "SKILL.md", "brandprism-skill.zip", "compose.yaml", "install.sh", "install.ps1", "SHA256SUMS",
   "demo.html", "demo.json", "index.html", "nav.js", "styles.css", "robots.txt", "sitemap.xml", "LICENSE.txt",
   "media/logo.svg", "media/library.jpg", "media/spectrum-og.jpg", "media/spectrum.webp", "media/rails-motion.mp4",
   "media/library-mobile.jpg", "media/citrus-1.webp", "media/citrus-2.webp", "media/citrus-3.webp",
@@ -44,7 +45,7 @@ function include(file, dest = file) {
   const input = resolve(root, file);
   assert(lstatSync(input).isFile() && realpathSync(input) === realpathSync(root) + "/" + file, "Unexpected source path " + file);
   if (!/\.(?:jpg|webp|mp4)$/.test(file)) {
-    assert(!/-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY-----|(?:grid_|comfyui-|gh[pousr]_)[A-Za-z0-9_-]{28,}|\/Users\/j\/|codebase\/BrandPrism/i.test(read(file)), "Review " + file);
+    assert(!/-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY-----|(?:grid_|comfyui-|gh[pousr]_)[A-Za-z0-9_-]{28,}|\/Users\/j\//i.test(read(file)), "Review " + file);
   }
   const target = resolve(stage, folder, dest);
   mkdirSync(dirname(target), { recursive: true });

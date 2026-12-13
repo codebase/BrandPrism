@@ -14,7 +14,7 @@ The [library section](https://brandprism.app/#library) shows the demo in Masonry
 
 ## Build the public site
 
-Use a clean output directory. From the repository root, build the Go executable with the [native setup](../docs/brandprism/setup.md#native-development). Install Node.js 24.15 or later, npm and Wrangler 4.
+Use a clean output directory. From the repository root, build the Go executable with the [native setup](../docs/brandprism/setup.md#native-development). Install Node.js 24.15 or later, npm, zip, unzip and Wrangler 4.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -31,6 +31,16 @@ Open [the local Worker](http://127.0.0.1:8787/). To build again, move the previo
 - The [exporter](demo/export.mjs) indexes an isolated copy through the local PhotoPrism binary. It validates original hashes, exports five JPEG sizes per image and limits metadata to public fields.
 - [Source packaging](demo/source.mjs) uses a list of tracked client files, the Worker, build scripts, public sample data and licensing information. Stage new frontend files before packaging. See [standalone build instructions](demo/SOURCE.md).
 - Review [the deployment target](wrangler.jsonc), then publish the tested build with `npx wrangler@4 deploy --config website/wrangler.jsonc`. Check the source archive, canonical URL, social preview and gallery on the live domain.
+
+## Publish a self-hosting preview
+
+The [image workflow](../.github/workflows/brandprism-image.yml) runs on demand from `main`. It builds and tests private startup on native AMD64 and ARM64 hosts. The final job combines both images under `ghcr.io/codebase/brandprism:sha-<commit>`. Record the complete image name with its multi-platform digest in [image.txt](../docker/brandprism/image.txt).
+
+Create a draft prerelease and run [the archive workflow](../.github/workflows/brandprism-archives.yml) with the draft tag. Each job attaches a compressed Docker image, its SHA-256 and the corresponding image ID. Check the SHA-256 values against the release asset digests, then update [release.json](../docker/brandprism/release.json) with the tag, index digest, checksums and IDs. Keep archive delivery enabled for a private registry. The public downloads are self-contained.
+
+[The installation builder](installation.mjs) derives a separate project from the local Compose file. It selects the verified local image and fixes the loopback port. Both installers verify the Compose file and matching image download before startup. The Worker serves the [install page](https://brandprism.app/install), [agent instructions](https://brandprism.app/llms.txt) and a ZIP containing the same skill as the repository.
+
+Publish the same build’s `compose.yaml`, `install.sh`, `install.ps1`, `llms.txt`, `SKILL.md`, `brandprism-skill.zip` and `SHA256SUMS` with the corresponding GitHub prerelease. Verify the live downloads against those checksums and check both Linux architectures before announcing a release. The [demo source](https://brandprism.app/source.tar.gz) contains the static gallery. The full application source is in [GitHub](https://github.com/codebase/BrandPrism).
 
 ## Internal preview
 
@@ -49,7 +59,7 @@ Build both outputs and run the local Worker. The browser tests use Playwright an
 
 ```sh
 node website/test-browser.mjs
-node --test website/demo/worker.test.mjs
+node --test --test-concurrency=1 website/demo/worker.test.mjs website/installation.test.mjs scripts/test/brandprism-*.test.mjs
 EXPECTED_COUNT=37 node website/demo/test-browser.mjs
 BASE_URL=https://brandprism.app EXPECTED_COUNT=37 node website/demo/test-browser.mjs
 ```

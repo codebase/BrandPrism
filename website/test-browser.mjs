@@ -13,7 +13,7 @@ function checkCrawlers() {
   const robots = readFileSync(new URL("robots.txt", landing),"utf8");
   const sitemap = readFileSync(new URL("sitemap.xml", landing),"utf8");
   assert.ok(robots.includes("Sitemap: "+canonical+"sitemap.xml"));
-  assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]),[canonical]);
+  assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]),[canonical, canonical+"install"]);
   assert.deepEqual(readFileSync(new URL("media/library.jpg", landing)),readFileSync(new URL("./media/browse.jpg", import.meta.url)));
   const mark = readFileSync(new URL("../assets/static/icons/logo.svg", import.meta.url));
   assert.deepEqual(readFileSync(new URL("media/logo.svg", landing)),mark);
@@ -85,7 +85,10 @@ async function checkLibrary(page, isPublic) {
   }
   assert.equal(await page.locator("header .button").getAttribute("href"),demo);
   assert.equal(await page.getByRole("link", { name: "Brand assets", includeHidden: true }).getAttribute("href"),"/library/brand/logos");
-  assert.doesNotMatch(await page.content(), /private repository|codebase\/BrandPrism|roadmap\.|start\.html|localhost/i);
+  assert.doesNotMatch(await page.content(), /private repository|roadmap\.html|start\.html|localhost/i);
+  assert.equal(await page.locator('header nav a[href="/install"]').count(), 1);
+  assert.equal(await page.locator('footer a[href="https://github.com/codebase/BrandPrism"]').count(), 1);
+  assert.equal(await page.locator('link[rel="help"]').getAttribute("href"), "/llms.txt");
   const meta = selector => page.locator("meta["+selector+"]").getAttribute("content");
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),canonical);
   assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"),"media/logo.svg?v=rails");
@@ -104,9 +107,44 @@ async function checkLibrary(page, isPublic) {
   assert.equal(byType("WebSite").url,canonical);
   assert.equal(byType("SoftwareApplication").description,await faq.first().locator("p").textContent());
   assert.equal(byType("SoftwareApplication").screenshot,canonical+"media/library.jpg?v=collections");
+  assert.equal(byType("SoftwareApplication").installUrl, canonical+"install");
   assert.doesNotMatch(byType("SoftwareApplication").featureList.join(", "), /approvals|version history|AI search|AI image generation|brand workspaces/i);
   const visibleQuestions=await faq.evaluateAll(rows=>rows.map(row=>[row.querySelector("summary").textContent,row.querySelector("p").textContent]));
   assert.deepEqual(byType("FAQPage").mainEntity.map(item=>[item.name,item.acceptedAnswer.text]),visibleQuestions);
+}
+
+async function checkInstall(page) {
+  const url = canonical + "install";
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), url);
+  assert.equal(await page.locator('meta[property="og:url"]').getAttribute("content"), url);
+  assert.equal(await page.locator('header [aria-current="page"]').getAttribute("href"), "/install");
+  const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())["@graph"];
+  assert.equal(graph.find(item => item["@type"] === "TechArticle").url, url);
+  assert.ok(!graph.some(item => item["@type"] === "FAQPage"));
+  for (const path of ["/SKILL.md", "/brandprism-skill.zip", "/compose.yaml", "/llms.txt", "/install.sh", "/install.ps1"]) {
+    assert.ok(await page.locator('main a[href="' + path + '"]').count(), "Missing install resource " + path);
+  }
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", { value: {
+      writeText: async value => { window.copiedText = value; }
+    }});
+  });
+  for (const [method, expected] of [
+    ["shell", "curl -fsSL https://brandprism.app/install.sh | sh"],
+    ["windows", "irm https://brandprism.app/install.ps1 | iex"],
+    ["prompt", "https://brandprism.app/SKILL.md"]
+  ]) {
+    await page.locator('input[value="' + method + '"]').check();
+    const panel = page.locator('[data-method="' + method + '"]');
+    assert.equal(await page.locator("[data-method]:visible").count(), 1);
+    const text = await panel.locator("code").textContent();
+    assert.ok(text.includes(expected));
+    await panel.locator("button").click();
+    assert.equal(await page.evaluate(() => window.copiedText), text);
+  }
+  for (const summary of await page.locator("summary").all()) await summary.click();
+  assert.equal(await page.locator("#agent pre code").textContent(), "http://127.0.0.1:2342/api/v1/mcp");
+  assert.ok(await page.locator("main").evaluate(el => el.scrollWidth <= el.clientWidth), "Install steps fit the viewport");
 }
 
 async function checkRoadmap(page) {
@@ -143,7 +181,7 @@ try {
     const errors = [];
     page.setDefaultTimeout(5000);
     page.on("pageerror", error => errors.push(error.message));
-    for (const [root, file] of [[landing, "index.html"],[site, "index.html"],[site, "roadmap.html"],[site, "start.html"]]) {
+    for (const [root, file] of [[landing, "index.html"],[landing, "install.html"],[site, "index.html"],[site, "roadmap.html"],[site, "start.html"]]) {
       const label = (root === landing ? "public " : "internal ") + file + " at " + width + "px";
       await page.goto(new URL(file, root).href);
       await page.evaluate(() => document.fonts.ready);
@@ -161,6 +199,9 @@ try {
       }
       if (file === "index.html") {
         await checkLibrary(page, root === landing);
+      }
+      if (file === "install.html") {
+        await checkInstall(page);
       }
       if (file === "roadmap.html") {
         await checkRoadmap(page);

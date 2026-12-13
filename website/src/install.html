@@ -1,0 +1,81 @@
+<article class="install container">
+  <div class="install-intro">
+    <div>
+      <p class="eyebrow">Self-hosted developer preview</p>
+      <h1>Install BrandPrism.</h1>
+    </div>
+    <img src="media/spectrum.webp?v=wave" width="1881" height="836" alt="">
+  </div>
+  <p class="lead">Start a private asset library on this computer. Use sample files from one trusted team and keep the preview off the public internet.</p>
+
+  <section aria-labelledby="install-title">
+    <h2 id="install-title">Start your library</h2>
+    <p>Start <a href="https://docs.docker.com/compose/install/">Docker with Compose v2 or newer</a>. On Windows, choose Linux containers. The installer downloads and verifies one image from GitHub, about 820–881 MB. Pick your terminal or copy a prompt for a local agent.</p>
+
+    <fieldset class="install-method">
+      <legend>Choose an installation method</legend>
+      <div class="methods">
+        <label><input type="radio" name="method" value="shell" checked>macOS &amp; Linux</label>
+        <label><input type="radio" name="method" value="windows">Windows</label>
+        <label><input type="radio" name="method" value="prompt">Ask an agent</label>
+      </div>
+      <div data-method="shell">
+        <h3>macOS &amp; Linux</h3>
+        <pre><code>curl -fsSL https://brandprism.app/install.sh | sh</code></pre>
+        <p>This runs a downloaded script in your terminal. <a href="/install.sh">Inspect the shell script</a> before running it.</p>
+      </div>
+      <div data-method="windows">
+        <h3>Windows PowerShell</h3>
+        <pre><code>irm https://brandprism.app/install.ps1 | iex</code></pre>
+        <p>This runs a downloaded script in PowerShell. <a href="/install.ps1">Inspect the PowerShell script</a> before running it.</p>
+      </div>
+      <div data-method="prompt">
+        <h3>Ask an agent</h3>
+        <pre><code>Install BrandPrism locally using https://brandprism.app/SKILL.md. Check Docker first, preserve existing data and keep the library on loopback. Verify that it’s healthy and rejects anonymous access. Give me the URL and instructions to sign in privately. Never read or print my password.</code></pre>
+        <p><a href="/SKILL.md">Read the skill</a> or <a href="/brandprism-skill.zip" download>download the skill ZIP</a> for your agent.</p>
+      </div>
+    </fieldset>
+    <details class="manual">
+      <summary>Install manually with Docker Compose</summary>
+      <p>Save <a href="/compose.yaml" download>compose.yaml</a> and the image for your Docker engine from the <a href="https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.1">GitHub release</a> in a new <code>BrandPrism</code> folder in your home directory. Choose AMD64 for Intel or AMD, and ARM64 for Apple silicon or other ARM64 machines.</p>
+      <p>Review the Compose file and verify both downloads against <code>SHA256SUMS</code> from the release. In that folder, load the matching archive. Use <code>arm64</code> in place of <code>amd64</code> on ARM.</p>
+      <pre><code>docker load -i brandprism-linux-amd64.tar.gz</code></pre>
+      <p>Start the library and check its health.</p>
+      <pre><code>docker compose -p brandprism-local -f compose.yaml config --quiet
+docker compose -p brandprism-local -f compose.yaml up --no-build -d --wait
+docker compose -p brandprism-local -f compose.yaml ps</code></pre>
+      <p>For a local build from the <a href="https://github.com/codebase/BrandPrism">GitHub repository</a>, follow the <a href="https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md">source setup guide</a>. The source build uses <code>compose.brandprism.yaml</code>.</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="signin-title">
+    <h2 id="signin-title">Sign in privately</h2>
+    <p>Once Docker reports a healthy app, open <a href="http://127.0.0.1:2342/" rel="noreferrer">127.0.0.1:2342</a> on this computer. Your new library starts empty. Docker keeps files and settings in a persistent volume.</p>
+    <details class="manual">
+      <summary>Find your initial admin password</summary>
+      <p>Run this yourself in a private terminal. The command displays a password. Keep it out of chat, logs and screenshots.</p>
+      <pre><code>cd ~/BrandPrism
+docker compose -p brandprism-local -f compose.yaml exec -T app cat /data/admin-password</code></pre>
+      <p>Sign in as <strong>admin</strong> and change the password in Settings. This file holds only the initial password.</p>
+    </details>
+  </section>
+
+  <section id="agent" aria-labelledby="agent-title">
+    <p class="eyebrow">Optional</p>
+    <h2 id="agent-title">Connect a local agent</h2>
+    <p>Use the <a href="/SKILL.md">BrandPrism skill</a> for setup and the Model Context Protocol (MCP) for read-only lookups. The public demo has no MCP endpoint.</p>
+    <ol>
+      <li><strong>Register your client.</strong> Follow the <a href="https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#connect-an-agent">OAuth setup guide</a> with your client’s exact redirect URI. Use the issued client ID in a local client that supports Streamable HTTP and OAuth with PKCE.</li>
+      <li><strong>Set the server URL.</strong> A cloud service cannot reach this address on your computer.
+        <pre><code>http://127.0.0.1:2342/api/v1/mcp</code></pre>
+      </li>
+      <li><strong>Approve access in your browser.</strong> Sign in as an unrestricted administrator with MCP enabled. Choose <code>mcp brands</code> for palettes or <code>mcp assets</code> for approved or published asset metadata. Choose both to look up the designated logo.</li>
+    </ol>
+    <p>These grants cover the whole catalog. The five DAM tools cannot download or change files. Review or revoke access under <strong>Settings → Account → Connected Apps</strong>.</p>
+    <div class="install-links">
+      <a href="/brandprism-skill.zip" download>Download skill ZIP</a>
+      <a href="/llms.txt">Agent instructions</a>
+      <a href="https://github.com/codebase/BrandPrism/releases">GitHub releases <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</article>

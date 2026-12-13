@@ -8,7 +8,7 @@ Entry point for agents. Humans read [`README.md`](README.md).
 
 ## BrandPrism Local Setup
 
-Use the [BrandPrism skill](skills/brandprism/SKILL.md) for authorized read-only DAM lookups. Follow the [BrandPrism setup guide](docs/brandprism/setup.md) for a private development library. Run `docker compose -f compose.brandprism.yaml up --build -d --wait` and check `node scripts/brandprism-local.mjs status` when Node is available. For native development, run `node scripts/brandprism-local.mjs doctor` first. Keep credentials out of tool output and chat. The demo Worker serves read-only sample data.
+Read the [BrandPrism skill](skills/brandprism/SKILL.md) and [setup guide](docs/brandprism/setup.md) for a private local library. For a fresh installation, inspect the [release Compose file](https://brandprism.app/compose.yaml) and verify both its checksum and the image archive's checksum against the matching release before using `docker load`. In this checkout use `docker compose -f compose.brandprism.yaml up --build -d --wait` and check `node scripts/brandprism-local.mjs status` when Node is available. For native development, start with `node scripts/brandprism-local.mjs doctor`. Keep credentials out of tool output and chat. MCP lookups require separate owner approval. The public demo serves read-only sample data.
 
 ## Sources of Truth
 
@@ -180,7 +180,7 @@ Formatting and test entry points:
 
 ### Continuous Integration
 
-- **GitHub Actions is not enabled for this repository.** The workflow files under `.github/workflows/` do not execute, so pushes and pull requests produce no check runs. Treat them as dormant configuration: do not diagnose the absence of runs as a broken workflow, do not propose enabling Actions, and do not add workflows or bot configuration that assumes they will run. Ask a maintainer before changing anything under `.github/workflows/`.
+- The BrandPrism image workflow is manually dispatched from `main` for releases. It builds both supported Linux architectures and checks private startup and restart. Ordinary pushes to `main` do not trigger it. Ask a maintainer before changing anything under `.github/workflows/`.
 - The `make` targets above are the authoritative build, format, and test gate. Run them locally and report the output rather than relying on a hosted runner.
 
 ### Container Image Builds

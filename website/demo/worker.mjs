@@ -3,6 +3,15 @@ const previews = /^\/api\/v1\/t\/([a-f0-9]{40})\/public\/(tile_224|tile_500|fit_
 const details = /^\/api\/v1\/photos\/(p[a-z0-9]{15})$/;
 const brandPage = /^\/library\/brand\/(logos|colors|fonts|templates|guidelines|kits|press)\/?$/;
 const noIndex = { "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff" };
+const installFiles = new Map([
+  ["/llms.txt", "text/plain; charset=utf-8"],
+  ["/SKILL.md", "text/markdown; charset=utf-8"],
+  ["/brandprism-skill.zip", "application/zip"],
+  ["/install.sh", "text/plain; charset=utf-8"],
+  ["/install.ps1", "text/plain; charset=utf-8"],
+  ["/compose.yaml", "text/plain; charset=utf-8"],
+  ["/SHA256SUMS", "text/plain; charset=utf-8"]
+]);
 
 function notFound() {
   return new Response("Not found", { status: 404, headers: noIndex });
@@ -61,6 +70,19 @@ async function serve(url, assets) {
   const path = url.pathname;
   const asset = file => assets.fetch(new URL(file, url));
   if (path === "/") return asset("/index.html");
+  if (path === "/install/" || path === "/install.html") return Response.redirect(new URL("/install", url), 308);
+  if (path === "/install") return asset("/install.html");
+  if (installFiles.has(path)) {
+    const response = await asset(path);
+    if (!response.ok) return notFound();
+    const headers = new Headers({
+      "Content-Type": installFiles.get(path),
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "no-cache, no-transform"
+    });
+    if (path === "/brandprism-skill.zip") headers.set("Content-Disposition", 'attachment; filename="brandprism-skill.zip"');
+    return new Response(response.body, { headers });
+  }
   if (path === "/source.tar.gz") {
     const response = await asset(path);
     if (!response.ok) return notFound();

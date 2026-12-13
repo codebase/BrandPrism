@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = resolve(import.meta.dirname, "..");
+const read = file => readFileSync(resolve(root, file), "utf8").replaceAll("\r\n", "\n");
+const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
+
+export function composeFile(image, delivery) {
+  assert.match(image, /^ghcr\.io\/codebase\/brandprism@sha256:[0-9a-f]{64}$/);
+  assert(["archives", "registry"].includes(delivery));
+  const reference = delivery === "archives" ? "brandprism-local:" + image.split(":").at(-1) + "\n    pull_policy: never" : image;
+  const local = read("compose.brandprism.yaml");
+  const compose = local
+    .replace(/^name: brandprism\n/, "name: brandprism-local\n")
+    .replace("    build:\n      context: .\n      dockerfile: docker/brandprism/Dockerfile", "    image: " + reference)
+    .replaceAll("${BRANDPRISM_PORT:-2342}", "2342");
+  assert(compose.startsWith("name: brandprism-local\n"));
+  assert(compose.includes("    image: " + reference + "\n"));
+  assert(compose.includes('"127.0.0.1:2342:2342"'));
+  assert.doesNotMatch(compose, /\$[a-zA-Z_{]|build:|PHOTOPRISM_ADMIN_PASSWORD:/);
+  return compose;
+}
+
+// Publish the same bytes on the website and the corresponding GitHub release.
+export function installationFiles(output) {
+  const image = read("docker/brandprism/image.txt").trim();
+  const release = JSON.parse(read("docker/brandprism/release.json"));
+  assert.equal(image, "ghcr.io/codebase/brandprism@" + release.index);
+  assert.match(release.version, /^v\d+\.\d+\.\d+(-preview\.\d+)?$/);
+  const files = new Map();
+  const compose = composeFile(image, release.delivery);
+  const values = {
+    COMPOSE_SHA256: sha256(compose),
+    REGISTRY_MODE: release.delivery,
+    RELEASE_TAG: release.version,
+    IMAGE_TAG: "brandprism-local:" + release.index.slice(7)
+  };
+  const checksums = [];
+  for (const arch of ["amd64", "arm64"]) {
+    const entry = release[arch];
+    assert.match(entry.id, /^sha256:[0-9a-f]{64}$/);
+    assert.match(entry.sha256, /^[0-9a-f]{64}$/);
+    values[arch.toUpperCase() + "_ID"] = entry.id;
+    values[arch.toUpperCase() + "_SHA256"] = entry.sha256;
+    checksums.push(entry.sha256 + "  brandprism-linux-" + arch + ".tar.gz");
+  }
+  files.set("compose.yaml", compose);
+  for (const ext of ["sh", "ps1"]) {
+    let script = read("scripts/brandprism-install." + ext);
+    for (const [key, value] of Object.entries(values)) {
+      const token = "__" + key + "__";
+      assert.equal(script.split(token).length, 2, "Check " + token + " in " + ext);
+      script = script.replace(token, value);
+    }
+    assert.doesNotMatch(script, /__[A-Z0-9_]+__/);
+    files.set("install." + ext, script);
+  }
+  files.set("llms.txt", read("website/llms.txt"));
+  files.set("SKILL.md", readFileSync(resolve(root, "skills/brandprism/SKILL.md")));
+  files.set("brandprism-skill.zip", execFileSync("zip", ["-q", "-X", "-", "brandprism/SKILL.md"], {
+    cwd: resolve(root, "skills"), env: { ...process.env, COPYFILE_DISABLE: "1" }
+  }));
+  for (const [file, bytes] of files) checksums.push(sha256(bytes) + "  " + file);
+  files.set("SHA256SUMS", checksums.join("\n") + "\n");
+  for (const [file, bytes] of files) writeFileSync(resolve(output, file), bytes);
+}

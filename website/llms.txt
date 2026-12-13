@@ -1,0 +1,18 @@
+# BrandPrism
+
+> BrandPrism is a self-hosted digital asset management (DAM) app built on PhotoPrism. It is a developer preview for one trusted team. The public demo is read-only sample data. Private libraries start empty.
+
+## Install on this computer
+
+- [Install guide](https://brandprism.app/install) — Docker Compose v2 or newer with Linux containers on macOS, Windows or Linux.
+- [Agent skill](https://brandprism.app/SKILL.md) — Instructions for a local install, privacy checks and authorized lookups. [Download the skill ZIP](https://brandprism.app/brandprism-skill.zip).
+- [Public release](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.1) — Match the Docker engine to brandprism-linux-amd64.tar.gz or brandprism-linux-arm64.tar.gz. Inspect the [Compose file](https://brandprism.app/compose.yaml) and verify both downloads against SHA256SUMS. Use docker load -i with the verified archive before starting Compose. No registry login is required.
+- [Setup and recovery](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md) — Private sign-in, health checks, native builds, backup and restore.
+- [Source repository](https://github.com/codebase/BrandPrism) — In a checkout always specify compose.brandprism.yaml. The default Compose file there contains upstream test credentials.
+
+Keep the library on loopback at http://127.0.0.1:2342/ and preserve existing volumes. Verify a healthy app and denied anonymous access to photos and managed assets. Only the owner should read the initial admin password in a private terminal. Keep credentials out of chat and logs.
+
+## Connect to a private library
+
+- [MCP authorization](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#connect-an-agent) — Streamable HTTP at /api/v1/mcp on the user's installation. Use an owner-registered OAuth client with PKCE and explicit owner consent. The public demo has no MCP endpoint.
+- [Read-only DAM tools](https://github.com/codebase/BrandPrism/blob/main/internal/mcp/README.md#brandprism-access) — Use mcp brands for names and colors, mcp assets for approved or published asset metadata and versions, or mcp brands assets to follow a designated logo. These catalog-wide grants require an unrestricted administrator with MCP enabled. They exclude file downloads and writes.

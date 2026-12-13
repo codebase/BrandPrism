@@ -4,7 +4,7 @@
 
 **Your brand, in one place.** BrandPrism is a self-hosted digital asset library for creative teams. Keep logos, photos, videos and templates together. Find a file by color, media type or keyword even if you’ve forgotten its name.
 
-[Open the live demo](https://brandprism.app/library/browse?view=cards) · [Run locally](#run-locally) · [Website](https://brandprism.app/) · [Feature roadmap](docs/brandprism/README.md) · [Contribute](CONTRIBUTING.md)
+[Open the live demo](https://brandprism.app/library/browse?view=cards) · [Install BrandPrism](https://brandprism.app/install) · [Connect an agent](#connect-an-agent) · [Website](https://brandprism.app/) · [Feature roadmap](docs/brandprism/README.md) · [Contribute](CONTRIBUTING.md)
 
 > **Developer preview.** BrandPrism is an independent project built on [PhotoPrism](https://github.com/photoprism/photoprism). Use sample data in an isolated environment. The private preview supports managed files and review. Brand names are filters only. Use one trusted team per installation while workspace isolation and production hosting are in development.
 
@@ -61,7 +61,25 @@ The [38-area feature inventory](docs/brandprism/README.md) separates verified be
 
 ## Run Locally
 
-Use Git and Docker Compose v2 on macOS, Windows or Linux. The BrandPrism launcher builds the app, binds to loopback and generates a private admin password on first start.
+Use Docker with Compose v2 and Linux containers on macOS, Windows or Linux. The [installer](https://brandprism.app/install) detects your Docker engine's architecture, verifies the x86-64 or ARM64 image archive from the [public GitHub release](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.1) and loads it into Docker. Your library starts empty. No registry login is required.
+
+Review the [shell script](https://brandprism.app/install.sh) or [PowerShell script](https://brandprism.app/install.ps1) before running it. For a manual install without executing a remote script, follow the [Compose instructions](docs/brandprism/setup.md#docker-compose).
+
+**macOS or Linux**
+
+```sh
+curl -fsSL https://brandprism.app/install.sh | sh
+```
+
+**Windows PowerShell**
+
+```powershell
+irm https://brandprism.app/install.ps1 | iex
+```
+
+### Build from source
+
+To work on the app, use Git and build from the checkout instead. Always specify `compose.brandprism.yaml` here. The repository's default Compose file starts the upstream development environment with test credentials.
 
 ```sh
 git clone https://github.com/codebase/BrandPrism.git
@@ -69,7 +87,7 @@ cd BrandPrism
 docker compose -f compose.brandprism.yaml up --build -d --wait
 ```
 
-Open [your local library](http://127.0.0.1:2342/library/browse). Follow the [setup guide](docs/brandprism/setup.md) to retrieve the password privately, stop the app, build natively or run automated health checks. Use the explicit Compose file each time. Plain Compose selects the upstream development environment.
+Open [your local library](http://127.0.0.1:2342/library/browse). Follow the [setup guide](docs/brandprism/setup.md) to retrieve the initial admin password privately, stop the app, build natively or run automated health checks. The two Compose projects use separate data volumes and share the same default port.
 
 ### Back Up Your Library
 
@@ -77,7 +95,11 @@ Sign in as an unrestricted administrator and open **Settings → Backup**. Enter
 
 ### Connect an Agent
 
-The [BrandPrism skill](skills/brandprism/SKILL.md) covers setup and authorized library lookups. Connect an approved OAuth app to `/api/v1/mcp` using Streamable HTTP. For a color lookup, request `mcp brands`. For unexpired approved or published asset records, request `mcp assets`. With both grants an agent can follow a brand’s designated logo to its formats and version history. The [five DAM tools](internal/mcp/README.md#brandprism-access) require an unrestricted administrator and read metadata across the catalog. They cannot download files or change records. Check licensing and version approval separately.
+Give your agent [the discovery guide](https://brandprism.app/llms.txt) or [download the skill](https://brandprism.app/brandprism-skill.zip). You can also read the [skill in this repository](skills/brandprism/SKILL.md).
+
+> Set up a private BrandPrism library on this computer using the instructions at https://brandprism.app/install. Verify that anonymous access is blocked. Tell me how to sign in privately. Leave agent access disconnected until I approve it.
+
+Once the library is running, [register your MCP client and approve access](docs/brandprism/setup.md#connect-an-agent). The [five DAM tools](internal/mcp/README.md#brandprism-access) require an unrestricted administrator and read metadata across the catalog. Use `mcp brands` for colors, `mcp assets` for approved or published asset records, or both to follow a designated logo to its versions. These tools cannot download files or change records. Check licensing and version approval separately.
 
 ### Focused Tests
 

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync as read, writeFileSync as write, mkdirSync, c
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { installationFiles } from "./installation.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const publicBuild = process.argv.includes("--public");
@@ -51,30 +52,38 @@ const answers = questions.map(([question, answer], i) =>
   "<details" + (i === 0 ? " open" : "") + "><summary>" + html(question) + "</summary><p>" + html(answer) + "</p></details>"
 ).join("\n");
 
-function publicMetadata(description) {
+function publicMetadata(name, title, description) {
+  const install = name === "install";
+  const url = install ? canonical + "install" : canonical;
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebSite", "@id": canonical+"#website", url: canonical, name: "BrandPrism",
-        description, inLanguage: "en", about: { "@id": canonical+"#application" }
+        description: questions[0][1], inLanguage: "en", about: { "@id": canonical+"#application" }
       },
       {
         "@type": "SoftwareApplication", "@id": canonical+"#application", name: "BrandPrism",
         description: questions[0][1], url: canonical, applicationCategory: "MultimediaApplication",
         operatingSystem: "Web browser", softwareVersion: "Developer preview",
+        installUrl: canonical+"install", sameAs: "https://github.com/codebase/BrandPrism",
         image: canonical+"media/spectrum-og.jpg?v=wave", screenshot: canonical+"media/library.jpg?v=collections",
         featureList: ["Color filtering", "Keyword search", "Masonry view", "Grouped image variations", "File metadata", "Video playback", "Logo downloads", "Brand guidelines", "Editable SVG templates", "Brand and press kits"]
       },
-      {
+      install ? {
+        "@type": "TechArticle", "@id": url+"#guide", url, headline: title, description,
+        isPartOf: { "@id": canonical+"#website" }, about: { "@id": canonical+"#application" },
+        image: canonical+"media/spectrum-og.jpg?v=wave", inLanguage: "en"
+      } : {
         "@type": "FAQPage", "@id": canonical+"#faq", isPartOf: { "@id": canonical+"#website" },
         mainEntity: questions.map(([name,text]) => ({ "@type":"Question", name, acceptedAnswer:{ "@type":"Answer", text }}))
       }
     ]
   };
   return [
-    '<link rel="canonical" href="'+canonical+'">',
-    '<meta property="og:url" content="'+canonical+'">',
+    '<link rel="canonical" href="'+url+'">',
+    '<link rel="help" type="text/plain" href="/llms.txt" title="Agent instructions">',
+    '<meta property="og:url" content="'+url+'">',
     '<meta name="robots" content="index,follow,max-image-preview:large">',
     '<script type="application/ld+json">'+JSON.stringify(graph).replaceAll("<","\\u003c")+"</script>"
   ].join("\n");
@@ -129,8 +138,10 @@ const pages = [
 ];
 let sections = "";
 if (publicBuild) {
+  pages.push(["install","Install BrandPrism · Self-hosted digital asset management","Start a private BrandPrism library with Docker Compose on macOS, Windows or Linux. Get the agent skill and connect your local agent over MCP."]);
   write(resolve(output, "robots.txt"), "User-agent: *\nAllow: /\nDisallow: /library/\nDisallow: /api/\n\nSitemap: "+canonical+"sitemap.xml\n");
-  write(resolve(output, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+canonical+"</loc></url></urlset>\n");
+  const urls = [canonical, canonical + "install"].map(url => "<url><loc>"+url+"</loc></url>");
+  write(resolve(output, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.join("")+"</urlset>\n");
 } else {
   sections = buildRoadmap();
   asset("website/src/roadmap.js", "roadmap.js");
@@ -147,23 +158,29 @@ for (const [name, title, description] of pages) {
     .replace(/{{INTERNAL}}([\s\S]*?){{\/INTERNAL}}/g, publicBuild ? "" : "$1")
     .replaceAll("{{TITLE}}", html(title)).replaceAll("{{DESCRIPTION}}", html(description))
     .replaceAll("{{BASE}}", base ? html(new URL(".", base).href) : "")
-    .replace("{{SEO}}", publicBuild ? publicMetadata(description) : '<meta name="robots" content="noindex,nofollow">')
+    .replace("{{SEO}}", publicBuild ? publicMetadata(name, title, description) : '<meta name="robots" content="noindex,nofollow">')
+    .replace("{{CURRENT_INSTALL}}", name === "install" ? ' aria-current="page"' : "")
     .replaceAll("{{HOME}}", publicBuild ? "/" : "index.html")
     .replace("{{CONTENT}}", () => content)
+    .replaceAll("{{INSTALL}}", publicBuild ? "/install" : "start.html")
     .replaceAll("{{DEMO}}", demoHost + demo)
     .replaceAll("{{MASONRY}}", demoHost + "/library/browse?view=masonry")
     .replaceAll("{{BRAND}}", demoHost + brand);
   assert(!page.includes("{{"), "Missing template variable");
   if (publicBuild) {
-    assert(!/codebase\/BrandPrism|roadmap\.|start\.html|localhost|private repository/i.test(page), "Private reference in public site");
+    assert(!/roadmap\.html|start\.html|localhost|private repository/i.test(page), "Private reference in public site");
   }
   write(resolve(output, name+".html"), page);
 }
-const demoRoutes = [demo.split("?")[0], ...["logos", "colors", "kits"].map(section => brand + section)];
+// The Worker also serves release artifacts assembled separately from the marketing pages.
+const workerRoutes = [
+  "/source.tar.gz", "/install", "/llms.txt", "/compose.yaml", "/install.sh", "/install.ps1", "/SKILL.md", "/brandprism-skill.zip", "/SHA256SUMS",
+  demo.split("?")[0], ...["logos", "colors", "kits"].map(section => brand + section)
+];
 for (const [name] of pages) {
   for (const [,ref] of read(resolve(output, name+".html"),"utf8").matchAll(/(?:src|srcset|href)="([^"]+)"/g)) {
     const local = ref.split("#")[0].split("?")[0];
-    if (local && local !== "/" && local !== "/source.tar.gz" && !demoRoutes.includes(local) && !local.startsWith("http")) {
+    if (local && local !== "/" && !workerRoutes.includes(local) && !local.startsWith("http")) {
       assert(existsSync(resolve(output,local)), "Broken link "+ref);
     }
   }
@@ -171,6 +188,7 @@ for (const [name] of pages) {
 
 if (publicBuild) {
   const files = readdirSync(output, { recursive: true }).map(path => path.replaceAll("\\", "/"));
-  assert.deepEqual(files.sort(), [...Object.keys(assets), "index.html", "media", "sitemap.xml", "robots.txt"].sort(), "Unexpected files in public output");
+  assert.deepEqual(files.sort(), [...Object.keys(assets), "index.html", "install.html", "media", "sitemap.xml", "robots.txt"].sort(), "Unexpected files in public output");
+  installationFiles(output);
 }
 console.log("Built "+output);
