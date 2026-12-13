@@ -417,10 +417,40 @@
 
 #p-navigation .v-navigation-drawer--mobile .navigation-home {
     min-height: 56px;
+    padding-inline-end: 6px;
 }
 
 #p-navigation.nav-demo .v-navigation-drawer--mobile .navigation-home {
     min-height: 72px;
+}
+
+/* Only the temporary drawer has library content behind it. Keep the rail and docked sidebar solid. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+        #p-navigation .v-navigation-drawer__scrim {
+            --v-navigation-drawer-scrim-opacity: 0.13;
+        }
+
+        #library-navigation.v-navigation-drawer--temporary:not(.v-navigation-drawer--rail) {
+            background-color: rgba(var(--v-theme-navigation), 0.52) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(145%);
+            backdrop-filter: blur(16px) saturate(145%);
+            border-inline-end: 1px solid #ffffff66;
+            border-start-end-radius: 22px;
+            border-end-end-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 6px 32px #0a132220, 0 1px 5px #0a13220a;
+        }
+
+        #library-navigation.v-navigation-drawer--temporary:not(.v-navigation-drawer--rail) .nav-container {
+            background: linear-gradient(150deg, rgba(var(--v-theme-navigation), 0.28), transparent 64%);
+            box-shadow: none;
+        }
+
+        #library-navigation.v-navigation-drawer--temporary:not(.v-navigation-drawer--rail) .nav-menu .v-list-item {
+            color: rgb(var(--v-theme-on-navigation));
+        }
+    }
 }
 
 .theme--dark.v-sheet .text-link,

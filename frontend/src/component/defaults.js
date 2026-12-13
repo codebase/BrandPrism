@@ -183,7 +183,7 @@ export default {
     transition: false,
   },
   VNavigationDrawer: {
-    width: 270,
+    width: 216,
     railWidth: 70,
     mobileBreakpoint: 960,
     location: "start",
