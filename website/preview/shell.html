@@ -20,21 +20,21 @@
   </head>
   <body>
     <div id="app">
-      <aside id="sidebar">
+      <aside id="sidebar" aria-label="Library navigation">
         <div class="identity">
-          <button class="glass" data-action="toggle" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <button class="glass" data-action="toggle" aria-controls="sidebar" title="Toggle sidebar" aria-label="Toggle sidebar">
             %%LOGO%%<span data-i="chevron"></span></button
           ><strong>BrandPrism</strong>
         </div>
         <nav id="nav" aria-label="Workspace"></nav>
         <div class="foot">
-          <button data-action="help" class="row"><span data-i="help"></span><span>Preview guide</span></button>
+          <button data-action="help" class="row" title="Preview guide"><span data-i="help"></span><span>Preview guide</span></button>
         </div>
       </aside>
-      <button id="shade" aria-label="Dismiss sidebar" data-action="toggle"></button>
+      <button id="shade" tabindex="-1" aria-label="Dismiss sidebar" data-action="toggle"></button>
       <main>
         <header class="bar">
-          <button class="mobile-logo glass" data-action="toggle" title="Menu" aria-label="Menu"></button>
+          <button class="mobile-logo glass" data-action="toggle" aria-controls="sidebar" title="Menu" aria-label="Menu"></button>
           <div class="search" role="search">
             <span data-i="search"></span
             ><input

@@ -1,10 +1,18 @@
 # BrandPrism library preview
 
-[Open preview](https://preview.brandprism.app/) · [Try library filters](https://preview.brandprism.app/#filters) · [Try image downloads](https://preview.brandprism.app/#download) · [Review queue](https://preview.brandprism.app/#review)
+[Open preview](https://preview.brandprism.app/) · [Preview documents and ZIPs](https://preview.brandprism.app/#files) · [Try library filters](https://preview.brandprism.app/#filters) · [Try image downloads](https://preview.brandprism.app/#download) · [Review queue](https://preview.brandprism.app/#review)
 
 The preview builds on the public demo catalog and the app’s brand resources, version eligibility and ZIP functions. It uses 400 px thumbnails for browsing. Only approved original files can be exported through the interface. All sample files are public. Sample approvals, dates, rights and ownership demonstrate the interface and confer no license.
 
 Uploads and changes live in memory for a single tab. Sharing previews have no public link or server. Reload to start over. Keep the production Worker and its data separate.
+
+## File Previews
+
+Open **Documents & archives** in the Category filter, then select a card and open its inspector preview. The campaign ZIP contains the same photos and Markdown brief shown in the library. Local uploads stay in the browser. Replacing or restoring a version also changes the preview.
+
+- UTF-8 Markdown and plain text previews read up to 64 KiB. The reader formats headings, lists, bold text and code blocks. Embedded HTML and remote media stay inactive.
+- ZIP previews display up to 200 file names and three local thumbnails. The browser checks up to six eligible stored or deflated JPEG, PNG and WebP files, each up to 8 MiB compressed and decoded, 16 megapixels and 8192 pixels on either side. The two bundled kits use their published SVG artwork.
+- The reader skips encrypted images and limits ZIP directories to 4 MiB and 20,000 entries. Unsupported files keep their original downloads and approval rules.
 
 ## Build
 

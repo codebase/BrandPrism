@@ -1,5 +1,10 @@
 const $ = (q) => document.querySelector(q);
 const paths = {
+  picture: "M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2z M3 16l5-5 5 5 3-3 5 5 M15 8h.01",
+  archive: "M3 4h18v5H3z M5 9v11h14V9 M10 13h4",
+  document: "M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z M14 3v5h5 M9 12h6 M9 16h5",
+  markdown: "M2 5h20v14H2z M5 15V9l3 3 3-3v6 M16.5 9v6 M14 12.5l2.5 2.5 2.5-2.5",
+  code: "M7 7l-5 5 5 5m10-10 5 5-5 5 M14 4l-4 16",
   press: "M6 4h15v14q0 2-2 2H5q-2 0-2-2V9h3z M6 9v9q0 2-1 2 M9 8h4v4H9z M16 8h2m-2 4h2m-9 4h9",
   grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 1.5",
@@ -49,9 +54,30 @@ const btn = (act, name, label, cl = "icon") =>
   `<button class="${cl}" data-action="${act}" aria-label="${esc(label)}" title="${esc(label)}">${icon(name)}</button>`;
 const action = (act, txt, extra = "", im = "") =>
   `<button class="action ${extra}" data-action="${act}">${im ? icon(im) : ""}${esc(txt)}</button>`;
-const mobile = () => innerWidth <= 950;
+const drawerViewport = matchMedia("(width < 960px)");
+const mobile = () => drawerViewport.matches;
 document.querySelectorAll("[data-i]").forEach((e) => (e.innerHTML = icon(e.dataset.i)));
-$(".mobile-logo").innerHTML = $(".glass").innerHTML;
+const app = $("#app"),
+  sidebar = $("#sidebar"),
+  menuButton = $(".mobile-logo"),
+  sidebarButton = $("#sidebar .glass");
+menuButton.innerHTML = sidebarButton.innerHTML;
+
+// syncSidebar keeps the temporary drawer separate from the desktop rail preference.
+function syncSidebar(open = false) {
+  const temporary = mobile();
+  const expanded = temporary ? open : !app.classList.contains("mini");
+  const restoreFocus = app.classList.contains("open") || sidebar.contains(document.activeElement);
+  app.classList.toggle("open", temporary && open);
+  sidebarButton.setAttribute("aria-expanded", String(expanded));
+  menuButton.setAttribute("aria-expanded", String(temporary && open));
+  sidebarButton.title = temporary ? "Close sidebar" : expanded ? "Collapse sidebar" : "Expand sidebar";
+  sidebarButton.setAttribute("aria-label", sidebarButton.title);
+  sidebar.inert = temporary && !open;
+  $("main").inert = temporary && open;
+  if (temporary && open) sidebarButton.focus({ preventScroll: true });
+  else if (temporary && restoreFocus) menuButton.focus({ preventScroll: true });
+}
 const S = {
   page: "All Assets",
   id: "citrus",
@@ -72,6 +98,20 @@ const S = {
   trash: new Set(),
   scale: 1,
 };
+// Keep the inspector docked preference without opening a blocking sheet on resize.
+let dockedInspector;
+drawerViewport.addEventListener("change", () => {
+  syncSidebar();
+  if (mobile()) {
+    dockedInspector = S.open;
+    S.open = false;
+  } else if (!S.open) {
+    S.open = dockedInspector ?? false;
+  }
+  inspect();
+  library();
+});
+syncSidebar();
 const dialog = $("#modal"),
   grid = $("#results"),
   find = (id) => assets.find((a) => a.id === id),
@@ -190,7 +230,7 @@ function nav() {
 }
 $(".foot").insertAdjacentHTML(
   "afterbegin",
-  `<button class="row" data-action="settings">${icon("sliders")}<span>Settings</span></button>`,
+  `<button class="row" title="Settings" data-action="settings">${icon("sliders")}<span>Settings</span></button>`,
 );
 function matches(a, query) {
   const text = [
@@ -242,7 +282,7 @@ function items() {
       S.trash.has(a.id) === (S.page === "Trash") &&
       (collections.includes(S.page) ? inCollection(a, S.page) : !pages[S.page] || pages[S.page](a)) &&
       (!S.approved || pm(a)) &&
-      (S.type === "All" || a.type === S.type) &&
+      (S.type === "All" || a.type === S.type || (S.type === "Files" && ["Document", "Archive"].includes(a.type))) &&
       (!S.collection || inCollection(a, S.collection)) &&
       (!S.color || a.colors.split(" ").includes(S.color)) &&
       matches(a, $("#q").value),
@@ -256,11 +296,7 @@ function items() {
 function media(a, f = file(a), full = false) {
   if (a.type === "Video")
     return `<video src="${f.src}" ${full ? "controls playsinline autoplay muted" : 'muted preload="metadata" playsinline'}></video>`;
-  if (!isImage(a)) {
-    const content = a.text || a.contents?.join("\n");
-    if (full && content) return '<pre class="doc-contents">' + esc(content) + "</pre>";
-    return `<span class="doc">${icon(a.type === "Archive" ? "kit" : "book")}<strong>${extension(f)}</strong>${full ? "<span>" + esc(f.name) + " · " + size(f) + "</span>" : ""}</span>`;
-  }
+  if (!isImage(a)) return full ? fileReader(f) : fileInlay(f);
   return `<img src="${full ? f.src : f.thumb || f.src}" alt="${esc(a.title)}" draggable="false" loading="${full ? "eager" : "lazy"}" decoding="async">`;
 }
 function tile(a, ratio) {
@@ -269,7 +305,7 @@ function tile(a, ratio) {
     isList = S.mode === "list",
     picked = S.chosen.has(key(a));
   const large = a.id === "rails";
-  return `<article class="tile ${S.open && S.id === a.id ? "current" : ""} ${picked ? "picked" : ""}" tabindex="0" aria-label="${esc(a.title)}, ${status.status}" data-asset="${a.id}">
+  return `<article class="tile ${S.open && S.id === a.id ? "current" : ""} ${picked ? "picked" : ""}" tabindex="0" aria-label="${esc(a.title)}, ${extension(f)}, ${status.status}" data-asset="${a.id}">
  <div class="photo ${a.type === "Logo" ? "logo" : ""} ${large ? "big" : ""}" style="${ratio ? "aspect-ratio:" + ratio + ";" : ""}${a.bg ? "background:" + a.bg : ""}">
  ${media(a)}
  ${btn("pick:" + a.id, "check", picked ? "Remove from selection" : "Select " + a.title, "pick")}
@@ -279,12 +315,16 @@ function tile(a, ratio) {
  <div class="caption"><b>${esc(a.title)}</b><span class="dot ${shade(status)}" title="${status.status}"></span><small>${extension(f)} &nbsp;·&nbsp; ${f.w ? f.w + " × " + f.h : size(f)}</small></div>
  ${isList ? `<span class="datum">${size(f)}</span><span class="date">${esc(f.date || a.date)}</span><span>${badge(status)}</span>` : ""}</article>`;
 }
-let oldWidth = 0;
+// columnCount avoids rebuilding every asset on each frame of a sidebar transition.
+function columnCount(width) {
+  return Math.max(2, Math.round(width / ((S.mode === "mosaic" ? 150 : 245) * S.scale)));
+}
+let renderedColumns = 0;
 function library() {
   const ls = items(),
     w = grid.clientWidth;
-  oldWidth = w;
-  const cols = Math.max(2, Math.round(w / ((S.mode === "mosaic" ? 150 : 245) * S.scale)));
+  const cols = columnCount(w);
+  renderedColumns = cols;
   $("#title").textContent = S.page;
   $("#amount").textContent = ls.length;
   $("#modes").innerHTML = [
@@ -305,7 +345,7 @@ function library() {
   $("#approved").classList.toggle("on", S.approved);
   $("#approved").ariaPressed = String(S.approved);
   $("#chips").innerHTML = [
-    ["type", S.type === "All" ? "" : S.type],
+    ["type", S.type === "All" ? "" : S.type === "Files" ? "Documents & archives" : S.type],
     ["collection", S.collection],
     ["color", S.color],
     ["sort", S.sort === "Featured" ? "" : S.sort],
@@ -450,7 +490,7 @@ function inspect() {
       : action("full:" + a.id, "Preview", "outline", "expand") +
         (n && permitted(a, 0) ? action("variant:0", "Approved file", "primary") : "");
   panel.innerHTML = `<div class="between ins-head"><strong>Inspector</strong><div class="spacer"></div>${btn("favorite", "star", fav ? "Remove from favorites" : "Add to favorites", "icon " + (fav ? "fav" : ""))}${btn("full:" + a.id, "expand", "Full preview")}${btn("close", "x", "Close inspector")}</div>
- <button data-action="full:${a.id}" class="mobile-preview" style="background:${a.bg || "#f7f8fa"}" aria-label="Full preview">${media(a, f)}</button>
+ <button data-action="full:${a.id}" class="mobile-preview${["Document", "Archive"].includes(a.type) ? " file-preview" : ""}" style="background:${a.bg || "#f7f8fa"}" aria-label="Full preview">${media(a, f)}</button>
  <h2 class="detail-title">${esc(a.title)}</h2><div class="detail-summary">${badge(status)}<span>v${versionOf(a)} &nbsp;·&nbsp; ${esc(f.date || a.date)}</span></div>
  <div class="actions">${mainAction}</div>
  ${lifecycleActions(a)}
@@ -482,7 +522,7 @@ function route(page) {
     for (const a of assets.filter(pending))
       S.v[a.id] = a.files.findIndex((_, i) => displayed(a, i).status === "In review");
   $("#board").classList.toggle("albums", page === "Collections");
-  $("#app").classList.remove("open");
+  syncSidebar();
   if (mobile() || page === "Collections") S.open = false;
   else if (S.fromAlbum) S.open = true;
   S.fromAlbum = page === "Collections";
@@ -556,6 +596,7 @@ function showFilters() {
     ["Video", "Videos"],
     ["Logo", "Logos"],
     ["Template", "Templates"],
+    ["Files", "Documents & archives"],
     ["Document", "Documents"],
     ["Archive", "Archives"],
   ];
@@ -861,7 +902,10 @@ async function run(code) {
     S.sub = true;
     route(collections[+v]);
   }
-  if (k === "toggle") $("#app").classList.toggle(mobile() ? "open" : "mini");
+  if (k === "toggle") {
+    if (!mobile()) app.classList.toggle("mini");
+    syncSidebar(!app.classList.contains("open"));
+  }
   if (k === "panel" || k === "veil" || k === "close") {
     S.open = k === "panel" && !S.open;
     if (S.open && !items().includes(current())) {
@@ -909,7 +953,7 @@ async function run(code) {
   }
   if (k === "filter") showFilters();
   if (k === "settings") {
-    $("#app").classList.remove("open");
+    syncSidebar();
     showDisplaySettings();
   }
   if (k === "apply") {
@@ -964,7 +1008,10 @@ async function run(code) {
     library();
   }
   if (k === "dismiss") dismiss();
-  if (k === "help") help();
+  if (k === "help") {
+    syncSidebar();
+    help();
+  }
   if (k === "download" && pm(a)) formats(a);
   if (k === "preset") {
     exportState.idx = +v;
@@ -1139,6 +1186,7 @@ document.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
     if (mobile()) {
+      syncSidebar();
       S.open = false;
       inspect();
     }
@@ -1147,13 +1195,19 @@ document.addEventListener("keydown", (e) => {
     suggest();
     return;
   }
+  if (app.classList.contains("open")) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      syncSidebar();
+    }
+    return;
+  }
   if (e.key === "Escape") {
     if ($("#q").value) {
       $("#q").value = "";
       filterItems();
     } else if (S.open) run("close");
     else run("cleartray");
-    $("#app").classList.remove("open");
   }
   if (e.target.closest("input,button,select") || S.page === "Collections") return;
   const card = e.target.closest("[data-asset]");
@@ -1175,8 +1229,14 @@ document.ondrop = (e) => {
   ingest(e.dataTransfer.files);
 };
 new ResizeObserver(() => {
-  if (grid.clientWidth !== oldWidth) library();
+  if (columnCount(grid.clientWidth) !== renderedColumns) library();
 }).observe(grid);
+if (location.hash === "#files") {
+  S.type = "Files";
+  S.mode = "grid";
+  S.open = false;
+  S.id = "selects";
+}
 nav();
 inspect();
 library();

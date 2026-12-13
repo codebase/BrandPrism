@@ -96,7 +96,7 @@ kbd {
   overflow: hidden;
 }
 #sidebar {
-  width: 222px;
+  width: 216px;
   flex: none;
   background:
     radial-gradient(ellipse 130% 40% at 0 5%, #e8f4ff77, transparent),
@@ -105,14 +105,14 @@ kbd {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: width 0.2s ease;
+  transition: width 0.2s cubic-bezier(0.22, 0.74, 0.28, 1);
 }
 .identity {
   height: 74px;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 12px;
+  padding: 0 6px 0 8px;
   flex: none;
 }
 .identity strong {
@@ -124,7 +124,7 @@ kbd {
   gap: 1px;
   background: linear-gradient(160deg, #ffffff, #ffffff77 70%, #eceff599);
   border-radius: 12px;
-  padding: 4px 3px 4px 6px;
+  padding: 4px 3px 4px 8px;
   border: 1px solid #b8bcc764;
   box-shadow:
     0 2px 4px #1e3e540c,
@@ -197,12 +197,12 @@ nav {
 .branch-toggle[aria-expanded="false"] .ic {
   transform: rotate(-90deg);
 }
-@media (min-width: 951px) {
+@media (min-width: 960px) {
   .mini .branch-toggle {
     display: none;
   }
 }
-@media (max-width: 950px) {
+@media (width < 960px) {
   .branch-toggle {
     width: 38px;
     height: 36px;
@@ -255,7 +255,7 @@ nav hr {
   color: #095fbc;
   background-color: #dcecff;
 }
-@media (max-width: 1190px) and (min-width: 951px) {
+@media (max-width: 1190px) and (min-width: 960px) {
   .subnav {
     padding-left: 4px;
   }
@@ -270,7 +270,7 @@ nav hr {
     padding-inline: 5px;
   }
 }
-@media (max-width: 950px) {
+@media (width < 960px) {
   #nav .subnav .row {
     height: 38px;
   }
@@ -1177,16 +1177,15 @@ dialog.full {
   transform: translate(-50%, 0);
   opacity: 1;
 }
-@media (min-width: 951px) {
+@media (min-width: 960px) {
   .mini #sidebar {
-    width: 74px;
+    width: 70px;
   }
-  .mini nav .row,
-  .mini .foot .row {
-    padding-left: 12px;
+  .mini .collection-nav .row {
+    padding-inline-end: 12px;
   }
   .mini .identity strong,
-  .mini .row span,
+  .mini .row span:not([data-i]),
   .mini .subnav {
     display: none;
   }
@@ -1195,31 +1194,72 @@ dialog.full {
   }
 }
 @media (max-width: 1190px) {
-  #sidebar {
-    width: 196px;
-  }
   :root {
     --gap: 22px;
   }
 }
-@media (max-width: 950px) {
+@media (width < 960px) {
   #sidebar {
     position: fixed;
     z-index: 12;
-    height: 100%;
-    width: 232px;
+    inset: 0 auto 0 0;
+    width: min(216px, calc(100% - 48px));
+    border-radius: 0 22px 22px 0;
+    box-shadow:
+      0 6px 32px #0a132220,
+      0 1px 5px #0a13220a;
     transform: translateX(-102%);
-    transition: transform 0.18s;
+    visibility: hidden;
+    transition:
+      transform 0.2s ease,
+      visibility 0s 0.2s;
   }
   .open #sidebar {
+    visibility: visible;
     transform: none;
+    transition: transform 0.24s cubic-bezier(0.22, 0.74, 0.28, 1);
+  }
+  #shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #10131c;
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s,
+      visibility 0s 0.2s;
   }
   .open #shade {
-    display: block;
-    position: absolute;
-    inset: 0;
-    background: #10131c4d;
-    z-index: 10;
+    visibility: visible;
+    opacity: 0.13;
+    transition: opacity 0.2s;
+  }
+  /* Use a single blur layer only when the library is behind the drawer. */
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+      #sidebar {
+        background: linear-gradient(150deg, rgba(246, 249, 253, 0.28), transparent 64%), rgba(246, 249, 253, 0.52);
+        -webkit-backdrop-filter: blur(16px) saturate(145%);
+        backdrop-filter: blur(16px) saturate(145%);
+        border-inline-end: 1px solid #ffffff66;
+      }
+      #sidebar .row .ic,
+      #sidebar .foot .row,
+      #sidebar .branch-toggle {
+        color: var(--fg);
+      }
+      #sidebar .row.active {
+        background-color: #ffffffa3;
+      }
+    }
+  }
+  #sidebar .identity {
+    height: 64px;
+  }
+  #sidebar .foot {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
   .mobile-logo {
     display: flex;
@@ -1409,7 +1449,7 @@ dialog.full {
 .mobile-preview {
   display: none;
 }
-@media (max-width: 950px) {
+@media (width < 960px) {
   .mobile-preview {
     display: block;
     border-radius: 12px;
@@ -1735,17 +1775,7 @@ dialog input[role="switch"]:before {
   }
 }
 
-#sidebar {
-  background:
-    radial-gradient(ellipse 110% 40% at 0 0, #e2f1ff87, transparent),
-    linear-gradient(162deg, #fbfcfdda, #f7f8faed 52%, #f1f5fbe6);
-  backdrop-filter: blur(18px) saturate(145%);
-}
-.identity {
-  padding-left: 10px;
-}
 .glass {
-  padding-left: 8px;
   transition: box-shadow 0.18s ease;
 }
 .glass:hover {
@@ -1758,12 +1788,6 @@ dialog input[role="switch"]:before {
 }
 .row .ic {
   margin-left: 1px;
-}
-#sidebar .identity .glass {
-  padding-left: 8px;
-}
-#sidebar .identity {
-  padding-left: 11px;
 }
 .mobile-preview {
   touch-action: pan-y;
@@ -2047,46 +2071,6 @@ dialog input[role="switch"]:before {
 .mosaic .tile-download {
   display: none;
 }
-.doc {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  color: #626975;
-}
-.doc .ic {
-  width: min(42px, 7cqw);
-  height: auto;
-  stroke-width: 1.25;
-}
-.list .doc {
-  font-size: 10px;
-  gap: 3px;
-}
-.list .doc .ic {
-  width: 20px;
-}
-.full .doc {
-  color: #eee;
-  overflow-wrap: anywhere;
-}
-.doc-contents {
-  color: var(--fg);
-  background: white;
-  white-space: pre-wrap;
-  overflow: auto;
-  max-height: 100%;
-  width: min(100%, 760px);
-  padding: clamp(20px, 4vw, 48px);
-  border-radius: 16px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-  font:
-    400 15px/1.5 ui-monospace,
-    monospace;
-}
 .repeat-export {
   margin-top: 10px;
 }
@@ -2098,7 +2082,7 @@ dialog input[role="switch"]:before {
     display: none;
   }
 }
-@media (max-width: 950px) {
+@media (width < 960px) {
   #inspector {
     width: 100%;
     box-shadow: 0 -16px 52px #19263e22;
@@ -2213,7 +2197,7 @@ dialog input[role="switch"]:before {
       translate: 0 0;
     }
   }
-  @media (max-width: 950px) {
+  @media (width < 960px) {
     #inspector:not(:empty),
     dialog[open]:not(.full) {
       animation: rise 0.23s cubic-bezier(0.2, 0.78, 0.2, 1);
@@ -2231,14 +2215,6 @@ dialog input[role="switch"]:before {
   }
 }
 
-@media (max-width: 950px) {
-  #app:not(.open) #sidebar {
-    visibility: hidden;
-    transition:
-      transform 0.18s,
-      visibility 0s 0.18s;
-  }
-}
 @media (max-width: 600px) {
   .list .photo {
     overflow: visible;

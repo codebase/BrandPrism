@@ -1,0 +1,348 @@
+/* Self-contained thumbnail layouts scale with the tile, including the inspector. */
+.file-inlay {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  place-items: center;
+  border-radius: inherit;
+  background: linear-gradient(154deg, #eef3f8, #dfe7f0);
+  color: #27384c;
+  white-space: normal;
+  text-align: start;
+  font-weight: 400;
+  pointer-events: none;
+}
+.file-inlay.markdown {
+  background: linear-gradient(154deg, #e4f3ff, #c6dff8);
+  color: #0759a5;
+}
+.file-inlay.code {
+  background: linear-gradient(154deg, #e1f4ed, #c4e4df);
+  color: #006452;
+}
+.file-inlay.archive {
+  background: linear-gradient(147deg, #fbf4e8, #f4e3ca);
+  color: #854400;
+}
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  color: inherit;
+  background: #fffffffa;
+  box-shadow:
+    0 2px 6px #08183112,
+    0 0 0 1px #1017220c;
+  font-size: 11px;
+  font-weight: 660;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.file-badge .ic {
+  width: 1.38em;
+  height: 1.38em;
+  stroke-width: 1.85;
+}
+.file-inlay .file-badge {
+  position: absolute;
+  top: clamp(5px, 4cqw, 11px);
+  right: clamp(5px, 4cqw, 11px);
+  font-size: clamp(9px, 4.8cqw, 12px);
+  padding: 0.42em 0.65em;
+  border-radius: 0.75em;
+  z-index: 1;
+}
+.file-inlay > .ic {
+  width: 26cqmin;
+  height: 26cqmin;
+  stroke-width: 1.1;
+}
+.file-sheet {
+  position: absolute;
+  top: 14%;
+  width: 76%;
+  height: 105%;
+  background: white;
+  border-radius: 4cqmin 4cqmin 0 0;
+  padding: 12cqh 7cqw;
+  box-shadow:
+    0 7px 20px #1b375a1a,
+    0 1px 3px #10234517;
+  font-size: clamp(8px, 4.35cqw, 16px);
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+  color: #495569;
+  white-space: pre-wrap;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.file-sheet::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 16% 0;
+  height: 21%;
+  background: linear-gradient(transparent, #fff9);
+}
+.markdown .file-sheet {
+  white-space: normal;
+}
+.markdown .file-sheet h1,
+.markdown .file-sheet h2,
+.markdown .file-sheet h3 {
+  color: #152a42;
+  font-size: 1.43em;
+  font-weight: 670;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+  margin: 0 0 0.5em;
+}
+.markdown .file-sheet :is(h2, h3) {
+  font-size: 1.13em;
+}
+.markdown .file-sheet p,
+.file-reader p {
+  font-size: inherit;
+  color: inherit;
+}
+.markdown .file-sheet p {
+  margin: 0 0 0.75em;
+}
+.markdown .file-sheet :is(ul, ol) {
+  margin: 0;
+  padding-inline-start: 1.25em;
+}
+.code .file-sheet {
+  font-family: ui-monospace, monospace;
+  color: #0a6959;
+  font-size: clamp(7px, 3.6cqw, 16px);
+}
+.file-fan {
+  position: absolute;
+  inset: 10% 9% 23%;
+  display: grid;
+  place-items: center;
+}
+.file-print {
+  background: white;
+  display: block;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow:
+    0 1px 2px #12233219,
+    0 5px 14px #1321391a;
+}
+.file-fan .file-print {
+  width: 64%;
+  height: 86%;
+  position: absolute;
+  border: clamp(2px, 1.5cqmin, 6px) solid white;
+  border-radius: 5cqmin;
+  transform: translate(-25%, 4%) rotate(-12deg);
+  transition: transform 0.25s cubic-bezier(0.22, 0.74, 0.28, 1);
+}
+.file-fan .file-print:nth-child(2) {
+  transform: translate(25%, 4%) rotate(12deg);
+}
+.file-fan .file-print:first-child {
+  z-index: 1;
+  transform: translateY(-2%);
+}
+.file-fan .file-print:first-child:nth-last-child(2) {
+  transform: translate(-13%, -1%) rotate(-6deg);
+}
+.file-print img,
+.photo .file-print img,
+.mobile-preview .file-print img {
+  display: block;
+  position: static;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: cover;
+  border-radius: 0;
+  scale: 1;
+}
+.file-print.vector img {
+  object-fit: contain;
+  padding: 8%;
+}
+.file-count {
+  position: absolute;
+  bottom: 7%;
+  font-size: clamp(10px, 5cqw, 15px);
+  font-weight: 580;
+  letter-spacing: -0.02em;
+}
+.file-member {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.65em 0;
+  border-bottom: 1px solid #19263a10;
+}
+.file-member:last-child {
+  border-bottom: 0;
+}
+.file-member .ic {
+  width: 1.25em;
+  height: 1.25em;
+  color: #77869b;
+}
+.file-index {
+  top: 15%;
+  height: 63%;
+  padding: 8cqh 5cqw;
+  border-radius: 4cqmin;
+  font-size: clamp(8px, 4.45cqw, 17px);
+}
+.file-index .file-member {
+  padding: 0.4em 0;
+}
+.file-index::after {
+  display: none;
+}
+.file-index bdi {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tile:hover .file-fan .file-print:first-child {
+    transform: translateY(-5%) scale(1.04);
+  }
+  .tile:hover .file-fan .file-print:nth-child(2) {
+    transform: translate(29%, 6%) rotate(15deg);
+  }
+  .tile:hover .file-fan .file-print:nth-child(3) {
+    transform: translate(-29%, 6%) rotate(-15deg);
+  }
+}
+@container (max-width:95px) {
+  .file-inlay .file-count,
+  .file-inlay .file-badge .ic {
+    display: none;
+  }
+  .file-inlay .file-badge {
+    top: auto;
+    right: 2px;
+    bottom: 2px;
+    font-size: 8px;
+    padding: 3px 4px;
+    border-radius: 4px;
+  }
+  .file-inlay .file-sheet {
+    font-size: 3px;
+  }
+  .file-inlay .file-fan {
+    inset: 5% 7% 10%;
+  }
+}
+#inspector .file-preview {
+  display: block;
+  position: relative;
+  height: clamp(128px, 19vh, 200px);
+  width: 100%;
+  border-radius: 13px;
+  margin: 0 auto 16px;
+}
+.file-reader {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 100%;
+  width: min(100%, 740px);
+  background: #fff;
+  color: #222934;
+  padding: clamp(18px, 4vw, 46px);
+  border-radius: 18px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  user-select: text;
+}
+.file-reader .file-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #606c7c;
+  font-size: 13px;
+  border-bottom: 1px solid #17243918;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+}
+.file-meta .file-badge {
+  background: #eff3f8;
+  color: #394d67;
+  box-shadow: none;
+  flex: none;
+}
+.file-meta small {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.file-reader h1 {
+  font-size: clamp(24px, 4vw, 34px);
+  letter-spacing: -0.038em;
+  line-height: 1.15;
+}
+.file-reader h2,
+.file-reader h3 {
+  margin-top: 1.2em;
+  letter-spacing: -0.02em;
+}
+.file-reader p {
+  margin: 10px 0 16px;
+}
+.file-reader pre {
+  margin: 0;
+  font:
+    400 14px/1.6 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.file-reader li + li {
+  margin-top: 5px;
+}
+.file-reader :is(ul, ol) {
+  padding-left: 1.4em;
+}
+.file-gallery {
+  display: flex;
+  gap: clamp(6px, 1vw, 14px);
+  align-items: stretch;
+}
+.file-gallery .file-print {
+  flex: 1;
+  max-width: 320px;
+  min-width: 0;
+}
+.file-gallery .file-print img {
+  height: clamp(96px, 20vw, 200px);
+  object-fit: contain;
+}
+.file-reader .file-member {
+  font-size: 14px;
+}
+.file-reader bdi {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .file-reader .file-meta {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .file-reader .file-badge {
+    padding: 5px;
+  }
+  .file-reader .file-meta small {
+    font-size: 11px;
+  }
+}

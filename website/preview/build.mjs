@@ -85,11 +85,13 @@ const js = [
   "const {assets,palette,guidelines,fonts}=" + data + ";",
   zipSource,
   managedSource,
+  code("zip-preview.js"),
+  code("file-preview.js"),
   code("lifecycle.js"),
   code("exports.js"),
   code("ui.js"),
 ].join("\n");
-const css = [code("style.css"), code("lifecycle.css")].join("\n");
+const css = [code("style.css"), code("lifecycle.css"), code("file-preview.css")].join("\n");
 const script = "library-" + hash(js) + ".js",
   style = "library-" + hash(css) + ".css";
 write(script, js);
@@ -129,6 +131,9 @@ const source = [
     "shell.html",
     "style.css",
     "lifecycle.css",
+    "file-preview.css",
+    "file-preview.js",
+    "zip-preview.js",
     "ui.js",
     "exports.js",
     "lifecycle.js",

@@ -85,12 +85,10 @@ function lifecycleRevision(a, replacement, label, note) {
     f: previous,
     date: previous.date || a.date,
     type: a.type,
-    text: a.text,
-    contents: a.contents,
     bg: a.bg,
   });
-  const { f, type, text, contents, bg } = replacement;
-  Object.assign(a, { type, text, contents, bg });
+  const { f, type, bg } = replacement;
+  Object.assign(a, { type, bg });
   a.files[n] = { ...f, version: version + 1, date: "Today" };
   if (n) a.files[n].status = "Draft";
   else {
@@ -188,10 +186,12 @@ async function lifecycleRun(k, v, a) {
     const result = await lifecycleLocalFile(input.files[0]);
     if (!input.isConnected || !dialog.open) {
       URL.revokeObjectURL(result.f.src);
+      for (const image of result.f.preview?.images || []) URL.revokeObjectURL(image.src);
       return true;
     }
     if (a.files.length > 1 && result.type !== "Image") {
       URL.revokeObjectURL(result.f.src);
+      for (const image of result.f.preview?.images || []) URL.revokeObjectURL(image.src);
       $("#life-message").textContent = "Select a JPEG, PNG or WebP for this image stack.";
       button.disabled = input.disabled = false;
       return true;
@@ -213,8 +213,7 @@ async function lifecycleRun(k, v, a) {
   return true;
 }
 
-// Documents are stored as opaque downloads. Only supported media gets an
-// image or video element. A failed decode leaves the original file intact.
+// lifecycleLocalFile keeps previews on each revision and original documents as opaque downloads.
 async function lifecycleLocalFile(source) {
   const name =
     source.name
@@ -257,7 +256,13 @@ async function lifecycleLocalFile(source) {
   const opaque = source.slice(0, source.size, "application/octet-stream");
   return {
     type: ext === "zip" ? "Archive" : "Document",
-    f: { name, bytes: source.size, src: URL.createObjectURL(opaque), mime: opaque.type },
+    f: {
+      name,
+      bytes: source.size,
+      src: URL.createObjectURL(opaque),
+      mime: opaque.type,
+      preview: await readFilePreview(source, ext),
+    },
   };
 }
 
