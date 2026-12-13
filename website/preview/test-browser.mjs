@@ -1,5 +1,6 @@
 // Serve the preview build first, then run this file with BASE_URL set to its URL.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { isIP } from "node:net";
 import { chromium } from "playwright";
 
@@ -13,7 +14,7 @@ if (process.env.PREVIEW_IP) {
 const browser = await chromium.launch({ channel: "chrome", args });
 const click = (page, action) => page.locator(`[data-action="${action}"]:visible`).first().click();
 const cards = "#results article[data-asset]";
-const sampleCount = 54;
+const sampleCount = 57;
 
 async function layout(page) {
   const overflow = await page.evaluate(() => {
@@ -28,6 +29,8 @@ async function enter(page) {
   assert.ok(response.ok());
   await page.locator(cards).first().waitFor();
   assert.equal(await page.locator(cards).count(), sampleCount);
+  const spot = await page.locator('[data-asset="tangerine-spot"] .play').boundingBox();
+  assert.ok(spot.y >= 0 && spot.y < page.viewportSize().height, "Featured video on the first screen");
   await layout(page);
 }
 
@@ -161,6 +164,83 @@ async function dropdowns(page) {
   await layout(page);
   await click(page, "clear:collection");
   assert.equal(await page.locator(cards).count(), sampleCount);
+}
+
+// videoPreviews checks poster-only browsing, playback and the original MP4 download.
+async function videoPreviews(page, mobile) {
+  const metadata = JSON.parse(readFileSync(new URL("spots/metadata.json", import.meta.url), "utf8"));
+  const videos = [
+    ["tangerine-spot", "Turn It Up", metadata.tangerine],
+    ["facets-spot", "Light, Bottled", metadata.facets],
+    ["poolside-spot", "Cool Down", metadata.poolside],
+    ["video", "Rails in motion", { width: 1280, height: 720, duration: 7.6, audio: false }],
+  ];
+  const requests = [];
+  // track records any early MP4 requests, including metadata preloads.
+  function track(request) {
+    if (new URL(request.url()).pathname.endsWith(".mp4")) requests.push(request.url());
+  }
+  page.on("request", track);
+  await page.goto(new URL("#videos", base).href);
+  assert.equal(await page.locator('#chips [data-action="clear:type"] span').textContent(), "Video");
+  assert.equal(await page.locator(cards).count(), videos.length);
+  for (const [id, title, info] of videos) {
+    const card = page.locator(`[data-asset="${id}"]`);
+    await card.locator("img").scrollIntoViewIfNeeded();
+    await card.locator("img").evaluate((img) => img.decode());
+    const duration = info.duration < 6 ? "0:05" : "0:08";
+    assert.equal(await card.locator(".timecode").textContent(), duration);
+    assert.equal(await card.locator(".play").getAttribute("aria-label"), `Play ${title} ${duration}`);
+  }
+  assert.equal(await page.locator("video").count(), 0);
+  assert.deepEqual(requests, [], "Videos load only after opening a preview");
+  page.off("request", track);
+  await layout(page);
+
+  for (const [id, title, info] of mobile ? videos.slice(0, 1) : videos) {
+    const play = page.locator(`[data-asset="${id}"] .play`);
+    if (mobile) await play.tap();
+    else await play.press("Enter");
+    const player = page.locator("dialog[open] video");
+    await page.waitForFunction(() => document.querySelector("dialog[open] video")?.currentTime > 0);
+    const clip = await player.evaluate((el) => ({
+      title: el.getAttribute("aria-label"),
+      width: el.videoWidth,
+      height: el.videoHeight,
+      duration: el.duration,
+      controls: el.controls && el.playsInline && el.muted,
+    }));
+    assert.equal(clip.title, title);
+    assert.equal(clip.width, info.width);
+    assert.equal(clip.height, info.height);
+    assert.ok(Math.abs(clip.duration - info.duration) < 0.05);
+    assert.ok(clip.controls);
+    await layout(page);
+    const sound = page.getByRole("button", { name: "Sound", exact: true });
+    assert.equal(await sound.count(), info.audio ? 1 : 0);
+    if (id !== "tangerine-spot") {
+      await click(page, "dismiss");
+      continue;
+    }
+    await player.evaluate((el) => el.pause());
+    await sound.click();
+    await page.locator('[data-action="sound"][aria-pressed="true"]').waitFor();
+    await click(page, "take");
+    assert.ok(await player.evaluate((el) => !el.muted && el.paused && el.currentTime > 0));
+    await click(page, "take");
+    await player.evaluate((el) => (el.muted = true));
+    await page.locator('[data-action="sound"][aria-pressed="false"]').waitFor();
+    await page.locator('dialog [data-action="download"]').click();
+    const [download] = await Promise.all([page.waitForEvent("download"), click(page, "save:source")]);
+    assert.equal(download.suggestedFilename(), "tangerine.mp4");
+    const chunks = [];
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+    assert.ok(Buffer.concat(chunks).equals(readFileSync(new URL("spots/tangerine.mp4", import.meta.url))));
+  }
+  await click(page, "clear:type");
+  assert.equal(await page.locator(cards).count(), sampleCount);
+  await page.goto("about:blank");
+  console.log(page.viewportSize().width, "Video posters, player, sound and original download passed");
 }
 
 // filePreviews checks document tiles and readers with local files that never leave the tab.
@@ -326,6 +406,7 @@ try {
         failures.push("Unexpected write request to preview");
       }
     });
+    await videoPreviews(page, mobile);
     await enter(page);
     await dropdowns(page);
     await filePreviews(page, mobile);

@@ -40,6 +40,8 @@ const paths = {
   layers: "M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5",
   download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
   play: "M6 3v18l15-9z",
+  sound: "M11 4 5 9H2v6h3l6 5z M15 8a6 6 0 0 1 0 8 M18 5a10 10 0 0 1 0 14",
+  silent: "M11 4 5 9H2v6h3l6 5z M16 9l6 6m0-6-6 6",
   expand: "M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5",
 };
 const icon = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
@@ -197,9 +199,13 @@ const colors = {
   grey: "#acb1b7",
   black: "#222328",
 };
+// hasPoster distinguishes static covers from local videos with a single blob URL.
+function hasPoster(a, f = file(a)) {
+  return a.type === "Video" && f.thumb && f.thumb !== f.src;
+}
 function cover(a) {
   if (!a) return icon("folder");
-  if (!isImage(a)) return icon(a.type === "Video" ? "play" : a.type === "Archive" ? "kit" : "book");
+  if (!isImage(a) && !hasPoster(a)) return icon(a.type === "Video" ? "play" : a.type === "Archive" ? "kit" : "book");
   return `<img loading="lazy" src="${file(a).thumb || file(a).src}" alt="">`;
 }
 function nav() {
@@ -293,11 +299,26 @@ function items() {
   if (S.sort === "Largest") ls.sort((a, b) => file(b).bytes - file(a).bytes);
   return ls;
 }
+// media attaches a public video source only when the viewer opens.
 function media(a, f = file(a), full = false) {
-  if (a.type === "Video")
-    return `<video src="${f.src}" ${full ? "controls playsinline autoplay muted" : 'muted preload="metadata" playsinline'}></video>`;
-  if (!isImage(a)) return full ? fileReader(f) : fileInlay(f);
+  if (a.type === "Video") {
+    if (full) {
+      const poster = hasPoster(a, f) ? ` poster="${f.thumb}"` : "";
+      return `<video src="${f.src}"${poster} aria-label="${esc(a.title)}" controls controlslist="nodownload" playsinline autoplay muted autofocus></video>`;
+    }
+    if (!hasPoster(a, f)) return `<video src="${f.src}" muted preload="metadata" playsinline></video>`;
+  } else if (!isImage(a)) return full ? fileReader(f) : fileInlay(f);
   return `<img src="${full ? f.src : f.thumb || f.src}" alt="${esc(a.title)}" draggable="false" loading="${full ? "eager" : "lazy"}" decoding="async">`;
+}
+// timecode rounds the clip length to the nearest whole second.
+function timecode(duration) {
+  if (!duration) return "";
+  const seconds = Math.round(duration);
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+// playBadge shows the same duration on the card and inspector preview.
+function playBadge(f) {
+  return `<span class="timecode">${icon("play")}${timecode(f.duration)}</span>`;
 }
 function tile(a, ratio) {
   const status = displayed(a),
@@ -305,11 +326,17 @@ function tile(a, ratio) {
     isList = S.mode === "list",
     picked = S.chosen.has(key(a));
   const large = a.id === "rails";
+  const control =
+    a.files.length > 1
+      ? `<button class="stack" data-action="stack:${a.id}" aria-label="Compare ${a.files.length} variations">${icon("layers")}${a.files.length}</button>`
+      : a.type === "Video"
+        ? `<button class="play" data-action="full:${a.id}" aria-label="Play ${esc(a.title)} ${timecode(f.duration)}">${playBadge(f)}</button>`
+        : "";
   return `<article class="tile ${S.open && S.id === a.id ? "current" : ""} ${picked ? "picked" : ""}" tabindex="0" aria-label="${esc(a.title)}, ${extension(f)}, ${status.status}" data-asset="${a.id}">
  <div class="photo ${a.type === "Logo" ? "logo" : ""} ${large ? "big" : ""}" style="${ratio ? "aspect-ratio:" + ratio + ";" : ""}${a.bg ? "background:" + a.bg : ""}">
  ${media(a)}
  ${btn("pick:" + a.id, "check", picked ? "Remove from selection" : "Select " + a.title, "pick")}
- ${a.files.length > 1 ? `<button class="stack" data-action="stack:${a.id}" aria-label="Compare ${a.files.length} variations">${icon("layers")}${a.files.length}</button>` : a.type === "Video" ? btn("full:" + a.id, "play", "Play", "play") : ""}
+ ${control}
  ${pm(a) ? btn("direct:" + a.id, "download", "Download " + a.title, "tile-download") : ""}
  </div>
  <div class="caption"><b>${esc(a.title)}</b><span class="dot ${shade(status)}" title="${status.status}"></span><small>${extension(f)} &nbsp;·&nbsp; ${f.w ? f.w + " × " + f.h : size(f)}</small></div>
@@ -455,6 +482,7 @@ function inspect() {
     ["File", f.name],
     ["Collection", a.collection],
     ["Format", extension(f)],
+    ...(f.duration ? [["Duration", timecode(f.duration)]] : []),
     ...(f.w ? [["Dimensions", `${f.w} × ${f.h}`]] : []),
     ["File size", size(f)],
     ["Owner", a.local ? "You" : "Brand Studio"],
@@ -490,7 +518,7 @@ function inspect() {
       : action("full:" + a.id, "Preview", "outline", "expand") +
         (n && permitted(a, 0) ? action("variant:0", "Approved file", "primary") : "");
   panel.innerHTML = `<div class="between ins-head"><strong>Inspector</strong><div class="spacer"></div>${btn("favorite", "star", fav ? "Remove from favorites" : "Add to favorites", "icon " + (fav ? "fav" : ""))}${btn("full:" + a.id, "expand", "Full preview")}${btn("close", "x", "Close inspector")}</div>
- <button data-action="full:${a.id}" class="mobile-preview${["Document", "Archive"].includes(a.type) ? " file-preview" : ""}" style="background:${a.bg || "#f7f8fa"}" aria-label="Full preview">${media(a, f)}</button>
+ <button data-action="full:${a.id}" class="mobile-preview${["Document", "Archive"].includes(a.type) ? " file-preview" : ""}" style="background:${a.bg || "#f7f8fa"}" aria-label="${a.type === "Video" ? "Play " + esc(a.title) : "Full preview"}">${media(a, f)}${a.type === "Video" ? playBadge(f) : ""}</button>
  <h2 class="detail-title">${esc(a.title)}</h2><div class="detail-summary">${badge(status)}<span>v${versionOf(a)} &nbsp;·&nbsp; ${esc(f.date || a.date)}</span></div>
  <div class="actions">${mainAction}</div>
  ${lifecycleActions(a)}
@@ -665,6 +693,13 @@ function compare(a) {
     "wide",
   );
 }
+// syncSound follows changes made through either the native player or the sound button.
+function syncSound(video, button) {
+  const on = !video.muted && video.volume > 0;
+  button.ariaPressed = String(on);
+  button.title = on ? "Mute" : "Unmute";
+  button.innerHTML = icon(on ? "sound" : "silent");
+}
 function zoom(a, i) {
   S.id = a.id;
   S.v[a.id] = i;
@@ -676,12 +711,19 @@ function zoom(a, i) {
     `${a.title} ${group ? " · " + (i + 1) + " / " + a.files.length : ""}`,
     `<div class="frame" style="background:${a.bg || ""}">${media(a, file(a), true)}${group ? btn("prev", "chevron", "Previous", "icon prev") + btn("next", "right", "Next", "icon next") : ""}</div>`,
     (group ? action("stack:" + a.id, "Compare all") : "") +
+      (file(a).audio ? btn("sound", "silent", "Sound") : "") +
       action("take", S.chosen.has(key(a)) ? "Deselect" : "Select file") +
       (pm(a)
         ? action("download", "Download", "primary", "download")
         : '<span class="muted" style="color:white">Internal only</span>'),
     "full",
   );
+  const sound = dialog.querySelector('[data-action="sound"]');
+  if (sound) {
+    const video = dialog.querySelector("video");
+    syncSound(video, sound);
+    video.onvolumechange = () => syncSound(video, sound);
+  }
 }
 function dismiss() {
   if (popup === "full" && current().files.length > 1) {
@@ -995,11 +1037,16 @@ async function run(code) {
     inspect();
   }
   if (k === "full") zoom(find(v), variant(find(v)));
+  if (k === "sound") {
+    const video = dialog.querySelector("video");
+    video.muted = !video.muted && video.volume > 0;
+    if (!video.volume) video.volume = 1;
+  }
   if (k === "zoom") zoom(a, +v);
   if (k === "prev" || k === "next") zoom(a, (variant(a) + (k === "prev" ? -1 : 1) + a.files.length) % a.files.length);
   if (k === "take") {
     pick(key(a));
-    zoom(a, variant(a));
+    dialog.querySelector('[data-action="take"]').textContent = S.chosen.has(key(a)) ? "Deselect" : "Select file";
   }
   if (k === "variant") {
     S.v[a.id] = +v;
@@ -1121,7 +1168,7 @@ async function run(code) {
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-action]");
-  if (b) {
+  if (b && !(b.classList.contains("play") && (e.metaKey || e.ctrlKey))) {
     run(b.dataset.action).catch((err) => {
       console.error(err);
       hide();
@@ -1236,6 +1283,11 @@ if (location.hash === "#files") {
   S.mode = "grid";
   S.open = false;
   S.id = "selects";
+}
+if (location.hash === "#videos") {
+  S.type = "Video";
+  S.open = false;
+  S.id = items()[0].id;
 }
 nav();
 inspect();

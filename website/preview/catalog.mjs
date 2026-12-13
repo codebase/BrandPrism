@@ -68,17 +68,20 @@ const featured = [
   "citrus",
   "listening",
   "stationery",
+  "tangerine-spot",
   "unbox",
   "wordmark",
   "relay",
   "dew",
   "soundstage",
   "social",
+  "facets-spot",
   "signage",
   "selects",
   "brief",
   "paperfold",
   "launch",
+  "poolside-spot",
   "video",
   "field",
   "lanyard",
@@ -95,6 +98,12 @@ const featured = [
   "monochrome",
 ];
 const reviews = new Set(["relay", "paperfold", "lanyard", "facets"]);
+// Keep source packaging and the public catalog on the same explicit allowlist.
+export const spots = {
+  tangerine: { group: "citrus", title: "Turn It Up" },
+  facets: { group: "facets", title: "Light, Bottled" },
+  poolside: { group: "tidal", title: "Cool Down" },
+};
 const media = new Map([
   ["/media/rails-motion.mp4", "website/media/rails-motion.mp4"],
   ["/media/library.jpg", "website/media/browse.jpg"],
@@ -183,6 +192,30 @@ export async function catalog(put) {
   }
   assert.equal(photos.length, Object.keys(art).length, "The demo index and approved artwork are out of sync");
 
+  // Link spots to their campaigns without inheriting the stills' review status.
+  const metadata = readJson("website/preview/spots/metadata.json");
+  for (const [slug, { group, title }] of Object.entries(spots)) {
+    const id = slug + "-spot";
+    const still = records.get(group);
+    const { width, height, duration, audio = true } = metadata[slug];
+    assert(still && !records.has(id), "Unexpected campaign for " + slug);
+    assert([width, height].every((n) => Number.isInteger(n) && n > 0));
+    assert(Number.isFinite(duration) && duration > 0 && typeof audio === "boolean");
+    const path = "website/preview/spots/" + slug;
+    const poster = put(readFileSync(path + ".jpg"), "jpg");
+    const clip = file(slug + ".mp4", readFileSync(path + ".mp4"), width, height, poster);
+    records.set(id, {
+      id,
+      title,
+      type: "Video",
+      collection: still.collection,
+      desc: still.desc,
+      tags: `${still.title}, motion, spot, campaign, ${still.tags}`,
+      colors: still.colors,
+      files: [{ ...clip, duration, audio }],
+    });
+  }
+
   for (const resource of files) {
     const {
       title,
@@ -224,6 +257,12 @@ export async function catalog(put) {
       spectrum: "blue white",
       library: "white grey",
     };
+    const original = file(filename, data, width, height);
+    if (video) {
+      original.thumb = put(readFileSync("website/preview/spots/rails.jpg"), "jpg");
+      original.duration = 7.6;
+      original.audio = false;
+    }
     records.set(id, {
       id,
       type,
@@ -238,7 +277,7 @@ export async function catalog(put) {
       bg: background,
       files: [
         {
-          ...file(filename, data, width, height),
+          ...original,
           preview: text ? { text } : contents ? { contents, count: contents.length } : undefined,
         },
       ],

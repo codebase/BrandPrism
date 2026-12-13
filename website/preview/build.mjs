@@ -17,7 +17,7 @@ import {
 } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { catalog } from "./catalog.mjs";
+import { catalog, spots } from "./catalog.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 process.chdir(root);
@@ -57,7 +57,7 @@ function safe(bytes) {
   );
 }
 function write(name, b) {
-  assert(Buffer.byteLength(b) < maxBytes);
+  assert(Buffer.byteLength(b) < maxBytes, name + " exceeds the preview file limit");
   safe(b);
   writeFileSync(out + "/" + name, b);
 }
@@ -77,6 +77,7 @@ for (const a of assets)
   for (const f of a.files) {
     assert(f.src.startsWith("/media/") && statSync(out + f.src).size === f.bytes);
     if (f.thumb) assert(f.thumb.startsWith("/media/") && existsSync(out + f.thumb));
+    if (a.type === "Video") assert(f.src.endsWith(".mp4") && f.thumb.endsWith(".jpg") && f.duration > 0);
   }
 
 const data = JSON.stringify({ assets, palette, guidelines, fonts });
@@ -144,6 +145,9 @@ const source = [
     "README.md",
     "test-browser.mjs",
   ].map((n) => "website/preview/" + n),
+  "website/preview/spots/metadata.json",
+  "website/preview/spots/rails.jpg",
+  ...Object.keys(spots).flatMap((slug) => ["jpg", "mp4"].map((ext) => `website/preview/spots/${slug}.${ext}`)),
   "website/demo/art.json",
   "website/media/browse.jpg",
   "website/media/rails-motion.mp4",
@@ -159,7 +163,7 @@ function pack(name, paths) {
   execFileSync("zip", ["-q", "-X", out + "/" + name, ...new Set(paths)], {
     env: { ...process.env, COPYFILE_DISABLE: "1" },
   });
-  assert(statSync(out + "/" + name).size < maxBytes);
+  assert(statSync(out + "/" + name).size < maxBytes, name + " exceeds the preview file limit");
 }
 pack("brandprism-preview.zip", source);
 for (let i = 0; i < 2; i++)
