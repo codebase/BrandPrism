@@ -1,0 +1,5969 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2026-12-10 16:23+0000\n"
+"Last-Translator: \n"
+"Language-Team: Swedish <https://translate.photoprism.app/projects/photoprism/frontend/sv/>\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.12.1\n"
+"Generated-By: easygettext\n"
+
+#: src/locales.js:485
+msgid "%d entries added to %s"
+msgstr "%d poster tillagda till %s"
+
+#: src/locales.js:487
+msgid "%d entries removed from %s"
+msgstr "%d poster raderade från %s"
+
+#: src/locales.js:509
+msgid "%d files uploaded in %d s"
+msgstr "%d filer uppladdade på %d s"
+
+#: src/locales.js:425
+msgid "%s already exists"
+msgstr "%s finns redan"
+
+#: src/locales.js:519
+msgid "%s has been restored"
+msgstr "%s har återställts"
+
+#: src/page/auth/consent.vue:23
+msgid "%{client} cannot be connected to your account %{account} on %{site}."
+msgstr "%{client} kan inte anslutas till ditt konto %{account} på %{site}."
+
+#: src/page/auth/consent.vue:20
+msgid "%{client} wants to access your account %{account} on %{site}."
+msgstr "%{client} vill få åtkomst till ditt konto %{account} på %{site}."
+
+#: src/component/navigation.vue:652
+msgid "%{n} GB of %{q} GB used"
+msgstr "%{n} GB av %{q} GB används"
+
+#: src/component/photo/export/dialog.vue:59
+msgid "%{n} Selected"
+msgstr "%{n} Valda"
+
+#: src/page/albums.vue:1128
+msgid "%{n} albums found"
+msgstr "%{n} album hittades"
+
+#: src/page/library/browse.vue:468
+msgid "%{n} folders found"
+msgstr "%{n} mappar hittades"
+
+#: src/page/labels.vue:913
+msgid "%{n} labels found"
+msgstr "%{n} etiketter hittades"
+
+#: src/page/people/new.vue:249 src/page/people/recognized.vue:279
+msgid "%{n} people found"
+msgstr "%{n} personer hittades"
+
+#: src/page/album/photos.vue:395 src/page/album/photos.vue:585
+#: src/page/photos.vue:527 src/page/photos.vue:744
+msgid "%{n} pictures found"
+msgstr "%{n} bilder hittades"
+
+#: src/common/form.js:311 src/common/form.js:316
+#: src/component/input/chip-selector.vue:277
+#: src/component/lightbox/sidebar.vue:1682
+#: src/component/photo/album/dialog.vue:143
+#: src/component/photo/edit/labels.vue:299
+msgid "%{s} is too long"
+msgstr "%{s} är för lång"
+
+#: src/common/form.js:310 src/common/form.js:315
+msgid "%{s} is too short"
+msgstr "%{s} är för kort"
+
+#: src/options/options.js:442
+msgid "1 hour"
+msgstr "1 timme"
+
+#: src/options/options.js:444
+msgid "12 hours"
+msgstr "12 timmar"
+
+#: src/component/user/edit/dialog.vue:304
+#: src/component/cluster/node/user-edit.vue:246
+#: src/component/user/edit/dialog.vue:327 src/page/settings/account.vue:175
+#: src/component/user/edit/dialog.vue:320
+#: src/component/settings/passcode.vue:18 src/page/settings/account.vue:159
+msgid "2-Factor Authentication"
+msgstr "2-faktorautentisering"
+
+#: src/component/user/edit/dialog.vue:303
+#: src/component/cluster/node/user-edit.vue:245
+#: src/component/user/edit/dialog.vue:326
+#: src/component/user/edit/dialog.vue:319 src/options/auth.js:81
+msgid "2FA"
+msgstr "2FA"
+
+#: src/component/about/footer.vue:14
+msgid "3rd-party software packages"
+msgstr "Programvarupaket från tredje part"
+
+#: src/options/options.js:443
+msgid "4 hours"
+msgstr "4 timmar"
+
+#: src/component/share/dialog.vue:104
+msgid "A click will copy it to your clipboard."
+msgstr "Ett klick kopierar den till urklippshanteraren."
+
+#: src/locales.js:475
+msgid "A migration is in progress"
+msgstr "En migrering pågår"
+
+#: src/component/update.vue:53
+msgid "A new version of %{s} is available:"
+msgstr "En ny version av %{s} är tillgänglig:"
+
+#: src/locales.js:332
+msgid "AM"
+msgstr "AM"
+
+#: src/component/service/edit.vue:205
+msgid "API Key"
+msgstr "API-nyckel"
+
+#: src/component/user/edit/dialog.vue:139
+#: src/component/user/edit/dialog.vue:140 src/page/about/about.vue:18
+#: src/component/cluster/node/user-edit.vue:113
+#: src/component/cluster/node/user-edit.vue:114
+#: src/component/user/edit/dialog.vue:146
+#: src/component/user/edit/dialog.vue:147 src/page/settings/account.vue:139
+#: src/page/settings/account.vue:140 src/page/about/about.vue:19
+#: src/app/routes.js:89 src/component/navigation.vue:595
+#: src/page/people/recognized.vue:132 src/page/settings/account.vue:123
+#: src/page/settings/account.vue:124
+msgid "About"
+msgstr "Om"
+
+#: src/options/auth.js:50 src/options/auth.js:78
+msgid "Access Token"
+msgstr "Token för åtkomst"
+
+#: src/component/client/add/dialog.vue:105
+#: src/component/client/edit/dialog.vue:117
+msgid "Access Token Lifetime"
+msgstr "Giltighetstid för åtkomsttoken"
+
+#: src/component/cluster/instance-access.vue:209
+#: src/component/cluster/instance-access.vue:211
+msgid "Access granted."
+msgstr "Åtkomst beviljad."
+
+#: src/component/cluster/instance-access.vue:185
+msgid "Access revoked."
+msgstr "Åtkomsten har återkallats."
+
+#: src/page/settings/general.vue:438
+msgid "Accessibility"
+msgstr "Tillgänglighet"
+
+#: src/component/navigation.vue:578 src/component/user/edit/dialog.vue:26
+#: src/component/auth/menu.vue:14 src/component/navigation.vue:698
+#: src/component/navigation.vue:887 src/component/service/upload.vue:25
+#: src/locales.js:382 src/model/service.js:86 src/model/user.js:152
+#: src/page/settings.vue:112 src/page/settings/general.vue:409
+msgid "Account"
+msgstr "Konto"
+
+#: src/component/cluster/node/groups.vue:4 src/page/admin/groups.vue:4
+msgid "Account Group Mappings"
+msgstr "Mappningar av kontogrupper"
+
+#: src/component/user/add/dialog.vue:292 src/component/user/add/dialog.vue:306
+#: src/component/service/add.vue:137 src/locales.js:488
+msgid "Account created"
+msgstr "Kontot har skapats"
+
+#: src/component/user/remove/dialog.vue:63
+#: src/component/user/remove/dialog.vue:69 src/component/service/remove.vue:74
+#: src/locales.js:490
+msgid "Account deleted"
+msgstr "Kontot raderat"
+
+#: src/locales.js:435
+msgid "Account not found"
+msgstr "Kontot kunde inte hittas"
+
+#: src/page/admin/users.vue:625 src/page/admin/users.vue:568
+msgid "Account restored"
+msgstr "Konto återställt"
+
+#: src/locales.js:489
+msgid "Account saved"
+msgstr "Kontot sparat"
+
+#: src/page/admin.vue:55 src/component/cluster/node/dialog.vue:29
+#: src/component/navigation.vue:196 src/component/navigation.vue:461
+#: src/page/cluster/nodes.vue:92 src/component/client/edit/dialog.vue:56
+#: src/page/admin/clients.vue:85 src/page/admin/clients.vue:218
+#: src/locales.js:383
+msgid "Accounts"
+msgstr "Konton"
+
+#: src/component/photo/edit/info.vue:250
+msgid "Accuracy"
+msgstr "Noggrannhet"
+
+#: src/component/photo/edit/labels.vue:38
+#: src/component/photo/edit/labels.vue:248
+msgid "Action"
+msgstr "Åtgärd"
+
+#: src/component/photo/edit/files.vue:54
+msgid "Actions"
+msgstr "Åtgärder"
+
+#: src/page/connect.vue:165 src/page/connect.vue:175
+#: src/component/settings/passcode.vue:151 src/page/connect.vue:147
+msgid "Activate"
+msgstr "Aktivera"
+
+#: src/locales.js:261
+msgid "Activate to remove sorting."
+msgstr "Aktivera för att ta bort sorteringen."
+
+#: src/locales.js:263
+msgid "Activate to sort ascending."
+msgstr "Aktivera för att sortera stigande."
+
+#: src/locales.js:262
+msgid "Activate to sort descending."
+msgstr "Aktivera för att sortera fallande."
+
+#: src/page/connect.vue:115 src/page/connect.vue:125 src/page/connect.vue:107
+msgid "Activation Code"
+msgstr "Aktiveringskod"
+
+#: src/component/navigation.vue:280 src/component/navigation.vue:431
+#: src/page/admin.vue:88 src/locales.js:399
+msgid "Activity"
+msgstr "Aktivitet"
+
+#: src/component/user/add/dialog.vue:210 src/page/admin/users.vue:120
+#: src/component/user/add/dialog.vue:217 src/page/admin/users.vue:36
+#: src/component/client/add/dialog.vue:129
+#: src/component/client/redirect-uris.vue:23 src/page/admin/clients.vue:34
+#: src/component/settings/apps.vue:219
+msgid "Add"
+msgstr "Lägg till"
+
+#: src/component/lightbox/sidebar.vue:480
+#: src/component/photo/edit/people.vue:97 src/page/people/new.vue:198
+msgid "Add %{s}?"
+msgstr "Lägg till %{s}?"
+
+#: src/component/user/add/dialog.vue:16 src/component/service/add.vue:17
+msgid "Add Account"
+msgstr "Redigera konto"
+
+#: src/page/albums.vue:53 src/page/albums.vue:149
+msgid "Add Album"
+msgstr "Lägg till album"
+
+#: src/component/client/add/dialog.vue:16
+msgid "Add Client"
+msgstr "Lägg till klient"
+
+#: src/component/share/dialog.vue:15
+msgid "Add Link"
+msgstr "Lägg till en länk"
+
+#: src/component/lightbox/sidebar.vue:892
+msgid "Add Notes"
+msgstr "Lägg till anteckningar"
+
+#: src/component/lightbox/sidebar.vue:68
+msgid "Add a Caption"
+msgstr "Lägg till en bildtext"
+
+#: src/component/lightbox/sidebar.vue:32
+msgctxt "Photo"
+msgid "Add a Title"
+msgstr "Lägg till en titel"
+
+#: src/component/lightbox/sidebar.vue:480
+#: src/component/photo/edit/people.vue:97
+#: src/component/photo/edit/people.vue:139
+msgid "Add person?"
+msgstr "Lägga till person?"
+
+#: src/page/albums.vue:232
+msgid "Add pictures from search results by selecting them."
+msgstr "Lägg till bilder från sökresultaten genom att markera dem."
+
+#: src/component/album/clipboard.vue:57 src/component/file/clipboard.vue:36
+#: src/component/label/clipboard.vue:24 src/component/people/clipboard.vue:34
+#: src/component/photo/album/dialog.vue:16
+#: src/component/photo/album/dialog.vue:99 src/component/photo/clipboard.vue:96
+msgid "Add to album"
+msgstr "Lägg till i album"
+
+#: src/component/input/chip-selector.vue:190
+msgid "Add to all"
+msgstr "Lägg till i alla"
+
+#: src/component/input/chip-selector.vue:190
+msgid "Add to all selected photos"
+msgstr "Lägg till i alla valda foton"
+
+#: src/component/photo/edit/files.vue:345
+msgid "Added"
+msgstr "Tillagd"
+
+#: src/component/photo/edit/labels.vue:334
+msgid "Added %{name}"
+msgstr "%{name} har lagts till"
+
+#: src/component/meta/camera/dialog.vue:18
+msgid "Adjust Camera Info"
+msgstr "Justera kamerainfo"
+
+#: src/component/meta/datetime/dialog.vue:18
+msgid "Adjust Date & Time"
+msgstr "Justera datum och tid"
+
+#: src/component/meta/location/dialog.vue:18
+#: src/component/photo/batch-edit.vue:278
+#: src/component/photo/edit/details.vue:146
+msgid "Adjust Location"
+msgstr "Justera plats"
+
+#: src/model/cluster-instance.js:28 src/options/admin.js:35
+#: src/common/util.js:1015 src/options/auth.js:6
+msgid "Admin"
+msgstr "Admin"
+
+#: src/page/settings.vue:99
+msgid "Advanced"
+msgstr "Avancerad"
+
+#: src/options/options.js:452
+msgid "After 1 day"
+msgstr "Efter 1 dag"
+
+#: src/options/options.js:453
+msgid "After 3 days"
+msgstr "Efter 3 dagar"
+
+#: src/options/options.js:454
+msgid "After 7 days"
+msgstr "Efter 7 dagar"
+
+#: src/component/settings/passcode.vue:26
+msgid "After entering your password for confirmation, you can set up two-factor authentication with a compatible authenticator app or device:"
+msgstr "När du har angivit ditt lösenord för bekräftelse, kan du ställa in tvåfaktorsautentisering med en kompatibel autentiseringsapp eller enhet."
+
+#: src/options/options.js:456
+msgid "After one month"
+msgstr "Efter en månad"
+
+#: src/options/options.js:458
+msgid "After one year"
+msgstr "Efter ett år"
+
+#: src/page/albums.vue:139
+msgid "After selecting pictures from search results, you can add them to an album using the context menu."
+msgstr "När du har valt bilder från sökresultaten kan du lägga till dem i ett album med hjälp av kontextmenyn."
+
+#: src/options/options.js:457
+msgid "After two months"
+msgstr "Efter två månader"
+
+#: src/options/options.js:455
+msgid "After two weeks"
+msgstr "Efter två veckor"
+
+#: src/model/album.js:228
+msgid "Album"
+msgstr "Album"
+
+#: src/locales.js:479
+msgid "Album %s deleted"
+msgstr "Album %s raderat"
+
+#: src/page/settings/advanced.vue:215
+msgid "Album Backups"
+msgstr "Säkerhetskopiering av album"
+
+#: src/locales.js:480
+msgid "Album contents cloned"
+msgstr "Innehållet i albumet kopieras"
+
+#: src/locales.js:477 src/page/albums.vue:1224
+msgid "Album created"
+msgstr "Album skapat"
+
+#: src/page/album/photos.vue:686
+msgid "Album deleted"
+msgstr "Albumet raderat"
+
+#: src/locales.js:440
+msgid "Album not found"
+msgstr "Albumet finns inte"
+
+#: src/locales.js:478
+msgid "Album saved"
+msgstr "Album sparat"
+
+#: src/app/routes.js:346 src/component/album/toolbar.vue:118
+#: src/component/lightbox/sidebar.vue:286 src/component/navigation.vue:197
+#: src/component/navigation.vue:734 src/component/photo/batch-edit.vue:428
+#: src/component/photo/edit/info.vue:107 src/options/options.js:275
+#: src/page/settings/collections.vue:111 src/page/settings/general.vue:81
+msgid "Albums"
+msgstr "Album"
+
+#: src/component/album/clipboard.vue:194 src/locales.js:516
+msgid "Albums deleted"
+msgstr "Album raderade"
+
+#: src/locales.js:272
+msgid "All"
+msgstr "Alla"
+
+#: src/page/albums.vue:931
+msgid "All %{n} albums loaded"
+msgstr "Alla %{n} album hämtade"
+
+#: src/page/labels.vue:718
+msgid "All %{n} labels loaded"
+msgstr "Alla %{n} etiketter hämtade"
+
+#: src/page/people/recognized.vue:577
+msgid "All %{n} people loaded"
+msgstr "Alla %{n} personer hämtade"
+
+#: src/component/photo/toolbar.vue:405
+msgid "All Cameras"
+msgstr "Alla kameror"
+
+#: src/component/photo/toolbar.vue:408 src/page/albums.vue:331
+#: src/page/albums.vue:539
+msgid "All Categories"
+msgstr "Alla kategorier"
+
+#: src/component/photo/toolbar.vue:407
+msgid "All Colors"
+msgstr "Alla färger"
+
+#: src/component/photo/toolbar.vue:404
+msgid "All Countries"
+msgstr "Alla länder"
+
+#: src/component/photo/toolbar.vue:406
+msgid "All Lenses"
+msgstr "Alla objektiv"
+
+#: src/component/photo/toolbar.vue:459
+msgid "All Media"
+msgstr "Alla medier"
+
+#: src/component/photo/toolbar.vue:409
+msgid "All Months"
+msgstr "Alla månader"
+
+#: src/component/photo/toolbar.vue:410 src/page/albums.vue:386
+msgid "All Years"
+msgstr "Alla år"
+
+#: src/page/library/import.vue:95
+msgid "All files from import folder"
+msgstr "Alla filer från importmappen"
+
+#: src/page/library/index.vue:92
+msgid "All originals"
+msgstr "Alla original"
+
+#: src/page/auth/consent.vue:72
+msgid "Allow"
+msgstr "Tillåt"
+
+#: src/page/settings/general.vue:494
+msgid "Allow Page Zoom"
+msgstr "Tillåt sidzoomning"
+
+#: src/page/settings/general.vue:306
+msgid "Allow creating and using share links, and enable sharing with connected services."
+msgstr "Tillåt skapande och användning av delningslänkar, och aktivera delning med anslutna tjänster."
+
+#: src/page/settings/general.vue:276
+msgid "Allow editing of picture details such as title, description, date, and location."
+msgstr "Tillåt redigering av bildinformation såsom titel, beskrivning, datum och plats."
+
+#: src/page/settings/general.vue:291
+msgid "Allow editing the metadata, labels, and albums of multiple pictures at once."
+msgstr "Gör det möjligt att redigera metadata, etiketter och album för flera bilder samtidigt."
+
+#: src/page/settings/general.vue:246
+msgid "Allow exporting pictures in different formats and sizes."
+msgstr "Gör det möjligt att exportera bilder i olika format och storlekar."
+
+#: src/page/settings/general.vue:261
+msgid "Allow files to be copied or moved from the Import to the Originals folder."
+msgstr "Aktivera importverktyget för att kopiera eller flytta filer från importmappen till originalen."
+
+#: src/page/settings/general.vue:351
+msgid "Allow files to be permanently deleted to free up storage space."
+msgstr "Tillåt att filer raderas permanent för att frigöra lagringsutrymme."
+
+#: src/page/settings/general.vue:336
+msgid "Allow users to archive photos and videos so they are hidden without being deleted."
+msgstr "Tillåt användare att arkivera foton och videor så att de döljs utan att raderas."
+
+#: src/page/settings/general.vue:216
+msgid "Allow users to upload new photos and videos through the web interface."
+msgstr "Tillåt användare att ladda upp nya foton och videor via webbgränssnittet."
+
+#: src/page/settings/general.vue:495
+msgid "Allow zooming with pinch gestures on mobile devices."
+msgstr "Tillåt zoomning med nypgester på mobila enheter."
+
+#: src/component/share/dialog.vue:107
+msgid "Alternatively, you can upload files directly to WebDAV servers like Nextcloud."
+msgstr "Alternativt kan du ladda upp filer direkt till WebDAV-servrar som Nextcloud."
+
+#: src/component/photo/edit/info.vue:244
+msgid "Altitude"
+msgstr "Höjd"
+
+#: src/component/photo/batch-edit.vue:317
+#: src/component/photo/edit/details.vue:181
+msgid "Altitude (m)"
+msgstr "Höjd (meter)"
+
+#: src/app/routes.js:427 src/common/util.js:955
+#: src/component/photo/batch-edit.vue:68 src/component/photo/batch-edit.vue:127
+#: src/component/photo/edit/files.vue:194
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:113
+#: src/component/photo/view/cards.vue:231 src/component/photo/view/list.vue:82
+#: src/component/photo/view/mosaic.vue:68 src/options/options.js:381
+msgid "Animated"
+msgstr "Animerad"
+
+#: src/page/settings/general.vue:536
+msgid "Animation"
+msgstr "Animering"
+
+#: src/component/navigation.vue:261
+msgid "Animations"
+msgstr "Animationer"
+
+#: src/component/share/dialog.vue:105
+msgid "Any private photos and videos remain private and won't be shared."
+msgstr "Alla privata fotografier och videofilmer är privata och kommer inte att delas."
+
+#: src/page/admin/sessions.vue:134 src/component/cluster/node/overview.vue:23
+#: src/page/admin/sessions.vue:174 src/locales.js:405 src/options/auth.js:49
+msgid "Application"
+msgstr "Tillämpning"
+
+#: src/locales.js:406
+msgid "Applications"
+msgstr "Tillämpningar"
+
+#: src/component/photo/clipboard.vue:36
+#: src/component/photo/edit/details.vue:396
+#: src/component/photo/view/cards.vue:178
+msgid "Approve"
+msgstr "Godkänn"
+
+#: src/component/photo/edit/details.vue:392
+msgid "Approve and save changes"
+msgstr "Godkänna och spara ändringar"
+
+#: src/page/settings/account.vue:190 src/component/settings/apps.vue:18
+#: src/page/settings/account.vue:174
+msgid "Apps and Devices"
+msgstr "Appar och enheter"
+
+#: src/app/routes.js:467 src/component/navigation.vue:183
+#: src/page/settings/general.vue:335
+msgctxt "Noun"
+msgid "Archive"
+msgstr "Arkiv"
+
+#: src/component/lightbox.vue:1779 src/component/photo/clipboard.vue:108
+#: src/component/photo/view/cards.vue:166
+msgctxt "Verb"
+msgid "Archive"
+msgstr "Arkiv"
+
+#: src/component/lightbox.vue:3326 src/component/photo/edit/info.vue:303
+msgid "Archived"
+msgstr "Arkiverad"
+
+#: src/component/photo/archive/dialog.vue:15
+msgid "Are you sure you want to archive the selection?"
+msgstr "Är du säker på att du vill arkivera urvalet?"
+
+#: src/component/album/delete/dialog.vue:15
+msgid "Are you sure you want to delete these albums?"
+msgstr "Är du säker på att du vill radera detta/dessa album?"
+
+#: src/component/label/delete/dialog.vue:15
+msgid "Are you sure you want to delete these labels?"
+msgstr "Är du säker på att du vill ta bort dessa etiketter?"
+
+#: src/component/user/remove/dialog.vue:15 src/component/service/remove.vue:15
+msgid "Are you sure you want to delete this account?"
+msgstr "Är du säker på att du vill radera det här kontot?"
+
+#: src/component/album/toolbar.vue:56
+msgid "Are you sure you want to delete this album?"
+msgstr "Är du säker på att du vill radera det här albumet?"
+
+#: src/component/photo/clipboard.vue:155
+msgid "Are you sure you want to permanently delete these pictures?"
+msgstr "Är du säker på att du vill radera bilderna permanent?"
+
+#: src/component/file/delete/dialog.vue:15
+msgid "Are you sure you want to permanently delete this file?"
+msgstr "Är du säker på att du vill radera filen permanent?"
+
+#: src/component/session/remove/dialog.vue:15
+#: src/component/confirm/dialog.vue:19
+msgid "Are you sure?"
+msgstr "Är du säker?"
+
+#: src/component/lightbox/sidebar.vue:849
+#: src/component/photo/batch-edit.vue:392
+#: src/component/photo/batch-edit.vue:394
+#: src/component/photo/edit/details.vue:320
+#: src/component/photo/edit/details.vue:322
+msgid "Artist"
+msgstr "Fotograf"
+
+#: src/component/photo/edit/files.vue:258
+msgid "Aspect Ratio"
+msgstr "Bildförhållande"
+
+#: src/locales.js:389
+msgid "Attributes"
+msgstr "Attribut"
+
+#: src/app/routes.js:420 src/common/util.js:953
+#: src/component/navigation.vue:254 src/options/options.js:377
+msgid "Audio"
+msgstr "Ljud"
+
+#: src/model/logs.js:137
+msgid "Audit Log"
+msgstr "Granskningslogg"
+
+#: src/component/user/add/dialog.vue:113 src/component/user/edit/dialog.vue:189
+#: src/page/admin/sessions.vue:114 src/page/admin/sessions.vue:224
+#: src/page/admin/users.vue:196 src/component/cluster/node/user-edit.vue:145
+#: src/component/user/add/dialog.vue:119 src/component/user/edit/dialog.vue:199
+#: src/page/admin/sessions.vue:154 src/page/admin/sessions.vue:297
+#: src/page/admin/users.vue:306 src/component/user/edit/dialog.vue:192
+#: src/page/admin/sessions.vue:295 src/page/admin/users.vue:290
+#: src/locales.js:384
+msgid "Authentication"
+msgstr "Autentisering"
+
+#: src/common/util.js:975
+msgid "Auto"
+msgstr "Auto"
+
+#: src/component/meta/face/markers.vue:93
+#: src/component/meta/face/markers.vue:94 src/component/settings/apps.vue:56
+msgid "Back"
+msgstr "Tillbaka"
+
+#: src/page/auth/consent.vue:61
+msgid "Back to App"
+msgstr "Tillbaka till appen"
+
+#: src/component/scroll.vue:6
+msgid "Back to top"
+msgstr "Tillbaka till början"
+
+#: src/page/settings/advanced.vue:187
+msgid "Backup"
+msgstr "Säkerhetskopiering"
+
+#: src/locales.js:243
+msgid "Badge"
+msgstr "Badge"
+
+#: src/component/cluster/node/user-edit.vue:186
+#: src/component/cluster/node/user-edit.vue:187
+#: src/component/user/edit/dialog.vue:260
+#: src/component/user/edit/dialog.vue:261
+#: src/component/user/edit/dialog.vue:253
+#: src/component/user/edit/dialog.vue:254
+msgid "Base Path"
+msgstr "Basbana"
+
+#: src/common/util.js:1009
+msgid "Batch"
+msgstr "Batch"
+
+#: src/page/settings/general.vue:290
+msgid "Batch Edit"
+msgstr "Batch-redigering"
+
+#: src/page/about/about.vue:45 src/page/about/about.vue:31
+#: src/page/connect.vue:94
+msgid "Become a member today, support our mission and enjoy our member benefits!"
+msgstr "Bli medlem i dag, stöd vårt uppdrag och ta del av våra medlemsförmåner!"
+
+#: src/page/about/about.vue:53 src/component/confirm/sponsor.vue:21
+#: src/page/about/about.vue:36
+msgid "Being 100% self-funded and independent, we can promise you that we will never sell your data and that we will always be transparent about our software and services."
+msgstr "Eftersom vi är 100 % självfinansierade och oberoende kan vi lova dig att vi aldrig kommer att sälja dina uppgifter och att vi alltid kommer att vara transparenta när det gäller vår programvara och våra tjänster."
+
+#: src/component/user/edit/dialog.vue:155
+#: src/component/user/edit/dialog.vue:156
+#: src/component/user/edit/dialog.vue:163
+#: src/component/user/edit/dialog.vue:164 src/page/settings/account.vue:123
+#: src/page/settings/account.vue:124 src/component/user/edit/dialog.vue:157
+#: src/page/settings/account.vue:107 src/page/settings/account.vue:108
+msgid "Bio"
+msgstr "Bio"
+
+#: src/page/settings/account.vue:225 src/component/people/edit/dialog.vue:41
+#: src/page/settings/account.vue:209
+msgid "Birth Date"
+msgstr "Födelsedatum"
+
+#: src/options/options.js:477
+msgid "Black"
+msgstr "Svart"
+
+#: src/options/options.js:473
+msgid "Blue"
+msgstr "Blå"
+
+#: src/options/options.js:474
+msgid "Brown"
+msgstr "Brun"
+
+#: src/component/photo/edit/files.vue:115 src/component/photo/toolbar.vue:124
+#: src/component/upload/dialog.vue:46
+msgid "Browse"
+msgstr "Bläddra"
+
+#: src/locales.js:329
+msgid "Browse Files"
+msgstr "Bläddra bland filer"
+
+#: src/component/photo/edit/people.vue:218
+msgid "Browse Pictures"
+msgstr "Bläddra bland bilder"
+
+#: src/options/options.js:483
+msgid "Bug Report"
+msgstr "Felrapport"
+
+#: src/locales.js:467
+msgid "Busy, please try again later"
+msgstr "Upptagen, försök igen senare"
+
+#: src/page/connect.vue:8 src/common/notify.js:133
+msgid "Busy, please wait…"
+msgstr "Upptagen, vänligen vänta…"
+
+#: src/page/connect.vue:155
+msgid "By using the software and services we provide, you agree to our terms of service, privacy policy, and code of conduct."
+msgstr "Genom att använda den programvara och de tjänster som vi tillhandahåller godkänner du våra användarvillkor, vår sekretesspolicy och vår uppförandekod."
+
+#: src/app/routes.js:359 src/component/navigation.vue:396
+#: src/options/options.js:280 src/page/settings/collections.vue:155
+#: src/page/settings/general.vue:156
+msgid "Calendar"
+msgstr "Kalender"
+
+#: src/component/lightbox/sidebar.vue:119
+#: src/component/meta/camera/dialog.vue:30
+#: src/component/photo/edit/details.vue:196 src/component/photo/toolbar.vue:179
+#: src/component/photo/view/cards.vue:205 src/component/photo/view/list.vue:40
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/component/photo/edit/info.vue:137
+msgid "Camera Serial"
+msgstr "Serienummer på kameran"
+
+#: src/locales.js:438
+msgid "Camera not found"
+msgstr "Kameran hittades inte"
+
+#: src/page/auth/login.vue:173
+msgid "Can't access your authenticator app or device?"
+msgstr "Kan du inte komma åt din autentiseringsapp eller enhet?"
+
+#: src/page/album/photos.vue:403 src/page/photos.vue:535
+msgid "Can't load more, limit reached"
+msgstr "Kan inte hämta mer, gränsen är nådd"
+
+#: src/common/clipboard.js:103 src/common/clipboard.js:139
+#: src/page/albums.vue:1234 src/page/albums.vue:1250 src/page/labels.vue:615
+#: src/page/labels.vue:635 src/page/library/browse.vue:331
+#: src/page/library/browse.vue:347 src/page/people/new.vue:438
+#: src/page/people/new.vue:454 src/page/people/recognized.vue:510
+#: src/page/people/recognized.vue:526
+msgid "Can't select more items"
+msgstr "Kan inte välja fler objekt"
+
+#: src/component/session/remove/dialog.vue:19
+#: src/component/user/add/dialog.vue:209 src/component/user/edit/dialog.vue:315
+#: src/component/user/remove/dialog.vue:19
+#: src/component/cluster/node/user-edit.vue:254
+#: src/component/user/add/dialog.vue:216 src/component/user/edit/dialog.vue:345
+#: src/page/connect.vue:39 src/component/client/add/dialog.vue:126
+#: src/component/client/edit/dialog.vue:205
+#: src/component/user/edit/dialog.vue:331 src/page/connect.vue:46
+#: src/component/album/delete/dialog.vue:19
+#: src/component/album/edit/dialog.vue:77 src/component/confirm/dialog.vue:23
+#: src/component/file/delete/dialog.vue:19
+#: src/component/label/delete/dialog.vue:19
+#: src/component/label/edit/dialog.vue:43
+#: src/component/meta/camera/dialog.vue:118
+#: src/component/meta/datetime/dialog.vue:121
+#: src/component/meta/face/markers.vue:53
+#: src/component/meta/face/markers.vue:72
+#: src/component/meta/location/dialog.vue:109
+#: src/component/people/edit/dialog.vue:74
+#: src/component/photo/album/dialog.vue:64
+#: src/component/photo/export/dialog.vue:92 src/component/service/add.vue:103
+#: src/component/service/edit.vue:256 src/component/service/remove.vue:19
+#: src/component/service/upload.vue:57 src/component/settings/apps.vue:157
+#: src/component/settings/passcode.vue:107
+#: src/component/settings/passcode.vue:148
+#: src/component/settings/password.vue:91 src/locales.js:249
+#: src/page/auth/login.vue:133 src/page/connect.vue:36
+#: src/page/library/import.vue:61 src/page/library/index.vue:61
+msgid "Cancel"
+msgstr "Avbryt"
+
+#: src/common/util.js:1193 src/common/util.js:1200
+msgid "Cannot copy to clipboard"
+msgstr "Det går inte att kopiera till urklipp"
+
+#: src/common/util.js:997 src/component/lightbox/sidebar.vue:808
+#: src/component/photo/batch-edit.vue:175
+#: src/component/photo/batch-edit.vue:178
+#: src/component/photo/edit/details.vue:28
+#: src/component/photo/edit/details.vue:31
+#: src/component/photo/view/cards.vue:195
+msgid "Caption"
+msgstr "Bildtext"
+
+#: src/component/photo/toolbar.vue:438
+msgid "Cards"
+msgstr "Kort"
+
+#: src/locales.js:309
+msgid "Carousel slide {0} of {1}"
+msgstr "Karusellbild {0} av {1}"
+
+#: src/component/lightbox.vue:139 src/component/lightbox.vue:140
+msgid "Cast"
+msgstr "Rollista"
+
+#: src/component/album/edit/dialog.vue:59 src/component/photo/toolbar.vue:291
+#: src/page/albums.vue:91
+msgid "Category"
+msgstr "Kategori"
+
+#: src/component/user/edit/dialog.vue:106
+#: src/component/user/edit/dialog.vue:113 src/page/settings/account.vue:107
+#: src/page/settings/account.vue:91
+msgid "Change Avatar"
+msgstr "Ändra Avatar"
+
+#: src/page/admin/users.vue:70 src/page/admin/users.vue:124
+#: src/page/auth/instances.vue:67 src/page/settings/account.vue:162
+#: src/page/admin/users.vue:121 src/component/settings/password.vue:16
+#: src/page/settings/account.vue:146
+msgid "Change Password"
+msgstr "Nytt lösenord"
+
+#: src/component/photo/clipboard.vue:72
+msgid "Change private flag"
+msgstr "Ändra den privata flaggan"
+
+#: src/component/user/add/dialog.vue:299 src/component/user/add/dialog.vue:304
+#: src/component/user/edit/dialog.vue:451
+#: src/component/user/edit/dialog.vue:456
+#: src/component/cluster/node/overview.vue:141
+#: src/component/cluster/node/user-edit.vue:374
+#: src/component/cluster/node/user-edit.vue:379
+#: src/component/user/add/dialog.vue:313 src/component/user/add/dialog.vue:318
+#: src/component/user/edit/dialog.vue:550
+#: src/component/user/edit/dialog.vue:555 src/page/settings/account.vue:564
+#: src/page/settings/account.vue:569 src/component/user/edit/dialog.vue:476
+#: src/component/user/edit/dialog.vue:481
+#: src/component/album/edit/dialog.vue:166
+#: src/component/label/edit/dialog.vue:109
+#: src/component/meta/camera/dialog.vue:214
+#: src/component/people/edit/dialog.vue:168
+#: src/component/photo/batch-edit.vue:1472
+#: src/component/photo/edit/details.vue:670 src/locales.js:423
+#: src/page/settings/account.vue:472 src/page/settings/account.vue:477
+msgid "Changes could not be saved"
+msgstr "Ändringarna kunde inte sparas"
+
+#: src/component/user/edit/dialog.vue:444
+#: src/component/user/edit/dialog.vue:550
+#: src/component/cluster/node/overview.vue:140
+#: src/component/cluster/node/user-edit.vue:367
+#: src/component/user/edit/dialog.vue:543
+#: src/component/user/edit/dialog.vue:634
+#: src/component/client/edit/dialog.vue:457
+#: src/component/user/edit/dialog.vue:469
+#: src/component/album/edit/dialog.vue:172
+#: src/component/label/edit/dialog.vue:115 src/component/lightbox.vue:3278
+#: src/component/photo/batch-edit.vue:1504
+#: src/component/photo/edit/files.vue:574 src/component/service/edit.vue:382
+#: src/component/share/dialog.vue:222 src/component/share/dialog.vue:241
+#: src/locales.js:476 src/page/albums.vue:1227 src/page/people/new.vue:814
+#: src/page/people/recognized.vue:320 src/page/settings/advanced.vue:507
+#: src/page/settings/collections.vue:231 src/page/settings/content.vue:313
+#: src/page/settings/general.vue:662
+msgid "Changes successfully saved"
+msgstr "Ändringarna har sparats"
+
+#: src/page/settings/advanced.vue:10
+msgid "Changes to the advanced settings require a restart to take effect."
+msgstr "Ändringar av de avancerade inställningarna kräver en omstart för att träda i kraft."
+
+#: src/component/photo/edit/info.vue:295
+msgid "Checked"
+msgstr "Kontrollerad"
+
+#: src/page/auth/instances.vue:38
+msgid "Choose an instance to continue:"
+msgstr "Välj en instans för att fortsätta:"
+
+#: src/component/photo/edit/files.vue:321
+msgid "Chroma"
+msgstr "Chroma"
+
+#: src/page/library/index.vue:254
+msgid "Cleaning index and cache"
+msgstr "Rensning av index och cacheminne"
+
+#: src/page/library/index.vue:50
+msgid "Cleanup"
+msgstr "Rengöring"
+
+#: src/component/meta/location/input.vue:49
+#: src/component/meta/location/input.vue:67
+#: src/component/photo/batch-edit.vue:1195
+msgid "Clear"
+msgstr "Rensa"
+
+#: src/locales.js:317
+msgid "Clear {0}"
+msgstr "Rensa {0}"
+
+#: src/options/admin.js:40 src/model/client.js:181
+#: src/page/admin/clients.vue:211 src/options/auth.js:13 src/options/auth.js:46
+#: src/options/auth.js:77
+msgid "Client"
+msgstr "Klient"
+
+#: src/page/admin.vue:66
+msgid "Clients"
+msgstr "Klienter"
+
+#: src/component/user/add/dialog.vue:18 src/component/user/edit/dialog.vue:25
+#: src/page/admin/sessions.vue:186 src/component/cluster/node/dialog.vue:15
+#: src/component/cluster/node/user-edit.vue:18
+#: src/component/cluster/node/user-edit.vue:254
+#: src/component/user/edit/dialog.vue:30 src/component/user/edit/dialog.vue:345
+#: src/page/admin/sessions.vue:226 src/component/client/add/dialog.vue:18
+#: src/component/client/edit/dialog.vue:19
+#: src/component/client/edit/dialog.vue:205
+#: src/component/client/edit/dialog.vue:219
+#: src/component/user/edit/dialog.vue:331
+#: src/component/album/edit/dialog.vue:19
+#: src/component/label/edit/dialog.vue:20 src/component/lightbox.vue:580
+#: src/component/lightbox.vue:1582 src/component/lightbox.vue:1583
+#: src/component/lightbox/sidebar.vue:7 src/component/meta/camera/dialog.vue:20
+#: src/component/meta/datetime/dialog.vue:20
+#: src/component/meta/location/dialog.vue:20
+#: src/component/people/edit/dialog.vue:21
+#: src/component/photo/album/dialog.vue:18
+#: src/component/photo/batch-edit.vue:18 src/component/photo/batch-edit.vue:487
+#: src/component/photo/edit/details.vue:381
+#: src/component/photo/edit/details.vue:386
+#: src/component/photo/export/dialog.vue:19
+#: src/component/photo/export/dialog.vue:92 src/component/photo/toolbar.vue:127
+#: src/component/settings/apps.vue:91 src/component/settings/apps.vue:216
+#: src/component/settings/connected-apps.vue:65
+#: src/component/settings/passcode.vue:67
+#: src/component/settings/passcode.vue:204
+#: src/component/settings/passcode.vue:219 src/component/settings/webdav.vue:74
+#: src/component/share/dialog.vue:116 src/component/update.vue:25
+#: src/component/upload/dialog.vue:20 src/component/upload/dialog.vue:120
+#: src/locales.js:245 src/page/library/errors.vue:105
+msgid "Close"
+msgstr "Stäng"
+
+#: src/app/routes.js:226
+msgid "Cluster"
+msgstr "Kluster"
+
+#: src/component/user/edit/dialog.vue:285 src/page/admin/users.vue:442
+#: src/options/auth.js:7
+msgid "Cluster Admin"
+msgstr "Klusteradministratör"
+
+#: src/model/cluster-node.js:96 src/component/client/edit/dialog.vue:17
+msgid "Cluster Node"
+msgstr "Klusternod"
+
+#: src/component/photo/edit/files.vue:202
+msgid "Codec"
+msgstr "Codec"
+
+#: src/page/settings.vue:86
+msgid "Collections"
+msgstr "Samlingar"
+
+#: src/component/photo/toolbar.vue:271
+msgid "Color"
+msgstr "Färg"
+
+#: src/component/photo/edit/files.vue:307
+msgid "Color Profile"
+msgstr "Färgprofil"
+
+#: src/page/discover.vue:5
+msgid "Colors"
+msgstr "Färger"
+
+#: src/page/connect.vue:141 src/page/connect.vue:151 src/page/connect.vue:123
+msgid "Compare Editions"
+msgstr "Jämför utgåvor"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Compatible Video"
+msgstr "Kompatibel video"
+
+#: src/page/library/index.vue:39
+msgid "Complete Rescan"
+msgstr "Fullständig omskanning"
+
+#: src/component/photo/edit/labels.vue:33
+#: src/component/photo/edit/labels.vue:242
+msgid "Confidence"
+msgstr "Tillit"
+
+#: src/component/meta/face/markers.vue:63
+#: src/component/meta/location/dialog.vue:120
+#: src/component/photo/album/dialog.vue:67
+#: src/component/settings/passcode.vue:110 src/page/people/new.vue:101
+msgid "Confirm"
+msgstr "Bekräfta"
+
+#: src/app/routes.js:249 src/component/service/add.vue:104
+#: src/page/services.vue:116
+msgid "Connect"
+msgstr "Anslut"
+
+#: src/page/settings/account.vue:216 src/component/settings/webdav.vue:15
+#: src/page/services.vue:111 src/page/settings/account.vue:200
+msgid "Connect via WebDAV"
+msgstr "Anslut via WebDAV"
+
+#: src/page/connect.vue:263 src/page/connect.vue:281 src/page/connect.vue:243
+msgid "Connected"
+msgstr "Anslut"
+
+#: src/page/settings/account.vue:203
+#: src/component/settings/connected-apps.vue:15
+#: src/page/settings/account.vue:187
+msgid "Connected Apps"
+msgstr "Anslutna appar"
+
+#: src/page/settings/account.vue:359 src/page/settings/account.vue:276
+msgid "Contact Details"
+msgstr "Adressuppgifter"
+
+#: src/page/connect.vue:49 src/page/connect.vue:57 src/page/connect.vue:39
+msgid "Contact Us"
+msgstr "Kontakta oss"
+
+#: src/page/albums.vue:239 src/page/labels.vue:116
+#: src/page/people/recognized.vue:140
+msgid "Contains %{n} pictures."
+msgstr "Innehåller %{n} bilder."
+
+#: src/page/albums.vue:236 src/page/labels.vue:113
+#: src/page/people/recognized.vue:137
+msgid "Contains one picture."
+msgstr "Innehåller en bild."
+
+#: src/page/settings.vue:73
+msgid "Content"
+msgstr "Innehåll"
+
+#: src/component/photo/batch-edit.vue:334
+msgctxt "Edit"
+msgid "Content"
+msgstr "Innehåll"
+
+#: src/component/settings/apps.vue:59
+msgid "Continue"
+msgstr "Fortsätta"
+
+#: src/page/auth/login.vue:188
+msgid "Continue with %{s}"
+msgstr "Fortsätt med %{s}"
+
+#: src/model/cluster-instance.js:34 src/options/auth.js:11
+msgid "Contributor"
+msgstr "Bidragsgivare"
+
+#: src/page/library/index.vue:264
+msgid "Converting"
+msgstr "Konverterar"
+
+#: src/common/util.js:1186
+msgid "Copied to clipboard"
+msgstr "Kopierad till urklippshanteraren"
+
+#: src/component/client/add/dialog.vue:42 src/component/client/copy.vue:16
+#: src/component/client/edit/dialog.vue:43 src/component/settings/apps.vue:97
+#: src/component/settings/passcode.vue:154
+msgid "Copy"
+msgstr "Kopiera"
+
+#: src/component/client/add/dialog.vue:27
+#: src/component/client/edit/dialog.vue:28
+msgid "Copy the new client secret and keep it in a safe place, as you will not be able to see it again:"
+msgstr "Kopiera den nya klientnyckeln och förvara den på ett säkert ställe, eftersom du inte kommer att kunna se den igen:"
+
+#: src/locales.js:501
+msgid "Copying files from %s"
+msgstr "Kopierar filer från %s"
+
+#: src/component/lightbox/sidebar.vue:835
+#: src/component/photo/batch-edit.vue:375
+#: src/component/photo/batch-edit.vue:377
+#: src/component/photo/edit/details.vue:307
+#: src/component/photo/edit/details.vue:309
+msgid "Copyright"
+msgstr "Copyright"
+
+#: src/locales.js:424
+msgid "Could not be deleted"
+msgstr "Kunde inte raderas"
+
+#: src/locales.js:455
+msgid "Could not connect, please try again"
+msgstr "Kunde inte ansluta, försök igen"
+
+#: src/component/photo/edit/people.vue:302
+msgid "Could not update person cover"
+msgstr "Det gick inte att uppdatera personskyddet"
+
+#: src/component/photo/view/list.vue:189
+msgid "Couldn't find anything."
+msgstr "Kunde inte hitta något."
+
+#: src/page/settings/account.vue:382 src/component/photo/batch-edit.vue:293
+#: src/component/photo/edit/details.vue:160 src/component/photo/toolbar.vue:158
+#: src/page/settings/account.vue:299
+msgid "Country"
+msgstr "Land"
+
+#: src/page/auth/login.vue:143
+msgid "Create Account"
+msgstr "Skapa ett konto"
+
+#: src/page/settings/advanced.vue:216
+msgid "Create YAML files to back up album metadata."
+msgstr "Skapa YAML-filer för att säkerhetskopiera metadata för album."
+
+#: src/page/settings/advanced.vue:232
+msgid "Create YAML sidecar files to back up picture metadata."
+msgstr "Skapa YAML sidecar-filer för att säkerhetskopiera metadata för bilder."
+
+#: src/component/photo/album/dialog.vue:100
+msgid "Create album"
+msgstr "Skapa album"
+
+#: src/page/settings/advanced.vue:200
+msgid "Create regular backups based on the configured schedule."
+msgstr "Skapa säkerhetskopior av index enligt det konfigurerade schemat."
+
+#: src/page/admin/sessions.vue:153 src/component/cluster/node/overview.vue:55
+#: src/page/admin/sessions.vue:193 src/page/cluster/nodes.vue:169
+#: src/component/photo/edit/info.vue:271
+msgid "Created"
+msgstr "Skapad"
+
+#: src/page/library/index.vue:270
+msgid "Creating thumbnails for"
+msgstr "Skapar miniatyrbilder för"
+
+#: src/options/options.js:520
+msgid "Current Name"
+msgstr "Nuvarande namn"
+
+#: src/component/settings/password.vue:30
+msgid "Current Password"
+msgstr "Nuvarande lösenord"
+
+#: src/options/auth.js:112 src/options/themes.js:1021
+#: src/options/themes.js:1031
+msgid "Custom"
+msgstr "Anpassad"
+
+#: src/options/options.js:472
+msgid "Cyan"
+msgstr "Cyan"
+
+#: src/options/options.js:445
+msgid "Daily"
+msgstr "Dagligen"
+
+#: src/component/cluster/node/overview.vue:74 src/locales.js:378
+msgid "Database"
+msgstr "Databas"
+
+#: src/page/settings/advanced.vue:199
+msgid "Database Backups"
+msgstr "Säkerhetskopiering av databaser"
+
+#: src/locales.js:379
+msgid "Databases"
+msgstr "Databaser"
+
+#: src/component/photo/batch-edit.vue:194
+msgid "Date & Time"
+msgstr "Datum och tid"
+
+#: src/page/settings/account.vue:233 src/component/meta/datetime/dialog.vue:30
+#: src/component/photo/batch-edit.vue:198
+#: src/component/photo/edit/details.vue:45 src/page/settings/account.vue:217
+msgid "Day"
+msgstr "Dag"
+
+#: src/component/settings/passcode.vue:201
+msgid "Deactivate"
+msgstr "Avaktivera"
+
+#: src/page/settings/advanced.vue:30
+msgid "Debug Logs"
+msgstr "Felsökningsloggar"
+
+#: src/page/admin/sessions.vue:258 src/page/admin/users.vue:249
+#: src/page/admin/groups.vue:35 src/page/admin/sessions.vue:373
+#: src/page/admin/users.vue:448 src/page/admin/sessions.vue:371
+#: src/page/admin/users.vue:392 src/common/util.js:977
+#: src/component/photo/edit/info.vue:23 src/model/session.js:42
+#: src/model/user.js:413 src/options/auth.js:43 src/options/auth.js:44
+#: src/options/auth.js:73 src/options/auth.js:74 src/options/options.js:270
+#: src/options/options.js:273 src/options/options.js:312
+#: src/options/options.js:396 src/options/themes.js:863
+msgid "Default"
+msgstr "Standard"
+
+#: src/component/service/edit.vue:49
+msgid "Default Folder"
+msgstr "Standardmapp"
+
+#: src/component/session/remove/dialog.vue:22
+#: src/component/user/remove/dialog.vue:22 src/page/admin/sessions.vue:44
+#: src/page/admin/users.vue:82 src/page/admin/sessions.vue:83
+#: src/page/admin/users.vue:150 src/page/cluster/nodes.vue:77
+#: src/page/cluster/nodes.vue:109 src/page/admin/clients.vue:98
+#: src/page/admin/clients.vue:150 src/page/admin/users.vue:147
+#: src/component/album/clipboard.vue:68
+#: src/component/album/delete/dialog.vue:22 src/component/album/toolbar.vue:57
+#: src/component/file/delete/dialog.vue:22 src/component/label/clipboard.vue:34
+#: src/component/label/delete/dialog.vue:22
+#: src/component/photo/clipboard.vue:132 src/component/photo/edit/files.vue:103
+#: src/component/service/remove.vue:22 src/component/settings/apps.vue:198
+#: src/component/share/dialog.vue:86 src/locales.js:368
+#: src/page/services.vue:67 src/page/settings/general.vue:350
+msgid "Delete"
+msgstr "Radera"
+
+#: src/component/album/toolbar.vue:195
+msgid "Delete Album"
+msgstr "Radera album"
+
+#: src/component/photo/toolbar.vue:113 src/page/library/errors.vue:35
+msgid "Delete All"
+msgstr "Radera alla"
+
+#: src/component/photo/toolbar.vue:315 src/page/library/errors.vue:80
+msgid "Delete all?"
+msgstr "Radera alla?"
+
+#: src/page/library/index.vue:51
+msgid "Delete orphaned index entries, sidecar files and thumbnails."
+msgstr "Ta bort övergivna indexposter, sidecar-filer och miniatyrbilder."
+
+#: src/page/auth/consent.vue:61
+msgid "Deny"
+msgstr "Förneka"
+
+#: src/component/album/edit/dialog.vue:46
+#: src/component/photo/batch-edit.vue:155 src/page/albums.vue:228
+msgid "Description"
+msgstr "Beskrivning"
+
+#: src/component/settings/webdav.vue:67
+msgid "Detailed instructions can be found in our User Guide."
+msgstr "Detaljerade instruktioner finns i vår användarhandbok."
+
+#: src/page/admin/sessions.vue:55 src/component/cluster/node/dialog.vue:25
+#: src/page/admin/sessions.vue:94 src/page/admin/users.vue:176
+#: src/component/client/edit/dialog.vue:17 src/page/admin/clients.vue:122
+#: src/page/admin/users.vue:173 src/component/photo/edit/dialog.vue:42
+#: src/component/photo/edit/dialog.vue:45
+msgid "Details"
+msgstr "Detaljer"
+
+#: src/component/photo/edit/files.vue:427
+msgid "Dimensions"
+msgstr "Mått"
+
+#: src/page/settings/advanced.vue:78
+msgid "Disable Backups"
+msgstr "Inaktivera säkerhetskopiering"
+
+#: src/page/settings/advanced.vue:340
+msgid "Disable Darktable"
+msgstr "Inaktivera Darktable"
+
+#: src/page/settings/collections.vue:17
+msgid "Disable Downloads"
+msgstr "Inaktivera nedladdningar"
+
+#: src/page/settings/advanced.vue:174
+msgid "Disable ExifTool"
+msgstr "Inaktivera ExifTool"
+
+#: src/page/settings/advanced.vue:404
+msgid "Disable FFmpeg"
+msgstr "Inaktivera FFmpeg"
+
+#: src/page/settings/advanced.vue:126
+msgid "Disable Faces"
+msgstr "Inaktivera ansikten"
+
+#: src/common/map.js:150
+msgid "Disable Globe"
+msgstr "Inaktivera Globe"
+
+#: src/page/settings/advanced.vue:388
+msgid "Disable ImageMagick"
+msgstr "Inaktivera ImageMagick"
+
+#: src/page/settings/advanced.vue:110
+msgid "Disable MCP"
+msgstr "Avaktivera MCP"
+
+#: src/page/settings/advanced.vue:158
+msgid "Disable Places"
+msgstr "Inaktivera platser"
+
+#: src/page/settings/advanced.vue:356
+msgid "Disable RawTherapee"
+msgstr "Inaktivera RawTherapee"
+
+#: src/common/map.js:157
+msgid "Disable Terrain"
+msgstr "Inaktivera terräng"
+
+#: src/page/settings/advanced.vue:420
+msgid "Disable Vectors"
+msgstr "Inaktivera vektorer"
+
+#: src/page/settings/advanced.vue:94
+msgid "Disable WebDAV"
+msgstr "Inaktivera WebDAV"
+
+#: src/page/settings/advanced.vue:127
+msgid "Disable all face detection and recognition features."
+msgstr "Inaktivera alla funktioner för ansiktsigenkänning och -avkänning."
+
+#: src/page/settings/advanced.vue:63
+msgid "Disable features that require write permission for the originals folder."
+msgstr "Inaktivera funktioner som kräver skrivbehörighet för originalmappen."
+
+#: src/page/settings/advanced.vue:159
+msgid "Disable interactive world maps and reverse geocoding."
+msgstr "Inaktivera interaktiva världskartor och omvänd geokodning."
+
+#: src/page/settings/advanced.vue:111
+msgid "Disable the Model Context Protocol (MCP) API endpoint for AI agent integrations."
+msgstr "Inaktivera MCP:s (Model Context Protocol) API-slutpunkt för AI-agentintegreringar."
+
+#: src/component/photo/clipboard.vue:447
+msgid "Disabled"
+msgstr "Inaktiverad"
+
+#: src/page/settings/advanced.vue:421
+msgid "Disables vector graphics support."
+msgstr "Inaktiverar stöd för vektorgrafik."
+
+#: src/page/settings/advanced.vue:405
+msgid "Disables video transcoding and thumbnail extraction."
+msgstr "Inaktiverar omkodning av video och utvinning av miniatyrbilder."
+
+#: src/component/lightbox/sidebar.vue:472
+#: src/component/photo/batch-edit.vue:486
+#: src/component/photo/edit/details.vue:385
+msgid "Discard"
+msgstr "Kassera"
+
+#: src/component/photo/edit/details.vue:381
+msgid "Discard changes and close"
+msgstr "Kassera ändringar och stäng"
+
+#: src/component/lightbox/sidebar.vue:931
+msgid "Discard invalid changes?"
+msgstr "Kassera ogiltiga ändringar?"
+
+#: src/component/lightbox/sidebar.vue:933
+msgid "Discard unsaved changes?"
+msgstr "Kasta bort osparade ändringar?"
+
+#: src/component/client/edit/dialog.vue:179
+#: src/component/client/edit/dialog.vue:180
+#: src/component/client/edit/dialog.vue:228
+#: src/component/settings/connected-apps.vue:51
+msgid "Disconnect"
+msgstr "Koppla från"
+
+#: src/app/routes.js:758 src/app/routes.js:765 src/app/routes.js:772
+#: src/app/routes.js:779
+msgid "Discover"
+msgstr "Upptäck"
+
+#: src/locales.js:246
+msgid "Dismiss"
+msgstr "Avvisa"
+
+#: src/component/user/add/dialog.vue:72 src/component/user/add/dialog.vue:73
+#: src/component/user/edit/dialog.vue:89 src/component/user/edit/dialog.vue:90
+#: src/page/admin/users.vue:193 src/component/cluster/node/user-edit.vue:80
+#: src/component/cluster/node/user-edit.vue:81
+#: src/component/cluster/node/users.vue:153
+#: src/component/user/add/dialog.vue:78 src/component/user/add/dialog.vue:79
+#: src/component/user/edit/dialog.vue:96 src/component/user/edit/dialog.vue:97
+#: src/page/admin/users.vue:300 src/page/settings/account.vue:76
+#: src/page/settings/account.vue:78 src/page/admin/users.vue:287
+#: src/locales.js:372 src/page/settings/account.vue:64
+#: src/page/settings/account.vue:66
+msgid "Display Name"
+msgstr "Visningsnamn"
+
+#: src/page/settings/content.vue:156
+msgid "Display picture captions in search results."
+msgstr "Visa bildtexter i sökresultaten."
+
+#: src/page/settings/content.vue:142
+msgid "Display picture titles in search results."
+msgstr "Visa bildtitlar i sökresultaten."
+
+#: src/common/util.js:959 src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:115
+#: src/component/photo/view/cards.vue:240
+#: src/component/photo/view/mosaic.vue:70 src/model/thumb.js:247
+#: src/options/options.js:389
+msgid "Document"
+msgstr "Dokument"
+
+#: src/component/navigation.vue:162
+msgid "Documents"
+msgstr "Dokument"
+
+#: src/page/settings/advanced.vue:341
+msgid "Don't use Darktable to convert RAW images."
+msgstr "Använd inte Darktable för att konvertera RAW-bilder."
+
+#: src/page/settings/advanced.vue:389
+msgid "Don't use ImageMagick to convert images."
+msgstr "Använd inte ImageMagick för att konvertera bilder."
+
+#: src/page/settings/advanced.vue:357
+msgid "Don't use RawTherapee to convert RAW images."
+msgstr "Använd inte RawTherapee för att konvertera RAW-bilder."
+
+#: src/component/client/add/dialog.vue:39
+#: src/component/client/edit/dialog.vue:40
+#: src/component/lightbox/sidebar.vue:195 src/component/settings/apps.vue:94
+msgid "Done"
+msgstr "Spara & Stäng"
+
+#: src/component/upload/dialog.vue:32 src/page/library/import.vue:7
+#: src/page/library/index.vue:8
+msgid "Done."
+msgstr "Klart."
+
+#: src/component/album/clipboard.vue:46 src/component/album/toolbar.vue:185
+#: src/component/file/clipboard.vue:24 src/component/label/clipboard.vue:21
+#: src/component/lightbox.vue:1820 src/component/people/clipboard.vue:23
+#: src/component/photo/clipboard.vue:84 src/component/photo/edit/files.vue:67
+#: src/page/settings/collections.vue:31 src/page/settings/content.vue:174
+#: src/page/settings/general.vue:230
+msgid "Download"
+msgstr "Ladda ner"
+
+#: src/page/settings/collections.vue:43 src/page/settings/content.vue:186
+msgid "Download only original media files, without any automatically generated files."
+msgstr "Hämta endast originalmediefiler, utan automatiskt genererade filer."
+
+#: src/component/service/edit.vue:127
+msgid "Download remote files"
+msgstr "Hämta fjärrfiler"
+
+#: src/component/photo/export/dialog.vue:73
+msgid "Download starts after transcoding."
+msgstr "Nedladdningen startar efter omkodningen."
+
+#: src/component/album/clipboard.vue:203 src/component/album/toolbar.vue:234
+#: src/component/file/clipboard.vue:138 src/component/label/clipboard.vue:149
+#: src/component/lightbox.vue:3372 src/component/people/clipboard.vue:125
+#: src/component/photo/clipboard.vue:410 src/component/photo/clipboard.vue:428
+#: src/component/photo/edit/files.vue:531
+#: src/component/photo/view/cards.vue:461 src/component/photo/view/list.vue:292
+#: src/page/library/browse.vue:237
+msgid "Downloading…"
+msgstr "Hämtar…"
+
+#: src/locales.js:327
+msgid "Drag and drop files here"
+msgstr "Dra och släpp filer här"
+
+#: src/common/map.js:153
+msgid "Drag to rotate the map, click to reset north"
+msgstr "Dra för att rotera kartan, klicka för att återställa norr"
+
+#: src/component/cluster/node/overview.vue:79 src/locales.js:395
+msgid "Driver"
+msgstr "Förare"
+
+#: src/page/library/browse.vue:34
+msgid "Duplicates will be skipped and only appear once."
+msgstr "Dubletter kommer att hoppas över och visas endast en gång."
+
+#: src/component/photo/edit/files.vue:208
+msgid "Duration"
+msgstr "Varaktighet"
+
+#: src/page/settings/advanced.vue:283
+msgid "Dynamic Previews"
+msgstr "Dynamiska förhandsgranskningar"
+
+#: src/page/settings/advanced.vue:259
+msgid "Dynamic Size Limit: %{n}px"
+msgstr "Begränsning av dynamisk storlek: %{n}px"
+
+#: src/page/admin/users.vue:94 src/component/cluster/node/users.vue:85
+#: src/page/admin/users.vue:162 src/page/cluster/nodes.vue:53
+#: src/page/admin/clients.vue:110 src/page/admin/users.vue:159
+#: src/component/album/clipboard.vue:35 src/component/album/toolbar.vue:156
+#: src/component/lightbox.vue:1713 src/component/lightbox.vue:1714
+#: src/component/lightbox/sidebar.vue:111
+#: src/component/lightbox/sidebar.vue:132
+#: src/component/lightbox/sidebar.vue:165
+#: src/component/lightbox/sidebar.vue:195
+#: src/component/lightbox/sidebar/toolbar.vue:32
+#: src/component/photo/clipboard.vue:60 src/page/services.vue:77
+#: src/page/settings/general.vue:275
+msgid "Edit"
+msgstr "Redigera"
+
+#: src/component/album/edit/dialog.vue:17
+#: src/component/label/edit/dialog.vue:18
+#: src/component/people/edit/dialog.vue:19
+msgid "Edit %{s}"
+msgstr "Redigera %{s}"
+
+#: src/component/user/edit/dialog.vue:23
+#: src/component/cluster/node/user-edit.vue:16
+#: src/component/service/edit.vue:28
+msgid "Edit Account"
+msgstr "Redigera konto"
+
+#: src/component/client/edit/dialog.vue:17
+msgid "Edit Client"
+msgstr "Redigera klient"
+
+#: src/component/photo/edit/dialog.vue:174
+msgid "Edit Photo"
+msgstr "Redigera foto"
+
+#: src/component/photo/batch-edit.vue:651
+msgid "Edit Photos (%{n})"
+msgstr "Redigera foton (%{n})"
+
+#: src/component/photo/edit/info.vue:287
+msgid "Edited"
+msgstr "Senast ändrad"
+
+#: src/component/user/add/dialog.vue:86 src/component/user/edit/dialog.vue:123
+#: src/component/cluster/node/user-edit.vue:97
+#: src/component/user/add/dialog.vue:92 src/component/user/edit/dialog.vue:130
+#: src/page/settings/account.vue:91 src/page/settings/account.vue:333
+#: src/page/settings/account.vue:79
+msgid "Email"
+msgstr "E-postadress"
+
+#: src/common/map.js:149
+msgid "Enable Globe"
+msgstr "Aktivera Globe"
+
+#: src/common/map.js:156
+msgid "Enable Terrain"
+msgstr "Aktivera terräng"
+
+#: src/page/settings/advanced.vue:31
+msgid "Enable debug mode to display additional logs and help with troubleshooting."
+msgstr "Aktivera felsökningsläget för att visa ytterligare loggar och hjälpa till med felsökning."
+
+#: src/page/settings/general.vue:231
+msgid "Enable downloading of original and sidecar files from the web interface."
+msgstr "Möjliggör nedladdning av original- och sidecar-filer från webbgränssnittet."
+
+#: src/page/settings/advanced.vue:47
+msgid "Enable new features that may be incomplete or unstable."
+msgstr "Möjliggör nya funktioner som kan vara ofullständiga eller instabila."
+
+#: src/page/settings/general.vue:380
+msgid "Enable the file browser to navigate the Originals folder structure."
+msgstr "Aktivera filbläddraren för att navigera i mappstrukturen för original."
+
+#: src/component/client/edit/dialog.vue:144 src/page/admin/clients.vue:215
+msgid "Enabled"
+msgstr "Aktiverad"
+
+#: src/page/settings/advanced.vue:373
+msgid "Enables RAW converter presets. May reduce performance."
+msgstr "Aktiverar förinställningar för RAW-omvandlare. Kan minska prestandan."
+
+#: src/component/settings/passcode.vue:58
+msgid "Enabling two-factor authentication means that you will need a randomly generated verification code to log in, so even if someone gains access to your password, they will not be able to access your account."
+msgstr "Att aktivera tvåfaktorsautentisering innebär att du behöver en slumpmässigt genererad verifieringskod för att logga in, så även om någon får tillgång till ditt lösenord kommer de inte att kunna komma åt ditt konto."
+
+#: src/locales.js:396
+msgid "Engine"
+msgstr "Motor"
+
+#: src/locales.js:289 src/locales.js:291
+msgid "Enter date"
+msgstr "Ange datum"
+
+#: src/locales.js:286
+msgid "Enter dates"
+msgstr "Ange datum"
+
+#: src/component/input/chip-selector.vue:131
+msgid "Enter item name..."
+msgstr "Ange artikelnamn..."
+
+#: src/component/settings/passcode.vue:88 src/page/auth/login.vue:31
+msgid "Enter the code generated by your authenticator app:"
+msgstr "Ange den kod som genereras av din autentiseringsapp:"
+
+#: src/common/api.js:170 src/locales.js:320 src/locales.js:456
+msgid "Enter verification code"
+msgstr "Ange verifieringskod"
+
+#: src/component/settings/apps.vue:25
+msgid "Enter your password to confirm the action and continue:"
+msgstr "Ange ditt lösenord för att bekräfta åtgärden och fortsätt:"
+
+#: src/locales.js:434
+msgid "Entity not found"
+msgstr "Entitet kunde inte hittas"
+
+#: src/page/connect.vue:14 src/component/lightbox.vue:585
+#: src/page/library/errors.vue:361
+msgid "Error"
+msgstr "Fel"
+
+#: src/app/routes.js:556 src/component/navigation.vue:511
+msgid "Errors"
+msgstr "Fel"
+
+#: src/common/util.js:979
+msgid "Estimate"
+msgstr "Uppskattning"
+
+#: src/page/settings/content.vue:32
+msgid "Estimate Locations"
+msgstr "Uppskatta platser"
+
+#: src/page/settings/content.vue:33
+msgid "Estimate the approximate location of pictures without GPS coordinates."
+msgstr "Uppskatta den ungefärliga positionen för bilder utan GPS-koordinater."
+
+#: src/options/options.js:446
+msgid "Every two days"
+msgstr "Varannan dag"
+
+#: src/page/people/new.vue:10 src/page/people/recognized.vue:39
+msgid "Exclude hidden"
+msgstr "Exkludera dolda"
+
+#: src/page/settings/advanced.vue:175
+msgid "ExifTool is required for full support of XMP metadata, videos and Live Photos."
+msgstr "Metadataextraktion med ExifTool krävs för fullt stöd för Video, Live Photo och XMP."
+
+#: src/common/map.js:146
+msgid "Exit Fullscreen"
+msgstr "Avsluta helskärmsläge"
+
+#: src/page/settings/advanced.vue:46
+msgid "Experimental Features"
+msgstr "Experimentella funktioner"
+
+#: src/page/admin/sessions.vue:165 src/page/admin/sessions.vue:228
+#: src/page/admin/sessions.vue:205 src/page/admin/sessions.vue:301
+#: src/page/admin/sessions.vue:299 src/component/service/edit.vue:69
+#: src/component/settings/apps.vue:144 src/component/settings/apps.vue:302
+#: src/component/share/dialog.vue:185
+msgid "Expires"
+msgstr "Upphör att gälla"
+
+#: src/component/lightbox.vue:1809 src/component/photo/export/dialog.vue:18
+#: src/page/settings/general.vue:245
+msgid "Export"
+msgstr "Export"
+
+#: src/component/photo/export/dialog.vue:135
+msgid "Export %{n} Files"
+msgstr "Exportera %{n} filer"
+
+#: src/component/photo/export/dialog.vue:135
+msgid "Export 1 File"
+msgstr "Exportera 1 fil"
+
+#: src/component/meta/camera/dialog.vue:79
+#: src/component/meta/camera/dialog.vue:83
+#: src/component/photo/edit/details.vue:231
+#: src/component/photo/edit/details.vue:235
+msgid "Exposure"
+msgstr "Exponering"
+
+#: src/page/settings/content.vue:49
+msgid "Extract still images and generate thumbnails while indexing."
+msgstr "Extrahera stillbilder och skapa miniatyrbilder under indexeringen."
+
+#: src/component/meta/camera/dialog.vue:93
+#: src/component/photo/edit/details.vue:264
+msgid "F Number"
+msgstr "F-nummer"
+
+#: src/component/photo/edit/files.vue:220
+msgid "FPS"
+msgstr "FPS"
+
+#: src/model/face.js:149
+msgid "Face"
+msgstr "Ansikte"
+
+#: src/locales.js:443
+msgid "Face not found"
+msgstr "Ansiktet kunde inte hittas"
+
+#: src/component/photo/edit/info.vue:131
+msgid "Faces"
+msgstr "Ansikten"
+
+#: src/component/photo/export/dialog.vue:316
+msgid "Failed"
+msgstr "Misslyckades"
+
+#: src/locales.js:453
+msgid "Failed creating file, please check permissions"
+msgstr "Det gick inte att skapa en fil, kontrollera behörigheter"
+
+#: src/locales.js:454
+msgid "Failed creating folder, please check permissions"
+msgstr "Det gick inte att skapa en mapp, kontrollera behörigheter"
+
+#: src/component/share/dialog.vue:232
+msgid "Failed removing link"
+msgstr "Misslyckades med att ta bort länken"
+
+#: src/page/connect.vue:35 src/page/connect.vue:42 src/page/connect.vue:32
+msgid "Failed to connect account."
+msgstr "Misslyckades med att ansluta konto."
+
+#: src/locales.js:463
+msgid "Failed to create zip file"
+msgstr "Misslyckades med att skapa en zip-fil"
+
+#: src/component/photo/export/dialog.vue:28
+msgid "Failed to load files. Please try again."
+msgstr "Det gick inte att ladda filerna. Försök igen."
+
+#: src/component/pdf-viewer.vue:298
+msgid "Failed to load the PDF document."
+msgstr "Det gick inte att ladda PDF-dokumentet."
+
+#: src/component/cluster/node/users.vue:248
+msgid "Failed to load users."
+msgstr "Det gick inte att ladda användarna."
+
+#: src/component/lightbox.vue:2329
+msgid "Failed to remove face marker"
+msgstr "Lyckades inte ta bort ansiktsmarkören"
+
+#: src/component/lightbox.vue:2262
+msgid "Failed to remove name"
+msgstr "Misslyckades med att ta bort namn"
+
+#: src/common/server.js:79 src/common/server.js:85
+msgid "Failed to restart server"
+msgstr "Det gick inte att starta om servern"
+
+#: src/component/lightbox/sidebar.vue:1707
+#: src/component/lightbox/sidebar.vue:1951
+#: src/component/lightbox/sidebar.vue:1992
+#: src/component/lightbox/sidebar.vue:2050
+#: src/component/lightbox/sidebar.vue:2070
+#: src/component/lightbox/sidebar.vue:2168
+#: src/component/lightbox/sidebar.vue:2191
+#: src/component/lightbox/sidebar.vue:2221
+#: src/component/photo/batch-edit.vue:1511
+msgid "Failed to save changes"
+msgstr "Misslyckades med att spara ändringar"
+
+#: src/component/lightbox.vue:2234
+msgid "Failed to save face marker"
+msgstr "Misslyckades med att spara ansiktsmarkör"
+
+#: src/component/lightbox/sidebar.vue:1458
+msgid "Failed to save name"
+msgstr "Misslyckades med att spara namn"
+
+#: src/component/share/dialog.vue:206
+msgid "Failed updating link"
+msgstr "Misslyckades med att uppdatera länken"
+
+#: src/component/user/edit/dialog.vue:73 src/component/user/edit/dialog.vue:74
+#: src/component/cluster/node/user-edit.vue:64
+#: src/component/cluster/node/user-edit.vue:65
+#: src/component/user/edit/dialog.vue:80 src/component/user/edit/dialog.vue:81
+#: src/page/settings/account.vue:62 src/page/settings/account.vue:64
+#: src/page/settings/account.vue:50 src/page/settings/account.vue:52
+msgid "Family Name"
+msgstr "Efternamn"
+
+#: src/options/options.js:294
+msgid "Fast"
+msgstr "Snabbt"
+
+#: src/component/album/edit/dialog.vue:68
+#: src/component/label/edit/dialog.vue:37
+#: src/component/people/edit/dialog.vue:52
+#: src/component/photo/batch-edit.vue:1568
+#: src/component/photo/edit/info.vue:159
+msgid "Favorite"
+msgstr "Favorit"
+
+#: src/app/routes.js:392 src/common/sort.js:35 src/component/navigation.vue:316
+#: src/options/options.js:278 src/page/settings/general.vue:96
+msgid "Favorites"
+msgstr "Favoriter"
+
+#: src/options/options.js:482
+msgid "Feature Request"
+msgstr "Begäran om funktion"
+
+#: src/locales.js:459
+msgid "Feature disabled"
+msgstr "Funktionen är inaktiverad"
+
+#: src/page/settings/collections.vue:6
+msgid "Features"
+msgstr "Funktioner"
+
+#: src/options/options.js:506
+msgid "Female"
+msgstr "Kvinna"
+
+#: src/common/util.js:981 src/component/lightbox/sidebar.vue:1106
+#: src/component/photo/edit/info.vue:94 src/model/file.js:278
+msgid "File"
+msgstr "Fil"
+
+#: src/app/routes.js:525
+msgid "File Browser"
+msgstr "Filhanterare"
+
+#: src/page/settings/advanced.vue:328
+msgid "File Conversion"
+msgstr "Konvertering av filer"
+
+#: src/common/sort.js:8 src/component/photo/batch-edit.vue:622
+#: src/component/photo/batch-edit.vue:642 src/component/photo/view/list.vue:34
+msgid "File Name"
+msgstr "Filnamn"
+
+#: src/common/sort.js:9
+msgid "File Size"
+msgstr "Fil"
+
+#: src/locales.js:482
+msgid "File deleted"
+msgstr "Fil raderad"
+
+#: src/common/download.js:56 src/locales.js:427
+msgid "File not found"
+msgstr "Filen kunde inte hittas"
+
+#: src/locales.js:481
+msgid "File removed from stack"
+msgstr "Filen tas bort från stapeln"
+
+#: src/locales.js:428
+msgid "File too large"
+msgstr "Filen är för stor"
+
+#: src/locales.js:508
+msgid "File uploaded"
+msgstr "Uppladdad fil"
+
+#: src/component/photo/edit/files.vue:144 src/page/settings/collections.vue:86
+#: src/page/settings/content.vue:229
+msgid "Filename"
+msgstr "Filnamn"
+
+#: src/component/navigation.vue:752 src/component/photo/edit/dialog.vue:68
+#: src/component/photo/edit/dialog.vue:71
+msgid "Files"
+msgstr "Filer"
+
+#: src/page/settings/content.vue:104
+msgid "Files with sequential names like 'IMG_1234 (2)' and 'IMG_1234 (3)' belong to the same picture."
+msgstr "Filer med sekventiella namn som 'IMG_1234 (2)' och 'IMG_1234 (3)' tillhör samma bild."
+
+#: src/common/map.js:147
+msgid "Find My Location"
+msgstr "Hitta min position"
+
+#: src/locales.js:275 src/locales.js:343
+msgid "First page"
+msgstr "Första sidan"
+
+#: src/component/navigation.vue:124
+msgid "Fisheye"
+msgstr "Fisheye"
+
+#: src/component/meta/camera/dialog.vue:105
+#: src/component/photo/edit/details.vue:277
+msgid "Focal Length"
+msgstr "Brännvidd"
+
+#: src/component/photo/edit/info.vue:44 src/component/service/edit.vue:44
+#: src/component/service/edit.vue:95 src/component/service/edit.vue:100
+#: src/component/service/upload.vue:42 src/component/service/upload.vue:48
+#: src/model/folder.js:185 src/page/library/browse.vue:77
+msgid "Folder"
+msgstr "Mapp"
+
+#: src/page/library/browse.vue:470
+msgid "Folder contains %{n} files"
+msgstr "Mappen innehåller %{n} filer"
+
+#: src/page/library/browse.vue:462
+msgid "Folder is empty"
+msgstr "Mappen är tom"
+
+#: src/app/routes.js:372 src/component/navigation.vue:463
+#: src/options/options.js:283 src/page/settings/collections.vue:122
+#: src/page/settings/general.vue:111
+msgid "Folders"
+msgstr "Mappar"
+
+#: src/page/auth/login.vue:178
+msgid "Forgot password?"
+msgstr "Glömt lösenordet?"
+
+#: src/component/photo/edit/files.vue:214
+msgid "Frames"
+msgstr "Bildrutor"
+
+#: src/component/client/add/dialog.vue:94 src/component/client/scope.vue:59
+#: src/page/admin/clients.vue:282 src/options/auth.js:89 src/options/auth.js:99
+msgid "Full Access"
+msgstr "Full tillgång"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full HD"
+msgstr "Full HD"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full Size"
+msgstr "Full storlek"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full-Size Preview"
+msgstr "Förhandsgranskning i full storlek"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full-Size Preview (First Page)"
+msgstr "Förhandsgranskning i full storlek (första sidan)"
+
+#: src/common/map.js:145 src/component/lightbox.vue:1659
+#: src/component/lightbox.vue:1660
+msgid "Fullscreen"
+msgstr "Fullskärm"
+
+#: src/page/settings.vue:60
+msgid "General"
+msgstr "Allmänt"
+
+#: src/component/settings/apps.vue:160
+msgid "Generate"
+msgstr "Generera"
+
+#: src/page/settings/content.vue:48
+msgid "Generate Previews"
+msgstr "Generera förhandsgranskningar"
+
+#: src/component/photo/edit/info.vue:82
+msgid "Generated"
+msgstr "Genererad"
+
+#: src/component/photo/toolbar.vue:501
+msgid "Get Started"
+msgstr "Kom igång"
+
+#: src/component/user/edit/dialog.vue:57 src/component/user/edit/dialog.vue:58
+#: src/component/cluster/node/user-edit.vue:48
+#: src/component/cluster/node/user-edit.vue:49
+#: src/component/user/edit/dialog.vue:64 src/component/user/edit/dialog.vue:65
+#: src/page/settings/account.vue:47 src/page/settings/account.vue:49
+#: src/page/settings/account.vue:35 src/page/settings/account.vue:37
+msgid "Given Name"
+msgstr "Förnamn"
+
+#: src/page/settings/advanced.vue:18
+msgid "Global Options"
+msgstr "Globala alternativ"
+
+#: src/component/pdf-viewer.vue:75
+msgid "Go to Page"
+msgstr "Gå till sidan"
+
+#: src/component/pdf-viewer.vue:22
+msgid "Go to Page %{n}"
+msgstr "Gå till sida %{n}"
+
+#: src/locales.js:341
+msgid "Go to page {0}"
+msgstr "Gå till sidan {0}"
+
+#: src/options/options.js:467
+msgid "Gold"
+msgstr "Guld"
+
+#: src/options/options.js:470
+msgid "Green"
+msgstr "Grön"
+
+#: src/options/options.js:476
+msgid "Grey"
+msgstr "Grå"
+
+#: src/component/cluster/node/dialog.vue:33 src/component/navigation.vue:224
+#: src/component/navigation.vue:470
+msgid "Groups"
+msgstr "Grupper"
+
+#: src/model/cluster-instance.js:38 src/options/auth.js:12
+msgid "Guest"
+msgstr "Gäst"
+
+#: src/component/photo/edit/files.vue:136
+msgid "Hash"
+msgstr "Kontrollsumma"
+
+#: src/page/help.vue:5
+msgid "Help"
+msgstr "Hjälp"
+
+#: src/app/routes.js:101
+msgid "Help & Support"
+msgstr "Hjälp och Support"
+
+#: src/component/navigation.vue:504 src/component/people/edit/dialog.vue:65
+msgid "Hidden"
+msgstr "Dolda"
+
+#: src/app/routes.js:540
+msgid "Hidden Files"
+msgstr "Dolda filer"
+
+#: src/page/people/new.vue:43 src/page/people/recognized.vue:91
+msgid "Hide"
+msgstr "Dölj"
+
+#: src/component/lightbox.vue:1842
+msgid "Hide Caption"
+msgstr "Dölj bildtext"
+
+#: src/component/user/add/dialog.vue:59 src/component/user/add/dialog.vue:65
+#: src/component/service/add.vue:59 src/component/service/edit.vue:193
+#: src/component/settings/apps.vue:46 src/component/settings/passcode.vue:50
+#: src/component/settings/passcode.vue:191
+#: src/component/settings/password.vue:41 src/page/auth/login.vue:116
+msgid "Hide Password"
+msgstr "Dölj lösenordet"
+
+#: src/page/settings/general.vue:479
+msgid "Hide Scrollbar"
+msgstr "Dölj rullningslisten"
+
+#: src/component/lightbox/sidebar.vue:208
+msgid "Hide face markers"
+msgstr "Dölj ansiktsmarkörer"
+
+#: src/page/settings/general.vue:201
+msgid "Hide private content from global views while keeping it accessible in the Private section."
+msgstr "Dölj privata objekt från globala vyer samtidigt som de är tillgängliga i avsnittet Privat."
+
+#: src/page/settings/general.vue:480
+msgid "Hide the permanent scrollbar shown by some desktop browsers."
+msgstr "Dölj den fasta rullningslisten som visas i vissa stationära webbläsare."
+
+#: src/options/options.js:400
+msgid "High"
+msgstr "Hög"
+
+#: src/component/photo/edit/files.vue:234
+msgid "High Dynamic Range (HDR)"
+msgstr "Högt dynamiskt omfång (HDR)"
+
+#: src/options/options.js:323
+msgid "Hybrid"
+msgstr "Hybrid"
+
+#: src/page/cluster/activity.vue:128 src/page/admin/activity.vue:127
+#: src/locales.js:401
+msgid "IP Address"
+msgstr "IP-adress"
+
+#: src/component/settings/passcode.vue:166
+msgid "If you lose access to your authenticator app or device, you can use your recovery code to regain access to your account."
+msgstr "Om du förlorar åtkomsten till din autentiseringsapp eller enhet kan du använda din återställningskod för att återfå åtkomst till ditt konto."
+
+#: src/common/util.js:945 src/common/util.js:987
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:247 src/model/file.js:205
+#: src/options/options.js:361
+msgid "Image"
+msgstr "Bild"
+
+#: src/page/settings/advanced.vue:299
+msgid "Image Quality"
+msgstr "Bildkvalitet"
+
+#: src/page/library.vue:66 src/page/library/import.vue:75
+#: src/page/settings/general.vue:260
+msgid "Import"
+msgstr "Import"
+
+#: src/page/settings/advanced.vue:142
+msgid "Import Faces from XMP"
+msgstr "Importera ansikten från XMP"
+
+#: src/locales.js:494
+msgid "Import canceled"
+msgstr "Importen avbruten"
+
+#: src/locales.js:493
+msgid "Import completed in %d s"
+msgstr "Importen slutfördes på %d s"
+
+#: src/page/library/import.vue:207
+msgid "Import failed"
+msgstr "Importen misslyckades"
+
+#: src/page/library/import.vue:52
+msgid "Imported files will be sorted by date and given a unique name to avoid duplicates."
+msgstr "Importerade filer sorteras efter datum och får ett unikt namn för att undvika dubbletter."
+
+#: src/page/library/import.vue:5
+msgid "Importing %{s}…"
+msgstr "Importerar %{s}…"
+
+#: src/page/library/import.vue:6
+msgid "Importing files to originals…"
+msgstr "Importera filer till original…"
+
+#: src/component/photo/view/cards.vue:14 src/component/photo/view/list.vue:14
+#: src/component/photo/view/mosaic.vue:14 src/page/labels.vue:58
+#: src/page/library/browse.vue:35
+msgid "In case pictures you expect are missing, please rescan your library and wait until indexing has been completed."
+msgstr "Om du upplever att bilder saknas, vänligen skanna om biblioteket och vänta tills indexeringen är slutförd."
+
+#: src/page/settings/collections.vue:58 src/page/settings/content.vue:201
+msgid "Include RAW image files when downloading stacks and archives."
+msgstr "Inkludera RAW-bildfiler när du laddar ner staplar och arkiv."
+
+#: src/page/settings/collections.vue:73 src/page/settings/content.vue:216
+msgid "Include sidecar files when downloading stacks and archives."
+msgstr "Inkludera sidecar-filer när du laddar ner stackar och arkiv."
+
+#: src/component/upload/dialog.vue:34 src/page/library/import.vue:9
+msgid "Increase storage size or delete files to continue."
+msgstr "Öka lagringsstorleken eller radera filer för att fortsätta."
+
+#: src/component/navigation.vue:758 src/page/library.vue:56
+#: src/page/settings/content.vue:6
+msgid "Index"
+msgstr "Index"
+
+#: src/page/library/index.vue:233 src/page/library/index.vue:239
+msgid "Indexing"
+msgstr "Indexerar"
+
+#: src/locales.js:498
+msgid "Indexing canceled"
+msgstr "Indexering avbruten"
+
+#: src/locales.js:495
+msgid "Indexing completed in %d s"
+msgstr "Indexering slutförd på %d s"
+
+#: src/page/library/index.vue:214
+msgid "Indexing failed"
+msgstr "Indexeringen misslyckades"
+
+#: src/locales.js:497
+msgid "Indexing files in %s"
+msgstr "Indexering av filer i %s"
+
+#: src/page/library/index.vue:7
+msgid "Indexing media and sidecar files…"
+msgstr "Indexerar media och sidecar-filer…"
+
+#: src/locales.js:496
+msgid "Indexing originals..."
+msgstr "Indexering av original..."
+
+#: src/component/lightbox.vue:1607 src/component/lightbox.vue:1608
+#: src/component/lightbox/sidebar.vue:8
+msgid "Information"
+msgstr "Information om"
+
+#: src/options/admin.js:28
+msgid "Inherit"
+msgstr "Ärva"
+
+#: src/component/cluster/node/groups.vue:146 src/options/admin.js:37
+#: src/options/admin.js:38 src/locales.js:411 src/options/auth.js:14
+msgid "Instance"
+msgstr "Instans"
+
+#: src/component/photo/edit/files.vue:128
+msgid "Instance ID"
+msgstr "Instans-ID"
+
+#: src/component/cluster/node/users.vue:270
+msgid "Instance unreachable. Try again once it's back online."
+msgstr "Servern kan inte nås. Försök igen när den är tillbaka online."
+
+#: src/component/navigation.vue:168 src/component/navigation.vue:452
+#: src/component/user/edit/dialog.vue:27 src/page/admin/users.vue:303
+#: src/app/routes.js:261 src/locales.js:412
+msgid "Instances"
+msgstr "Instanser"
+
+#: src/locales.js:471
+msgid "Insufficient storage"
+msgstr "Otillräcklig lagring"
+
+#: src/component/upload/dialog.vue:34 src/page/library/import.vue:9
+msgid "Insufficient storage."
+msgstr "Otillräcklig lagring."
+
+#: src/component/service/edit.vue:109
+msgid "Interval"
+msgstr "Intervall"
+
+#: src/common/form.js:249 src/common/form.js:251 src/common/form.js:258
+#: src/common/form.js:260 src/common/form.js:339 src/common/form.js:342
+#: src/common/form.js:353 src/common/form.js:356 src/common/form.js:382
+#: src/common/form.js:384 src/common/form.js:391 src/common/form.js:393
+#: src/common/form.js:408 src/common/form.js:410 src/model/link.js:39
+msgid "Invalid"
+msgstr "Ogiltigt datum"
+
+#: src/common/form.js:285 src/common/form.js:287
+msgid "Invalid URL"
+msgstr "Ogiltig URL"
+
+#: src/common/form.js:276 src/common/form.js:278
+msgid "Invalid address"
+msgstr "Ogiltig adress"
+
+#: src/common/form.js:371 src/common/form.js:372 src/common/form.js:375
+msgid "Invalid country"
+msgstr "Ogiltigt land"
+
+#: src/locales.js:464
+msgid "Invalid credentials"
+msgstr "Ogiltiga autentiseringsuppgifter"
+
+#: src/component/photo/edit/details.vue:661
+#: src/component/photo/edit/details.vue:677
+msgid "Invalid date"
+msgstr "Ogiltigt datum"
+
+#: src/component/share/dialog.vue:213 src/locales.js:465
+msgid "Invalid link"
+msgstr "Ogiltig länk"
+
+#: src/locales.js:466
+msgid "Invalid name"
+msgstr "Felaktigt namn"
+
+#: src/page/connect.vue:276 src/page/connect.vue:283 src/page/connect.vue:294
+#: src/page/connect.vue:301 src/page/connect.vue:256 src/page/connect.vue:263
+msgid "Invalid parameters"
+msgstr "Ogiltigt datum"
+
+#: src/locales.js:458
+msgid "Invalid password, please try again"
+msgstr "Felaktigt lösenord, försök igen"
+
+#: src/component/photo/edit/dialog.vue:298 src/model/thumb.js:272
+msgid "Invalid photo selected"
+msgstr "Ett ogiltigt foto har valts"
+
+#: src/common/form.js:267 src/common/form.js:269
+msgid "Invalid time"
+msgstr "Ogiltig tid"
+
+#: src/locales.js:457
+msgid "Invalid verification code, please try again"
+msgstr "Ogiltig verifieringskod, försök igen"
+
+#: src/component/settings/passcode.vue:142
+#: src/component/settings/passcode.vue:167
+msgid "It is a one-time use code that will disable 2FA for your account when you use it."
+msgstr "Det är en engångskod som kommer att inaktivera 2FA för ditt konto när du använder den."
+
+#: src/model/rest.js:232
+msgid "Item"
+msgstr "Artikel"
+
+#: src/locales.js:271
+msgid "Items per page:"
+msgstr "Artiklar per sida:"
+
+#: src/page/settings/advanced.vue:306
+msgid "JPEG Quality: %{n}"
+msgstr "JPEG-kvalitet: %{n}"
+
+#: src/page/settings/advanced.vue:313
+msgid "JPEG Size Limit: %{n}px"
+msgstr "Begränsning av JPEG-storlek: %{n}px"
+
+#: src/page/library/import.vue:53
+msgid "JPEGs and thumbnails are automatically rendered as needed."
+msgstr "JPEG-bilder och miniatyrbilder skapas automatiskt vid behov."
+
+#: src/common/util.js:999
+msgid "Keyword"
+msgstr "Sökord"
+
+#: src/component/lightbox/sidebar.vue:877
+#: src/component/photo/edit/details.vue:348
+#: src/component/photo/edit/details.vue:351
+msgid "Keywords"
+msgstr "Nyckelord"
+
+#: src/options/auth.js:53
+msgid "LDAP/AD"
+msgstr "LDAP/AD"
+
+#: src/component/photo/edit/labels.vue:23
+#: src/component/photo/edit/labels.vue:230 src/model/label.js:122
+msgid "Label"
+msgstr "Etikett"
+
+#: src/locales.js:437
+msgid "Label not found"
+msgstr "Etikett saknas"
+
+#: src/locales.js:503
+msgid "Label saved"
+msgstr "Etikett sparad"
+
+#: src/component/cluster/node/overview.vue:63 src/app/routes.js:571
+#: src/component/lightbox/sidebar.vue:351 src/component/navigation.vue:436
+#: src/component/photo/batch-edit.vue:444
+#: src/component/photo/edit/dialog.vue:50
+#: src/component/photo/edit/dialog.vue:53 src/locales.js:376
+#: src/options/options.js:282 src/page/settings/general.vue:186
+msgid "Labels"
+msgstr "Etiketter"
+
+#: src/component/label/clipboard.vue:131 src/locales.js:502
+msgid "Labels deleted"
+msgstr "Etiketter raderade"
+
+#: src/page/settings/general.vue:32
+msgid "Language"
+msgstr "Språk"
+
+#: src/page/admin/sessions.vue:159 src/page/admin/sessions.vue:227
+#: src/page/admin/sessions.vue:199 src/page/admin/sessions.vue:300
+#: src/page/admin/clients.vue:216 src/page/admin/sessions.vue:298
+msgid "Last Active"
+msgstr "Senast aktiv"
+
+#: src/page/admin/users.vue:202 src/page/admin/users.vue:312
+#: src/page/admin/users.vue:296 src/locales.js:386
+msgid "Last Login"
+msgstr "Senaste inloggning"
+
+#: src/page/services.vue:183
+msgid "Last Sync"
+msgstr "Senaste synkronisering"
+
+#: src/component/client/edit/dialog.vue:304 src/component/settings/apps.vue:293
+#: src/component/settings/connected-apps.vue:107
+msgid "Last Used"
+msgstr "Senast använd"
+
+#: src/locales.js:276 src/locales.js:344
+msgid "Last page"
+msgstr "Sista sidan"
+
+#: src/component/photo/edit/info.vue:228
+msgid "Latitude"
+msgstr "Latitud"
+
+#: src/page/admin/sessions.vue:347 src/page/admin/users.vue:422
+#: src/page/admin/clients.vue:258 src/page/admin/sessions.vue:345
+#: src/page/admin/users.vue:351 src/page/labels.vue:316
+#: src/page/services.vue:239
+msgid "Learn More"
+msgstr "Lär dig mer"
+
+#: src/page/about/about.vue:73 src/page/connect.vue:24 src/page/connect.vue:30
+#: src/component/confirm/sponsor.vue:41 src/page/about/about.vue:8
+#: src/page/about/about.vue:57 src/page/connect.vue:21 src/page/help.vue:8
+msgid "Learn more"
+msgstr "Läs mer"
+
+#: src/component/navigation.vue:485 src/component/navigation.vue:783
+msgid "Legal Information"
+msgstr "Juridisk information"
+
+#: src/component/lightbox/sidebar.vue:140
+#: src/component/meta/camera/dialog.vue:46
+#: src/component/photo/edit/details.vue:244
+#: src/component/photo/view/cards.vue:214
+msgid "Lens"
+msgstr "Objektiv"
+
+#: src/locales.js:439
+msgid "Lens not found"
+msgstr "Linsen hittades inte"
+
+#: src/app/routes.js:625 src/app/routes.js:641 src/app/routes.js:657
+#: src/component/navigation.vue:483 src/page/settings/general.vue:364
+msgid "Library"
+msgstr "Bibliotek"
+
+#: src/page/connect.vue:5 src/app/routes.js:95
+#: src/component/lightbox/sidebar.vue:863 src/component/navigation.vue:575
+#: src/component/photo/batch-edit.vue:409
+#: src/component/photo/batch-edit.vue:412
+#: src/component/photo/edit/details.vue:333
+#: src/component/photo/edit/details.vue:336 src/page/about/license.vue:5
+msgid "License"
+msgstr "Licens"
+
+#: src/component/lightbox.vue:1677 src/component/lightbox.vue:1678
+msgid "Like"
+msgstr "Gilla"
+
+#: src/options/options.js:469
+msgid "Lime"
+msgstr "Lime"
+
+#: src/page/library/browse.vue:472
+msgid "Limit reached, showing first %{n} files"
+msgstr "Gränsen är nådd, visar de första %{n} filerna"
+
+#: src/model/link.js:104 src/options/auth.js:54 src/options/auth.js:55
+msgid "Link"
+msgstr "Länk"
+
+#: src/component/photo/toolbar.vue:440
+msgid "List"
+msgstr "Lista"
+
+#: src/page/settings/content.vue:127
+msgid "List View"
+msgstr "Listvy"
+
+#: src/common/util.js:949 src/component/photo/batch-edit.vue:65
+#: src/component/photo/batch-edit.vue:124
+#: src/component/photo/view/cards.vue:112
+#: src/component/photo/view/cards.vue:225 src/component/photo/view/list.vue:81
+#: src/component/photo/view/mosaic.vue:67 src/options/options.js:369
+msgid "Live"
+msgstr "Live"
+
+#: src/component/photo/export/dialog.vue:273
+msgid "Live Photo"
+msgstr "Livefoto"
+
+#: src/app/routes.js:406 src/component/navigation.vue:247
+msgid "Live Photos"
+msgstr "Livefoton"
+
+#: src/locales.js:358
+msgid "Load more"
+msgstr "Ladda mer"
+
+#: src/locales.js:253
+msgid "Loading items..."
+msgstr "Laddar artiklar..."
+
+#: src/locales.js:356
+msgid "Loading..."
+msgstr "Laddar..."
+
+#: src/component/photo/export/dialog.vue:25
+msgid "Loading…"
+msgstr "Laddar…"
+
+#: src/locales.js:392 src/options/auth.js:45 src/options/auth.js:51
+#: src/options/options.js:94 src/page/settings/general.vue:46
+msgid "Local"
+msgstr "Lokal"
+
+#: src/component/meta/datetime/dialog.vue:170
+#: src/component/photo/edit/details.vue:109
+msgid "Local Time"
+msgstr "Lokal tid"
+
+#: src/page/settings/account.vue:372 src/page/settings/account.vue:374
+#: src/common/sort.js:41 src/common/util.js:989
+#: src/component/album/edit/dialog.vue:38
+#: src/component/lightbox/sidebar.vue:150
+#: src/component/photo/batch-edit.vue:267
+#: src/component/photo/batch-edit.vue:597
+#: src/component/photo/edit/details.vue:452
+#: src/component/photo/edit/details.vue:597
+#: src/component/photo/edit/details.vue:719
+#: src/component/photo/view/cards.vue:256 src/component/photo/view/list.vue:43
+#: src/page/settings/account.vue:289 src/page/settings/account.vue:291
+msgid "Location"
+msgstr "Plats"
+
+#: src/common/map.js:148
+msgid "Location Not Available"
+msgstr "Plats saknas"
+
+#: src/page/library/errors.vue:74
+msgid "Log messages appear here whenever PhotoPrism comes across broken files, or there are other potential issues."
+msgstr "Loggmeddelanden visas här när PhotoPrism stöter på trasiga filer eller när det finns andra potentiella problem."
+
+#: src/component/navigation.vue:348 src/component/navigation.vue:605
+#: src/component/navigation.vue:720
+msgid "Login"
+msgstr "Logga in"
+
+#: src/component/navigation.vue:764 src/page/library.vue:79
+#: src/page/settings/general.vue:394
+msgid "Logs"
+msgstr "Loggar"
+
+#: src/component/photo/edit/info.vue:236
+msgid "Longitude"
+msgstr "Longitud"
+
+#: src/component/navigation.vue:635
+msgid "Lost server connection"
+msgstr "Förlorad serveranslutning"
+
+#: src/options/options.js:404
+msgid "Low"
+msgstr "Låg"
+
+#: src/options/options.js:463
+msgid "Magenta"
+msgstr "Magenta"
+
+#: src/component/photo/edit/files.vue:313
+msgid "Main Color"
+msgstr "Huvudfärg"
+
+#: src/options/options.js:505
+msgid "Male"
+msgstr "Man"
+
+#: src/page/about/about.vue:106 src/page/connect.vue:71
+#: src/page/connect.vue:130 src/page/connect.vue:80 src/page/connect.vue:140
+#: src/component/auth/menu.vue:38 src/page/about/about.vue:73
+#: src/page/connect.vue:62 src/page/connect.vue:120
+msgid "Manage Account"
+msgstr "Hantera konto"
+
+#: src/model/cluster-instance.js:30 src/options/auth.js:8
+msgid "Manager"
+msgstr "Chef"
+
+#: src/common/util.js:1011
+msgid "Manual"
+msgstr "Manuell"
+
+#: src/component/service/edit.vue:16
+msgid "Manual Upload"
+msgstr "Manuell uppladdning"
+
+#: src/common/map.js:151
+msgid "Map"
+msgstr "Karta"
+
+#: src/common/map.js:152
+msgid "Map Marker"
+msgstr "Kartmarkör"
+
+#: src/component/places/style-control.js:27
+msgid "Map Style"
+msgstr "Kartstil"
+
+#: src/page/settings/general.vue:520
+msgid "Maps"
+msgstr "Kartor"
+
+#: src/component/map.vue:109 src/page/places.vue:489 src/page/places.vue:494
+msgid "Maps are unavailable. Try another browser or device."
+msgstr "Kartorna är inte tillgängliga. Prova med en annan webbläsare eller enhet."
+
+#: src/common/util.js:991 src/model/marker.js:132
+msgid "Marker"
+msgstr "Markering"
+
+#: src/component/user/add/dialog.vue:25
+msgid "Maximum number of accounts has been reached."
+msgstr "Det maximala antalet konton har uppnåtts."
+
+#: src/app/routes.js:399 src/component/navigation.vue:225
+#: src/options/options.js:276 src/page/settings/general.vue:126
+msgid "Media"
+msgstr "Media"
+
+#: src/options/options.js:298
+msgid "Medium"
+msgstr "Medium"
+
+#: src/page/connect.vue:5
+msgid "Membership"
+msgstr "Medlemskap"
+
+#: src/component/people/merge/dialog.vue:57
+msgid "Merge %{a} with %{b}?"
+msgstr "Slå ihop %{a} med %{b}?"
+
+#: src/page/cluster/activity.vue:129 src/page/admin/activity.vue:128
+#: src/locales.js:403
+msgid "Message"
+msgstr "Meddelande"
+
+#: src/common/util.js:1001
+msgid "Metadata"
+msgstr "Metadata"
+
+#: src/options/auth.js:91 src/options/auth.js:107
+msgid "Metrics"
+msgstr "Metrik"
+
+#: src/component/navigation.vue:111 src/component/navigation.vue:58
+msgid "Minimize"
+msgstr "Minimera"
+
+#: src/component/photo/edit/files.vue:337 src/component/photo/edit/info.vue:218
+msgid "Missing"
+msgstr "Saknas"
+
+#: src/page/auth/login.vue:411
+msgid "Missing or invalid configuration"
+msgstr "Saknad eller ogiltig konfiguration"
+
+#: src/common/util.js:983
+msgid "Modified"
+msgstr "Ändrad"
+
+#: src/app/routes.js:333 src/component/navigation.vue:423
+#: src/options/options.js:281 src/page/settings/collections.vue:133
+#: src/page/settings/general.vue:171
+msgid "Moments"
+msgstr "Ögonblick"
+
+#: src/component/navigation.vue:112 src/component/photo/edit/files.vue:324
+msgid "Monochrome"
+msgstr "Monokrom"
+
+#: src/page/settings/account.vue:253 src/component/meta/datetime/dialog.vue:50
+#: src/component/photo/batch-edit.vue:217
+#: src/component/photo/edit/details.vue:67 src/component/photo/toolbar.vue:238
+#: src/page/settings/account.vue:237
+msgid "Month"
+msgstr "Månad"
+
+#: src/component/lightbox.vue:1732
+msgid "More options"
+msgstr "Fler alternativ"
+
+#: src/component/photo/toolbar.vue:442
+msgid "Mosaic"
+msgstr "Mosaik"
+
+#: src/page/library/import.vue:43
+msgid "Move Files"
+msgstr "Flytta filer"
+
+#: src/locales.js:500
+msgid "Moving files from %s"
+msgstr "Flyttar filer från %s"
+
+#: src/component/settings/password.vue:55
+msgid "Must have at least %{n} characters."
+msgstr "Måste ha minst %{n} tecken."
+
+#: src/component/lightbox.vue:1626 src/component/lightbox.vue:1627
+msgid "Mute"
+msgstr "Mute"
+
+#: src/component/cluster/instance-access.vue:83
+#: src/component/cluster/node/overview.vue:4
+#: src/component/cluster/node/overview.vue:25
+#: src/component/cluster/node/overview.vue:75 src/page/cluster/nodes.vue:156
+#: src/component/client/add/dialog.vue:61
+#: src/component/client/add/dialog.vue:62
+#: src/component/client/edit/dialog.vue:77
+#: src/component/client/edit/dialog.vue:78 src/common/sort.js:34
+#: src/common/sort.js:54 src/common/util.js:985
+#: src/component/album/edit/dialog.vue:30
+#: src/component/album/edit/dialog.vue:31
+#: src/component/input/chip-selector.vue:277
+#: src/component/label/edit/dialog.vue:30
+#: src/component/label/edit/dialog.vue:31
+#: src/component/lightbox/sidebar.vue:239
+#: src/component/lightbox/sidebar.vue:243
+#: src/component/people/edit/dialog.vue:31
+#: src/component/people/edit/dialog.vue:32
+#: src/component/photo/album/dialog.vue:143
+#: src/component/photo/edit/files.vue:421 src/component/photo/edit/info.vue:52
+#: src/component/photo/edit/labels.vue:51
+#: src/component/photo/edit/labels.vue:135
+#: src/component/photo/edit/labels.vue:299
+#: src/component/photo/edit/people.vue:51 src/component/photo/view/list.vue:43
+#: src/component/service/edit.vue:173 src/component/settings/apps.vue:118
+#: src/component/settings/apps.vue:282
+#: src/component/settings/connected-apps.vue:105 src/locales.js:370
+#: src/page/auth/login.vue:80 src/page/people/new.vue:51
+#: src/page/services.vue:179
+msgid "Name"
+msgstr "Namn"
+
+#: src/component/lightbox/sidebar.vue:1927
+#: src/component/lightbox/sidebar.vue:1976
+#: src/component/lightbox/sidebar.vue:2025
+#: src/component/lightbox/sidebar.vue:2092
+msgid "Name too long"
+msgstr "Namnet är för långt"
+
+#: src/page/admin/users.vue:295 src/page/admin/users.vue:494
+#: src/component/client/edit/dialog.vue:440 src/page/admin/clients.vue:309
+#: src/page/admin/users.vue:438 src/options/options.js:441
+#: src/options/options.js:451 src/page/services.vue:253
+msgid "Never"
+msgstr "Aldrig"
+
+#: src/page/people.vue:54
+msgid "New"
+msgstr "Ny"
+
+#: src/component/settings/password.vue:54
+msgid "New Password"
+msgstr "Nytt lösenord"
+
+#: src/common/sort.js:6 src/common/sort.js:38
+msgid "Newest"
+msgstr "Senaste"
+
+#: src/component/lightbox.vue:583 src/component/lightbox.vue:584
+#: src/component/pdf-viewer.vue:127 src/component/pdf-viewer.vue:128
+#: src/locales.js:348
+msgid "Next"
+msgstr "Nästa"
+
+#: src/component/pdf-viewer.vue:87 src/component/pdf-viewer.vue:88
+msgid "Next Page"
+msgstr "Nästa sida"
+
+#: src/locales.js:295
+msgid "Next month"
+msgstr "Nästa månad"
+
+#: src/locales.js:273 src/locales.js:339
+msgid "Next page"
+msgstr "Nästa sida"
+
+#: src/locales.js:307
+msgid "Next visual"
+msgstr "Nästa bild"
+
+#: src/locales.js:298
+msgid "Next year"
+msgstr "Nästa år"
+
+#: src/component/people/merge/dialog.vue:19
+#: src/component/photo/archive/dialog.vue:19
+#: src/component/photo/batch-edit.vue:1140
+#: src/component/photo/edit/info.vue:152 src/component/photo/edit/info.vue:166
+#: src/component/photo/edit/info.vue:180 src/component/photo/edit/info.vue:194
+#: src/component/photo/edit/info.vue:208
+msgid "No"
+msgstr "Nej"
+
+#: src/component/photo/batch-edit.vue:434
+msgid "No albums assigned"
+msgstr "Inga album tilldelade"
+
+#: src/page/albums.vue:134 src/page/albums.vue:1124
+msgid "No albums found"
+msgstr "Inga album hittades"
+
+#: src/locales.js:461
+msgid "No albums selected"
+msgstr "Inga album har valts"
+
+#: src/component/settings/connected-apps.vue:115
+msgid "No apps are connected to your account."
+msgstr "Det finns inga appar kopplade till ditt konto."
+
+#: src/locales.js:304
+msgid "No data available"
+msgstr "Inga uppgifter tillgängliga"
+
+#: src/component/lightbox.vue:3374 src/component/lightbox.vue:3382
+#: src/component/photo/clipboard.vue:412 src/component/photo/clipboard.vue:420
+#: src/locales.js:462
+msgid "No files available for download"
+msgstr "Inga filer finns tillgängliga för nedladdning"
+
+#: src/locales.js:452
+msgid "No items selected"
+msgstr "Inga objekt har valts"
+
+#: src/component/photo/batch-edit.vue:452
+msgid "No labels assigned"
+msgstr "Inga etiketter tilldelade"
+
+#: src/page/labels.vue:54 src/page/labels.vue:909
+msgid "No labels found"
+msgstr "Inga etiketter hittades"
+
+#: src/locales.js:460
+msgid "No labels selected"
+msgstr "Inga etiketter har valts"
+
+#: src/locales.js:252
+msgid "No matching records found"
+msgstr "Inga matchande poster hittades"
+
+#: src/locales.js:359
+msgid "No more"
+msgstr "Inte mer"
+
+#: src/component/photo/edit/people.vue:6 src/page/people/new.vue:23
+#: src/page/people/new.vue:245 src/page/people/recognized.vue:55
+#: src/page/people/recognized.vue:275
+msgid "No people found"
+msgstr "Inga personer hittades"
+
+#: src/component/lightbox.vue:689 src/component/photo/view/cards.vue:9
+#: src/component/photo/view/list.vue:9 src/component/photo/view/mosaic.vue:9
+#: src/page/album/photos.vue:581 src/page/library/browse.vue:31
+#: src/page/photos.vue:740 src/page/places.vue:818 src/page/places.vue:944
+msgid "No pictures found"
+msgstr "Inga bilder hittades"
+
+#: src/component/photo/export/dialog.vue:62
+msgid "No preview image available."
+msgstr "Ingen förhandsgranskningsbild tillgänglig."
+
+#: src/component/photo/view/cards.vue:6 src/component/photo/view/list.vue:6
+#: src/component/photo/view/mosaic.vue:6
+msgid "No recently edited pictures"
+msgstr "Inga nyligen redigerade bilder"
+
+#: src/component/cluster/instance-access.vue:49
+msgid "No registered instances."
+msgstr "Inga registrerade instanser."
+
+#: src/component/meta/location/dialog.vue:84
+msgid "No results"
+msgstr "Inga resultat"
+
+#: src/component/navigation.vue:363
+msgid "No server connection"
+msgstr "Ingen serveranslutning"
+
+#: src/component/service/upload.vue:161
+msgid "No servers configured."
+msgstr "Inga servrar har konfigurerats."
+
+#: src/page/services.vue:38
+msgid "No services configured."
+msgstr "Inga servrar har konfigurerats."
+
+#: src/component/photo/export/dialog.vue:45
+msgid "No supported files available for export."
+msgstr "Det finns inga filer som stöds för export."
+
+#: src/component/confirm/sponsor.vue:30
+msgid "No thanks"
+msgstr "Nej tack"
+
+#: src/component/cluster/node/users.vue:47
+msgid "No users on this instance."
+msgstr "Det finns inga användare på denna instans."
+
+#: src/page/library/errors.vue:71
+msgid "No warnings or error containing this keyword. Note that search is case-sensitive."
+msgstr "Inga varningar eller fel som innehåller detta nyckelord. Observera att sökningen är känslig för stora och små bokstäver."
+
+#: src/locales.js:407
+msgid "Node"
+msgstr "Nod"
+
+#: src/locales.js:408
+msgid "Nodes"
+msgstr "Noder"
+
+#: src/component/photo/view/cards.vue:16 src/component/photo/view/list.vue:16
+#: src/component/photo/view/list.vue:194 src/component/photo/view/mosaic.vue:16
+#: src/component/upload/dialog.vue:112
+msgid "Non-photographic and low-quality images require a review before they appear in search results."
+msgstr "Bilder som inte är fotografiska eller av låg kvalitet måste granskas innan de visas i sökresultaten."
+
+#: src/options/auth.js:56 src/options/options.js:290 src/options/options.js:408
+msgid "None"
+msgstr "Ingen"
+
+#: src/component/lightbox.vue:1176 src/component/service/upload.vue:146
+#: src/component/service/upload.vue:158
+msgid "Not allowed"
+msgstr "Inte tillåtet"
+
+#: src/locales.js:444
+msgid "Not available in public mode"
+msgstr "Inte tillgängligt i offentligt läge"
+
+#: src/locales.js:445
+msgid "Not available in read-only mode"
+msgstr "Inte tillgänglig i skrivskyddsläge"
+
+#: src/component/lightbox.vue:1173 src/locales.js:426
+msgid "Not found"
+msgstr "Hittades inte"
+
+#: src/locales.js:260
+msgid "Not sorted."
+msgstr "Inte sorterad."
+
+#: src/component/lightbox.vue:1170 src/component/lightbox.vue:1284
+msgid "Not supported"
+msgstr "Stödjs inte"
+
+#: src/page/library/import.vue:55
+msgid "Note you may manually manage your originals folder and importing is optional."
+msgstr "Observera att du kan hantera mappen med original manuellt och att import är valfritt."
+
+#: src/page/services.vue:91
+msgid "Note:"
+msgstr "Observera:"
+
+#: src/component/service/add.vue:66
+msgid "Note: Only WebDAV servers, like Nextcloud or PhotoPrism, can be configured as remote service for backup and file upload."
+msgstr "OBS: Endast WebDAV-servrar, som Nextcloud eller PhotoPrism, kan konfigureras som fjärrtjänst för säkerhetskopiering och filuppladdning."
+
+#: src/component/lightbox/sidebar.vue:891
+#: src/component/photo/edit/details.vue:363
+#: src/component/photo/edit/details.vue:366
+msgid "Notes"
+msgstr "Anteckningar"
+
+#: src/page/library/logs.vue:5
+msgid "Nothing to see here yet."
+msgstr "Inget att se här ännu. Ha tålamod."
+
+#: src/page/admin/sessions.vue:11 src/page/admin/users.vue:11
+#: src/component/cluster/node/groups.vue:23 src/page/admin/groups.vue:25
+#: src/page/admin/sessions.vue:47 src/page/admin/users.vue:56
+#: src/page/cluster/activity.vue:60 src/page/cluster/nodes.vue:44
+#: src/component/client/edit/dialog.vue:162 src/page/admin/activity.vue:60
+#: src/page/admin/clients.vue:48 src/component/settings/apps.vue:176
+msgid "Nothing was found."
+msgstr "Ingenting hittades."
+
+#: src/locales.js:248
+msgid "OK"
+msgstr "OK"
+
+#: src/options/options.js:350
+msgid "Offline"
+msgstr "Offline"
+
+#: src/component/settings/webdav.vue:38
+msgid "On Windows, enter the following resource in the connection dialog:"
+msgstr "I Windows anger du följande resurs i anslutningsdialogen:"
+
+#: src/page/settings/advanced.vue:285
+msgid "On-demand generation of thumbnails may cause high CPU and memory usage. It is not recommended for resource-constrained servers and NAS devices."
+msgstr "Generering av miniatyrbilder på begäran kan orsaka hög CPU- och minnesanvändning. Det rekommenderas inte för resursbegränsade servrar och NAS-enheter."
+
+#: src/options/options.js:447
+msgid "Once a week"
+msgstr "En gång i veckan"
+
+#: src/page/albums.vue:1126
+msgid "One album found"
+msgstr "Ett album hittat"
+
+#: src/locales.js:484
+msgid "One entry added to %s"
+msgstr "En post tillagd i %s"
+
+#: src/locales.js:486
+msgid "One entry removed from %s"
+msgstr "En post borttagen från %s"
+
+#: src/page/library/browse.vue:464
+msgid "One file found"
+msgstr "En fil hittad"
+
+#: src/page/library/browse.vue:466
+msgid "One folder found"
+msgstr "En mapp hittad"
+
+#: src/page/labels.vue:911
+msgid "One label found"
+msgstr "En etikett hittat"
+
+#: src/page/people/new.vue:247 src/page/people/recognized.vue:277
+msgid "One person found"
+msgstr "En person hittad"
+
+#: src/page/album/photos.vue:583 src/page/photos.vue:742
+msgid "One picture found"
+msgstr "En bild hittades"
+
+#: src/page/auth/consent.vue:30
+msgid "Only allow access if you started connecting this app yourself."
+msgstr "Ge endast åtkomst om du själv har påbörjat anslutningen till den här appen."
+
+#: src/component/settings/passcode.vue:213
+msgid "Only locally managed accounts can be set up for authentication with 2FA."
+msgstr "Endast lokalt hanterade konton kan ställas in för autentisering med 2FA."
+
+#: src/component/cluster/node/overview.vue:38
+#: src/component/cluster/node/overview.vue:44 src/page/cluster/nodes.vue:58
+#: src/locales.js:244 src/locales.js:369
+msgid "Open"
+msgstr "Öppna"
+
+#: src/page/settings/general.vue:450
+msgid "Open menus on hover instead of on click when using a desktop browser."
+msgstr "Öppna menyerna när muspekaren hålls över dem istället för vid klick när du använder en stationär webbläsare."
+
+#: src/page/settings/general.vue:449
+msgid "Open on Hover"
+msgstr "Öppna vid muspekning"
+
+#: src/options/options.js:466
+msgid "Orange"
+msgstr "Orange"
+
+#: src/page/settings/account.vue:318 src/page/settings/account.vue:320
+msgid "Organization"
+msgstr "Layout"
+
+#: src/component/photo/edit/files.vue:264
+msgid "Orientation"
+msgstr "Layout"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Original"
+msgstr "Original"
+
+#: src/component/photo/edit/files.vue:158 src/component/photo/edit/info.vue:60
+#: src/options/options.js:521
+msgid "Original Name"
+msgstr "Ursprungligt namn"
+
+#: src/page/library/import.vue:54
+msgid "Original file names will be stored and indexed."
+msgstr "De ursprungliga filnamnen kommer att lagras och indexeras."
+
+#: src/component/navigation.vue:497 src/model/file.js:186
+#: src/options/options.js:493 src/page/library/browse.vue:7
+#: src/page/settings/collections.vue:42 src/page/settings/content.vue:185
+#: src/page/settings/general.vue:379
+msgid "Originals"
+msgstr "Original"
+
+#: src/locales.js:432
+msgid "Originals folder is empty"
+msgstr "Mappen med originalen är tom"
+
+#: src/options/options.js:484 src/options/options.js:507
+msgid "Other"
+msgstr "Övrigt"
+
+#: src/page/about/about.vue:28 src/page/about/about.vue:29
+#: src/page/about/about.vue:16
+msgid "Our mission is to provide the most user- and privacy-friendly solution to keep your pictures organized and accessible."
+msgstr "Vårt uppdrag är att tillhandahålla den mest användar- och integritetsvänliga lösningen för att hålla dina bilder organiserade och tillgängliga."
+
+#: src/options/options.js:335
+msgid "Outdoor"
+msgstr "Utomhus"
+
+#: src/locales.js:333
+msgid "PM"
+msgstr "PM"
+
+#: src/page/settings/advanced.vue:320
+msgid "PNG Size Limit: %{n}px"
+msgstr "Begränsning av PNG-storlek: %{n}px"
+
+#: src/locales.js:342
+msgid "Page {0}, Current page"
+msgstr "Sida {0}, Aktuell sida"
+
+#: src/component/photo/edit/files.vue:182 src/model/photo.js:1054
+msgid "Pages"
+msgstr "Sidor"
+
+#: src/locales.js:338
+msgid "Pagination Navigation"
+msgstr "Paginering Navigering"
+
+#: src/component/photo/batch-edit.vue:1570
+#: src/component/photo/edit/info.vue:201
+msgid "Panorama"
+msgstr "Panorama"
+
+#: src/component/navigation.vue:118
+msgid "Panoramas"
+msgstr "Panoraman"
+
+#: src/component/input/chip-selector.vue:196
+msgid "Part of all selected photos"
+msgstr "Del av alla valda foton"
+
+#: src/component/input/chip-selector.vue:194
+msgid "Part of some selected photos"
+msgstr "Del av några utvalda foton"
+
+#: src/component/user/add/dialog.vue:51 src/component/user/add/dialog.vue:52
+#: src/component/user/add/dialog.vue:57 src/component/user/add/dialog.vue:58
+#: src/component/service/add.vue:52 src/component/service/edit.vue:186
+#: src/component/settings/apps.vue:33 src/component/settings/passcode.vue:36
+#: src/component/settings/passcode.vue:177 src/options/auth.js:126
+#: src/page/auth/login.vue:101
+msgid "Password"
+msgstr "Lösenord"
+
+#: src/component/settings/password.vue:170 src/locales.js:492
+msgid "Password changed"
+msgstr "Lösenordet har ändrats"
+
+#: src/component/lightbox.vue:82 src/component/lightbox.vue:83
+msgid "Pause"
+msgstr "Paus"
+
+#: src/locales.js:448
+msgid "Payment required"
+msgstr "Betalning krävs"
+
+#: src/component/photo/export/dialog.vue:316
+msgid "Pending"
+msgstr "Väntar"
+
+#: src/app/routes.js:586 src/app/routes.js:610
+#: src/component/lightbox/sidebar.vue:178 src/component/navigation.vue:289
+#: src/component/navigation.vue:740 src/component/photo/edit/dialog.vue:59
+#: src/component/photo/edit/dialog.vue:62 src/options/options.js:277
+#: src/page/settings/general.vue:141
+msgid "People"
+msgstr "Personer"
+
+#: src/component/share/dialog.vue:103
+msgid "People you share a link with will be able to view public contents."
+msgstr "Personer som du delar en länk med kan se det offentliga innehållet."
+
+#: src/component/photo/clipboard.vue:311 src/component/photo/toolbar.vue:574
+#: src/locales.js:518
+msgid "Permanently deleted"
+msgstr "Permanent borttagen"
+
+#: src/locales.js:447
+msgid "Permission denied"
+msgstr "Åtkomst nekades"
+
+#: src/model/subject.js:192
+msgid "Person"
+msgstr "Person"
+
+#: src/component/photo/edit/people.vue:297
+msgid "Person cover updated"
+msgstr "Personskydd uppdaterat"
+
+#: src/locales.js:507
+msgid "Person deleted"
+msgstr "Person raderad"
+
+#: src/component/photo/edit/people.vue:249
+#: src/component/photo/edit/people.vue:283 src/locales.js:442
+msgid "Person not found"
+msgstr "Personen kunde inte hittas"
+
+#: src/locales.js:506
+msgid "Person saved"
+msgstr "Person sparad"
+
+#: src/options/auth.js:76
+msgid "Personal"
+msgstr "Personlig"
+
+#: src/model/photo.js:1541
+msgid "Photo"
+msgstr "Foto"
+
+#: src/common/sort.js:55
+msgid "Photo Count"
+msgstr "Antal foton"
+
+#: src/page/about/about.vue:83 src/page/about/about.vue:65
+msgid "PhotoPrism is 100% self-funded and independent."
+msgstr "PhotoPrism är till 100 % självfinansierad och oberoende."
+
+#: src/page/about/about.vue:42 src/page/about/about.vue:28
+msgid "PhotoPrism+ Membership"
+msgstr "Medlemskap i PhotoPrism+"
+
+#: src/app/routes.js:326
+msgid "Photos"
+msgstr "Foton"
+
+#: src/component/photo/batch-edit.vue:616
+#: src/component/photo/batch-edit.vue:636
+msgid "Picture"
+msgstr "Bild"
+
+#: src/options/options.js:464
+msgid "Pink"
+msgstr "Rosa"
+
+#: src/component/cluster/node/groups.vue:148
+msgid "Pinned"
+msgstr "Fäst"
+
+#: src/component/photo/edit/info.vue:215
+msgid "Place"
+msgstr "Plats"
+
+#: src/page/settings/content.vue:73
+msgid "Place & Time"
+msgstr "Plats och Tid"
+
+#: src/app/routes.js:485 src/app/routes.js:491 src/app/routes.js:497
+#: src/app/routes.js:512 src/component/navigation.vue:352
+#: src/component/navigation.vue:746 src/options/options.js:279
+#: src/page/places.vue:7 src/page/settings/collections.vue:144
+#: src/page/settings/general.vue:424 src/page/settings/general.vue:508
+msgid "Places"
+msgstr "Platser"
+
+#: src/component/lightbox.vue:93 src/component/lightbox.vue:94
+msgid "Play"
+msgstr "Spela"
+
+#: src/component/settings/password.vue:75
+msgid "Please confirm your new password."
+msgstr "Bekräfta ditt nya lösenord."
+
+#: src/component/settings/apps.vue:69
+msgid "Please copy the following randomly generated app password and keep it in a safe place, as you will not be able to see it again:"
+msgstr "Vänligen kopiera följande slumpmässigt genererade applösenord och förvara det på ett säkert ställe, eftersom du inte kommer att kunna se det igen:"
+
+#: src/component/upload/dialog.vue:105
+msgid "Please do not upload any private, unlawful or offensive pictures."
+msgstr "Vänligen ladda inte upp privata, olagliga eller stötande bilder."
+
+#: src/component/upload/dialog.vue:108
+msgid "Please don't upload photos containing offensive content."
+msgstr "Ladda inte upp bilder med stötande innehåll."
+
+#: src/locales.js:446
+msgid "Please log in to your account"
+msgstr "Logga in på ditt konto"
+
+#: src/component/settings/password.vue:21
+msgid "Please note that changing your password will log you out on other devices and browsers."
+msgstr "Observera att om du ändrar ditt lösenord kommer du att logga ut på andra enheter och webbläsare."
+
+#: src/page/connect.vue:57 src/page/connect.vue:65 src/page/connect.vue:47
+msgid "Please restart your instance for the changes to take effect."
+msgstr "Starta om din instans för att ändringarna ska träda i kraft."
+
+#: src/common/notify.js:129
+msgid "Please wait…"
+msgstr "Vänligen vänta…"
+
+#: src/component/cluster/node/groups.vue:150 src/options/admin.js:36
+#: src/locales.js:374 src/options/auth.js:16
+msgid "Portal"
+msgstr "Portal"
+
+#: src/component/photo/edit/files.vue:242
+msgid "Portrait"
+msgstr "Porträtt"
+
+#: src/component/service/edit.vue:148
+msgid "Preserve filenames"
+msgstr "Bevara filnamn"
+
+#: src/component/photo/album/dialog.vue:45 src/component/upload/dialog.vue:76
+msgid "Press enter to create a new album."
+msgstr "Tryck på enter för att skapa ett nytt album."
+
+#: src/component/input/chip-selector.vue:59
+msgid "Press enter to create new item"
+msgstr "Tryck på Enter för att skapa ett nytt objekt"
+
+#: src/page/settings/collections.vue:18
+msgid "Prevent collections from being downloaded as zip archives."
+msgstr "Förhindra att samlingar laddas ner som zip-arkiv."
+
+#: src/page/settings/advanced.vue:79
+msgid "Prevent database and album backups as well as YAML sidecar files from being created."
+msgstr "Förhindra att säkerhetskopior av databaser och album samt YAML-sidokarfiler skapas."
+
+#: src/page/settings/advanced.vue:95
+msgid "Prevent other apps from accessing PhotoPrism as a shared network drive."
+msgstr "Hindra andra program från att komma åt PhotoPrism som en delad nätverksenhet."
+
+#: src/component/photo/edit/files.vue:38
+msgid "Preview"
+msgstr "Förhandsgranska"
+
+#: src/page/settings/advanced.vue:244
+msgid "Preview Images"
+msgstr "Förhandsbilder"
+
+#: src/component/lightbox.vue:583 src/component/lightbox.vue:584
+#: src/component/pdf-viewer.vue:115 src/component/pdf-viewer.vue:116
+#: src/locales.js:349
+msgid "Previous"
+msgstr "Föregående"
+
+#: src/component/pdf-viewer.vue:65 src/component/pdf-viewer.vue:66
+msgid "Previous Page"
+msgstr "Föregående sida"
+
+#: src/locales.js:294
+msgid "Previous month"
+msgstr "Föregående månad"
+
+#: src/locales.js:274 src/locales.js:340
+msgid "Previous page"
+msgstr "Föregående sida"
+
+#: src/locales.js:306
+msgid "Previous visual"
+msgstr "Föregående bild"
+
+#: src/locales.js:297
+msgid "Previous year"
+msgstr "Föregående år"
+
+#: src/component/photo/edit/files.vue:79 src/component/photo/edit/files.vue:226
+#: src/component/photo/edit/files.vue:414
+msgid "Primary"
+msgstr "Primär"
+
+#: src/app/routes.js:450 src/component/album/edit/dialog.vue:71
+#: src/component/navigation.vue:176 src/component/people/edit/dialog.vue:68
+#: src/component/photo/batch-edit.vue:1569
+#: src/component/photo/edit/info.vue:173 src/page/settings/general.vue:200
+msgid "Private"
+msgstr "Privat"
+
+#: src/locales.js:510
+msgid "Processing upload..."
+msgstr "Behandling av uppladdning..."
+
+#: src/options/options.js:481
+msgid "Product Feedback"
+msgstr "Produktåterkoppling"
+
+#: src/component/photo/edit/files.vue:250
+msgid "Projection"
+msgstr "Projektion"
+
+#: src/options/options.js:462
+msgid "Purple"
+msgstr "Lila"
+
+#: src/page/settings/content.vue:17
+msgid "Quality Filter"
+msgstr "Kvalitetsfilter"
+
+#: src/component/photo/edit/info.vue:117
+msgid "Quality Score"
+msgstr "Kvalitetspoäng"
+
+#: src/locales.js:472
+msgid "Quota exceeded"
+msgstr "Kvoten överskriden"
+
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:111
+#: src/component/photo/view/mosaic.vue:66 src/page/settings/collections.vue:57
+#: src/page/settings/content.vue:200
+msgid "RAW"
+msgstr "RAW"
+
+#: src/page/discover.vue:17
+msgid "Random"
+msgstr "Slumpmässig"
+
+#: src/locales.js:353
+msgid "Rating {0} of {1}"
+msgstr "Betyg {0} av {1}"
+
+#: src/common/util.js:947 src/options/options.js:365
+msgid "Raw"
+msgstr "Rå"
+
+#: src/page/library/index.vue:40
+msgid "Re-index all originals, including already indexed and unchanged files."
+msgstr "Återindexera alla original, inklusive redan indexerade och oförändrade filer."
+
+#: src/page/settings/advanced.vue:143
+msgid "Read face regions and names from XMP metadata to create people markers."
+msgstr "Läs in ansiktsområden och namn från XMP-metadata för att skapa personmarkörer."
+
+#: src/page/settings/advanced.vue:62
+msgid "Read-Only Mode"
+msgstr "Skrivskyddat läge"
+
+#: src/common/sort.js:11 src/common/sort.js:42
+msgid "Recently Added"
+msgstr "Nyligen tillagt"
+
+#: src/common/sort.js:15
+msgid "Recently Archived"
+msgstr "Nyligen arkiverad"
+
+#: src/common/sort.js:12 src/common/sort.js:45
+msgid "Recently Edited"
+msgstr "Nyligen redigerat"
+
+#: src/component/photo/edit/people.vue:10 src/page/people/new.vue:27
+#: src/page/people/recognized.vue:60
+msgid "Recognition starts after indexing has been completed."
+msgstr "Identifieringen av personerna börjar när indexeringen slutförts."
+
+#: src/page/people.vue:41
+msgid "Recognized"
+msgstr "Igenkänd"
+
+#: src/page/auth/login.vue:40
+msgid "Recovery Code"
+msgstr "Återvinningskod"
+
+#: src/options/options.js:465
+msgid "Red"
+msgstr "Röd"
+
+#: src/page/settings/general.vue:464
+msgid "Reduce Motion"
+msgstr "Minska rörelsen"
+
+#: src/page/settings/general.vue:465
+msgid "Reduce interface animations and motion effects."
+msgstr "Minska antalet gränssnittsanimationer och rörelseeffekter."
+
+#: src/component/cluster/node/groups.vue:6
+#: src/component/cluster/node/users.vue:25 src/page/admin/groups.vue:7
+#: src/page/admin/sessions.vue:338 src/page/admin/users.vue:413
+#: src/page/cluster/activity.vue:42 src/page/cluster/nodes.vue:26
+#: src/page/admin/activity.vue:42 src/page/admin/clients.vue:249
+#: src/page/admin/sessions.vue:336 src/page/admin/users.vue:342
+#: src/component/album/toolbar.vue:146 src/component/photo/toolbar.vue:481
+#: src/locales.js:367 src/page/albums.vue:472 src/page/labels.vue:278
+#: src/page/library/browse.vue:16 src/page/library/errors.vue:194
+#: src/page/people/new.vue:7 src/page/people/recognized.vue:35
+msgid "Refresh"
+msgstr "Uppdatera"
+
+#: src/app/routes.js:519 src/component/navigation.vue:330
+#: src/component/navigation.vue:367
+msgid "Regions"
+msgstr "Regioner"
+
+#: src/page/connect.vue:153 src/page/connect.vue:163 src/page/connect.vue:135
+msgid "Register"
+msgstr "Registrera"
+
+#: src/locales.js:473
+msgid "Registration disabled"
+msgstr "Registrering inaktiverad"
+
+#: src/common/sort.js:19 src/common/sort.js:53
+msgid "Relevance"
+msgstr "Relevans"
+
+#: src/component/navigation.vue:422 src/component/navigation.vue:692
+#: src/component/update.vue:28 src/page/services.vue:230
+msgid "Reload"
+msgstr "Ladda om"
+
+#: src/component/navigation.vue:599 src/component/navigation.vue:908
+#: src/component/update.vue:62 src/page/settings/general.vue:658
+#: src/page/settings/general.vue:675
+msgid "Reloading…"
+msgstr "Laddar om …"
+
+#: src/component/service/edit.vue:22
+msgid "Remote Sync"
+msgstr "Fjärrsynkronisering"
+
+#: src/component/client/redirect-uris.vue:22
+#: src/component/lightbox/sidebar.vue:309
+#: src/component/lightbox/sidebar.vue:310
+#: src/component/lightbox/sidebar.vue:374
+#: src/component/lightbox/sidebar.vue:375
+#: src/component/meta/face/markers.vue:82
+#: src/component/photo/edit/people.vue:20
+msgid "Remove"
+msgstr "Radera"
+
+#: src/component/photo/toolbar.vue:58
+msgid "Remove Location"
+msgstr "Ta bort plats"
+
+#: src/component/lightbox.vue:1764 src/component/photo/clipboard.vue:120
+msgid "Remove from Album"
+msgstr "Radera från albumet"
+
+#: src/component/input/chip-selector.vue:192
+msgid "Remove from all"
+msgstr "Ta bort från alla"
+
+#: src/component/input/chip-selector.vue:192
+msgid "Remove from all selected photos"
+msgstr "Ta bort från alla valda foton"
+
+#: src/page/library/import.vue:44
+msgid "Remove imported files to save storage. Unsupported file types will never be deleted, they remain in their current location."
+msgstr "Ta bort importerade filer för att spara lagringsutrymme. Filer som inte stöds tas aldrig bort, utan förblir på sin nuvarande plats."
+
+#: src/page/cluster/nodes.vue:108 src/locales.js:413
+msgid "Remove the selected instance from the cluster registry?"
+msgstr "Ta bort den valda instansen från klusterregistret?"
+
+#: src/page/cluster/nodes.vue:270 src/locales.js:377
+msgid "Removed"
+msgstr "Borttagen"
+
+#: src/locales.js:499
+msgid "Removed %d files and %d photos"
+msgstr "Tog bort %d filer och %d bilder"
+
+#: src/component/photo/edit/labels.vue:286
+msgid "Removed %{name}"
+msgstr "%{name} har tagits bort"
+
+#: src/page/cluster/activity.vue:131 src/page/admin/activity.vue:130
+#: src/locales.js:404
+msgid "Repeated"
+msgstr "Upprepad"
+
+#: src/common/api.js:147 src/component/lightbox.vue:1280
+msgid "Request failed - are you offline?"
+msgstr "Förfrågan misslyckades - är du offline?"
+
+#: src/common/api.js:115
+msgid "Request failed - invalid response"
+msgstr "Förfrågan misslyckades - ogiltigt svar"
+
+#: src/page/settings/content.vue:18
+msgid "Require non-photographic and low-quality images to be reviewed before they appear in search results."
+msgstr "Krav på att icke-fotografiska bilder och bilder av låg kvalitet ska granskas innan de visas i sökresultaten."
+
+#: src/component/client/edit/dialog.vue:202
+msgid "Reset Secret"
+msgstr "Återställ klientnyckel"
+
+#: src/component/photo/export/dialog.vue:290
+msgid "Resized JPEGs"
+msgstr "JPEG-bilder med ändrad storlek"
+
+#: src/component/photo/edit/info.vue:125
+msgid "Resolution"
+msgstr "Upplösning"
+
+#: src/page/connect.vue:82 src/page/connect.vue:91 src/page/connect.vue:73
+#: src/page/settings/advanced.vue:434
+msgid "Restart"
+msgstr "Starta om"
+
+#: src/component/user/edit/dialog.vue:355 src/page/admin/users.vue:137
+#: src/component/user/edit/dialog.vue:341 src/page/admin/users.vue:134
+#: src/component/lightbox.vue:1794 src/component/photo/clipboard.vue:48
+msgid "Restore"
+msgstr "Återställ"
+
+#: src/component/lightbox.vue:3345
+msgid "Restored"
+msgstr "Återställd"
+
+#: src/component/photo/export/dialog.vue:29
+#: src/component/photo/export/dialog.vue:41 src/component/upload/dialog.vue:123
+msgid "Retry"
+msgstr "Försök igen"
+
+#: src/component/photo/export/dialog.vue:41
+msgid "Retry %{filename}"
+msgstr "Försök igen med %{filename}"
+
+#: src/component/service/edit.vue:241
+msgid "Retry Limit"
+msgstr "Gräns för antalet försök"
+
+#: src/component/settings/password.vue:74
+msgid "Retype Password"
+msgstr "Upprepa lösenordet"
+
+#: src/app/routes.js:434 src/component/navigation.vue:169
+msgid "Review"
+msgstr "Granska"
+
+#: src/component/user/add/dialog.vue:99 src/component/user/edit/dialog.vue:172
+#: src/page/admin/sessions.vue:107 src/page/admin/users.vue:194
+#: src/component/cluster/instance-access.vue:84
+#: src/component/cluster/node/groups.vue:77
+#: src/component/cluster/node/user-edit.vue:128
+#: src/component/cluster/node/users.vue:154
+#: src/component/user/add/dialog.vue:105 src/component/user/edit/dialog.vue:181
+#: src/page/admin/groups.vue:77 src/page/admin/sessions.vue:147
+#: src/page/admin/users.vue:301 src/component/client/add/dialog.vue:86
+#: src/component/client/edit/dialog.vue:100
+#: src/component/user/edit/dialog.vue:174 src/page/admin/clients.vue:213
+#: src/page/admin/users.vue:288 src/locales.js:387
+msgid "Role"
+msgstr "Roll"
+
+#: src/locales.js:388
+msgid "Roles"
+msgstr "Roller"
+
+#: src/component/cluster/node/overview.vue:81 src/locales.js:397
+msgid "Rotated"
+msgstr "Roterad"
+
+#: src/locales.js:256
+msgid "Rows per page:"
+msgstr "Rader per sida:"
+
+#: src/options/options.js:329
+msgid "Satellite"
+msgstr "Satellit"
+
+#: src/component/user/edit/dialog.vue:318
+#: src/component/cluster/node/user-edit.vue:265
+#: src/component/user/edit/dialog.vue:355
+#: src/component/client/edit/dialog.vue:215
+#: src/component/user/edit/dialog.vue:341
+#: src/component/album/edit/dialog.vue:80
+#: src/component/label/edit/dialog.vue:46
+#: src/component/lightbox/sidebar/toolbar.vue:22
+#: src/component/meta/camera/dialog.vue:121
+#: src/component/meta/datetime/dialog.vue:124
+#: src/component/people/edit/dialog.vue:77
+#: src/component/photo/batch-edit.vue:497
+#: src/component/photo/edit/details.vue:397 src/component/service/edit.vue:259
+#: src/component/settings/password.vue:94 src/component/share/dialog.vue:92
+msgid "Save"
+msgstr "Spara"
+
+#: src/component/meta/camera/dialog.vue:120
+#: src/component/meta/datetime/dialog.vue:123
+#: src/component/photo/edit/details.vue:392
+msgid "Save changes"
+msgstr "Spara ändringar"
+
+#: src/component/photo/batch-edit.vue:1567
+#: src/component/photo/edit/info.vue:187
+msgid "Scan"
+msgstr "Skanna"
+
+#: src/component/settings/passcode.vue:79
+msgid "Scan the QR code with your authenticator app or use the setup key shown below and then enter the generated verification code:"
+msgstr "Skanna QR-koden med din autentiseringsapp eller använd inställningsnyckeln som visas nedan och ange sedan den genererade verifieringskoden:"
+
+#: src/component/navigation.vue:149
+msgid "Scans"
+msgstr "Skannar"
+
+#: src/page/admin/sessions.vue:141 src/page/admin/sessions.vue:225
+#: src/page/admin/sessions.vue:181 src/page/admin/sessions.vue:298
+#: src/component/client/edit/dialog.vue:303 src/component/client/scope.vue:10
+#: src/page/admin/clients.vue:214 src/page/admin/sessions.vue:296
+#: src/component/settings/apps.vue:135 src/component/settings/apps.vue:284
+#: src/component/settings/connected-apps.vue:106 src/locales.js:390
+msgid "Scope"
+msgstr "Omfattning"
+
+#: src/locales.js:391
+msgid "Scopes"
+msgstr "Omfattningar"
+
+#: src/component/cluster/node/users.vue:11 src/page/admin/sessions.vue:13
+#: src/page/admin/users.vue:13 src/page/cluster/activity.vue:13
+#: src/page/cluster/nodes.vue:13 src/page/admin/activity.vue:13
+#: src/page/admin/clients.vue:13 src/component/meta/location/dialog.vue:60
+#: src/component/navigation.vue:91 src/component/navigation.vue:728
+#: src/component/photo/toolbar.vue:32 src/locales.js:366
+#: src/options/options.js:274 src/page/albums.vue:19 src/page/labels.vue:15
+#: src/page/library/errors.vue:18 src/page/people/recognized.vue:14
+#: src/page/places.vue:22 src/page/services.vue:15
+#: src/page/settings/content.vue:117
+msgid "Search"
+msgstr "Sök"
+
+#: src/component/photo/toolbar.vue:51 src/page/albums.vue:39
+msgid "Search Filters"
+msgstr "Sökfilter"
+
+#: src/page/auth/consent.vue:169
+msgid "Search and view your photos and videos, including their labels, people, locations, and file names"
+msgstr "Sök och visa dina foton och videoklipp, inklusive taggar, personer, platser och filnamn"
+
+#: src/page/discover.vue:13
+msgid "Season"
+msgstr "Säsong"
+
+#: src/component/share/dialog.vue:75
+msgid "Secret"
+msgstr "Hemlighet"
+
+#: src/page/settings/account.vue:149 src/page/settings/account.vue:133
+msgid "Security and Access"
+msgstr "Säkerhet och tillgång"
+
+#: src/component/lightbox.vue:1695 src/component/lightbox.vue:1696
+msgid "Select"
+msgstr "Välj"
+
+#: src/locales.js:334
+msgid "Select Time"
+msgstr "Välj tid"
+
+#: src/page/library/import.vue:11
+msgid "Select a source folder to import files…"
+msgstr "Välj en källmapp för att importera filer…"
+
+#: src/locales.js:265
+msgid "Select all"
+msgstr "Markera allt"
+
+#: src/locales.js:288
+msgid "Select date"
+msgstr "Välj datum"
+
+#: src/locales.js:285
+msgid "Select dates"
+msgstr "Välj datum"
+
+#: src/locales.js:266
+msgid "Select group"
+msgstr "Välj grupp"
+
+#: src/locales.js:299
+msgid "Select month"
+msgstr "Välj månad"
+
+#: src/component/lightbox/sidebar.vue:328
+#: src/component/photo/album/dialog.vue:38
+#: src/component/photo/batch-edit.vue:433 src/component/upload/dialog.vue:60
+msgid "Select or create albums"
+msgstr "Välj eller skapa album"
+
+#: src/component/lightbox/sidebar.vue:393
+#: src/component/photo/batch-edit.vue:451
+msgid "Select or create labels"
+msgstr "Välj eller skapa etiketter"
+
+#: src/component/upload/dialog.vue:37
+msgid "Select or drop files to upload…"
+msgstr "Välj eller släpp filer som ska laddas upp…"
+
+#: src/locales.js:264
+msgid "Select row"
+msgstr "Välj rad"
+
+#: src/component/upload/dialog.vue:36
+msgid "Select the files to upload…"
+msgstr "Välj de filer som ska laddas upp…"
+
+#: src/page/library/index.vue:9
+msgid "Select the folder to be indexed…"
+msgstr "Välj den mapp som ska indexeras…"
+
+#: src/locales.js:296
+msgid "Select year"
+msgstr "Välj år"
+
+#: src/component/photo/export/dialog.vue:59
+msgid "Selected"
+msgstr "Valt"
+
+#: src/component/photo/batch-edit.vue:89
+msgid "Selection"
+msgstr "Urval"
+
+#: src/locales.js:483
+msgid "Selection added to %s"
+msgstr "Urval tillagt i %s"
+
+#: src/component/photo/clipboard.vue:256 src/locales.js:512
+msgid "Selection approved"
+msgstr "Urvalet är godkänt"
+
+#: src/component/photo/clipboard.vue:287 src/locales.js:513
+msgid "Selection archived"
+msgstr "Urval arkiverat"
+
+#: src/locales.js:515
+msgid "Selection marked as private"
+msgstr "Urval markerat som privat"
+
+#: src/locales.js:433
+msgid "Selection not found"
+msgstr "Urvalet kunde inte hittas"
+
+#: src/component/photo/clipboard.vue:326 src/locales.js:514
+msgid "Selection restored"
+msgstr "Urvalet har återställts"
+
+#: src/page/settings/content.vue:103
+msgid "Sequential Name"
+msgstr "Sekventiellt namn"
+
+#: src/options/admin.js:39 src/locales.js:409 src/options/auth.js:15
+msgid "Service"
+msgstr "Tjänst"
+
+#: src/component/service/add.vue:27 src/component/service/edit.vue:176
+msgid "Service URL"
+msgstr "Tjänstens URL"
+
+#: src/component/navigation.vue:569 src/locales.js:410
+#: src/page/settings/general.vue:320
+msgid "Services"
+msgstr "Tjänster"
+
+#: src/locales.js:393 src/model/session.js:83 src/options/auth.js:75
+#: src/options/auth.js:125
+msgid "Session"
+msgstr "Sammanträde"
+
+#: src/page/admin/sessions.vue:222 src/page/admin/sessions.vue:295
+#: src/page/admin/sessions.vue:293
+msgid "Session ID"
+msgstr "Sessions-ID"
+
+#: src/page/admin.vue:67 src/component/navigation.vue:252
+#: src/component/navigation.vue:479 src/page/admin.vue:77
+#: src/page/admin/clients.vue:217 src/locales.js:394
+msgid "Sessions"
+msgstr "Sessioner"
+
+#: src/component/lightbox.vue:1754
+msgid "Set as Album Cover"
+msgstr "Ställ in som albumomslag"
+
+#: src/component/photo/edit/people.vue:226
+msgid "Set as Cover Image"
+msgstr "Ställ in som omslagsbild"
+
+#: src/component/navigation.vue:308 src/component/navigation.vue:439
+#: src/component/navigation.vue:494 src/component/client/edit/dialog.vue:52
+#: src/app/routes.js:206 src/app/routes.js:674 src/app/routes.js:686
+#: src/app/routes.js:698 src/app/routes.js:715 src/app/routes.js:727
+#: src/app/routes.js:747 src/component/navigation.vue:533
+#: src/component/navigation.vue:706 src/options/options.js:284
+msgid "Settings"
+msgstr "Inställningar"
+
+#: src/page/settings/account.vue:558 src/page/settings/account.vue:587
+#: src/component/settings/passcode.vue:378 src/locales.js:491
+#: src/page/settings/account.vue:466 src/page/settings/account.vue:495
+msgid "Settings saved"
+msgstr "Inställningarna har sparats"
+
+#: src/component/service/upload.vue:60 src/component/settings/passcode.vue:70
+msgid "Setup"
+msgstr "Konfigurera"
+
+#: src/page/cluster/activity.vue:36 src/page/cluster/activity.vue:127
+#: src/page/admin/activity.vue:36 src/page/admin/activity.vue:126
+#: src/locales.js:398
+msgid "Severity"
+msgstr "Allvarlighetsgrad"
+
+#: src/component/album/clipboard.vue:24 src/component/album/toolbar.vue:165
+#: src/component/photo/clipboard.vue:24 src/page/settings/general.vue:305
+msgid "Share"
+msgstr "Dela"
+
+#: src/component/share/dialog.vue:14
+msgid "Share %{s}"
+msgstr "Dela %{s}"
+
+#: src/options/options.js:522
+msgid "Share Friendly"
+msgstr "Dela enkelt"
+
+#: src/page/people/new.vue:42 src/page/people/recognized.vue:90
+msgid "Show"
+msgstr "Visa"
+
+#: src/page/labels.vue:124 src/page/labels.vue:288
+msgid "Show All Labels"
+msgstr "Visa alla etiketter"
+
+#: src/component/lightbox.vue:1831
+msgid "Show Caption"
+msgstr "Visa bildtext"
+
+#: src/page/settings/content.vue:155
+msgid "Show Captions"
+msgstr "Visa bildtexter"
+
+#: src/page/labels.vue:297
+msgid "Show Important Only"
+msgstr "Visa endast viktigt"
+
+#: src/component/user/add/dialog.vue:59 src/component/user/add/dialog.vue:65
+#: src/component/service/add.vue:59 src/component/service/edit.vue:193
+#: src/component/settings/apps.vue:46 src/component/settings/passcode.vue:50
+#: src/component/settings/passcode.vue:191
+#: src/component/settings/password.vue:41 src/page/auth/login.vue:116
+msgid "Show Password"
+msgstr "Visa lösenord"
+
+#: src/page/settings/content.vue:141
+msgid "Show Titles"
+msgstr "Visa titlar"
+
+#: src/page/people/new.vue:32 src/page/people/new.vue:91
+msgid "Show all new faces"
+msgstr "Visa alla nya ansikten"
+
+#: src/page/settings/general.vue:321
+msgid "Show connected apps and services for remote uploads and sync in the web interface. Turning this off does not stop sync and share jobs."
+msgstr "Visa anslutna appar och tjänster för fjärruppladdning och synkronisering i webbgränssnittet. Om du inaktiverar denna funktion stoppas inte synkroniserings- och delningsuppdrag."
+
+#: src/component/lightbox/sidebar.vue:208
+msgid "Show face markers"
+msgstr "Visa ansiktsmarkörer"
+
+#: src/page/people/new.vue:9 src/page/people/recognized.vue:38
+msgid "Show hidden"
+msgstr "Visa dolda"
+
+#: src/page/settings/general.vue:395
+msgid "Show logs and errors in the web interface to monitor activity and troubleshoot problems."
+msgstr "Visa loggar och felmeddelanden i webbgränssnittet för att övervaka aktiviteten och felsöka problem."
+
+#: src/page/settings/general.vue:410
+msgid "Show the Account page so users can manage their profile and security settings."
+msgstr "Visa kontosidan så att användarna kan hantera sina profil- och säkerhetsinställningar."
+
+#: src/page/settings/general.vue:82
+msgid "Show the Albums section in the navigation to manually browse and organize pictures."
+msgstr "Visa avsnittet ”Album” i navigeringsmenyn för att manuellt bläddra bland och ordna bilder."
+
+#: src/page/settings/general.vue:157
+msgid "Show the Calendar view in the navigation to browse the library by year and month."
+msgstr "Visa kalendervyn i navigeringsfältet för att bläddra i biblioteket efter år och månad."
+
+#: src/page/settings/general.vue:97
+msgid "Show the Favorites section in the navigation and the controls to mark pictures as favorites."
+msgstr "Visa avsnittet ”Favoriter” i navigeringsmenyn samt funktionerna för att markera bilder som favoriter."
+
+#: src/page/settings/general.vue:112
+msgid "Show the Folders section in the navigation to browse pictures by directory structure."
+msgstr "Visa avsnittet ”Mappar” i navigeringsmenyn för att bläddra bland bilder efter mappstruktur."
+
+#: src/page/settings/general.vue:187
+msgid "Show the Labels section in the navigation and labels in the sidebar, the Edit dialog, and batch edit."
+msgstr "Visa avsnittet ”Etiketter” i navigeringen samt etiketterna i sidofältet, i dialogrutan ”Redigera” och vid batch-redigering."
+
+#: src/page/settings/general.vue:365
+msgid "Show the Library section in the navigation to index, manage, and monitor the media library."
+msgstr "Visa avsnittet ”Bibliotek” i navigeringsmenyn för att indexera, hantera och övervaka mediebiblioteket."
+
+#: src/page/settings/general.vue:127
+msgid "Show the Media section in the navigation to browse videos, live photos, and animations."
+msgstr "Visa avsnittet ”Media” i navigeringsmenyn för att bläddra bland videor, livefoton och animationer."
+
+#: src/page/settings/general.vue:172
+msgid "Show the Moments view in the navigation with smart albums that group pictures by occasion, trip, or location."
+msgstr "Visa vyn ”Ögonblick” i navigeringsfältet med smarta album som grupperar bilder efter tillfälle, resa eller plats."
+
+#: src/page/settings/general.vue:142
+msgid "Show the People section to browse and name the people recognized in your pictures."
+msgstr "Visa avsnittet ”Personer” för att bläddra bland och namnge de personer som syns på dina bilder."
+
+#: src/page/settings/general.vue:425
+msgid "Show the Places view in the navigation, locations on cards, and maps in the sidebar and when editing pictures."
+msgstr "Visa vyn ”Platser” i navigeringen, platser på kort samt kartor i sidofältet och när du redigerar bilder."
+
+#: src/common/util.js:961 src/model/file.js:201
+#: src/page/settings/collections.vue:72 src/page/settings/content.vue:215
+msgid "Sidecar"
+msgstr "Sidecar"
+
+#: src/page/settings/advanced.vue:231
+msgid "Sidecar Files"
+msgstr "Sidecar Files"
+
+#: src/component/navigation.vue:414 src/page/auth/instances.vue:78
+#: src/component/auth/menu.vue:42 src/component/navigation.vue:689
+msgid "Sign Out"
+msgstr "Logga ut"
+
+#: src/page/auth/login.vue:153
+msgid "Sign in"
+msgstr "Logga in"
+
+#: src/page/discover.vue:9
+msgid "Similar"
+msgstr "Liknande"
+
+#: src/component/cluster/node/overview.vue:36 src/locales.js:402
+msgid "Site URL"
+msgstr "Webbplatsens URL"
+
+#: src/component/photo/edit/files.vue:174
+#: src/component/photo/edit/files.vue:435 src/component/service/edit.vue:58
+msgid "Size"
+msgstr "Storlek"
+
+#: src/component/lightbox.vue:1642 src/component/lightbox.vue:1643
+msgid "Slideshow"
+msgstr "Bildspel"
+
+#: src/options/options.js:302
+msgid "Slow"
+msgstr "Långsam"
+
+#: src/component/photo/edit/files.vue:188
+msgid "Software"
+msgstr "Programvara"
+
+#: src/component/update.vue:15
+msgid "Software Update"
+msgstr "Uppdatering av programvara"
+
+#: src/component/album/clipboard.vue:182
+msgid "Some albums could not be copied"
+msgstr "Vissa album kunde inte kopieras"
+
+#: src/component/photo/album/dialog.vue:200
+msgid "Some albums could not be created. Please edit the names and try again."
+msgstr "Vissa album kunde inte skapas. Redigera namnen och försök igen."
+
+#: src/component/file/clipboard.vue:124 src/component/label/clipboard.vue:115
+#: src/component/people/clipboard.vue:113 src/component/photo/clipboard.vue:355
+msgid "Some albums could not be updated"
+msgstr "Vissa album kunde inte uppdateras"
+
+#: src/component/photo/export/dialog.vue:89
+msgid "Some files could not be exported. Please try again."
+msgstr "Vissa filer kunde inte exporteras. Försök igen."
+
+#: src/component/client/edit/dialog.vue:162 src/common/download.js:56
+#: src/component/lightbox.vue:1277
+#: src/component/settings/connected-apps.vue:115 src/locales.js:421
+#: src/page/auth/consent.vue:211 src/page/auth/consent.vue:221
+msgid "Something went wrong, try again"
+msgstr "Något gick fel, försök igen"
+
+#: src/common/sort.js:177 src/common/sort.js:179 src/common/sort.js:181
+#: src/component/album/edit/dialog.vue:65 src/component/sort/list.vue:2
+#: src/page/settings/collections.vue:101
+msgid "Sort Order"
+msgstr "Sortering"
+
+#: src/locales.js:268
+msgid "Sort by"
+msgstr "Sortera efter"
+
+#: src/locales.js:259
+msgid "Sorted ascending."
+msgstr "Sorterad i stigande ordning."
+
+#: src/locales.js:258
+msgid "Sorted descending."
+msgstr "Sorterad nedåtgående."
+
+#: src/component/cluster/node/groups.vue:78
+#: src/component/photo/edit/labels.vue:28
+#: src/component/photo/edit/labels.vue:236
+msgid "Source"
+msgstr "Källa"
+
+#: src/component/photo/view/cards.vue:116
+#: src/component/photo/view/mosaic.vue:71
+msgid "Stack"
+msgstr "Samling"
+
+#: src/page/settings/content.vue:89
+msgid "Stack files sharing the same unique image or instance identifier."
+msgstr "Stapla filer som har samma unika bild- eller instansidentifierare."
+
+#: src/page/settings/content.vue:74
+msgid "Stack pictures taken at the exact same time and location based on their metadata."
+msgstr "Stapla bilder som tagits vid exakt samma tidpunkt och plats baserat på deras metadata."
+
+#: src/component/photo/edit/info.vue:143
+msgid "Stackable"
+msgstr "Staplingsbar"
+
+#: src/component/navigation.vue:130 src/page/settings/content.vue:62
+msgid "Stacks"
+msgstr "Staplar"
+
+#: src/page/library/index.vue:64
+msgid "Start"
+msgstr "Starta"
+
+#: src/page/settings/general.vue:61
+msgid "Start Page"
+msgstr "Startsida"
+
+#: src/page/settings/advanced.vue:251
+msgid "Static Size Limit: %{n}px"
+msgstr "Statisk storleksgräns: %{n}px"
+
+#: src/component/photo/edit/files.vue:449
+msgid "Status"
+msgstr "Status"
+
+#: src/page/auth/login.vue:164
+msgid "Stay signed in on this device"
+msgstr "Fortsätt vara inloggad på den här enheten"
+
+#: src/component/lightbox.vue:127 src/component/lightbox.vue:128
+msgid "Stop Casting"
+msgstr "Avsluta gjutningen"
+
+#: src/component/photo/edit/files.vue:152
+msgid "Storage"
+msgstr "Förvaringsplats"
+
+#: src/options/options.js:317
+msgid "Streets"
+msgstr "Gator"
+
+#: src/common/util.js:1003 src/component/lightbox/sidebar.vue:821
+#: src/component/photo/batch-edit.vue:337
+#: src/component/photo/batch-edit.vue:340
+#: src/component/photo/edit/details.vue:292
+#: src/component/photo/edit/details.vue:295
+msgid "Subject"
+msgstr "Ämne"
+
+#: src/locales.js:505
+msgid "Subject deleted"
+msgstr "Ämne raderat"
+
+#: src/locales.js:441
+msgid "Subject not found"
+msgstr "Ämnet finns inte"
+
+#: src/locales.js:504
+msgid "Subject saved"
+msgstr "Ämne sparat"
+
+#: src/page/connect.vue:11
+msgid "Successfully Connected"
+msgstr "Framgångsrikt ansluten"
+
+#: src/component/settings/passcode.vue:363 src/locales.js:521
+msgid "Successfully activated"
+msgstr "Lyckades aktiverad"
+
+#: src/component/session/remove/dialog.vue:60
+#: src/component/client/edit/dialog.vue:530 src/page/admin/clients.vue:395
+#: src/component/settings/apps.vue:451
+#: src/component/settings/connected-apps.vue:187
+msgid "Successfully deleted"
+msgstr "Framgångsrikt raderat"
+
+#: src/component/settings/passcode.vue:335 src/locales.js:520
+msgid "Successfully verified"
+msgstr "Verifierad"
+
+#: src/component/user/edit/dialog.vue:262 src/page/admin/users.vue:236
+#: src/common/user-format.js:30 src/component/cluster/node/user-edit.vue:212
+#: src/component/user/edit/dialog.vue:278 src/page/admin/users.vue:379
+msgid "Super Admin"
+msgstr "Super Admin"
+
+#: src/component/confirm/sponsor.vue:15 src/component/navigation.vue:623
+msgid "Support Our Mission"
+msgstr "Stöd vårt uppdrag"
+
+#: src/component/service/add.vue:67
+msgid "Support for additional services, like Google Drive, will be added over time."
+msgstr "Stöd för ytterligare tjänster, som Google Drive, kommer att läggas till med tiden."
+
+#: src/page/services.vue:181
+msgid "Sync"
+msgstr "Synkronisera"
+
+#: src/component/service/edit.vue:166
+msgid "Sync YAML sidecar files"
+msgstr "Synkronisera YAML-sidofiler"
+
+#: src/component/service/edit.vue:157
+msgid "Sync raw and video files"
+msgstr "Synkronisera raw- och videofiler"
+
+#: src/component/lightbox/sidebar.vue:98 src/component/photo/edit/info.vue:91
+#: src/component/photo/view/cards.vue:36 src/component/photo/view/cards.vue:200
+#: src/component/photo/view/list.vue:37
+msgid "Taken"
+msgstr "Fotograferat"
+
+#: src/options/options.js:471
+msgid "Teal"
+msgstr "Blågrön"
+
+#: src/options/options.js:341
+msgid "Terrain"
+msgstr "Terräng"
+
+#: src/common/form.js:302
+msgid "Text"
+msgstr "Text"
+
+#: src/page/about/about.vue:80 src/page/about/about.vue:63
+msgid "Thank You for Your Support!"
+msgstr "Tack för ditt stöd!"
+
+#: src/page/about/about.vue:33 src/page/about/about.vue:34
+#: src/page/about/about.vue:18
+msgid "That's why PhotoPrism was built from the ground up to run wherever you need it, without compromising freedom, privacy, or functionality."
+msgstr "Därför har PhotoPrism byggts upp från grunden för att kunna användas där du behöver det, utan att kompromissa med frihet, integritet eller funktionalitet."
+
+#: src/page/library/index.vue:72
+msgid "The index currently contains %{n} hidden files."
+msgstr "Indexet innehåller för närvarande %{n} dolda filer."
+
+#: src/component/cluster/node/users.vue:265
+msgid "The instance rejected the cluster credentials."
+msgstr "Instansen avvisade klusterautentiseringsuppgifterna."
+
+#: src/component/cluster/node/users.vue:268
+msgid "The instance returned an unexpected redirect."
+msgstr "Instansen returnerade en oväntad omdirigering."
+
+#: src/locales.js:468
+msgid "The wakeup interval is %s, but must be 1h or less"
+msgstr "Uppvakningsintervallet är %s, men måste vara 1 timme eller mindre"
+
+#: src/page/library/index.vue:73
+msgid "Their format may not be supported, they haven't been converted to JPEG yet or there are duplicates."
+msgstr "Formatet kanske inte stöds, de har ännu inte konverterats till JPEG eller det finns dubbletter."
+
+#: src/component/cluster/node/overview.vue:33 src/locales.js:375
+#: src/page/settings/general.vue:18
+msgid "Theme"
+msgstr "Tema"
+
+#: src/component/cluster/instance-access.vue:134
+msgid "This account is missing an ID and can't be edited."
+msgstr "Det saknas ett ID för det här kontot och det går inte att redigera."
+
+#: src/page/auth/consent.vue:15
+msgid "This authorization request has expired or is invalid. Please return to the app and try again."
+msgstr "Denna auktoriseringsbegäran har gått ut eller är ogiltig. Gå tillbaka till appen och försök igen."
+
+#: src/common/form.js:249 src/common/form.js:258 src/common/form.js:267
+#: src/common/form.js:276 src/common/form.js:285 src/common/form.js:309
+#: src/common/form.js:360 src/common/form.js:370 src/common/form.js:382
+#: src/common/form.js:391 src/common/form.js:408
+msgid "This field is required"
+msgstr "Detta fält är obligatoriskt"
+
+#: src/page/auth/instances.vue:220
+msgid "This instance has no site URL configured."
+msgstr "Det finns ingen webbadress konfigurerad för denna instans."
+
+#: src/component/settings/webdav.vue:58 src/page/services.vue:94
+msgid "This mounts the originals folder as a network drive and allows you to open, edit, and delete files from your computer or smartphone as if they were local."
+msgstr "Detta gör att mappen med originalen monteras som en nätverksenhet, så att du kan öppna, redigera och ta bort filer från din dator eller smartphone som om de vore lokala."
+
+#: src/page/cluster/activity.vue:126 src/page/admin/activity.vue:125
+#: src/locales.js:400
+msgid "Time"
+msgstr "Tid"
+
+#: src/component/meta/datetime/dialog.vue:107
+#: src/component/photo/batch-edit.vue:255
+#: src/component/photo/edit/details.vue:127 src/page/settings/general.vue:47
+msgid "Time Zone"
+msgstr "Tidszon"
+
+#: src/component/service/edit.vue:227
+msgid "Timeout"
+msgstr "Timeout"
+
+#: src/common/sort.js:7 src/common/util.js:1005
+#: src/component/photo/view/list.vue:34
+msgid "Title"
+msgstr "Rubrik"
+
+#: src/component/user/edit/dialog.vue:42 src/component/user/edit/dialog.vue:43
+#: src/component/cluster/node/user-edit.vue:33
+#: src/component/cluster/node/user-edit.vue:34
+#: src/component/user/edit/dialog.vue:49 src/component/user/edit/dialog.vue:50
+#: src/page/settings/account.vue:32 src/page/settings/account.vue:34
+#: src/page/settings/account.vue:20 src/page/settings/account.vue:22
+msgctxt "Account"
+msgid "Title"
+msgstr "Titel"
+
+#: src/component/lightbox/sidebar.vue:796
+#: src/component/photo/batch-edit.vue:158
+#: src/component/photo/batch-edit.vue:159
+#: src/component/photo/edit/details.vue:17
+#: src/component/photo/edit/details.vue:18 src/component/photo/edit/info.vue:79
+msgctxt "Photo"
+msgid "Title"
+msgstr "Rubrik"
+
+#: src/page/settings/account.vue:304 src/page/settings/account.vue:306
+msgid "Title / Position"
+msgstr "Rubriken är för lång"
+
+#: src/component/settings/passcode.vue:141
+msgid "To avoid being locked out of your account, please download, print or copy this recovery code now and keep it in a safe place."
+msgstr "För att undvika att bli utelåst från ditt konto, ladda ner, skriv ut eller kopiera den här återställningskoden nu och förvara den på ett säkert ställe."
+
+#: src/component/settings/apps.vue:107
+msgid "To generate a new app-specific password, please enter the name and authorization scope of the application and select an expiration date:"
+msgstr "För att skapa ett nytt app-specifikt lösenord, vänligen ange namnet och auktoriseringsomfånget för applikationen och välj ett utgångsdatum:"
+
+#: src/component/settings/passcode.vue:170
+msgid "To switch to a new authenticator app or device, first deactivate two-factor authentication and then reactivate it:"
+msgstr "För att byta till en ny autentiseringsapp eller enhet, inaktivera först tvåfaktorsautentisering och återaktivera den sedan:"
+
+#: src/page/connect.vue:104 src/page/connect.vue:114
+msgid "To upgrade, you can either enter an activation code or click \"Register\" to sign up on our website:"
+msgstr "För att uppgradera kan du antingen ange en aktiveringskod eller klicka på \"Registrera\" för att registrera dig på vår webbplats:"
+
+#: src/locales.js:314
+msgid "Today"
+msgstr "I dag"
+
+#: src/locales.js:301
+msgid "Today, {0}"
+msgstr "Idag, {0}"
+
+#: src/common/map.js:144
+msgid "Toggle Attribution"
+msgstr "Växla mellan källhänvisningar"
+
+#: src/component/pdf-viewer.vue:55 src/component/pdf-viewer.vue:56
+msgid "Toggle Thumbnails"
+msgstr "Visa/dölj miniatyrbilder"
+
+#: src/component/album/toolbar.vue:23 src/component/photo/toolbar.vue:67
+#: src/component/photo/toolbar.vue:68 src/component/photo/toolbar.vue:96
+msgid "Toggle View"
+msgstr "Växla vy"
+
+#: src/component/share/dialog.vue:76
+msgid "Token"
+msgstr "Kod"
+
+#: src/component/client/add/dialog.vue:117
+#: src/component/client/edit/dialog.vue:129
+msgid "Token Limit"
+msgstr "Tokenbegränsning"
+
+#: src/component/upload/dialog.vue:406
+msgid "Too many files selected"
+msgstr "För många filer valda"
+
+#: src/common/api.js:172 src/locales.js:470
+msgid "Too many requests"
+msgstr "För många förfrågningar"
+
+#: src/component/photo/toolbar.vue:509 src/page/library/errors.vue:204
+msgid "Troubleshooting"
+msgstr "Felsökning"
+
+#: src/component/photo/view/cards.vue:12 src/component/photo/view/list.vue:12
+#: src/component/photo/view/list.vue:191 src/component/photo/view/mosaic.vue:12
+#: src/page/albums.vue:137 src/page/labels.vue:57
+#: src/page/people/recognized.vue:58
+msgid "Try again using other filters or keywords."
+msgstr "Försök igen med andra filter eller nyckelord."
+
+#: src/component/settings/passcode.vue:163
+msgid "Two-factor authentication has been enabled for your account."
+msgstr "Tvåfaktorsautentisering har aktiverats för ditt konto."
+
+#: src/component/photo/batch-edit.vue:357
+#: src/component/photo/edit/files.vue:166
+#: src/component/photo/edit/files.vue:443 src/component/photo/edit/info.vue:21
+#: src/component/photo/toolbar.vue:141 src/component/service/edit.vue:213
+msgid "Type"
+msgstr "Typ"
+
+#: src/page/cluster/nodes.vue:158
+msgid "URL"
+msgstr "URL"
+
+#: src/component/album/toolbar.vue:240
+msgid "Unable to delete"
+msgstr "Går inte att radera"
+
+#: src/locales.js:422
+msgid "Unable to do that"
+msgstr "Det går inte att göra det"
+
+#: src/component/lightbox/sidebar.vue:267
+msgid "Unassign"
+msgstr "Ej tilldelad"
+
+#: src/options/auth.js:18
+msgid "Unauthorized"
+msgstr "Obehörig"
+
+#: src/component/lightbox/sidebar/toolbar.vue:11
+#: src/component/meta/location/input.vue:40
+#: src/component/meta/location/input.vue:58
+#: src/component/photo/batch-edit.vue:1195
+#: src/component/photo/edit/people.vue:43
+msgid "Undo"
+msgstr "Ångra"
+
+#: src/page/settings/content.vue:88
+msgid "Unique ID"
+msgstr "Unikt ID"
+
+#: src/model/cluster-node.js:47 src/page/settings/account.vue:234
+#: src/page/settings/account.vue:254 src/page/settings/account.vue:274
+#: src/common/util.js:718 src/component/lightbox/sidebar.vue:120
+#: src/component/lightbox/sidebar.vue:279
+#: src/component/lightbox/sidebar.vue:702
+#: src/component/lightbox/sidebar.vue:714
+#: src/component/lightbox/sidebar.vue:994
+#: src/component/lightbox/sidebar.vue:1747
+#: src/component/meta/datetime/dialog.vue:31
+#: src/component/meta/datetime/dialog.vue:51
+#: src/component/meta/datetime/dialog.vue:71
+#: src/component/photo/edit/details.vue:46
+#: src/component/photo/edit/details.vue:68
+#: src/component/photo/edit/details.vue:89
+#: src/component/photo/edit/details.vue:438 src/component/photo/toolbar.vue:427
+#: src/model/album.js:178 src/model/photo.js:413 src/model/photo.js:963
+#: src/model/photo.js:988 src/model/photo.js:1011 src/model/photo.js:1018
+#: src/model/photo.js:1090 src/model/photo.js:1098 src/model/photo.js:1180
+#: src/model/photo.js:1202 src/model/photo.js:1239 src/model/photo.js:1269
+#: src/model/user.js:138 src/options/options.js:61 src/options/options.js:107
+#: src/options/options.js:125 src/options/options.js:142
+#: src/options/options.js:156 src/options/options.js:168
+#: src/page/library/errors.vue:370 src/page/library/errors.vue:377
+#: src/page/settings/account.vue:218 src/page/settings/account.vue:238
+#: src/page/settings/account.vue:258
+msgid "Unknown"
+msgstr "Okänd"
+
+#: src/page/auth/consent.vue:129
+msgid "Unknown App"
+msgstr "Okänd app"
+
+#: src/page/photos.vue:436
+msgid "Unknown location"
+msgstr "Okänd plats"
+
+#: src/component/navigation.vue:567 src/page/settings/account.vue:487
+#: src/page/settings/account.vue:495 src/component/navigation.vue:876
+#: src/page/settings/account.vue:395 src/page/settings/account.vue:403
+msgid "Unregistered"
+msgstr "Oregistrerad"
+
+#: src/app/routes.js:385 src/component/navigation.vue:212
+msgid "Unsorted"
+msgstr "Osorterad"
+
+#: src/component/photo/edit/files.vue:91
+msgid "Unstack"
+msgstr "Avstapla"
+
+#: src/locales.js:429
+msgid "Unsupported"
+msgstr "Stöds ej"
+
+#: src/locales.js:431
+msgid "Unsupported format"
+msgstr "Format som inte stöds"
+
+#: src/locales.js:430
+msgid "Unsupported type"
+msgstr "Denna typ stöds ej"
+
+#: src/component/cluster/node/overview.vue:57 src/page/cluster/nodes.vue:170
+#: src/component/photo/edit/files.vue:355 src/component/photo/edit/info.vue:279
+msgid "Updated"
+msgstr "Senast uppdaterad"
+
+#: src/page/library/index.vue:250
+msgid "Updating faces"
+msgstr "Uppdatering av ansikten"
+
+#: src/page/library/index.vue:256
+msgid "Updating index"
+msgstr "Uppdatering av index"
+
+#: src/page/library/index.vue:248
+msgid "Updating moments"
+msgstr "Uppdatering av ögonblick"
+
+#: src/component/user/edit/dialog.vue:545
+#: src/component/user/edit/dialog.vue:629
+msgid "Updating picture…"
+msgstr "Uppdatering av förhandsgranskningar…"
+
+#: src/page/library/index.vue:252
+msgid "Updating previews"
+msgstr "Uppdatering av förhandsgranskningar"
+
+#: src/page/library/index.vue:246
+msgid "Updating stacks"
+msgstr "Uppdatering av staplar"
+
+#: src/component/navigation.vue:334 src/page/connect.vue:20
+#: src/component/navigation.vue:589 src/component/navigation.vue:617
+#: src/component/navigation.vue:777 src/page/connect.vue:17
+msgid "Upgrade"
+msgstr "Uppgradera"
+
+#: src/page/about/about.vue:60 src/page/about/about.vue:53
+#: src/page/connect.vue:95 src/page/about/about.vue:54 src/page/connect.vue:105
+#: src/component/confirm/sponsor.vue:44 src/page/about/about.vue:43
+#: src/page/connect.vue:87
+msgid "Upgrade Now"
+msgstr "Uppgradera nu"
+
+#: src/component/album/toolbar.vue:175 src/component/navigation.vue:714
+#: src/component/photo/toolbar.vue:491 src/component/service/upload.vue:63
+#: src/component/upload/dialog.vue:133 src/component/upload/dialog.vue:197
+#: src/page/albums.vue:482 src/page/labels.vue:306
+#: src/page/library/import.vue:71 src/page/services.vue:180
+#: src/page/settings/general.vue:215
+msgid "Upload"
+msgstr "Ladda upp"
+
+#: src/component/user/edit/dialog.vue:252
+#: src/component/user/edit/dialog.vue:253
+#: src/component/cluster/node/user-edit.vue:201
+#: src/component/cluster/node/user-edit.vue:202
+#: src/component/user/edit/dialog.vue:275
+#: src/component/user/edit/dialog.vue:276
+#: src/component/user/edit/dialog.vue:268
+#: src/component/user/edit/dialog.vue:269
+msgid "Upload Path"
+msgstr "Sökväg för uppladdning"
+
+#: src/component/service/edit.vue:81
+msgid "Upload YAML sidecar files"
+msgstr "Ladda upp YAML-sidofiler"
+
+#: src/component/upload/dialog.vue:517
+msgid "Upload complete"
+msgstr "Uppladdningen är klar"
+
+#: src/component/upload/dialog.vue:31
+msgid "Upload complete. Indexing…"
+msgstr "Uppladdningen är klar. Indexerar…"
+
+#: src/component/upload/dialog.vue:27 src/component/upload/dialog.vue:487
+#: src/component/upload/dialog.vue:534 src/locales.js:450
+msgid "Upload failed"
+msgstr "Uppladdning misslyckades"
+
+#: src/locales.js:511
+msgid "Upload has been processed"
+msgstr "Uppladdningen har behandlats"
+
+#: src/component/service/edit.vue:138
+msgid "Upload local files"
+msgstr "Ladda upp lokala filer"
+
+#: src/locales.js:449
+msgid "Upload might be offensive"
+msgstr "Uppladdning kan vara stötande"
+
+#: src/component/service/upload.vue:175
+msgid "Upload started"
+msgstr "Uppladdning har startat"
+
+#: src/locales.js:451
+msgid "Upload to %s failed"
+msgstr "Uppladdning till %s misslyckades"
+
+#: src/component/upload/dialog.vue:29
+msgid "Uploading %{n} of %{t}…"
+msgstr "Laddar upp %{n} av %{t}…"
+
+#: src/component/upload/dialog.vue:283 src/component/upload/dialog.vue:291
+#: src/component/upload/dialog.vue:439
+msgid "Uploading photos…"
+msgstr "Laddar upp foton…"
+
+#: src/page/settings/account.vue:580 src/page/settings/account.vue:488
+msgid "Uploading…"
+msgstr "Laddar om …"
+
+#: src/component/upload/dialog.vue:109
+msgid "Uploads that may contain such images will be rejected automatically."
+msgstr "Uppladdningar som kan innehålla sådana bilder kommer automatiskt att avvisas."
+
+#: src/page/auth/consent.vue:168
+msgid "Use PhotoPrism tools in this app"
+msgstr "Använd PhotoPrism-verktygen i den här appen"
+
+#: src/page/settings/advanced.vue:372
+msgid "Use Presets"
+msgstr "Använd förinställningar"
+
+#: src/component/settings/passcode.vue:120
+msgid "Use the following recovery code to access your account when you are unable to generate a valid verification code with your authenticator app:"
+msgstr "Använd följande återställningskod för att komma åt ditt konto när du inte kan generera en giltig verifieringskod med din autentiseringsapp:"
+
+#: src/page/auth/login.vue:174
+msgid "Use your recovery code or contact an administrator for help."
+msgstr "Använd din återställningskod eller kontakta en administratör för att få hjälp."
+
+#: src/page/admin/sessions.vue:100 src/page/admin/sessions.vue:223
+#: src/component/cluster/node/overview.vue:77 src/model/cluster-instance.js:32
+#: src/page/admin/sessions.vue:140 src/page/admin/sessions.vue:296
+#: src/component/client/edit/dialog.vue:135 src/page/admin/sessions.vue:294
+#: src/locales.js:380 src/model/user.js:546 src/options/auth.js:9
+msgid "User"
+msgstr "Användare"
+
+#: src/component/navigation.vue:770
+msgid "User Guide"
+msgstr "Användarhandbok"
+
+#: src/page/settings/general.vue:6
+msgid "User Interface"
+msgstr "Användargränssnitt"
+
+#: src/locales.js:436
+msgid "User not found"
+msgstr "Användaren kunde inte hittas"
+
+#: src/component/user/add/dialog.vue:32 src/page/admin/sessions.vue:93
+#: src/page/admin/users.vue:192 src/component/cluster/node/users.vue:152
+#: src/component/user/add/dialog.vue:38 src/page/admin/sessions.vue:133
+#: src/page/admin/users.vue:299 src/component/client/edit/dialog.vue:302
+#: src/page/admin/users.vue:286 src/common/form.js:293
+#: src/component/service/add.vue:38 src/component/service/edit.vue:179
+#: src/locales.js:371
+msgid "Username"
+msgstr "Användarnamn"
+
+#: src/common/form.js:293
+msgid "Username may only contain ASCII characters"
+msgstr "Användarnamnet får endast innehålla ASCII-tecken"
+
+#: src/component/navigation.vue:555 src/locales.js:381
+msgid "Users"
+msgstr "Användare"
+
+#: src/common/util.js:957 src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:114
+#: src/component/photo/view/cards.vue:240
+#: src/component/photo/view/mosaic.vue:69 src/options/options.js:385
+msgid "Vector"
+msgstr "Vektor"
+
+#: src/component/navigation.vue:143
+msgid "Vectors"
+msgstr "Vektorer"
+
+#: src/component/settings/passcode.vue:98 src/page/auth/login.vue:62
+msgid "Verification Code"
+msgstr "Verifierings kod"
+
+#: src/component/people/edit/dialog.vue:58
+msgid "Verified"
+msgstr "Verifierad"
+
+#: src/locales.js:474
+msgid "Verified email required"
+msgstr "Verifierad e-postadress krävs"
+
+#: src/component/cluster/node/overview.vue:29 src/locales.js:373
+msgid "Version"
+msgstr "Version"
+
+#: src/common/util.js:951 src/component/photo/batch-edit.vue:69
+#: src/component/photo/batch-edit.vue:128
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:122
+#: src/component/photo/view/cards.vue:221 src/component/photo/view/list.vue:83
+#: src/component/photo/view/mosaic.vue:77 src/model/file.js:208
+#: src/model/photo.js:1114 src/model/photo.js:1132 src/options/options.js:373
+msgid "Video"
+msgstr "Video"
+
+#: src/common/sort.js:10
+msgid "Video Duration"
+msgstr "Varaktighet"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Video Part"
+msgstr "Videodel"
+
+#: src/app/routes.js:413 src/component/navigation.vue:240
+msgid "Videos"
+msgstr "Videofilmer"
+
+#: src/component/photo/toolbar.vue:76 src/component/photo/toolbar.vue:200
+#: src/component/photo/view/cards.vue:117
+#: src/component/photo/view/mosaic.vue:72
+msgid "View"
+msgstr "Visa"
+
+#: src/page/auth/consent.vue:176
+msgid "View people"
+msgstr "Visa personer"
+
+#: src/page/settings/content.vue:128
+msgid "View search results as a list."
+msgstr "Visa sökresultaten som en lista."
+
+#: src/page/auth/consent.vue:170
+msgid "View your albums"
+msgstr "Visa dina album"
+
+#: src/page/auth/consent.vue:172
+msgid "View your calendar"
+msgstr "Visa din kalender"
+
+#: src/page/auth/consent.vue:173
+msgid "View your folders"
+msgstr "Visa dina mappar"
+
+#: src/page/auth/consent.vue:175
+msgid "View your labels"
+msgstr "Visa dina etiketter"
+
+#: src/page/auth/consent.vue:171
+msgid "View your moments"
+msgstr "Se dina ögonblick"
+
+#: src/page/auth/consent.vue:174
+msgid "View your place albums and exact coordinates"
+msgstr "Visa dina platsalbum och exakta koordinater"
+
+#: src/model/cluster-instance.js:36 src/options/auth.js:10
+msgid "Viewer"
+msgstr "Visare"
+
+#: src/common/util.js:1013
+msgid "Vision"
+msgstr "Vision"
+
+#: src/page/admin/sessions.vue:110 src/model/cluster-instance.js:40
+#: src/page/admin/sessions.vue:150 src/options/auth.js:17
+msgid "Visitor"
+msgstr "Besökare"
+
+#: src/common/sort.js:18
+msgid "Visual Similarity"
+msgstr "Gruppera efter likhet"
+
+#: src/page/library/errors.vue:363
+msgid "Warning"
+msgstr "Varning"
+
+#: src/component/user/add/dialog.vue:140 src/component/user/edit/dialog.vue:273
+#: src/page/admin/users.vue:201 src/component/cluster/node/user-edit.vue:223
+#: src/component/cluster/node/users.vue:155
+#: src/component/user/add/dialog.vue:146 src/component/user/edit/dialog.vue:296
+#: src/page/admin/users.vue:311 src/component/user/edit/dialog.vue:289
+#: src/page/admin/users.vue:295 src/locales.js:385
+msgid "Web Login"
+msgstr "Webinloggning"
+
+#: src/component/user/add/dialog.vue:149 src/component/user/edit/dialog.vue:283
+#: src/page/admin/users.vue:203 src/component/cluster/node/user-edit.vue:233
+#: src/component/user/add/dialog.vue:155 src/component/user/edit/dialog.vue:306
+#: src/page/admin/users.vue:313 src/component/user/edit/dialog.vue:299
+#: src/page/admin/users.vue:297 src/options/auth.js:90 src/options/auth.js:103
+#: src/options/options.js:517
+msgid "WebDAV"
+msgstr "WebDAV"
+
+#: src/component/service/upload.vue:16 src/component/share/dialog.vue:113
+msgid "WebDAV Upload"
+msgstr "WebDAV-uppladdning"
+
+#: src/component/settings/webdav.vue:19
+msgid "WebDAV clients can connect to PhotoPrism using the following URL:"
+msgstr "WebDAV-klienter kan ansluta till PhotoPrism via följande URL:"
+
+#: src/page/services.vue:92
+msgid "WebDAV clients, like Microsoft’s Windows Explorer or Apple's Finder, can connect directly to PhotoPrism."
+msgstr "WebDAV-klienter, som Microsoft Windows Explorer och Apple Finder, kan ansluta direkt till PhotoPrism."
+
+#: src/page/settings/account.vue:348 src/page/settings/account.vue:404
+#: src/page/settings/account.vue:321
+msgid "Website"
+msgstr "Webbplats"
+
+#: src/options/options.js:475
+msgid "White"
+msgstr "Vit"
+
+#: src/page/settings/account.vue:292
+msgid "Work Details"
+msgstr "Detaljer"
+
+#: src/page/settings/account.vue:273 src/component/meta/datetime/dialog.vue:70
+#: src/component/photo/batch-edit.vue:236
+#: src/component/photo/edit/details.vue:88 src/component/photo/toolbar.vue:219
+#: src/page/albums.vue:70 src/page/settings/account.vue:257
+msgid "Year"
+msgstr "År"
+
+#: src/options/options.js:468
+msgid "Yellow"
+msgstr "Gul"
+
+#: src/component/confirm/dialog.vue:26 src/component/people/merge/dialog.vue:22
+#: src/component/photo/archive/dialog.vue:22
+#: src/component/photo/batch-edit.vue:1139
+#: src/component/photo/clipboard.vue:156 src/component/photo/edit/files.vue:197
+#: src/component/photo/edit/files.vue:229
+#: src/component/photo/edit/files.vue:237
+#: src/component/photo/edit/files.vue:245
+#: src/component/photo/edit/files.vue:340 src/component/photo/edit/info.vue:152
+#: src/component/photo/edit/info.vue:166 src/component/photo/edit/info.vue:180
+#: src/component/photo/edit/info.vue:194 src/component/photo/edit/info.vue:208
+#: src/component/photo/toolbar.vue:316
+msgid "Yes"
+msgstr "Ja"
+
+#: src/page/about/about.vue:92 src/component/confirm/sponsor.vue:26
+#: src/page/about/about.vue:69 src/page/connect.vue:154
+msgid "You are welcome to contact us at membership@photoprism.app for questions regarding your membership."
+msgstr "Du är välkommen att kontakta oss på membership@photoprism.app om du har frågor om ditt medlemskap."
+
+#: src/component/album/clipboard.vue:199 src/component/people/clipboard.vue:121
+msgid "You can only download one album"
+msgstr "Du kan bara ladda ner ett album"
+
+#: src/component/label/clipboard.vue:140
+msgid "You can only download one label"
+msgstr "Du kan bara ladda ner en etikett"
+
+#: src/component/meta/location/dialog.vue:91
+msgid "You can search for a location or move the marker on the map to change the position:"
+msgstr "Du kan söka efter en plats eller flytta markören på kartan för att ändra position:"
+
+#: src/component/upload/dialog.vue:104
+msgid "You can upload up to %{n} files for test purposes."
+msgstr "Du kan ladda upp till %{n} filer för teständamål."
+
+#: src/component/user/edit/dialog.vue:166
+#: src/component/user/edit/dialog.vue:175
+#: src/component/user/edit/dialog.vue:168
+msgid "You cannot change your own role."
+msgstr "Du kan inte ändra din egen roll."
+
+#: src/page/auth/instances.vue:34
+msgid "You do not have access to any instances."
+msgstr "Du har inte tillgång till några instanser."
+
+#: src/component/album/clipboard.vue:139 src/component/album/clipboard.vue:150
+msgid "You may only select one item"
+msgstr "Du kan bara välja ett objekt"
+
+#: src/component/photo/edit/people.vue:9 src/page/people/new.vue:26
+#: src/page/people/recognized.vue:59
+msgid "You may rescan your library to find additional faces."
+msgstr "Du kan söka igenom ditt bildbibliotek på nytt för att hitta fler personer/ansikten."
+
+#: src/locales.js:469
+msgid "Your account could not be connected"
+msgstr "Ditt konto kunde inte anslutas"
+
+#: src/page/auth/consent.vue:33
+msgid "Your account does not have the permissions this app requires."
+msgstr "Ditt konto har inte de behörigheter som den här appen kräver."
+
+#: src/page/connect.vue:55 src/page/connect.vue:63 src/page/connect.vue:45
+msgid "Your account has been successfully connected."
+msgstr "Ditt konto har kopplats upp."
+
+#: src/component/photo/export/dialog.vue:84
+msgid "Your browser may ask you to allow multiple downloads."
+msgstr "Din webbläsare kan be dig att godkänna flera nedladdningar."
+
+#: src/page/about/about.vue:48 src/page/about/about.vue:86
+#: src/component/confirm/sponsor.vue:18 src/page/about/about.vue:33
+#: src/page/about/about.vue:67 src/page/connect.vue:96
+msgid "Your continued support helps us provide regular updates and remain independent, so we can fulfill our mission and protect your privacy."
+msgstr "Ditt fortsatta stöd hjälper oss att tillhandahålla regelbundna uppdateringar och tjänster som t ex världskartor."
+
+#: src/page/albums.vue:142
+msgid "Your library is continuously analyzed to automatically create albums of special moments, trips, and places."
+msgstr "Ditt bibliotek analyseras kontinuerligt för att automatiskt skapa album med speciella ögonblick, resor och platser."
+
+#: src/locales.js:517
+msgid "Zip created in %d s"
+msgstr "Zip skapad på %d s"
+
+#: src/common/map.js:154 src/component/pdf-viewer.vue:106
+#: src/component/pdf-viewer.vue:107
+msgid "Zoom In"
+msgstr "Zooma in"
+
+#: src/common/map.js:155 src/component/pdf-viewer.vue:97
+#: src/component/pdf-viewer.vue:98
+msgid "Zoom Out"
+msgstr "Zooma ut"
+
+#: src/component/lightbox.vue:581
+msgid "Zoom in/out"
+msgstr "Zooma in/ut"
+
+#: src/options/options.js:13 src/options/options.js:16
+msgid "deleted"
+msgstr "raderade"
+
+#: src/component/photo/edit/files.vue:349
+#: src/component/photo/edit/files.vue:359
+msgid "in"
+msgstr "i"
+
+#: src/options/options.js:24 src/options/options.js:27
+msgid "mixed"
+msgstr "blandad"
+
+#: src/page/auth/consent.vue:181
+msgid "not available"
+msgstr "inte tillgängligt"
+
+#: src/component/service/add.vue:39 src/component/service/add.vue:53
+msgid "optional"
+msgstr "valfri"
+
+#: src/locales.js:328
+msgid "or"
+msgstr "eller"
+
+#: src/component/photo/clipboard.vue:367
+msgid "remove failed: unknown album"
+msgstr "borttagning misslyckades: okänt album"
+
+#: src/locales.js:280
+msgid "to"
+msgstr "till"
+
+#: src/locales.js:319
+msgid "{0} appended action"
+msgstr "{0} tillagd åtgärd"
+
+#: src/locales.js:323
+msgid "{0} files"
+msgstr "{0} filer"
+
+#: src/locales.js:324
+msgid "{0} files ({1} in total)"
+msgstr "{0} filer ({1} totalt)"
+
+#: src/locales.js:313
+msgid "{0} more"
+msgstr "{0} mer"
+
+#: src/locales.js:318
+msgid "{0} prepended action"
+msgstr "{0} föransluten åtgärd"
+
+#: src/locales.js:283
+msgid "{0} selected"
+msgstr "{0} vald"
+
+#: src/locales.js:277
+msgid "{0}-{1} of {2}"
+msgstr "{0}-{1} av {2}"
+
+#~ msgid "Allow users to create and share links, and enable sharing with connected services."
+#~ msgstr "Tillåt användare att skapa och dela länkar och aktivera delning med anslutna tjänster."
+
+#~ msgid "Most Relevant"
+#~ msgstr "Mest relevant"
+
+#~ msgid "Newest First"
+#~ msgstr "Nyaste först"
+
+#~ msgid "Oldest First"
+#~ msgstr "Äldsta först"
+
+#~ msgid "Picture Title"
+#~ msgstr "Bildtitel"
+
+#~ msgid "Allow configuration and use of connected apps and services for remote uploads and sync."
+#~ msgstr "Tillåt konfiguration och användning av anslutna appar och tjänster för fjärröverföringar och synkronisering."
+
+#~ msgid "Allow editing of metadata such as title, description, date, and location."
+#~ msgstr "Tillåt redigering av metadata som titel, beskrivning, datum och plats."
+
+#~ msgid "Enable face recognition and the People view to easily find people you know."
+#~ msgstr "Aktivera ansiktsigenkänning och vyn Personer för att enkelt hitta personer du känner."
+
+#~ msgid "Show logs in the web interface to monitor activity and troubleshoot problems."
+#~ msgstr "Visa loggar i webbgränssnittet för att övervaka aktivitet och felsöka problem."
+
+#~ msgid "Show smart albums that group pictures by occasion, trip, or location."
+#~ msgstr "Visa smarta album som grupperar bilder efter tillfälle, resa eller plats."
+
+#~ msgid "Show the Albums section to manually browse and organize pictures."
+#~ msgstr "Visa avsnittet ”Album” för att manuellt bläddra bland och ordna bilder."
+
+#~ msgid "Show the Calendar view to browse the library by year and month."
+#~ msgstr "Visa kalendervyn för att bläddra i biblioteket efter år och månad."
+
+#~ msgid "Show the Favorites section to quickly access your starred pictures."
+#~ msgstr "Visa avsnittet ”Favoriter” för att snabbt komma åt dina bilder som du har markerat med stjärna."
+
+#~ msgid "Show the Folders section to browse pictures by directory structure."
+#~ msgstr "Visa avsnittet ”Mappar” för att bläddra bland bilder efter mappstruktur."
+
+#~ msgid "Show the Labels section to view and manage AI-generated labels."
+#~ msgstr "Visa avsnittet Etiketter för att visa och hantera AI-genererade etiketter."
+
+#~ msgid "Show the Library section to index, manage, and monitor the media library."
+#~ msgstr "Visa avsnittet Library för att indexera, hantera och övervaka mediebiblioteket."
+
+#~ msgid "Show the Media section to browse videos, live photos, and animations."
+#~ msgstr "Visa avsnittet ”Media” för att bläddra bland videor, livebilder och animationer."
+
+#~ msgid "Show the Places view with interactive maps so you can browse photos by location."
+#~ msgstr "Visa Places-vyn med interaktiva kartor så att du kan bläddra bland foton efter plats."
+
+#~ msgid "Search and view your photos"
+#~ msgstr "Sök och visa dina foton"
+
+#~ msgid "Search and view your videos"
+#~ msgstr "Sök och visa dina videoklipp"
+
+#~ msgid "View cameras"
+#~ msgstr "Visa kameror"
+
+#~ msgid "View lenses"
+#~ msgstr "Visa objektiv"
+
+#~ msgid "View your favorites"
+#~ msgstr "Visa dina favoriter"
+
+#~ msgid "View your files"
+#~ msgstr "Visa dina filer"
+
+#~ msgid "View your places"
+#~ msgstr "Visa dina platser"
+
+#~ msgid "Sort by Name (A–Z)"
+#~ msgstr "Sortera efter namn (A-Z)"
+
+#~ msgid "Sort by Photo Count"
+#~ msgstr "Sortera efter antal bilder"
+
+#~ msgid "Sort by Relevance"
+#~ msgstr "Sortera efter relevans"
+
+#~ msgid "Time UTC"
+#~ msgstr "Tid UTC"
+
+#~ msgid "A unique still preview could not be found."
+#~ msgstr "Det gick inte att hitta någon unik stillbildsförhandsvisning."
+
+#~ msgid "Connect App"
+#~ msgstr "Connect-appen"
+
+#~ msgid "No Access"
+#~ msgstr "Ingen åtkomst"
+
+#~ msgid "Advertise URL"
+#~ msgstr "Advertise URL"
+
+#~ msgid "UUID"
+#~ msgstr "UUID"
+
+#~ msgid "Please enter OTP character {0}"
+#~ msgstr "Vänligen ange OTP-tecken {0}"
+
+#~ msgid "WebGL support is disabled in your browser"
+#~ msgstr "WebGL-stödet är inaktiverat i din webbläsare"
+
+#~ msgid "Your browser does not support WebGL"
+#~ msgstr "Din webbläsare har inte stöd för WebGL"
+
+#~ msgid "Create"
+#~ msgstr "Skapad"
+
+#~ msgid "Create a new person named %{name}?"
+#~ msgstr "Ska jag skapa en ny person med namnet %{name}?"
+
+#~ msgid "%{n} files uploaded"
+#~ msgstr "%{n} filer uppladdade"
+
+#~ msgid "One file uploaded"
+#~ msgstr "En fil uppladdad"
+
+#~ msgid "Go to page"
+#~ msgstr "Gå till sidan"
+
+#~ msgid "Go to page %{n}"
+#~ msgstr "Gå till sida %{n}"
+
+#~ msgid "Toggle thumbnails"
+#~ msgstr "Växla mellan miniatyrbilder"
+
+#~ msgid "Zoom in"
+#~ msgstr "Zooma in"
+
+#~ msgid "Zoom out"
+#~ msgstr "Zooma ut"
+
+#~ msgid "Client Credentials"
+#~ msgstr "Klientens autentiseringsuppgifter"
+
+#~ msgid "Client ID"
+#~ msgstr "Klient-ID"
+
+#~ msgid "Logout"
+#~ msgstr "Logga ut"
+
+#~ msgid "OIDC"
+#~ msgstr "OIDC"
+
+#~ msgid "Text too long"
+#~ msgstr "Texten är för lång"
+
+#~ msgid "Remove Face"
+#~ msgstr "Ta bort ansikte"
+
+#~ msgid "Add face"
+#~ msgstr "Lägg till ansikte"
+
+#~ msgid "Remove Name"
+#~ msgstr "Ta bort namn"
+
+#~ msgid "Title too long"
+#~ msgstr "Rubriken är för lång"
+
+#~ msgid "Add label"
+#~ msgstr "Lägg till etikett"
+
+#~ msgid "Coordinates"
+#~ msgstr "Koordinater"
+
+#~ msgid "Edit Camera Details"
+#~ msgstr "Redigera kameradetaljer"
+
+#~ msgid "Edit Date & Time"
+#~ msgstr "Redigera datum och tid"
+
+#~ msgid "Blackman: Lanczos Modification, Less Ringing Artifacts"
+#~ msgstr "Blackman: Lanczos-modifiering, mindre ringande artefakter"
+
+#~ msgid "Cubic: Moderate Quality, Good Performance"
+#~ msgstr "Kubisk: Måttlig kvalitet, bra prestanda"
+
+#~ msgid "Downscaling Filter"
+#~ msgstr "Filter för nedskalning"
+
+#~ msgid "Lanczos: Detail Preservation, Minimal Artifacts"
+#~ msgstr "Lanczos: Bevarande av detaljer, minimala artefakter"
+
+#~ msgid "Linear: Very Smooth, Best Performance"
+#~ msgstr "Linjär: Mycket jämn, bästa prestanda"
+
+#~ msgid "Drop files here"
+#~ msgstr "Lämna filer här"
+
+#~ msgid "All fields are required"
+#~ msgstr "Alla fält är obligatoriska"
+
+#~ msgid "Due to the high volume of emails we receive, our team may be unable to get back to you immediately."
+#~ msgstr "På grund av den stora mängden e-postmeddelanden vi får kan det hända att vårt team inte kan svara dig omedelbart."
+
+#~ msgid "E-Mail"
+#~ msgstr "E-postadress"
+
+#~ msgid "Feedback"
+#~ msgstr "Återkoppling"
+
+#~ msgid "How can we help?"
+#~ msgstr "Hur kan vi hjälpa till?"
+
+#~ msgid "Message sent"
+#~ msgstr "Meddelande skickat"
+
+#~ msgid "Submit"
+#~ msgstr "Skicka in"
+
+#~ msgid "We appreciate your feedback!"
+#~ msgstr "Vi uppskattar din feedback!"
+
+#~ msgid "We do our best to respond within five business days or less."
+#~ msgstr "Vi gör vårt bästa för att svara inom fem arbetsdagar eller mindre."
+
+#~ msgid "Add files to your library via Web Upload."
+#~ msgstr "Lägg till filer till ditt bibliotek via webbuppladdning."
+
+#~ msgid "Browse and edit image classification labels."
+#~ msgstr "Bläddra och redigera etiketter för bildklassificering."
+
+#~ msgid "Browse and share your pictures organized into monthly albums."
+#~ msgstr "Bläddra bland och dela dina bilder i månatliga album."
+
+#~ msgid "Browse indexed files and folders in Library."
+#~ msgstr "Bläddra bland indexerade filer och mappar i biblioteket."
+
+#~ msgid "Change personal profile and security settings."
+#~ msgstr "Ändra personliga profil- och säkerhetsinställningar."
+
+#~ msgid "Change photo titles, locations, and other metadata."
+#~ msgstr "Ändra bildtitlar, platser och andra metadata."
+
+#~ msgid "Download single files and zip archives."
+#~ msgstr "Ladda ner enskilda filer och zip-arkiv."
+
+#~ msgid "Edit the metadata, labels, and albums of multiple pictures at once."
+#~ msgstr "Redigera metadata, etiketter och album för flera bilder på en gång."
+
+#~ msgid "Exclude content marked as private from search results, shared albums, labels, and places."
+#~ msgstr "Undanta innehåll som markerats som privat från sökresultat, delade album, etiketter och platser."
+
+#~ msgid "Generate albums of special moments, journeys, and places."
+#~ msgstr "Skapa automatiskt album med speciella ögonblick, resor och platser."
+
+#~ msgid "Hide photos that have been moved to archive."
+#~ msgstr "Dölj foton som har flyttats till arkivet."
+
+#~ msgid "Imported files will be sorted by date and given a unique name."
+#~ msgstr "Importerade filer sorteras efter datum och får ett unikt namn."
+
+#~ msgid "Index and import files through the user interface."
+#~ msgstr "Indexera och importera filer via användargränssnittet."
+
+#~ msgid "Permanently remove files to free up storage."
+#~ msgstr "Ta bort filer permanent för att frigöra lagringsutrymme."
+
+#~ msgid "Recognize faces so people can be assigned and found."
+#~ msgstr "Känner igen ansikten så att specifika personer kan hittas."
+
+#~ msgid "Search and display photos on a map."
+#~ msgstr "Sök och visa foton på en karta."
+
+#~ msgid "Share your pictures with other apps and services."
+#~ msgstr "Dela dina bilder med andra appar och tjänster."
+
+#~ msgid "Show server logs in Library."
+#~ msgstr "Visa serverloggar i biblioteket."
+
+#~ msgid "Upload to WebDAV and share links with friends."
+#~ msgstr "Ladda upp till WebDAV och dela länkar med vänner."
+
+#~ msgid "Disable TensorFlow"
+#~ msgstr "Inaktivera TensorFlow"
+
+#~ msgid "TensorFlow is required for image classification, facial recognition, and detecting unsafe content."
+#~ msgstr "TensorFlow behövs för bildklassificering, ansiktsigenkänning och för att upptäcka osäkert innehåll."
+
+#~ msgid "Build"
+#~ msgstr "Bygga"
+
+#~ msgid "Client Secret"
+#~ msgstr "Klienthemlighet"
+
+#~ msgid "Continue with %{provider}"
+#~ msgstr "Fortsätt med %{provider}"
+
+#~ msgid "r"
+#~ msgstr "r"
+
+#~ msgid "Some albums could not be cloned"
+#~ msgstr "Vissa album kunde inte klonas"
+
+#~ msgid "Select or create an album"
+#~ msgstr "Välj eller skapa ett album"
+
+#~ msgid "Apply"
+#~ msgstr "Spara"
+
+#~ msgid "Show less"
+#~ msgstr "Visa mindre"
+
+#~ msgid "Show more"
+#~ msgstr "Visa mer"
+
+#~ msgid "Archive"
+#~ msgstr "Arkiv"
+
+#~ msgid "Start/Stop Slideshow"
+#~ msgstr "Starta/stoppa bildspel"
+
+#~ msgid "Info"
+#~ msgstr "Info"
+
+#~ msgid "Show/Hide Sidebar"
+#~ msgstr "Visa/dölj sidofält"
+
+#~ msgid "Add a caption"
+#~ msgstr "Lägg till en bildtext"
+
+#~ msgid "Add a title"
+#~ msgstr "Lägg till en titel"
+
+#~ msgid "Topographic"
+#~ msgstr "Topografisk"
+
+#~ msgid "Low Resolution"
+#~ msgstr "Låg upplösning"
+
+#~ msgid "Captions"
+#~ msgstr "Bildtexter"
+
+#~ msgid "Show picture captions in search results."
+#~ msgstr "Visa bildtexter i sökresultaten."
+
+#~ msgid "Show picture titles in search results."
+#~ msgstr "Visa bildtitlar i sökresultaten."
+
+#~ msgid "Titles"
+#~ msgstr "Titlar"
+
+#~ msgid "Customer Support"
+#~ msgstr "Kundsupport"
+
+#~ msgid "Donations"
+#~ msgstr "Donationer"
+
+#~ msgid "Required"
+#~ msgstr "Krävs"
+
+#~ msgid "Send"
+#~ msgstr "Skicka"
+
+#~ msgid "Show caption metadata in search results."
+#~ msgstr "Visa metadata för bildtexter i sökresultaten."
+
+#~ msgid "Show title metadata in search results."
+#~ msgstr "Visa titelmetadata i sökresultaten."
+
+#~ msgid "Are you sure you want to delete all archived pictures?"
+#~ msgstr "Är du säker på att du vill radera alla arkiverade bilder?"
+
+#~ msgid "Expand Search"
+#~ msgstr "Filter"
+
+#~ msgid "Troubleshooting Checklists"
+#~ msgstr "Checklistor för felsökning"
+
+#~ msgid "No new files can be added to your library."
+#~ msgstr "Inga nya filer kan läggas till i ditt bibliotek."
+
+#~ msgid "Your storage is full."
+#~ msgstr "Ditt förråd är fullt."
+
+#~ msgid "Open Folder"
+#~ msgstr "Öppna mapp"
+
+#~ msgid "Sound"
+#~ msgstr "Ljud"
+
+#~ msgid "Enable new features currently under development."
+#~ msgstr "Aktivera nya funktioner som är under utveckling."
+
+#~ msgid "Base Folder"
+#~ msgstr "Grundmapp"
+
+#~ msgid "Upload Folder"
+#~ msgstr "Ladda upp en mapp"
+
+#~ msgid "Too long"
+#~ msgstr "För lång tid"
+
+#~ msgid "close"
+#~ msgstr "nära"
+
+#~ msgid "Stacks group files with a similar frame of reference, but differences of quality, format, size or color."
+#~ msgstr "Staplar grupperar filer med liknande referensramar, men med skillnader i kvalitet, format, storlek eller färg."
+
+#~ msgid "Select a folder to scan for changes…"
+#~ msgstr "Välj en mapp som ska sökas efter ändringar…"
+
+#~ msgid "Select a source folder to import files from…"
+#~ msgstr "Välj en källmapp som du vill importera filer från…"
+
+#~ msgid "Choose an album or create a new one"
+#~ msgstr "Välj ett album eller skapa ett nytt"
+
+#~ msgid "Press \"Browse\" to select the files to upload…"
+#~ msgstr "Tryck på \"Browse\" för att välja de filer som ska laddas upp…"
+
+#~ msgid "Failed copying to clipboard"
+#~ msgstr "Kopiering till urklipp misslyckades"
+
+#~ msgid "Press button to start importing…"
+#~ msgstr "Tryck på knappen för att börja importera…"
+
+#~ msgid "Press button to start indexing…"
+#~ msgstr "Tryck på knappen för att starta indexeringen…"
+
+#~ msgid "Select albums or create a new one"
+#~ msgstr "Välj album eller skapa ett nytt"
+
+#~ msgid "States"
+#~ msgstr "Stater"
+
+#~ msgid "image"
+#~ msgstr "bild"
+
+#~ msgid "location"
+#~ msgstr "plats"
+
+#~ msgid "manual"
+#~ msgstr "manuellt"
+
+#~ msgid "Activating Your License"
+#~ msgstr "Aktivera din licens"
+
+#~ msgid "Enter the verification code generated by your authenticator app:"
+#~ msgstr "Ange verifieringskoden som genererats av din autentiseringsapp:"
+
+#~ msgid "No video selected"
+#~ msgstr "Ingen video vald"
+
+#~ msgid "Automatically generate thumbnails for files that cannot otherwise be indexed or viewed."
+#~ msgstr "Skapa automatiskt miniatyrbilder för filer som annars inte kan indexeras eller visas."
+
+#~ msgid "Estimate the approximate location of pictures without coordinates."
+#~ msgstr "Uppskatta den ungefärliga placeringen av bilder utan koordinater."
+
+#~ msgid "Estimates"
+#~ msgstr "Uppskattningar"
+
+#~ msgid "PhotoPrism has been updated…"
+#~ msgstr "PhotoPrism har uppdaterats…"
+
+#~ msgid "Album Name"
+#~ msgstr "Albumets namn"
+
+#~ msgid "Expand"
+#~ msgstr "Expandera"
+
+#~ msgid "Feed"
+#~ msgstr "Återkoppling"
+
+#~ msgid "Gender"
+#~ msgstr "Kön"
+
+#~ msgid "Phone"
+#~ msgstr "Telefon"
+
+#~ msgid "Recently Deleted"
+#~ msgstr "Nyligen borttagen"
+
+#~ msgid "Sign In with %{provider}"
+#~ msgstr "Logga in med %{provider}"
+
+#~ msgid "Grant Type"
+#~ msgstr "Typ av bidrag"
+
+#~ msgid "Allow NSFW Uploads"
+#~ msgstr "Ladda upp NSFW"
+
+#~ msgid "Pictures that might be offensive will otherwise be rejected when using the web upload."
+#~ msgstr "Tillåt uppladdningar som kan vara stötande. För att upptäcka osäkert innehåll krävs TensorFlow."
+
+#~ msgid "File Format Support"
+#~ msgstr "Stöd för filformat"
+
+#~ msgid "Disable built-in WebDAV server. Requires a restart."
+#~ msgstr "Inaktivera den inbyggda WebDAV-servern. Kräver en omstart."
+
+#~ msgid "Disables reverse geocoding and maps."
+#~ msgstr "Inaktiverar omvänd geokodning och kartor."
+
+#~ msgid "Don't create ExifTool JSON files for improved metadata extraction."
+#~ msgstr "Skapa inte ExifTool JSON-filer för bättre utvinning av metadata."
+
+#~ msgid "Don't modify originals folder. Disables import, upload, and delete."
+#~ msgstr "Ändra inte mappen med original. Inaktiverar import, uppladdning och radering."
+
+#~ msgid "Don't use TensorFlow for image classification."
+#~ msgstr "Använd inte TensorFlow för bildklassificering."
+
+#~ msgid "Dynamic rendering requires a powerful server. It is not recommended for NAS devices."
+#~ msgstr "Dynamisk rendering kräver en kraftfull server. Den rekommenderas inte för NAS-enheter."
+
+#~ msgid "Shows more detailed log messages. Requires a restart."
+#~ msgstr "Visar mer detaljerade loggmeddelanden. Kräver en omstart."
+
+#~ msgid "Thumbnail Generation"
+#~ msgstr "Generering av miniatyrbilder"
+
+#~ msgid "Can't access your authenticator app or device? Enter your recovery code or ask for assistance."
+#~ msgstr "Kan du inte komma åt din autentiseringsapp eller enhet? Ange din återställningskod eller be om hjälp."
+
+#~ msgid "Don't backup photo and album metadata to YAML files."
+#~ msgstr "Säkerhetskopiera inte metadata för foton och album till YAML-filer."
+
+#~ msgid "providerName"
+#~ msgstr "leverantörsnamn"
+
+#~ msgid ""
+#~ "This mounts the originals folder as a network drive and allows you to open, edit, and delete files\n"
+#~ "          from your computer or smartphone as if they were local."
+#~ msgstr ""
+#~ "Detta gör att mappen med originalen monteras som en nätverksenhet, så att du kan öppna, redigera och ta bort filer\n"
+#~ "           från din dator eller smartphone som om de vore lokala."
+
+#~ msgid ""
+#~ "WebDAV clients, like Microsoft’s Windows Explorer or Apple's Finder, can connect directly to\n"
+#~ "          PhotoPrism."
+#~ msgstr ""
+#~ "WebDAV-klienter, som Microsofts Windows Explorer eller Apple's Finder, kan ansluta direkt till\n"
+#~ "          PhotoPrism."
+
+#~ msgid "Basic"
+#~ msgstr "Grundläggande"
+
+#~ msgid "Automatically create JPEGs for other file types so that they can be displayed in a browser."
+#~ msgstr "Skapa automatiskt JPEG-filer för andra filtyper så att de kan visas i en webbläsare."
+
+#~ msgid "Convert to JPEG"
+#~ msgstr "Konvertera till JPEG"
+
+#~ msgid "We reserve the right to delete these automatically."
+#~ msgstr "Vi förbehåller oss rätten att radera dessa automatiskt."
+
+#~ msgid "Please be careful not to upload any private or offensive content."
+#~ msgstr "Var försiktig så att du inte laddar upp privat eller stötande innehåll."
+
+#~ msgid "You are welcome to upload files to this public demo for which you own the copyright."
+#~ msgstr "Du är välkommen att ladda upp filer till denna offentliga demo som du äger upphovsrätten till."
+
+#~ msgid "You may not upload more than %{n} files"
+#~ msgstr "Du får inte ladda upp mer än %{n} filer"
+
+#~ msgid "Clear Location"
+#~ msgstr "Tydlig plats"
+
+#~ msgid "More than 20 albums found"
+#~ msgstr "Mer än 20 album hittades"
+
+#~ msgid "More than 20 labels found"
+#~ msgstr "Mer än 20 etiketter hittades"
+
+#~ msgid "More than 20 people found"
+#~ msgstr "Mer än 20 personer hittades"
+
+#~ msgid "More than %{n} pictures found"
+#~ msgstr "Mer än %{n} bilder hittades"
+
+#~ msgid "Delete orphaned index entries, cache files and thumbnails."
+#~ msgstr "Ta bort överflödiga indexposter, cachefiler och miniatyrbilder."
+
+#~ msgid "Not Found"
+#~ msgstr "Ej hittad"
+
+#~ msgid "As this helps us provide more features to the public, we encourage all users to support our mission."
+#~ msgstr "Eftersom detta hjälper oss att tillhandahålla fler funktioner till allmänheten, uppmanar vi alla användare att stödja vårt uppdrag."
+
+#~ msgid "Frequently Asked Questions"
+#~ msgstr "Ofta ställda frågor"
+
+#~ msgid "Our team decides this on an ongoing basis depending on the support effort required, server and licensing costs, and whether the features are generally needed by everyone or mainly requested by organizations and advanced users."
+#~ msgstr "Vårt team beslutar detta löpande beroende på hur mycket support som krävs, server- och licenskostnader och om funktionerna behövs av alla eller om de främst efterfrågas av organisationer och avancerade användare."
+
+#~ msgid "What functionality is generally available?"
+#~ msgstr "Vilken funktionalitet är allmänt tillgänglig?"
+
+#~ msgid "It is your decision whether you want to sign up to enjoy additional benefits."
+#~ msgstr "Du bestämmer själv om du vill registrera dig för att få ytterligare förmåner."
+
+#~ msgid "Voluntary donations do not cover the cost of a team working full time to provide you with updates, documentation, and support."
+#~ msgstr "Frivilliga donationer täcker inte kostnaderna för ett team som arbetar heltid för att ge dig uppdateringar, dokumentation och support."
+
+#~ msgid "Why are some features only available to sponsors?"
+#~ msgstr "Varför är vissa funktioner endast tillgängliga för sponsorer?"
+
+#~ msgid "Proceed"
+#~ msgstr "Fortsätt"
+
+#~ msgid "To upgrade, you may either enter an activation code or click on \"Proceed\" to sign up on our website:"
+#~ msgstr "För att uppgradera kan du antingen ange en aktiveringskod eller klicka på \"Fortsätt\" för att registrera dig på vår webbplats:"
+
+#~ msgid "Something went wrong, are you offline?"
+#~ msgstr "Något gick fel, är du offline?"
+
+#~ msgid "At PhotoPrism, we believe that every moment captured through a photograph is precious, and our mission is to enable people to cherish those moments for generations to come."
+#~ msgstr "På PhotoPrism tror vi att varje ögonblick som fångas genom ett fotografi är värdefullt, och vårt uppdrag är att göra det möjligt för människor att bevara dessa ögonblick för kommande generationer."
+
+#~ msgid "Become a member today to enjoy additional features and support our mission!"
+#~ msgstr "Bli medlem idag för att få tillgång till ytterligare funktioner och stödja vårt uppdrag!"
+
+#~ msgid "Feel free to contact us at hello@photoprism.app if you have any questions."
+#~ msgstr "Kontakta oss gärna på hello@photoprism.app om du har några frågor."
+
+#~ msgid "Feel free to contact us at membership@photoprism.app for questions regarding your membership."
+#~ msgstr "Kontakta oss gärna på membership@photoprism.app om du har frågor om ditt medlemskap."
+
+#~ msgid "An error occurred - are you offline?"
+#~ msgstr "Ett fel inträffade - är du offline?"
+
+#~ msgid "Before submitting a support request, please use our Troubleshooting Checklists to determine the cause of your problem."
+#~ msgstr "Innan du skickar in en supportbegäran kan du använda våra checklistor för felsökning för att fastställa orsaken till ditt problem."
+
+#~ msgid "Browse the Knowledge Base for detailed information on specific product features, services, and related resources."
+#~ msgstr "I kunskapsbasen hittar du detaljerad information om specifika produktfunktioner, tjänster och relaterade resurser."
+
+#~ msgid "Common issues can be quickly diagnosed and solved using the troubleshooting checklists we provide."
+#~ msgstr "Vanliga problem kan snabbt diagnostiseras och lösas med hjälp av de checklistor för felsökning som vi tillhandahåller."
+
+#~ msgid "Getting Support"
+#~ msgstr "Få stöd"
+
+#~ msgid "If this doesn't help, or you have other questions:"
+#~ msgstr "Om detta inte hjälper dig eller om du har andra frågor:"
+
+#~ msgid "In addition, sponsors receive direct technical support via email."
+#~ msgstr "Dessutom får sponsorer direkt teknisk support via e-post."
+
+#~ msgid "Knowledge Base"
+#~ msgstr "Kunskapsbas"
+
+#~ msgid "Manage account"
+#~ msgstr "Hantera konto"
+
+#~ msgid "or ask in our Community Chat"
+#~ msgstr "eller fråga i vår gemenskapschatt"
+
+#~ msgid "Our User Guide also covers many advanced topics, such as migrating from Google Photos and thumbnail quality settings."
+#~ msgstr "Vår användarhandbok täcker också många avancerade ämnen, t.ex. migrering från Google Photos och inställningar för miniatyrbildernas kvalitet."
+
+#~ msgid "post your question in GitHub Discussions"
+#~ msgstr "ställa din fråga i GitHub Discussions"
+
+#~ msgid "Read the Docs"
+#~ msgstr "Läs dokumenten"
+
+#~ msgid "Visit docs.photoprism.app/user-guide to learn how to sync, organize, and share your pictures."
+#~ msgstr "Besök docs.photoprism.app/user-guide för att lära dig hur du synkroniserar, organiserar och delar dina bilder."
+
+#~ msgid "We'll do our best to answer all your questions. In return, we ask you to back us on Patreon or GitHub Sponsors."
+#~ msgstr "Vi gör vårt bästa för att besvara alla dina frågor. I gengäld ber vi dig att stödja oss på Patreon eller GitHub Sponsors."
+
+#~ msgid "you are welcome to join us on Reddit"
+#~ msgstr "du är välkommen att hänga med oss på Reddit"
+
+#~ msgid "Abyss"
+#~ msgstr "Avgrund"
+
+#~ msgid "Carbon"
+#~ msgstr "Carbon"
+
+#~ msgid "Cyano"
+#~ msgstr "Cyano"
+
+#~ msgid "Gemstone"
+#~ msgstr "Ädelsten"
+
+#~ msgid "Grayscale"
+#~ msgstr "Gråskala"
+
+#~ msgid "Lavender"
+#~ msgstr "Lavendel"
+
+#~ msgid "Neon"
+#~ msgstr "Neon"
+
+#~ msgid "Onyx"
+#~ msgstr "Onyx"
+
+#~ msgid "Raspberry"
+#~ msgstr "Hallon"
+
+#~ msgid "Shadow"
+#~ msgstr "Skugga"
+
+#~ msgid "Snow"
+#~ msgstr "Snö"
+
+#~ msgid "Vanta"
+#~ msgstr "Vanta"
+
+#~ msgid "Yellowstone"
+#~ msgstr "Yellowstone"
+
+#~ msgid "{{ getMembership() }}"
+#~ msgstr "{{ getMembership() }}"
+
+#~ msgid "Activation Failed"
+#~ msgstr "Aktiveringen misslyckades"
+
+#~ msgid "Connect Customer Account"
+#~ msgstr "Anslut kundkonto"
+
+#~ msgid "It makes use of the latest technologies to tag and find pictures automatically without getting in your way."
+#~ msgstr "Den använder sig av den senaste tekniken för att tagga och hitta bilder automatiskt utan att vara i vägen för dig."
+
+#~ msgid "PhotoPrism® is an AI-Powered Photos App for the Decentralized Web."
+#~ msgstr "PhotoPrism® är en AI-driven fotoapp för den decentraliserade webben."
+
+#~ msgid "Uploader"
+#~ msgstr "Uppladdare"
+
+#~ msgid "You can run it at home, on a private server, or in the cloud."
+#~ msgstr "Du kan köra den hemma, på en privat server eller i molnet."
+
+#~ msgid "Downloads"
+#~ msgstr "Nedladdningar"
+
+#~ msgid "Download only original media files, without any automatically generated sidecar files."
+#~ msgstr "Hämta endast originalmediefiler, utan automatiskt genererade sidokörningsfiler."
+
+#~ msgid "Web Login "
+#~ msgstr "Webinloggning "
+
+#~ msgid "Options"
+#~ msgstr "Alternativ"
+
+#~ msgid "Don't use ImageMagick to convert or modify images."
+#~ msgstr "Använd inte ImageMagick för att konvertera eller ändra bilder."
+
+#~ msgid "Don't transcode videos with FFmpeg."
+#~ msgstr "Omkoda inte videor med FFmpeg."
+
+#~ msgid "Images"
+#~ msgstr "Bilder"
+
+#~ msgid "RAW Conversion"
+#~ msgstr "Konvertering av RAW-filer"
+
+#~ msgid "Don't use Darktable to convert RAW files."
+#~ msgstr "Använd inte Darktable för att konvertera RAW-filer."
+
+#~ msgid "Don't use RawTherapee to convert RAW files."
+#~ msgstr "Använd inte RawTherapee för att konvertera RAW-filer."
+
+#~ msgid "Become a sponsor today, support our mission and enjoy our member benefits!"
+#~ msgstr "Bli en sponsor idag, stöd vårt uppdrag och ta del av våra medlemsförmåner!"
+
+#~ msgid "Our team decides this on an ongoing basis depending on the support effort required, server and licensing costs, and whether the features are generally needed by everyone or mainly requested by organizations and advanced users. As this allows us to make more features available to the public, we encourage all users to support our mission."
+#~ msgstr "Vårt team utvärderar detta löpande, beroende på hur mycket support funktionerna kräver, vad de kostar oss och om de behövs av alla eller om de främst efterfrågas av organisationer och avancerade användare. Eftersom detta gör det möjligt för oss att tillhandahålla fler funktioner till allmänheten uppmanar vi alla användare att stödja vårt uppdrag."
+
+#~ msgid "PhotoPrism is 100% self-funded. Voluntary donations do not cover the cost of a team working full time to provide you with updates, documentation, and support. It is your decision whether you want to sign up to enjoy additional benefits."
+#~ msgstr "PhotoPrism är till 100 % självfinansierat. Frivilliga donationer täcker inte kostnaden för ett team som arbetar heltid för att ge dig uppdateringar, dokumentation och support. Det är ditt beslut om du vill registrera dig för att få ta del av ytterligare förmåner."
+
+#~ msgid "Shouldn't free software be free of costs?"
+#~ msgstr "Borde inte fri programvara vara kostnadsfri?"
+
+#~ msgid "Think of “free software” as in “free speech,” not as in “free beer.” The Free Software Foundation sometimes calls it “libre software,” borrowing the French or Spanish word for “free” as in freedom, to show they do not mean the software is gratis."
+#~ msgstr "Tänk på \"fri programvara\" som i \"yttrandefrihet\", inte som i \"fri öl\". Free Software Foundation kallar det ibland för \"libre software\", vilket lånar det franska eller spanska ordet för \"free\" som i frihet, för att visa att de inte menar att programvaran är gratis."
+
+#~ msgid "Moonlight"
+#~ msgstr "Månsken"
+
+#~ msgid "Upgrade now and enjoy our member benefits!"
+#~ msgstr "Uppgradera nu och utnyttja våra medlemsförmåner!"
+
+#~ msgid "Sign Up"
+#~ msgstr "Registrera dig"
+
+#~ msgid "To upgrade, you may either enter an activation code or click on \"Sign Up\" to upgrade on our website:"
+#~ msgstr "För att uppgradera kan du antingen ange en aktiveringskod eller klicka på \"Sign Up\" för att uppgradera på vår webbplats:"
+
+#~ msgid "To upgrade, you may either enter an activation code or click on \"Upgrade Now\" to sign up on our website:"
+#~ msgstr "För att uppgradera kan du antingen ange en aktiveringskod eller klicka på \"Upgrade Now\" för att uppgradera på vår webbplats:"
+
+#~ msgid "Sign up"
+#~ msgstr "Registrera dig"
+
+#~ msgid "Compare Features"
+#~ msgstr "Jämför funktioner"
+
+#~ msgid "Our team evaluates this on an ongoing basis, depending on the support effort features and config options cause or have caused in the past, and whether they are generally needed by everyone or mainly requested by organizations and advanced users. As this allows us to make more features available to the public, we encourage all users to support our mission."
+#~ msgstr "Vårt team utvärderar detta löpande, beroende på hur mycket supportfunktioner och konfigurationsalternativ orsakar eller har orsakat tidigare, och om de behövs allmänt av alla eller om de främst efterfrågas av organisationer och avancerade användare. Eftersom detta gör det möjligt för oss att göra fler funktioner tillgängliga för allmänheten uppmanar vi alla användare att stödja vårt uppdrag."
+
+#~ msgid "Also, please leave a star on GitHub if you like this project. It provides additional motivation to keep going."
+#~ msgstr "Lämna också gärna en stjärna på GitHub om du gillar det här projektet. Det ger ytterligare motivation att fortsätta."
+
+#~ msgid "Become a sponsor"
+#~ msgstr "Bli sponsor"
+
+#~ msgid "I'm a sponsor"
+#~ msgstr "Jag är en sponsor"
+
+#~ msgid "Sponsors get access to additional features, receive direct technical support via email, and can join our private chat room on matrix.org."
+#~ msgstr "Sponsorer får tillgång till ytterligare funktioner, får direkt teknisk support via e-post och kan delta i vårt privata chattrum på matrix.org."
+
+#~ msgid "This currently is a sponsor feature to thank everyone who supports the development of this application."
+#~ msgstr "Detta är för närvarande en sponsorfunktion för att tacka alla som stöder utvecklingen av programmet."
+
+#~ msgid "We'll let you know how to enable it when you sign up on Patreon or GitHub Sponsors."
+#~ msgstr "Du får veta hur du aktiverar det när du registrerar dig på Patreon eller GitHub Sponsors."
+
+#~ msgid "Your continued support helps us provide regular updates and services like world maps."
+#~ msgstr "Ditt fortsatta stöd hjälper oss att tillhandahålla regelbundna uppdateringar och tjänster som t ex världskartor."
+
+#~ msgctxt "Account|"
+#~ msgid "Title"
+#~ msgstr "Rubrik"
+
+#~ msgctxt "Photo|"
+#~ msgid "Title"
+#~ msgstr "Rubrik"
+
+#~ msgid "Seaweed"
+#~ msgstr "Sjögräs"
+
+#~ msgid "AI-Powered Digital Asset Management"
+#~ msgstr "AI-driven hantering av digitala tillgångar"
+
+#~ msgid "API Documentation"
+#~ msgstr "Donationer"
+
+#~ msgid "Developer Guide"
+#~ msgstr "Guide för utvecklare"
+
+#~ msgid "Group by similarity"
+#~ msgstr "Gruppera efter likhet"
+
+#~ msgid "Most relevant"
+#~ msgstr "Mest relevant"
+
+#~ msgid "Newest first"
+#~ msgstr "Nyaste först"
+
+#~ msgid "Oldest first"
+#~ msgstr "Äldsta först"
+
+#~ msgid "Recently added"
+#~ msgstr "Nyligen tillagt"
+
+#~ msgid "Recently edited"
+#~ msgstr "Nyligen redigerat"
+
+#~ msgid "Sort by file name"
+#~ msgstr "Sortera efter filnamn"
+
+#~ msgid "Terms &amp; Privacy"
+#~ msgstr "Villkor &amp; Sekretess"
+
+#~ msgid "Style"
+#~ msgstr "Stil"
+
+#~ msgid "Add Server"
+#~ msgstr "Lägg till server"
+
+#~ msgid "Change"
+#~ msgstr "Ändra"
+
+#~ msgid "Failure while importing uploaded files"
+#~ msgstr "Fel vid import av uppladdade filer"
+
+#~ msgid "Note: Updating the password will not revoke access from already authenticated users."
+#~ msgstr "OBS: Uppdatering av lösenordet återkallar inte åtkomst för redan autentiserade användare."
+
+#~ msgid "Server"
+#~ msgstr "Server"
+
+#~ msgid "Shared with you."
+#~ msgstr "Delad med dig."
+
+#~ msgid "Show Library in navigation menu."
+#~ msgstr "Visa biblioteket i navigeringsmenyn."
+
+#~ msgid "The roadmap shows what tasks are in progress, what needs testing, and which feature requests are going to be implemented next."
+#~ msgstr "Utvecklingsplanen visar vilka uppgifter som pågår, vad som behöver testas och vilka funktioner som kommer att implementeras härnäst."
+
+#~ msgid "Your message has been sent"
+#~ msgstr "Ditt meddelande har skickats"
+
+#~ msgid "Last Backup"
+#~ msgstr "Senaste säkerhetskopian"
+
+#~ msgid "PhotoPrism® needs your support"
+#~ msgstr "PhotoPrism® behöver ditt stöd"
+
+#~ msgid "Thank you for supporting PhotoPrism®"
+#~ msgstr "Tack för ditt stöd till PhotoPrism®"
+
+#~ msgid ""
+#~ "Their format may not be supported, they haven't been converted to JPEG yet or there are\n"
+#~ "            duplicates."
+#~ msgstr ""
+#~ "Deras format kanske inte stöds, de har inte konverterats till JPEG ännu eller det finns\n"
+#~ "            dubbletter."

@@ -1,0 +1,6082 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2026-12-10 16:23+0000\n"
+"Last-Translator: \n"
+"Language-Team: Korean <https://translate.photoprism.app/projects/photoprism/frontend/ko/>\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Weblate 2026.12.1\n"
+"Generated-By: easygettext\n"
+
+#: src/locales.js:485
+msgid "%d entries added to %s"
+msgstr "%d 항목이 %s에 추가됨"
+
+#: src/locales.js:487
+msgid "%d entries removed from %s"
+msgstr "%d 항목이 %s에서 제거됨"
+
+#: src/locales.js:509
+msgid "%d files uploaded in %d s"
+msgstr "%d개의 파일이 %d초에 업로드됨"
+
+#: src/locales.js:425
+msgid "%s already exists"
+msgstr "%s가 이미 존재함"
+
+#: src/locales.js:519
+msgid "%s has been restored"
+msgstr "%s이(가) 복원되었습니다"
+
+#: src/page/auth/consent.vue:23
+msgid "%{client} cannot be connected to your account %{account} on %{site}."
+msgstr "%{client}가 %{site}의 %{account} 계정에 연결할 수 없습니다."
+
+#: src/page/auth/consent.vue:20
+msgid "%{client} wants to access your account %{account} on %{site}."
+msgstr "%{client} 님이 %{site}에서 귀하의 %{account} 계정에 접속하려고 합니다."
+
+#: src/component/navigation.vue:652
+msgid "%{n} GB of %{q} GB used"
+msgstr "%{n} %{q}의 GB 사용된 GB"
+
+#: src/component/photo/export/dialog.vue:59
+msgid "%{n} Selected"
+msgstr "%{n}개 선택됨"
+
+#: src/page/albums.vue:1128
+msgid "%{n} albums found"
+msgstr "%{n}개 앨범을 찾음"
+
+#: src/page/library/browse.vue:468
+msgid "%{n} folders found"
+msgstr "%{n}개 폴더를 찾음"
+
+#: src/page/labels.vue:913
+msgid "%{n} labels found"
+msgstr "%{n}개 라벨을 찾음"
+
+#: src/page/people/new.vue:249 src/page/people/recognized.vue:279
+msgid "%{n} people found"
+msgstr "%{n}명을 찾았습니다"
+
+#: src/page/album/photos.vue:395 src/page/album/photos.vue:585
+#: src/page/photos.vue:527 src/page/photos.vue:744
+msgid "%{n} pictures found"
+msgstr "사진 %{n}장 찾았습니다"
+
+#: src/common/form.js:311 src/common/form.js:316
+#: src/component/input/chip-selector.vue:277
+#: src/component/lightbox/sidebar.vue:1682
+#: src/component/photo/album/dialog.vue:143
+#: src/component/photo/edit/labels.vue:299
+msgid "%{s} is too long"
+msgstr "%{s}가 너무 깁니다."
+
+#: src/common/form.js:310 src/common/form.js:315
+msgid "%{s} is too short"
+msgstr "%{s}가 너무 짧습니다."
+
+#: src/options/options.js:442
+msgid "1 hour"
+msgstr "1시간"
+
+#: src/options/options.js:444
+msgid "12 hours"
+msgstr "12시간"
+
+#: src/component/user/edit/dialog.vue:304
+#: src/component/cluster/node/user-edit.vue:246
+#: src/component/user/edit/dialog.vue:327 src/page/settings/account.vue:175
+#: src/component/user/edit/dialog.vue:320
+#: src/component/settings/passcode.vue:18 src/page/settings/account.vue:159
+msgid "2-Factor Authentication"
+msgstr "2단계 인증"
+
+#: src/component/user/edit/dialog.vue:303
+#: src/component/cluster/node/user-edit.vue:245
+#: src/component/user/edit/dialog.vue:326
+#: src/component/user/edit/dialog.vue:319 src/options/auth.js:81
+msgid "2FA"
+msgstr "2FA"
+
+#: src/component/about/footer.vue:14
+msgid "3rd-party software packages"
+msgstr "타사 소프트웨어 패키지"
+
+#: src/options/options.js:443
+msgid "4 hours"
+msgstr "4시간"
+
+#: src/component/share/dialog.vue:104
+msgid "A click will copy it to your clipboard."
+msgstr "클릭하면 클립보드에 복사됩니다."
+
+#: src/locales.js:475
+msgid "A migration is in progress"
+msgstr "이전이 진행 중입니다"
+
+#: src/component/update.vue:53
+msgid "A new version of %{s} is available:"
+msgstr "%{s}의 새 버전을 사용할 수 있습니다:"
+
+#: src/locales.js:332
+msgid "AM"
+msgstr "AM"
+
+#: src/component/service/edit.vue:205
+msgid "API Key"
+msgstr "API 키"
+
+#: src/component/user/edit/dialog.vue:139
+#: src/component/user/edit/dialog.vue:140 src/page/about/about.vue:18
+#: src/component/cluster/node/user-edit.vue:113
+#: src/component/cluster/node/user-edit.vue:114
+#: src/component/user/edit/dialog.vue:146
+#: src/component/user/edit/dialog.vue:147 src/page/settings/account.vue:139
+#: src/page/settings/account.vue:140 src/page/about/about.vue:19
+#: src/app/routes.js:89 src/component/navigation.vue:595
+#: src/page/people/recognized.vue:132 src/page/settings/account.vue:123
+#: src/page/settings/account.vue:124
+msgid "About"
+msgstr "정보"
+
+#: src/options/auth.js:50 src/options/auth.js:78
+msgid "Access Token"
+msgstr "액세스 토큰"
+
+#: src/component/client/add/dialog.vue:105
+#: src/component/client/edit/dialog.vue:117
+msgid "Access Token Lifetime"
+msgstr "액세스 토큰 유효 기간"
+
+#: src/component/cluster/instance-access.vue:209
+#: src/component/cluster/instance-access.vue:211
+msgid "Access granted."
+msgstr "접근이 허용되었습니다."
+
+#: src/component/cluster/instance-access.vue:185
+msgid "Access revoked."
+msgstr "접근 권한이 취소되었습니다."
+
+#: src/page/settings/general.vue:438
+msgid "Accessibility"
+msgstr "접근성"
+
+#: src/component/navigation.vue:578 src/component/user/edit/dialog.vue:26
+#: src/component/auth/menu.vue:14 src/component/navigation.vue:698
+#: src/component/navigation.vue:887 src/component/service/upload.vue:25
+#: src/locales.js:382 src/model/service.js:86 src/model/user.js:152
+#: src/page/settings.vue:112 src/page/settings/general.vue:409
+msgid "Account"
+msgstr "계정"
+
+#: src/component/cluster/node/groups.vue:4 src/page/admin/groups.vue:4
+msgid "Account Group Mappings"
+msgstr "계정 그룹 매핑"
+
+#: src/component/user/add/dialog.vue:292 src/component/user/add/dialog.vue:306
+#: src/component/service/add.vue:137 src/locales.js:488
+msgid "Account created"
+msgstr "계정 생성됨"
+
+#: src/component/user/remove/dialog.vue:63
+#: src/component/user/remove/dialog.vue:69 src/component/service/remove.vue:74
+#: src/locales.js:490
+msgid "Account deleted"
+msgstr "계정 삭제됨"
+
+#: src/locales.js:435
+msgid "Account not found"
+msgstr "계정을 찾을 수 없음"
+
+#: src/page/admin/users.vue:625 src/page/admin/users.vue:568
+msgid "Account restored"
+msgstr "계정이 복원되었습니다."
+
+#: src/locales.js:489
+msgid "Account saved"
+msgstr "계정이 저장됨"
+
+#: src/page/admin.vue:55 src/component/cluster/node/dialog.vue:29
+#: src/component/navigation.vue:196 src/component/navigation.vue:461
+#: src/page/cluster/nodes.vue:92 src/component/client/edit/dialog.vue:56
+#: src/page/admin/clients.vue:85 src/page/admin/clients.vue:218
+#: src/locales.js:383
+msgid "Accounts"
+msgstr "계정"
+
+#: src/component/photo/edit/info.vue:250
+msgid "Accuracy"
+msgstr "정확도"
+
+#: src/component/photo/edit/labels.vue:38
+#: src/component/photo/edit/labels.vue:248
+msgid "Action"
+msgstr "동작"
+
+#: src/component/photo/edit/files.vue:54
+msgid "Actions"
+msgstr "동작"
+
+#: src/page/connect.vue:165 src/page/connect.vue:175
+#: src/component/settings/passcode.vue:151 src/page/connect.vue:147
+msgid "Activate"
+msgstr "활성화"
+
+#: src/locales.js:261
+msgid "Activate to remove sorting."
+msgstr "정렬을 제거하려면 활성화합니다."
+
+#: src/locales.js:263
+msgid "Activate to sort ascending."
+msgstr "오름차순으로 정렬하려면 활성화합니다."
+
+#: src/locales.js:262
+msgid "Activate to sort descending."
+msgstr "활성화하면 내림차순으로 정렬됩니다."
+
+#: src/page/connect.vue:115 src/page/connect.vue:125 src/page/connect.vue:107
+msgid "Activation Code"
+msgstr "활성화 코드"
+
+#: src/component/navigation.vue:280 src/component/navigation.vue:431
+#: src/page/admin.vue:88 src/locales.js:399
+msgid "Activity"
+msgstr "활동"
+
+#: src/component/user/add/dialog.vue:210 src/page/admin/users.vue:120
+#: src/component/user/add/dialog.vue:217 src/page/admin/users.vue:36
+#: src/component/client/add/dialog.vue:129
+#: src/component/client/redirect-uris.vue:23 src/page/admin/clients.vue:34
+#: src/component/settings/apps.vue:219
+msgid "Add"
+msgstr "추가"
+
+#: src/component/lightbox/sidebar.vue:480
+#: src/component/photo/edit/people.vue:97 src/page/people/new.vue:198
+msgid "Add %{s}?"
+msgstr "이름 추가 %{s}?"
+
+#: src/component/user/add/dialog.vue:16 src/component/service/add.vue:17
+msgid "Add Account"
+msgstr "계정 등록"
+
+#: src/page/albums.vue:53 src/page/albums.vue:149
+msgid "Add Album"
+msgstr "앨범 추가"
+
+#: src/component/client/add/dialog.vue:16
+msgid "Add Client"
+msgstr "클라이언트 추가"
+
+#: src/component/share/dialog.vue:15
+msgid "Add Link"
+msgstr "링크 추가"
+
+#: src/component/lightbox/sidebar.vue:892
+msgid "Add Notes"
+msgstr "메모 추가"
+
+#: src/component/lightbox/sidebar.vue:68
+msgid "Add a Caption"
+msgstr "캡션 추가"
+
+#: src/component/lightbox/sidebar.vue:32
+msgctxt "Photo"
+msgid "Add a Title"
+msgstr "제목 추가"
+
+#: src/component/lightbox/sidebar.vue:480
+#: src/component/photo/edit/people.vue:97
+#: src/component/photo/edit/people.vue:139
+msgid "Add person?"
+msgstr "사람을 추가하시겠습니까?"
+
+#: src/page/albums.vue:232
+msgid "Add pictures from search results by selecting them."
+msgstr "검색 결과에서 사진을 선택해 추가할 수 있습니다."
+
+#: src/component/album/clipboard.vue:57 src/component/file/clipboard.vue:36
+#: src/component/label/clipboard.vue:24 src/component/people/clipboard.vue:34
+#: src/component/photo/album/dialog.vue:16
+#: src/component/photo/album/dialog.vue:99 src/component/photo/clipboard.vue:96
+msgid "Add to album"
+msgstr "앨범에 추가"
+
+#: src/component/input/chip-selector.vue:190
+msgid "Add to all"
+msgstr "모두에 추가"
+
+#: src/component/input/chip-selector.vue:190
+msgid "Add to all selected photos"
+msgstr "선택한 모든 사진에 추가"
+
+#: src/component/photo/edit/files.vue:345
+msgid "Added"
+msgstr "추가됨"
+
+#: src/component/photo/edit/labels.vue:334
+msgid "Added %{name}"
+msgstr "%{name}을(를) 추가했습니다."
+
+#: src/component/meta/camera/dialog.vue:18
+msgid "Adjust Camera Info"
+msgstr "카메라 정보 조정"
+
+#: src/component/meta/datetime/dialog.vue:18
+msgid "Adjust Date & Time"
+msgstr "날짜 및 시간 조정"
+
+#: src/component/meta/location/dialog.vue:18
+#: src/component/photo/batch-edit.vue:278
+#: src/component/photo/edit/details.vue:146
+msgid "Adjust Location"
+msgstr "위치 조정"
+
+#: src/model/cluster-instance.js:28 src/options/admin.js:35
+#: src/common/util.js:1015 src/options/auth.js:6
+msgid "Admin"
+msgstr "관리자"
+
+#: src/page/settings.vue:99
+msgid "Advanced"
+msgstr "고급"
+
+#: src/options/options.js:452
+msgid "After 1 day"
+msgstr "1일 후"
+
+#: src/options/options.js:453
+msgid "After 3 days"
+msgstr "3일 후"
+
+#: src/options/options.js:454
+msgid "After 7 days"
+msgstr "7일 후"
+
+#: src/component/settings/passcode.vue:26
+msgid "After entering your password for confirmation, you can set up two-factor authentication with a compatible authenticator app or device:"
+msgstr "확인을 위해 비밀번호를 입력한 후 호환되는 인증 앱 또는 장치를 사용하여 2단계 인증을 설정할 수 있습니다."
+
+#: src/options/options.js:456
+msgid "After one month"
+msgstr "1달 후"
+
+#: src/options/options.js:458
+msgid "After one year"
+msgstr "1년 후"
+
+#: src/page/albums.vue:139
+msgid "After selecting pictures from search results, you can add them to an album using the context menu."
+msgstr "검색 결과에서 사진을 선택한 뒤, 컨텍스트 메뉴를 사용하여 사진을 앨범에 추가할 수 있습니다."
+
+#: src/options/options.js:457
+msgid "After two months"
+msgstr "2개월 후"
+
+#: src/options/options.js:455
+msgid "After two weeks"
+msgstr "2주 후"
+
+#: src/model/album.js:228
+msgid "Album"
+msgstr "앨범"
+
+#: src/locales.js:479
+msgid "Album %s deleted"
+msgstr "앨범 %s이(가) 삭제됨"
+
+#: src/page/settings/advanced.vue:215
+msgid "Album Backups"
+msgstr "앨범 백업"
+
+#: src/locales.js:480
+msgid "Album contents cloned"
+msgstr "복제된 앨범 콘텐츠"
+
+#: src/locales.js:477 src/page/albums.vue:1224
+msgid "Album created"
+msgstr "앨범 생성됨"
+
+#: src/page/album/photos.vue:686
+msgid "Album deleted"
+msgstr "앨범 삭제됨"
+
+#: src/locales.js:440
+msgid "Album not found"
+msgstr "앨범을 찾을 수 없음"
+
+#: src/locales.js:478
+msgid "Album saved"
+msgstr "앨범 저장됨"
+
+#: src/app/routes.js:346 src/component/album/toolbar.vue:118
+#: src/component/lightbox/sidebar.vue:286 src/component/navigation.vue:197
+#: src/component/navigation.vue:734 src/component/photo/batch-edit.vue:428
+#: src/component/photo/edit/info.vue:107 src/options/options.js:275
+#: src/page/settings/collections.vue:111 src/page/settings/general.vue:81
+msgid "Albums"
+msgstr "앨범"
+
+#: src/component/album/clipboard.vue:194 src/locales.js:516
+msgid "Albums deleted"
+msgstr "앨범 삭제됨"
+
+#: src/locales.js:272
+msgid "All"
+msgstr "모두"
+
+#: src/page/albums.vue:931
+msgid "All %{n} albums loaded"
+msgstr "모든 %{n}개 앨범 로딩됨"
+
+#: src/page/labels.vue:718
+msgid "All %{n} labels loaded"
+msgstr "모든 %{n}개의 라벨 로딩됨"
+
+#: src/page/people/recognized.vue:577
+msgid "All %{n} people loaded"
+msgstr "모든 %{n}명 로딩됨"
+
+#: src/component/photo/toolbar.vue:405
+msgid "All Cameras"
+msgstr "모든 카메라"
+
+#: src/component/photo/toolbar.vue:408 src/page/albums.vue:331
+#: src/page/albums.vue:539
+msgid "All Categories"
+msgstr "모든 카테고리"
+
+#: src/component/photo/toolbar.vue:407
+msgid "All Colors"
+msgstr "모든 색깔"
+
+#: src/component/photo/toolbar.vue:404
+msgid "All Countries"
+msgstr "모든 나라"
+
+#: src/component/photo/toolbar.vue:406
+msgid "All Lenses"
+msgstr "모든 렌즈"
+
+#: src/component/photo/toolbar.vue:459
+msgid "All Media"
+msgstr "모든 미디어"
+
+#: src/component/photo/toolbar.vue:409
+msgid "All Months"
+msgstr "모든 달"
+
+#: src/component/photo/toolbar.vue:410 src/page/albums.vue:386
+msgid "All Years"
+msgstr "모든 년도"
+
+#: src/page/library/import.vue:95
+msgid "All files from import folder"
+msgstr "폴더의 모든 파일 가져오기"
+
+#: src/page/library/index.vue:92
+msgid "All originals"
+msgstr "모든 원본"
+
+#: src/page/auth/consent.vue:72
+msgid "Allow"
+msgstr "허용"
+
+#: src/page/settings/general.vue:494
+msgid "Allow Page Zoom"
+msgstr "페이지 확대/축소 허용"
+
+#: src/page/settings/general.vue:306
+msgid "Allow creating and using share links, and enable sharing with connected services."
+msgstr "공유 링크 생성 및 사용을 허용하고, 연동된 서비스와의 공유 기능을 활성화합니다."
+
+#: src/page/settings/general.vue:276
+msgid "Allow editing of picture details such as title, description, date, and location."
+msgstr "제목, 설명, 날짜, 위치와 같은 사진 세부 정보를 편집할 수 있도록 허용합니다."
+
+#: src/page/settings/general.vue:291
+msgid "Allow editing the metadata, labels, and albums of multiple pictures at once."
+msgstr "여러 사진의 메타데이터, 레이블 및 앨범을 한 번에 편집할 수 있습니다."
+
+#: src/page/settings/general.vue:246
+msgid "Allow exporting pictures in different formats and sizes."
+msgstr "다양한 형식과 크기로 사진 내보내기를 허용합니다."
+
+#: src/page/settings/general.vue:261
+msgid "Allow files to be copied or moved from the Import to the Originals folder."
+msgstr "가져오기 도구를 활성화하여 가져오기 폴더에서 원본으로 파일을 복사하거나 이동합니다."
+
+#: src/page/settings/general.vue:351
+msgid "Allow files to be permanently deleted to free up storage space."
+msgstr "파일을 영구 삭제하여 저장 공간을 확보할 수 있도록 허용합니다."
+
+#: src/page/settings/general.vue:336
+msgid "Allow users to archive photos and videos so they are hidden without being deleted."
+msgstr "사용자가 사진과 동영상을 보관하여 삭제되지 않고 숨길 수 있도록 허용합니다."
+
+#: src/page/settings/general.vue:216
+msgid "Allow users to upload new photos and videos through the web interface."
+msgstr "사용자가 웹 인터페이스를 통해 새 사진과 동영상을 업로드할 수 있도록 허용합니다."
+
+#: src/page/settings/general.vue:495
+msgid "Allow zooming with pinch gestures on mobile devices."
+msgstr "모바일 기기에서 핀치 제스처를 사용하여 확대/축소할 수 있도록 합니다."
+
+#: src/component/share/dialog.vue:107
+msgid "Alternatively, you can upload files directly to WebDAV servers like Nextcloud."
+msgstr "대신, Nextcloud와 같은 WebDAV 서버에 직접 파일을 업로드할 수 있습니다."
+
+#: src/component/photo/edit/info.vue:244
+msgid "Altitude"
+msgstr "고도"
+
+#: src/component/photo/batch-edit.vue:317
+#: src/component/photo/edit/details.vue:181
+msgid "Altitude (m)"
+msgstr "고도 (m)"
+
+#: src/app/routes.js:427 src/common/util.js:955
+#: src/component/photo/batch-edit.vue:68 src/component/photo/batch-edit.vue:127
+#: src/component/photo/edit/files.vue:194
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:113
+#: src/component/photo/view/cards.vue:231 src/component/photo/view/list.vue:82
+#: src/component/photo/view/mosaic.vue:68 src/options/options.js:381
+msgid "Animated"
+msgstr "움직이는 사진"
+
+#: src/page/settings/general.vue:536
+msgid "Animation"
+msgstr "애니메이션"
+
+#: src/component/navigation.vue:261
+msgid "Animations"
+msgstr "애니메이션"
+
+#: src/component/share/dialog.vue:105
+msgid "Any private photos and videos remain private and won't be shared."
+msgstr "모든 비공개 사진과 동영상은 비공개로 유지되며 공유되지 않습니다."
+
+#: src/page/admin/sessions.vue:134 src/component/cluster/node/overview.vue:23
+#: src/page/admin/sessions.vue:174 src/locales.js:405 src/options/auth.js:49
+msgid "Application"
+msgstr "애플리케이션"
+
+#: src/locales.js:406
+msgid "Applications"
+msgstr "애플리케이션"
+
+#: src/component/photo/clipboard.vue:36
+#: src/component/photo/edit/details.vue:396
+#: src/component/photo/view/cards.vue:178
+msgid "Approve"
+msgstr "승인"
+
+#: src/component/photo/edit/details.vue:392
+msgid "Approve and save changes"
+msgstr "변경 사항 승인 및 저장"
+
+#: src/page/settings/account.vue:190 src/component/settings/apps.vue:18
+#: src/page/settings/account.vue:174
+msgid "Apps and Devices"
+msgstr "앱 및 디바이스"
+
+#: src/app/routes.js:467 src/component/navigation.vue:183
+#: src/page/settings/general.vue:335
+msgctxt "Noun"
+msgid "Archive"
+msgstr "보관"
+
+#: src/component/lightbox.vue:1779 src/component/photo/clipboard.vue:108
+#: src/component/photo/view/cards.vue:166
+msgctxt "Verb"
+msgid "Archive"
+msgstr "보관"
+
+#: src/component/lightbox.vue:3326 src/component/photo/edit/info.vue:303
+msgid "Archived"
+msgstr "보관함"
+
+#: src/component/photo/archive/dialog.vue:15
+msgid "Are you sure you want to archive the selection?"
+msgstr "선택 항목들을 보관하시겠습니까?"
+
+#: src/component/album/delete/dialog.vue:15
+msgid "Are you sure you want to delete these albums?"
+msgstr "선택한 앨범을 삭제 하시겠습니까?"
+
+#: src/component/label/delete/dialog.vue:15
+msgid "Are you sure you want to delete these labels?"
+msgstr "선택 라벨을 삭제 하시겠습니까?"
+
+#: src/component/user/remove/dialog.vue:15 src/component/service/remove.vue:15
+msgid "Are you sure you want to delete this account?"
+msgstr "이 계정을 삭제 하시겠습니까?"
+
+#: src/component/album/toolbar.vue:56
+msgid "Are you sure you want to delete this album?"
+msgstr "이 앨범을 삭제하시겠습니까?"
+
+#: src/component/photo/clipboard.vue:155
+msgid "Are you sure you want to permanently delete these pictures?"
+msgstr "이 사진을 영구적으로 삭제하시겠습니까?"
+
+#: src/component/file/delete/dialog.vue:15
+msgid "Are you sure you want to permanently delete this file?"
+msgstr "이 파일을 영구적으로 삭제 하시겠습니까?"
+
+#: src/component/session/remove/dialog.vue:15
+#: src/component/confirm/dialog.vue:19
+msgid "Are you sure?"
+msgstr "확실합니까?"
+
+#: src/component/lightbox/sidebar.vue:849
+#: src/component/photo/batch-edit.vue:392
+#: src/component/photo/batch-edit.vue:394
+#: src/component/photo/edit/details.vue:320
+#: src/component/photo/edit/details.vue:322
+msgid "Artist"
+msgstr "아티스트"
+
+#: src/component/photo/edit/files.vue:258
+msgid "Aspect Ratio"
+msgstr "종횡비"
+
+#: src/locales.js:389
+msgid "Attributes"
+msgstr "속성"
+
+#: src/app/routes.js:420 src/common/util.js:953
+#: src/component/navigation.vue:254 src/options/options.js:377
+msgid "Audio"
+msgstr "오디오"
+
+#: src/model/logs.js:137
+msgid "Audit Log"
+msgstr "감사 로그"
+
+#: src/component/user/add/dialog.vue:113 src/component/user/edit/dialog.vue:189
+#: src/page/admin/sessions.vue:114 src/page/admin/sessions.vue:224
+#: src/page/admin/users.vue:196 src/component/cluster/node/user-edit.vue:145
+#: src/component/user/add/dialog.vue:119 src/component/user/edit/dialog.vue:199
+#: src/page/admin/sessions.vue:154 src/page/admin/sessions.vue:297
+#: src/page/admin/users.vue:306 src/component/user/edit/dialog.vue:192
+#: src/page/admin/sessions.vue:295 src/page/admin/users.vue:290
+#: src/locales.js:384
+msgid "Authentication"
+msgstr "인증"
+
+#: src/common/util.js:975
+msgid "Auto"
+msgstr "자동"
+
+#: src/component/meta/face/markers.vue:93
+#: src/component/meta/face/markers.vue:94 src/component/settings/apps.vue:56
+msgid "Back"
+msgstr "뒤쪽에"
+
+#: src/page/auth/consent.vue:61
+msgid "Back to App"
+msgstr "앱으로 돌아가기"
+
+#: src/component/scroll.vue:6
+msgid "Back to top"
+msgstr "맨 위로 돌아가기"
+
+#: src/page/settings/advanced.vue:187
+msgid "Backup"
+msgstr "백업"
+
+#: src/locales.js:243
+msgid "Badge"
+msgstr "배지"
+
+#: src/component/cluster/node/user-edit.vue:186
+#: src/component/cluster/node/user-edit.vue:187
+#: src/component/user/edit/dialog.vue:260
+#: src/component/user/edit/dialog.vue:261
+#: src/component/user/edit/dialog.vue:253
+#: src/component/user/edit/dialog.vue:254
+msgid "Base Path"
+msgstr "기본 경로"
+
+#: src/common/util.js:1009
+msgid "Batch"
+msgstr "배치"
+
+#: src/page/settings/general.vue:290
+msgid "Batch Edit"
+msgstr "일괄 편집"
+
+#: src/page/about/about.vue:45 src/page/about/about.vue:31
+#: src/page/connect.vue:94
+msgid "Become a member today, support our mission and enjoy our member benefits!"
+msgstr "지금 바로 회원으로 가입하여 우리의 미션을 지원하고 회원 혜택을 누려보세요!"
+
+#: src/page/about/about.vue:53 src/component/confirm/sponsor.vue:21
+#: src/page/about/about.vue:36
+msgid "Being 100% self-funded and independent, we can promise you that we will never sell your data and that we will always be transparent about our software and services."
+msgstr "100% 자체 자금으로 운영되며 독립되었기에, 우리는 귀하의 데이터를 절대 판매하지 않으며 소프트웨어와 서비스에 대해 항상 투명할 것임을 약속할 수 있습니다."
+
+#: src/component/user/edit/dialog.vue:155
+#: src/component/user/edit/dialog.vue:156
+#: src/component/user/edit/dialog.vue:163
+#: src/component/user/edit/dialog.vue:164 src/page/settings/account.vue:123
+#: src/page/settings/account.vue:124 src/component/user/edit/dialog.vue:157
+#: src/page/settings/account.vue:107 src/page/settings/account.vue:108
+msgid "Bio"
+msgstr "바이오"
+
+#: src/page/settings/account.vue:225 src/component/people/edit/dialog.vue:41
+#: src/page/settings/account.vue:209
+msgid "Birth Date"
+msgstr "생일"
+
+#: src/options/options.js:477
+msgid "Black"
+msgstr "검은색"
+
+#: src/options/options.js:473
+msgid "Blue"
+msgstr "파란색"
+
+#: src/options/options.js:474
+msgid "Brown"
+msgstr "갈색"
+
+#: src/component/photo/edit/files.vue:115 src/component/photo/toolbar.vue:124
+#: src/component/upload/dialog.vue:46
+msgid "Browse"
+msgstr "찾아보기"
+
+#: src/locales.js:329
+msgid "Browse Files"
+msgstr "파일 찾아보기"
+
+#: src/component/photo/edit/people.vue:218
+msgid "Browse Pictures"
+msgstr "사진 찾아보기"
+
+#: src/options/options.js:483
+msgid "Bug Report"
+msgstr "버그 신고"
+
+#: src/locales.js:467
+msgid "Busy, please try again later"
+msgstr "바쁘니 나중에 다시 시도해 주세요"
+
+#: src/page/connect.vue:8 src/common/notify.js:133
+msgid "Busy, please wait…"
+msgstr "처리중, 잠시만 기다려주세요…"
+
+#: src/page/connect.vue:155
+msgid "By using the software and services we provide, you agree to our terms of service, privacy policy, and code of conduct."
+msgstr "당사가 제공하는 소프트웨어 및 서비스를 사용함으로써 귀하는 당사의 서비스 약관, 개인 정보 보호 정책 및 행동 강령에 동의하는 것입니다."
+
+#: src/app/routes.js:359 src/component/navigation.vue:396
+#: src/options/options.js:280 src/page/settings/collections.vue:155
+#: src/page/settings/general.vue:156
+msgid "Calendar"
+msgstr "달력"
+
+#: src/component/lightbox/sidebar.vue:119
+#: src/component/meta/camera/dialog.vue:30
+#: src/component/photo/edit/details.vue:196 src/component/photo/toolbar.vue:179
+#: src/component/photo/view/cards.vue:205 src/component/photo/view/list.vue:40
+msgid "Camera"
+msgstr "카메라"
+
+#: src/component/photo/edit/info.vue:137
+msgid "Camera Serial"
+msgstr "카메라 일련 번호"
+
+#: src/locales.js:438
+msgid "Camera not found"
+msgstr "카메라를 찾을 수 없습니다"
+
+#: src/page/auth/login.vue:173
+msgid "Can't access your authenticator app or device?"
+msgstr "인증 앱 또는 디바이스에 액세스할 수 없나요?"
+
+#: src/page/album/photos.vue:403 src/page/photos.vue:535
+msgid "Can't load more, limit reached"
+msgstr "더 로드할 수 없습니다. 한도에 도달했습니다."
+
+#: src/common/clipboard.js:103 src/common/clipboard.js:139
+#: src/page/albums.vue:1234 src/page/albums.vue:1250 src/page/labels.vue:615
+#: src/page/labels.vue:635 src/page/library/browse.vue:331
+#: src/page/library/browse.vue:347 src/page/people/new.vue:438
+#: src/page/people/new.vue:454 src/page/people/recognized.vue:510
+#: src/page/people/recognized.vue:526
+msgid "Can't select more items"
+msgstr "더 많은 아이템을 선택할 수 없습니다"
+
+#: src/component/session/remove/dialog.vue:19
+#: src/component/user/add/dialog.vue:209 src/component/user/edit/dialog.vue:315
+#: src/component/user/remove/dialog.vue:19
+#: src/component/cluster/node/user-edit.vue:254
+#: src/component/user/add/dialog.vue:216 src/component/user/edit/dialog.vue:345
+#: src/page/connect.vue:39 src/component/client/add/dialog.vue:126
+#: src/component/client/edit/dialog.vue:205
+#: src/component/user/edit/dialog.vue:331 src/page/connect.vue:46
+#: src/component/album/delete/dialog.vue:19
+#: src/component/album/edit/dialog.vue:77 src/component/confirm/dialog.vue:23
+#: src/component/file/delete/dialog.vue:19
+#: src/component/label/delete/dialog.vue:19
+#: src/component/label/edit/dialog.vue:43
+#: src/component/meta/camera/dialog.vue:118
+#: src/component/meta/datetime/dialog.vue:121
+#: src/component/meta/face/markers.vue:53
+#: src/component/meta/face/markers.vue:72
+#: src/component/meta/location/dialog.vue:109
+#: src/component/people/edit/dialog.vue:74
+#: src/component/photo/album/dialog.vue:64
+#: src/component/photo/export/dialog.vue:92 src/component/service/add.vue:103
+#: src/component/service/edit.vue:256 src/component/service/remove.vue:19
+#: src/component/service/upload.vue:57 src/component/settings/apps.vue:157
+#: src/component/settings/passcode.vue:107
+#: src/component/settings/passcode.vue:148
+#: src/component/settings/password.vue:91 src/locales.js:249
+#: src/page/auth/login.vue:133 src/page/connect.vue:36
+#: src/page/library/import.vue:61 src/page/library/index.vue:61
+msgid "Cancel"
+msgstr "취소"
+
+#: src/common/util.js:1193 src/common/util.js:1200
+msgid "Cannot copy to clipboard"
+msgstr "클립보드에 복사할 수 없습니다."
+
+#: src/common/util.js:997 src/component/lightbox/sidebar.vue:808
+#: src/component/photo/batch-edit.vue:175
+#: src/component/photo/batch-edit.vue:178
+#: src/component/photo/edit/details.vue:28
+#: src/component/photo/edit/details.vue:31
+#: src/component/photo/view/cards.vue:195
+msgid "Caption"
+msgstr "캡션"
+
+#: src/component/photo/toolbar.vue:438
+msgid "Cards"
+msgstr "카드"
+
+#: src/locales.js:309
+msgid "Carousel slide {0} of {1}"
+msgstr "{1}의 {0} 캐러셀 슬라이드"
+
+#: src/component/lightbox.vue:139 src/component/lightbox.vue:140
+msgid "Cast"
+msgstr "출연진"
+
+#: src/component/album/edit/dialog.vue:59 src/component/photo/toolbar.vue:291
+#: src/page/albums.vue:91
+msgid "Category"
+msgstr "범주"
+
+#: src/component/user/edit/dialog.vue:106
+#: src/component/user/edit/dialog.vue:113 src/page/settings/account.vue:107
+#: src/page/settings/account.vue:91
+msgid "Change Avatar"
+msgstr "아바타 변경"
+
+#: src/page/admin/users.vue:70 src/page/admin/users.vue:124
+#: src/page/auth/instances.vue:67 src/page/settings/account.vue:162
+#: src/page/admin/users.vue:121 src/component/settings/password.vue:16
+#: src/page/settings/account.vue:146
+msgid "Change Password"
+msgstr "비밀번호 변경"
+
+#: src/component/photo/clipboard.vue:72
+msgid "Change private flag"
+msgstr "비공개 플래그 변경하기"
+
+#: src/component/user/add/dialog.vue:299 src/component/user/add/dialog.vue:304
+#: src/component/user/edit/dialog.vue:451
+#: src/component/user/edit/dialog.vue:456
+#: src/component/cluster/node/overview.vue:141
+#: src/component/cluster/node/user-edit.vue:374
+#: src/component/cluster/node/user-edit.vue:379
+#: src/component/user/add/dialog.vue:313 src/component/user/add/dialog.vue:318
+#: src/component/user/edit/dialog.vue:550
+#: src/component/user/edit/dialog.vue:555 src/page/settings/account.vue:564
+#: src/page/settings/account.vue:569 src/component/user/edit/dialog.vue:476
+#: src/component/user/edit/dialog.vue:481
+#: src/component/album/edit/dialog.vue:166
+#: src/component/label/edit/dialog.vue:109
+#: src/component/meta/camera/dialog.vue:214
+#: src/component/people/edit/dialog.vue:168
+#: src/component/photo/batch-edit.vue:1472
+#: src/component/photo/edit/details.vue:670 src/locales.js:423
+#: src/page/settings/account.vue:472 src/page/settings/account.vue:477
+msgid "Changes could not be saved"
+msgstr "변경 사항을 저장할 수 없음"
+
+#: src/component/user/edit/dialog.vue:444
+#: src/component/user/edit/dialog.vue:550
+#: src/component/cluster/node/overview.vue:140
+#: src/component/cluster/node/user-edit.vue:367
+#: src/component/user/edit/dialog.vue:543
+#: src/component/user/edit/dialog.vue:634
+#: src/component/client/edit/dialog.vue:457
+#: src/component/user/edit/dialog.vue:469
+#: src/component/album/edit/dialog.vue:172
+#: src/component/label/edit/dialog.vue:115 src/component/lightbox.vue:3278
+#: src/component/photo/batch-edit.vue:1504
+#: src/component/photo/edit/files.vue:574 src/component/service/edit.vue:382
+#: src/component/share/dialog.vue:222 src/component/share/dialog.vue:241
+#: src/locales.js:476 src/page/albums.vue:1227 src/page/people/new.vue:814
+#: src/page/people/recognized.vue:320 src/page/settings/advanced.vue:507
+#: src/page/settings/collections.vue:231 src/page/settings/content.vue:313
+#: src/page/settings/general.vue:662
+msgid "Changes successfully saved"
+msgstr "변경사항이 성공적으로 저장되었습니다"
+
+#: src/page/settings/advanced.vue:10
+msgid "Changes to the advanced settings require a restart to take effect."
+msgstr "고급 설정의 변경 사항을 적용하려면 다시 시작해야 합니다."
+
+#: src/component/photo/edit/info.vue:295
+msgid "Checked"
+msgstr "확인됨"
+
+#: src/page/auth/instances.vue:38
+msgid "Choose an instance to continue:"
+msgstr "계속하려면 인스턴스를 선택하세요:"
+
+#: src/component/photo/edit/files.vue:321
+msgid "Chroma"
+msgstr "채도"
+
+#: src/page/library/index.vue:254
+msgid "Cleaning index and cache"
+msgstr "인덱스 및 캐시 정리"
+
+#: src/page/library/index.vue:50
+msgid "Cleanup"
+msgstr "정리"
+
+#: src/component/meta/location/input.vue:49
+#: src/component/meta/location/input.vue:67
+#: src/component/photo/batch-edit.vue:1195
+msgid "Clear"
+msgstr "지우기"
+
+#: src/locales.js:317
+msgid "Clear {0}"
+msgstr "지우기 {0}"
+
+#: src/options/admin.js:40 src/model/client.js:181
+#: src/page/admin/clients.vue:211 src/options/auth.js:13 src/options/auth.js:46
+#: src/options/auth.js:77
+msgid "Client"
+msgstr "클라이언트"
+
+#: src/page/admin.vue:66
+msgid "Clients"
+msgstr "클라이언트"
+
+#: src/component/user/add/dialog.vue:18 src/component/user/edit/dialog.vue:25
+#: src/page/admin/sessions.vue:186 src/component/cluster/node/dialog.vue:15
+#: src/component/cluster/node/user-edit.vue:18
+#: src/component/cluster/node/user-edit.vue:254
+#: src/component/user/edit/dialog.vue:30 src/component/user/edit/dialog.vue:345
+#: src/page/admin/sessions.vue:226 src/component/client/add/dialog.vue:18
+#: src/component/client/edit/dialog.vue:19
+#: src/component/client/edit/dialog.vue:205
+#: src/component/client/edit/dialog.vue:219
+#: src/component/user/edit/dialog.vue:331
+#: src/component/album/edit/dialog.vue:19
+#: src/component/label/edit/dialog.vue:20 src/component/lightbox.vue:580
+#: src/component/lightbox.vue:1582 src/component/lightbox.vue:1583
+#: src/component/lightbox/sidebar.vue:7 src/component/meta/camera/dialog.vue:20
+#: src/component/meta/datetime/dialog.vue:20
+#: src/component/meta/location/dialog.vue:20
+#: src/component/people/edit/dialog.vue:21
+#: src/component/photo/album/dialog.vue:18
+#: src/component/photo/batch-edit.vue:18 src/component/photo/batch-edit.vue:487
+#: src/component/photo/edit/details.vue:381
+#: src/component/photo/edit/details.vue:386
+#: src/component/photo/export/dialog.vue:19
+#: src/component/photo/export/dialog.vue:92 src/component/photo/toolbar.vue:127
+#: src/component/settings/apps.vue:91 src/component/settings/apps.vue:216
+#: src/component/settings/connected-apps.vue:65
+#: src/component/settings/passcode.vue:67
+#: src/component/settings/passcode.vue:204
+#: src/component/settings/passcode.vue:219 src/component/settings/webdav.vue:74
+#: src/component/share/dialog.vue:116 src/component/update.vue:25
+#: src/component/upload/dialog.vue:20 src/component/upload/dialog.vue:120
+#: src/locales.js:245 src/page/library/errors.vue:105
+msgid "Close"
+msgstr "닫기"
+
+#: src/app/routes.js:226
+msgid "Cluster"
+msgstr "클러스터"
+
+#: src/component/user/edit/dialog.vue:285 src/page/admin/users.vue:442
+#: src/options/auth.js:7
+msgid "Cluster Admin"
+msgstr "클러스터 관리자"
+
+#: src/model/cluster-node.js:96 src/component/client/edit/dialog.vue:17
+msgid "Cluster Node"
+msgstr "클러스터 노드"
+
+#: src/component/photo/edit/files.vue:202
+msgid "Codec"
+msgstr "코덱"
+
+#: src/page/settings.vue:86
+msgid "Collections"
+msgstr "컬렉션"
+
+#: src/component/photo/toolbar.vue:271
+msgid "Color"
+msgstr "색깔"
+
+#: src/component/photo/edit/files.vue:307
+msgid "Color Profile"
+msgstr "색상 프로필"
+
+#: src/page/discover.vue:5
+msgid "Colors"
+msgstr "색깔"
+
+#: src/page/connect.vue:141 src/page/connect.vue:151 src/page/connect.vue:123
+msgid "Compare Editions"
+msgstr "에디션 비교"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Compatible Video"
+msgstr "호환되는 동영상"
+
+#: src/page/library/index.vue:39
+msgid "Complete Rescan"
+msgstr "완전 다시 색인"
+
+#: src/component/photo/edit/labels.vue:33
+#: src/component/photo/edit/labels.vue:242
+msgid "Confidence"
+msgstr "신임도"
+
+#: src/component/meta/face/markers.vue:63
+#: src/component/meta/location/dialog.vue:120
+#: src/component/photo/album/dialog.vue:67
+#: src/component/settings/passcode.vue:110 src/page/people/new.vue:101
+msgid "Confirm"
+msgstr "확인하다"
+
+#: src/app/routes.js:249 src/component/service/add.vue:104
+#: src/page/services.vue:116
+msgid "Connect"
+msgstr "연결"
+
+#: src/page/settings/account.vue:216 src/component/settings/webdav.vue:15
+#: src/page/services.vue:111 src/page/settings/account.vue:200
+msgid "Connect via WebDAV"
+msgstr "WebDAV로 연결하기"
+
+#: src/page/connect.vue:263 src/page/connect.vue:281 src/page/connect.vue:243
+msgid "Connected"
+msgstr "연결됨"
+
+#: src/page/settings/account.vue:203
+#: src/component/settings/connected-apps.vue:15
+#: src/page/settings/account.vue:187
+msgid "Connected Apps"
+msgstr "연동된 앱"
+
+#: src/page/settings/account.vue:359 src/page/settings/account.vue:276
+msgid "Contact Details"
+msgstr "세부 연락처"
+
+#: src/page/connect.vue:49 src/page/connect.vue:57 src/page/connect.vue:39
+msgid "Contact Us"
+msgstr "문의하기"
+
+#: src/page/albums.vue:239 src/page/labels.vue:116
+#: src/page/people/recognized.vue:140
+msgid "Contains %{n} pictures."
+msgstr "%{n}개의 사진이 포함되어 있습니다."
+
+#: src/page/albums.vue:236 src/page/labels.vue:113
+#: src/page/people/recognized.vue:137
+msgid "Contains one picture."
+msgstr "한 장의 사진이 포함되어 있습니다."
+
+#: src/page/settings.vue:73
+msgid "Content"
+msgstr "콘텐츠"
+
+#: src/component/photo/batch-edit.vue:334
+msgctxt "Edit"
+msgid "Content"
+msgstr "콘텐츠"
+
+#: src/component/settings/apps.vue:59
+msgid "Continue"
+msgstr "계속하다"
+
+#: src/page/auth/login.vue:188
+msgid "Continue with %{s}"
+msgstr "계속하기 %{s}로"
+
+#: src/model/cluster-instance.js:34 src/options/auth.js:11
+msgid "Contributor"
+msgstr "기여자"
+
+#: src/page/library/index.vue:264
+msgid "Converting"
+msgstr "변환하는 중"
+
+#: src/common/util.js:1186
+msgid "Copied to clipboard"
+msgstr "클립보드에 복사했습니다"
+
+#: src/component/client/add/dialog.vue:42 src/component/client/copy.vue:16
+#: src/component/client/edit/dialog.vue:43 src/component/settings/apps.vue:97
+#: src/component/settings/passcode.vue:154
+msgid "Copy"
+msgstr "복사"
+
+#: src/component/client/add/dialog.vue:27
+#: src/component/client/edit/dialog.vue:28
+msgid "Copy the new client secret and keep it in a safe place, as you will not be able to see it again:"
+msgstr "새로운 클라이언트 시크릿을 복사하여 안전한 곳에 보관하십시오. 이 정보는 나중에 다시 확인할 수 없기 때문입니다:"
+
+#: src/locales.js:501
+msgid "Copying files from %s"
+msgstr "%s에서 파일 복사"
+
+#: src/component/lightbox/sidebar.vue:835
+#: src/component/photo/batch-edit.vue:375
+#: src/component/photo/batch-edit.vue:377
+#: src/component/photo/edit/details.vue:307
+#: src/component/photo/edit/details.vue:309
+msgid "Copyright"
+msgstr "저작권"
+
+#: src/locales.js:424
+msgid "Could not be deleted"
+msgstr "삭제할 수 없음"
+
+#: src/locales.js:455
+msgid "Could not connect, please try again"
+msgstr "연결할 수 없습니다. 다시 시도해 주세요"
+
+#: src/component/photo/edit/people.vue:302
+msgid "Could not update person cover"
+msgstr "사람 표지를 업데이트할 수 없습니다."
+
+#: src/component/photo/view/list.vue:189
+msgid "Couldn't find anything."
+msgstr "아무것도 찾을 수 없습니다."
+
+#: src/page/settings/account.vue:382 src/component/photo/batch-edit.vue:293
+#: src/component/photo/edit/details.vue:160 src/component/photo/toolbar.vue:158
+#: src/page/settings/account.vue:299
+msgid "Country"
+msgstr "나라"
+
+#: src/page/auth/login.vue:143
+msgid "Create Account"
+msgstr "계정 만들기"
+
+#: src/page/settings/advanced.vue:216
+msgid "Create YAML files to back up album metadata."
+msgstr "앨범 메타데이터를 백업할 YAML 파일을 만듭니다."
+
+#: src/page/settings/advanced.vue:232
+msgid "Create YAML sidecar files to back up picture metadata."
+msgstr "사진 메타데이터를 백업하는 YAML 사이드카 파일을 만듭니다."
+
+#: src/component/photo/album/dialog.vue:100
+msgid "Create album"
+msgstr "앨범 만들기"
+
+#: src/page/settings/advanced.vue:200
+msgid "Create regular backups based on the configured schedule."
+msgstr "구성된 일정에 따라 인덱스 백업을 생성합니다."
+
+#: src/page/admin/sessions.vue:153 src/component/cluster/node/overview.vue:55
+#: src/page/admin/sessions.vue:193 src/page/cluster/nodes.vue:169
+#: src/component/photo/edit/info.vue:271
+msgid "Created"
+msgstr "만듦"
+
+#: src/page/library/index.vue:270
+msgid "Creating thumbnails for"
+msgstr "축소판 만들기"
+
+#: src/options/options.js:520
+msgid "Current Name"
+msgstr "현재 이름"
+
+#: src/component/settings/password.vue:30
+msgid "Current Password"
+msgstr "현재 비밀번호"
+
+#: src/options/auth.js:112 src/options/themes.js:1021
+#: src/options/themes.js:1031
+msgid "Custom"
+msgstr "사용자 지정"
+
+#: src/options/options.js:472
+msgid "Cyan"
+msgstr "청록색"
+
+#: src/options/options.js:445
+msgid "Daily"
+msgstr "매일"
+
+#: src/component/cluster/node/overview.vue:74 src/locales.js:378
+msgid "Database"
+msgstr "데이터베이스"
+
+#: src/page/settings/advanced.vue:199
+msgid "Database Backups"
+msgstr "데이터베이스 백업"
+
+#: src/locales.js:379
+msgid "Databases"
+msgstr "데이터베이스"
+
+#: src/component/photo/batch-edit.vue:194
+msgid "Date & Time"
+msgstr "날짜 및 시간"
+
+#: src/page/settings/account.vue:233 src/component/meta/datetime/dialog.vue:30
+#: src/component/photo/batch-edit.vue:198
+#: src/component/photo/edit/details.vue:45 src/page/settings/account.vue:217
+msgid "Day"
+msgstr "일"
+
+#: src/component/settings/passcode.vue:201
+msgid "Deactivate"
+msgstr "비활성화"
+
+#: src/page/settings/advanced.vue:30
+msgid "Debug Logs"
+msgstr "디버그 로그"
+
+#: src/page/admin/sessions.vue:258 src/page/admin/users.vue:249
+#: src/page/admin/groups.vue:35 src/page/admin/sessions.vue:373
+#: src/page/admin/users.vue:448 src/page/admin/sessions.vue:371
+#: src/page/admin/users.vue:392 src/common/util.js:977
+#: src/component/photo/edit/info.vue:23 src/model/session.js:42
+#: src/model/user.js:413 src/options/auth.js:43 src/options/auth.js:44
+#: src/options/auth.js:73 src/options/auth.js:74 src/options/options.js:270
+#: src/options/options.js:273 src/options/options.js:312
+#: src/options/options.js:396 src/options/themes.js:863
+msgid "Default"
+msgstr "기본값"
+
+#: src/component/service/edit.vue:49
+msgid "Default Folder"
+msgstr "기본 폴더"
+
+#: src/component/session/remove/dialog.vue:22
+#: src/component/user/remove/dialog.vue:22 src/page/admin/sessions.vue:44
+#: src/page/admin/users.vue:82 src/page/admin/sessions.vue:83
+#: src/page/admin/users.vue:150 src/page/cluster/nodes.vue:77
+#: src/page/cluster/nodes.vue:109 src/page/admin/clients.vue:98
+#: src/page/admin/clients.vue:150 src/page/admin/users.vue:147
+#: src/component/album/clipboard.vue:68
+#: src/component/album/delete/dialog.vue:22 src/component/album/toolbar.vue:57
+#: src/component/file/delete/dialog.vue:22 src/component/label/clipboard.vue:34
+#: src/component/label/delete/dialog.vue:22
+#: src/component/photo/clipboard.vue:132 src/component/photo/edit/files.vue:103
+#: src/component/service/remove.vue:22 src/component/settings/apps.vue:198
+#: src/component/share/dialog.vue:86 src/locales.js:368
+#: src/page/services.vue:67 src/page/settings/general.vue:350
+msgid "Delete"
+msgstr "삭제"
+
+#: src/component/album/toolbar.vue:195
+msgid "Delete Album"
+msgstr "앨범 삭제"
+
+#: src/component/photo/toolbar.vue:113 src/page/library/errors.vue:35
+msgid "Delete All"
+msgstr "모두 삭제"
+
+#: src/component/photo/toolbar.vue:315 src/page/library/errors.vue:80
+msgid "Delete all?"
+msgstr "모두 삭제하시겠습니까?"
+
+#: src/page/library/index.vue:51
+msgid "Delete orphaned index entries, sidecar files and thumbnails."
+msgstr "고아가 된 색인 항목, 사이드카 파일 및 썸네일을 삭제합니다."
+
+#: src/page/auth/consent.vue:61
+msgid "Deny"
+msgstr "거부"
+
+#: src/component/album/edit/dialog.vue:46
+#: src/component/photo/batch-edit.vue:155 src/page/albums.vue:228
+msgid "Description"
+msgstr "설명"
+
+#: src/component/settings/webdav.vue:67
+msgid "Detailed instructions can be found in our User Guide."
+msgstr "자세한 지시는 사용설명서에서 찾을 수 있습니다."
+
+#: src/page/admin/sessions.vue:55 src/component/cluster/node/dialog.vue:25
+#: src/page/admin/sessions.vue:94 src/page/admin/users.vue:176
+#: src/component/client/edit/dialog.vue:17 src/page/admin/clients.vue:122
+#: src/page/admin/users.vue:173 src/component/photo/edit/dialog.vue:42
+#: src/component/photo/edit/dialog.vue:45
+msgid "Details"
+msgstr "세부 사항"
+
+#: src/component/photo/edit/files.vue:427
+msgid "Dimensions"
+msgstr "치수"
+
+#: src/page/settings/advanced.vue:78
+msgid "Disable Backups"
+msgstr "백업 비활성화"
+
+#: src/page/settings/advanced.vue:340
+msgid "Disable Darktable"
+msgstr "다크테이블 비활성화"
+
+#: src/page/settings/collections.vue:17
+msgid "Disable Downloads"
+msgstr "다운로드 비활성화"
+
+#: src/page/settings/advanced.vue:174
+msgid "Disable ExifTool"
+msgstr "ExifTool 비활성화"
+
+#: src/page/settings/advanced.vue:404
+msgid "Disable FFmpeg"
+msgstr "FFmpeg 비활성화"
+
+#: src/page/settings/advanced.vue:126
+msgid "Disable Faces"
+msgstr "얼굴 비활성화"
+
+#: src/common/map.js:150
+msgid "Disable Globe"
+msgstr "글로브 비활성화"
+
+#: src/page/settings/advanced.vue:388
+msgid "Disable ImageMagick"
+msgstr "ImageMagick 비활성화"
+
+#: src/page/settings/advanced.vue:110
+msgid "Disable MCP"
+msgstr "MCP 비활성화"
+
+#: src/page/settings/advanced.vue:158
+msgid "Disable Places"
+msgstr "장소 비활성화"
+
+#: src/page/settings/advanced.vue:356
+msgid "Disable RawTherapee"
+msgstr "RawTherapee 비활성화"
+
+#: src/common/map.js:157
+msgid "Disable Terrain"
+msgstr "지형 비활성화"
+
+#: src/page/settings/advanced.vue:420
+msgid "Disable Vectors"
+msgstr "벡터 비활성화"
+
+#: src/page/settings/advanced.vue:94
+msgid "Disable WebDAV"
+msgstr "WebDAV 비활성화"
+
+#: src/page/settings/advanced.vue:127
+msgid "Disable all face detection and recognition features."
+msgstr "모든 얼굴 감지 및 인식 기능을 비활성화합니다."
+
+#: src/page/settings/advanced.vue:63
+msgid "Disable features that require write permission for the originals folder."
+msgstr "원본 폴더에 대한 쓰기 권한이 필요한 기능을 비활성화합니다."
+
+#: src/page/settings/advanced.vue:159
+msgid "Disable interactive world maps and reverse geocoding."
+msgstr "대화형 세계 지도를 비활성화하고 지오코딩을 역방향으로 설정합니다."
+
+#: src/page/settings/advanced.vue:111
+msgid "Disable the Model Context Protocol (MCP) API endpoint for AI agent integrations."
+msgstr "AI 상담원 통합을 위해 MCP(모델 컨텍스트 프로토콜) API 엔드포인트를 비활성화합니다."
+
+#: src/component/photo/clipboard.vue:447
+msgid "Disabled"
+msgstr "비활성화"
+
+#: src/page/settings/advanced.vue:421
+msgid "Disables vector graphics support."
+msgstr "벡터 그래픽 지원을 비활성화합니다."
+
+#: src/page/settings/advanced.vue:405
+msgid "Disables video transcoding and thumbnail extraction."
+msgstr "동영상 트랜스코딩 및 썸네일 추출을 비활성화합니다."
+
+#: src/component/lightbox/sidebar.vue:472
+#: src/component/photo/batch-edit.vue:486
+#: src/component/photo/edit/details.vue:385
+msgid "Discard"
+msgstr "폐기"
+
+#: src/component/photo/edit/details.vue:381
+msgid "Discard changes and close"
+msgstr "변경 사항 삭제 및 닫기"
+
+#: src/component/lightbox/sidebar.vue:931
+msgid "Discard invalid changes?"
+msgstr "유효하지 않은 변경 사항을 삭제하시겠습니까?"
+
+#: src/component/lightbox/sidebar.vue:933
+msgid "Discard unsaved changes?"
+msgstr "저장하지 않은 변경 사항을 삭제하시겠습니까?"
+
+#: src/component/client/edit/dialog.vue:179
+#: src/component/client/edit/dialog.vue:180
+#: src/component/client/edit/dialog.vue:228
+#: src/component/settings/connected-apps.vue:51
+msgid "Disconnect"
+msgstr "연결 해제"
+
+#: src/app/routes.js:758 src/app/routes.js:765 src/app/routes.js:772
+#: src/app/routes.js:779
+msgid "Discover"
+msgstr "디스커버"
+
+#: src/locales.js:246
+msgid "Dismiss"
+msgstr "해지"
+
+#: src/component/user/add/dialog.vue:72 src/component/user/add/dialog.vue:73
+#: src/component/user/edit/dialog.vue:89 src/component/user/edit/dialog.vue:90
+#: src/page/admin/users.vue:193 src/component/cluster/node/user-edit.vue:80
+#: src/component/cluster/node/user-edit.vue:81
+#: src/component/cluster/node/users.vue:153
+#: src/component/user/add/dialog.vue:78 src/component/user/add/dialog.vue:79
+#: src/component/user/edit/dialog.vue:96 src/component/user/edit/dialog.vue:97
+#: src/page/admin/users.vue:300 src/page/settings/account.vue:76
+#: src/page/settings/account.vue:78 src/page/admin/users.vue:287
+#: src/locales.js:372 src/page/settings/account.vue:64
+#: src/page/settings/account.vue:66
+msgid "Display Name"
+msgstr "닉네임"
+
+#: src/page/settings/content.vue:156
+msgid "Display picture captions in search results."
+msgstr "검색 결과에 사진 캡션을 표시합니다."
+
+#: src/page/settings/content.vue:142
+msgid "Display picture titles in search results."
+msgstr "검색 결과에 사진 제목을 표시합니다."
+
+#: src/common/util.js:959 src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:115
+#: src/component/photo/view/cards.vue:240
+#: src/component/photo/view/mosaic.vue:70 src/model/thumb.js:247
+#: src/options/options.js:389
+msgid "Document"
+msgstr "문서"
+
+#: src/component/navigation.vue:162
+msgid "Documents"
+msgstr "문서"
+
+#: src/page/settings/advanced.vue:341
+msgid "Don't use Darktable to convert RAW images."
+msgstr "RAW 파일을 변환하는 데 Darktable을 사용하지 마십시오."
+
+#: src/page/settings/advanced.vue:389
+msgid "Don't use ImageMagick to convert images."
+msgstr "이미지 변환에 ImageMagick을 사용하지 마세요."
+
+#: src/page/settings/advanced.vue:357
+msgid "Don't use RawTherapee to convert RAW images."
+msgstr "RawTherapee를 사용하여 RAW 파일을 변환하지 마십시오."
+
+#: src/component/client/add/dialog.vue:39
+#: src/component/client/edit/dialog.vue:40
+#: src/component/lightbox/sidebar.vue:195 src/component/settings/apps.vue:94
+msgid "Done"
+msgstr "완료"
+
+#: src/component/upload/dialog.vue:32 src/page/library/import.vue:7
+#: src/page/library/index.vue:8
+msgid "Done."
+msgstr "완료."
+
+#: src/component/album/clipboard.vue:46 src/component/album/toolbar.vue:185
+#: src/component/file/clipboard.vue:24 src/component/label/clipboard.vue:21
+#: src/component/lightbox.vue:1820 src/component/people/clipboard.vue:23
+#: src/component/photo/clipboard.vue:84 src/component/photo/edit/files.vue:67
+#: src/page/settings/collections.vue:31 src/page/settings/content.vue:174
+#: src/page/settings/general.vue:230
+msgid "Download"
+msgstr "다운로드"
+
+#: src/page/settings/collections.vue:43 src/page/settings/content.vue:186
+msgid "Download only original media files, without any automatically generated files."
+msgstr "자동으로 생성된 파일 없이 원본 미디어 파일만 다운로드하세요."
+
+#: src/component/service/edit.vue:127
+msgid "Download remote files"
+msgstr "원격 파일 다운로드하기"
+
+#: src/component/photo/export/dialog.vue:73
+msgid "Download starts after transcoding."
+msgstr "트랜스코딩이 끝나면 다운로드가 시작됩니다."
+
+#: src/component/album/clipboard.vue:203 src/component/album/toolbar.vue:234
+#: src/component/file/clipboard.vue:138 src/component/label/clipboard.vue:149
+#: src/component/lightbox.vue:3372 src/component/people/clipboard.vue:125
+#: src/component/photo/clipboard.vue:410 src/component/photo/clipboard.vue:428
+#: src/component/photo/edit/files.vue:531
+#: src/component/photo/view/cards.vue:461 src/component/photo/view/list.vue:292
+#: src/page/library/browse.vue:237
+msgid "Downloading…"
+msgstr "다운로드 중…"
+
+#: src/locales.js:327
+msgid "Drag and drop files here"
+msgstr "파일을 여기로 끌어다 놓기"
+
+#: src/common/map.js:153
+msgid "Drag to rotate the map, click to reset north"
+msgstr "지도를 드래그하여 회전하고, 클릭하여 북쪽 방향을 초기화하세요."
+
+#: src/component/cluster/node/overview.vue:79 src/locales.js:395
+msgid "Driver"
+msgstr "드라이버"
+
+#: src/page/library/browse.vue:34
+msgid "Duplicates will be skipped and only appear once."
+msgstr "중복은 건너뛰고 한 번만 나타납니다."
+
+#: src/component/photo/edit/files.vue:208
+msgid "Duration"
+msgstr "기간"
+
+#: src/page/settings/advanced.vue:283
+msgid "Dynamic Previews"
+msgstr "다이나믹 미리보기"
+
+#: src/page/settings/advanced.vue:259
+msgid "Dynamic Size Limit: %{n}px"
+msgstr "다이나믹 크기 제한: %{n}px"
+
+#: src/page/admin/users.vue:94 src/component/cluster/node/users.vue:85
+#: src/page/admin/users.vue:162 src/page/cluster/nodes.vue:53
+#: src/page/admin/clients.vue:110 src/page/admin/users.vue:159
+#: src/component/album/clipboard.vue:35 src/component/album/toolbar.vue:156
+#: src/component/lightbox.vue:1713 src/component/lightbox.vue:1714
+#: src/component/lightbox/sidebar.vue:111
+#: src/component/lightbox/sidebar.vue:132
+#: src/component/lightbox/sidebar.vue:165
+#: src/component/lightbox/sidebar.vue:195
+#: src/component/lightbox/sidebar/toolbar.vue:32
+#: src/component/photo/clipboard.vue:60 src/page/services.vue:77
+#: src/page/settings/general.vue:275
+msgid "Edit"
+msgstr "편집"
+
+#: src/component/album/edit/dialog.vue:17
+#: src/component/label/edit/dialog.vue:18
+#: src/component/people/edit/dialog.vue:19
+msgid "Edit %{s}"
+msgstr "%{s} 편집하기"
+
+#: src/component/user/edit/dialog.vue:23
+#: src/component/cluster/node/user-edit.vue:16
+#: src/component/service/edit.vue:28
+msgid "Edit Account"
+msgstr "계정 편집"
+
+#: src/component/client/edit/dialog.vue:17
+msgid "Edit Client"
+msgstr "클라이언트 편집"
+
+#: src/component/photo/edit/dialog.vue:174
+msgid "Edit Photo"
+msgstr "사진 편집"
+
+#: src/component/photo/batch-edit.vue:651
+msgid "Edit Photos (%{n})"
+msgstr "사진 편집(%{n})"
+
+#: src/component/photo/edit/info.vue:287
+msgid "Edited"
+msgstr "편집됨"
+
+#: src/component/user/add/dialog.vue:86 src/component/user/edit/dialog.vue:123
+#: src/component/cluster/node/user-edit.vue:97
+#: src/component/user/add/dialog.vue:92 src/component/user/edit/dialog.vue:130
+#: src/page/settings/account.vue:91 src/page/settings/account.vue:333
+#: src/page/settings/account.vue:79
+msgid "Email"
+msgstr "이메일"
+
+#: src/common/map.js:149
+msgid "Enable Globe"
+msgstr "Globe 활성화"
+
+#: src/common/map.js:156
+msgid "Enable Terrain"
+msgstr "지형 활성화"
+
+#: src/page/settings/advanced.vue:31
+msgid "Enable debug mode to display additional logs and help with troubleshooting."
+msgstr "디버그 모드를 활성화하면 추가 로그를 표시하고 문제 해결에 도움을 받을 수 있습니다."
+
+#: src/page/settings/general.vue:231
+msgid "Enable downloading of original and sidecar files from the web interface."
+msgstr "웹 인터페이스에서 원본 및 사이드카 파일을 다운로드할 수 있습니다."
+
+#: src/page/settings/advanced.vue:47
+msgid "Enable new features that may be incomplete or unstable."
+msgstr "불완전하거나 불안정할 수 있는 새로운 기능을 사용하도록 설정합니다."
+
+#: src/page/settings/general.vue:380
+msgid "Enable the file browser to navigate the Originals folder structure."
+msgstr "파일 브라우저를 활성화하여 Origin 폴더 구조를 탐색합니다."
+
+#: src/component/client/edit/dialog.vue:144 src/page/admin/clients.vue:215
+msgid "Enabled"
+msgstr "활성화"
+
+#: src/page/settings/advanced.vue:373
+msgid "Enables RAW converter presets. May reduce performance."
+msgstr "RAW 변환기 사전 설정을 활성화합니다. 성능이 저하될 수 있습니다."
+
+#: src/component/settings/passcode.vue:58
+msgid "Enabling two-factor authentication means that you will need a randomly generated verification code to log in, so even if someone gains access to your password, they will not be able to access your account."
+msgstr "이중 인증을 활성화하면 로그인하려면 무작위로 생성된 인증 코드가 필요하므로 누군가가 귀하의 비밀번호에 접근하더라도 귀하의 계정에 접근할 수 없습니다."
+
+#: src/locales.js:396
+msgid "Engine"
+msgstr "엔진"
+
+#: src/locales.js:289 src/locales.js:291
+msgid "Enter date"
+msgstr "날짜 입력"
+
+#: src/locales.js:286
+msgid "Enter dates"
+msgstr "날짜 입력"
+
+#: src/component/input/chip-selector.vue:131
+msgid "Enter item name..."
+msgstr "항목 이름 입력..."
+
+#: src/component/settings/passcode.vue:88 src/page/auth/login.vue:31
+msgid "Enter the code generated by your authenticator app:"
+msgstr "인증 앱에서 생성한 코드를 입력합니다:"
+
+#: src/common/api.js:170 src/locales.js:320 src/locales.js:456
+msgid "Enter verification code"
+msgstr "인증코드를 입력하세요"
+
+#: src/component/settings/apps.vue:25
+msgid "Enter your password to confirm the action and continue:"
+msgstr "작업을 확인하고 계속하려면 비밀번호를 입력하세요."
+
+#: src/locales.js:434
+msgid "Entity not found"
+msgstr "항목을 찾을 수 없음"
+
+#: src/page/connect.vue:14 src/component/lightbox.vue:585
+#: src/page/library/errors.vue:361
+msgid "Error"
+msgstr "오류"
+
+#: src/app/routes.js:556 src/component/navigation.vue:511
+msgid "Errors"
+msgstr "오류"
+
+#: src/common/util.js:979
+msgid "Estimate"
+msgstr "견적"
+
+#: src/page/settings/content.vue:32
+msgid "Estimate Locations"
+msgstr "예상 위치"
+
+#: src/page/settings/content.vue:33
+msgid "Estimate the approximate location of pictures without GPS coordinates."
+msgstr "GPS 좌표 없이 사진의 대략적인 위치를 추정합니다."
+
+#: src/options/options.js:446
+msgid "Every two days"
+msgstr "2일마다"
+
+#: src/page/people/new.vue:10 src/page/people/recognized.vue:39
+msgid "Exclude hidden"
+msgstr "숨김 제외"
+
+#: src/page/settings/advanced.vue:175
+msgid "ExifTool is required for full support of XMP metadata, videos and Live Photos."
+msgstr "전체 비디오, 라이브 포토 및 XMP를 지원하려면 ExifTool을 사용한 메타데이터 추출이 필요합니다."
+
+#: src/common/map.js:146
+msgid "Exit Fullscreen"
+msgstr "전체 화면 종료"
+
+#: src/page/settings/advanced.vue:46
+msgid "Experimental Features"
+msgstr "실험실 기능"
+
+#: src/page/admin/sessions.vue:165 src/page/admin/sessions.vue:228
+#: src/page/admin/sessions.vue:205 src/page/admin/sessions.vue:301
+#: src/page/admin/sessions.vue:299 src/component/service/edit.vue:69
+#: src/component/settings/apps.vue:144 src/component/settings/apps.vue:302
+#: src/component/share/dialog.vue:185
+msgid "Expires"
+msgstr "만료"
+
+#: src/component/lightbox.vue:1809 src/component/photo/export/dialog.vue:18
+#: src/page/settings/general.vue:245
+msgid "Export"
+msgstr "내보내기"
+
+#: src/component/photo/export/dialog.vue:135
+msgid "Export %{n} Files"
+msgstr "%{n}개 파일 내보내기"
+
+#: src/component/photo/export/dialog.vue:135
+msgid "Export 1 File"
+msgstr "파일 1개 내보내기"
+
+#: src/component/meta/camera/dialog.vue:79
+#: src/component/meta/camera/dialog.vue:83
+#: src/component/photo/edit/details.vue:231
+#: src/component/photo/edit/details.vue:235
+msgid "Exposure"
+msgstr "노출"
+
+#: src/page/settings/content.vue:49
+msgid "Extract still images and generate thumbnails while indexing."
+msgstr "인덱싱하는 동안 정지 이미지를 추출하고 썸네일을 생성합니다."
+
+#: src/component/meta/camera/dialog.vue:93
+#: src/component/photo/edit/details.vue:264
+msgid "F Number"
+msgstr "F 숫자"
+
+#: src/component/photo/edit/files.vue:220
+msgid "FPS"
+msgstr "FPS"
+
+#: src/model/face.js:149
+msgid "Face"
+msgstr "얼굴"
+
+#: src/locales.js:443
+msgid "Face not found"
+msgstr "얼굴을 찾을 수 없음"
+
+#: src/component/photo/edit/info.vue:131
+msgid "Faces"
+msgstr "얼굴"
+
+#: src/component/photo/export/dialog.vue:316
+msgid "Failed"
+msgstr "실패함"
+
+#: src/locales.js:453
+msgid "Failed creating file, please check permissions"
+msgstr "파일 생성에 실패했습니다. 권한을 확인하세요"
+
+#: src/locales.js:454
+msgid "Failed creating folder, please check permissions"
+msgstr "폴더를 만들지 못했습니다. 권한을 확인하세요"
+
+#: src/component/share/dialog.vue:232
+msgid "Failed removing link"
+msgstr "링크를 제거하지 못했습니다"
+
+#: src/page/connect.vue:35 src/page/connect.vue:42 src/page/connect.vue:32
+msgid "Failed to connect account."
+msgstr "계정을 연결하지 못했습니다."
+
+#: src/locales.js:463
+msgid "Failed to create zip file"
+msgstr "zip 파일 생성 실패"
+
+#: src/component/photo/export/dialog.vue:28
+msgid "Failed to load files. Please try again."
+msgstr "파일 로딩에 실패했습니다. 다시 시도해 주세요."
+
+#: src/component/pdf-viewer.vue:298
+msgid "Failed to load the PDF document."
+msgstr "PDF 문서를 불러오지 못했습니다."
+
+#: src/component/cluster/node/users.vue:248
+msgid "Failed to load users."
+msgstr "사용자를 불러오는 데 실패했습니다."
+
+#: src/component/lightbox.vue:2329
+msgid "Failed to remove face marker"
+msgstr "얼굴 마커를 제거하지 못했습니다."
+
+#: src/component/lightbox.vue:2262
+msgid "Failed to remove name"
+msgstr "이름을 삭제하지 못했습니다."
+
+#: src/common/server.js:79 src/common/server.js:85
+msgid "Failed to restart server"
+msgstr "서버 재시작에 실패했습니다"
+
+#: src/component/lightbox/sidebar.vue:1707
+#: src/component/lightbox/sidebar.vue:1951
+#: src/component/lightbox/sidebar.vue:1992
+#: src/component/lightbox/sidebar.vue:2050
+#: src/component/lightbox/sidebar.vue:2070
+#: src/component/lightbox/sidebar.vue:2168
+#: src/component/lightbox/sidebar.vue:2191
+#: src/component/lightbox/sidebar.vue:2221
+#: src/component/photo/batch-edit.vue:1511
+msgid "Failed to save changes"
+msgstr "변경 사항을 저장하지 못했습니다."
+
+#: src/component/lightbox.vue:2234
+msgid "Failed to save face marker"
+msgstr "얼굴 마커 저장 실패"
+
+#: src/component/lightbox/sidebar.vue:1458
+msgid "Failed to save name"
+msgstr "이름을 저장하지 못했습니다."
+
+#: src/component/share/dialog.vue:206
+msgid "Failed updating link"
+msgstr "링크를 업데이트하지 못했습니다"
+
+#: src/component/user/edit/dialog.vue:73 src/component/user/edit/dialog.vue:74
+#: src/component/cluster/node/user-edit.vue:64
+#: src/component/cluster/node/user-edit.vue:65
+#: src/component/user/edit/dialog.vue:80 src/component/user/edit/dialog.vue:81
+#: src/page/settings/account.vue:62 src/page/settings/account.vue:64
+#: src/page/settings/account.vue:50 src/page/settings/account.vue:52
+msgid "Family Name"
+msgstr "성"
+
+#: src/options/options.js:294
+msgid "Fast"
+msgstr "빠른"
+
+#: src/component/album/edit/dialog.vue:68
+#: src/component/label/edit/dialog.vue:37
+#: src/component/people/edit/dialog.vue:52
+#: src/component/photo/batch-edit.vue:1568
+#: src/component/photo/edit/info.vue:159
+msgid "Favorite"
+msgstr "즐겨 찾기"
+
+#: src/app/routes.js:392 src/common/sort.js:35 src/component/navigation.vue:316
+#: src/options/options.js:278 src/page/settings/general.vue:96
+msgid "Favorites"
+msgstr "즐겨 찾기"
+
+#: src/options/options.js:482
+msgid "Feature Request"
+msgstr "기능 요청"
+
+#: src/locales.js:459
+msgid "Feature disabled"
+msgstr "기능 비활성화됨"
+
+#: src/page/settings/collections.vue:6
+msgid "Features"
+msgstr "주요 기능"
+
+#: src/options/options.js:506
+msgid "Female"
+msgstr "여성"
+
+#: src/common/util.js:981 src/component/lightbox/sidebar.vue:1106
+#: src/component/photo/edit/info.vue:94 src/model/file.js:278
+msgid "File"
+msgstr "파일"
+
+#: src/app/routes.js:525
+msgid "File Browser"
+msgstr "파일 탐색기"
+
+#: src/page/settings/advanced.vue:328
+msgid "File Conversion"
+msgstr "파일 변환"
+
+#: src/common/sort.js:8 src/component/photo/batch-edit.vue:622
+#: src/component/photo/batch-edit.vue:642 src/component/photo/view/list.vue:34
+msgid "File Name"
+msgstr "파일 이름"
+
+#: src/common/sort.js:9
+msgid "File Size"
+msgstr "파일 크기"
+
+#: src/locales.js:482
+msgid "File deleted"
+msgstr "파일이 삭제됨"
+
+#: src/common/download.js:56 src/locales.js:427
+msgid "File not found"
+msgstr "파일을 찾을 수 없음"
+
+#: src/locales.js:481
+msgid "File removed from stack"
+msgstr "스택에서 제거된 파일"
+
+#: src/locales.js:428
+msgid "File too large"
+msgstr "파일이 너무 큽니다"
+
+#: src/locales.js:508
+msgid "File uploaded"
+msgstr "업로드된 파일 1개"
+
+#: src/component/photo/edit/files.vue:144 src/page/settings/collections.vue:86
+#: src/page/settings/content.vue:229
+msgid "Filename"
+msgstr "파일이름"
+
+#: src/component/navigation.vue:752 src/component/photo/edit/dialog.vue:68
+#: src/component/photo/edit/dialog.vue:71
+msgid "Files"
+msgstr "파일"
+
+#: src/page/settings/content.vue:104
+msgid "Files with sequential names like 'IMG_1234 (2)' and 'IMG_1234 (3)' belong to the same picture."
+msgstr "'IMG_1234(2)', 'IMG_1234(3)'과 같이 순차적인 이름을 가진 파일은 같은 그림에 속합니다."
+
+#: src/common/map.js:147
+msgid "Find My Location"
+msgstr "내 위치 찾기"
+
+#: src/locales.js:275 src/locales.js:343
+msgid "First page"
+msgstr "첫 페이지"
+
+#: src/component/navigation.vue:124
+msgid "Fisheye"
+msgstr "피쉬아이"
+
+#: src/component/meta/camera/dialog.vue:105
+#: src/component/photo/edit/details.vue:277
+msgid "Focal Length"
+msgstr "초점 거리"
+
+#: src/component/photo/edit/info.vue:44 src/component/service/edit.vue:44
+#: src/component/service/edit.vue:95 src/component/service/edit.vue:100
+#: src/component/service/upload.vue:42 src/component/service/upload.vue:48
+#: src/model/folder.js:185 src/page/library/browse.vue:77
+msgid "Folder"
+msgstr "폴더"
+
+#: src/page/library/browse.vue:470
+msgid "Folder contains %{n} files"
+msgstr "폴더에 %{n} 파일을 포함됨"
+
+#: src/page/library/browse.vue:462
+msgid "Folder is empty"
+msgstr "폴더가 비어 있습니다"
+
+#: src/app/routes.js:372 src/component/navigation.vue:463
+#: src/options/options.js:283 src/page/settings/collections.vue:122
+#: src/page/settings/general.vue:111
+msgid "Folders"
+msgstr "폴더"
+
+#: src/page/auth/login.vue:178
+msgid "Forgot password?"
+msgstr "비밀번호를 잊으셨나요?"
+
+#: src/component/photo/edit/files.vue:214
+msgid "Frames"
+msgstr "프레임"
+
+#: src/component/client/add/dialog.vue:94 src/component/client/scope.vue:59
+#: src/page/admin/clients.vue:282 src/options/auth.js:89 src/options/auth.js:99
+msgid "Full Access"
+msgstr "전체 권한"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full HD"
+msgstr "풀 HD"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full Size"
+msgstr "전체 크기"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full-Size Preview"
+msgstr "전체 크기 미리보기"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full-Size Preview (First Page)"
+msgstr "전체 크기 미리보기 (첫 페이지)"
+
+#: src/common/map.js:145 src/component/lightbox.vue:1659
+#: src/component/lightbox.vue:1660
+msgid "Fullscreen"
+msgstr "전체 화면"
+
+#: src/page/settings.vue:60
+msgid "General"
+msgstr "일반"
+
+#: src/component/settings/apps.vue:160
+msgid "Generate"
+msgstr "생성하다"
+
+#: src/page/settings/content.vue:48
+msgid "Generate Previews"
+msgstr "미리보기 생성"
+
+#: src/component/photo/edit/info.vue:82
+msgid "Generated"
+msgstr "생성됨"
+
+#: src/component/photo/toolbar.vue:501
+msgid "Get Started"
+msgstr "시작하기"
+
+#: src/component/user/edit/dialog.vue:57 src/component/user/edit/dialog.vue:58
+#: src/component/cluster/node/user-edit.vue:48
+#: src/component/cluster/node/user-edit.vue:49
+#: src/component/user/edit/dialog.vue:64 src/component/user/edit/dialog.vue:65
+#: src/page/settings/account.vue:47 src/page/settings/account.vue:49
+#: src/page/settings/account.vue:35 src/page/settings/account.vue:37
+msgid "Given Name"
+msgstr "이름"
+
+#: src/page/settings/advanced.vue:18
+msgid "Global Options"
+msgstr "글로벌 옵션"
+
+#: src/component/pdf-viewer.vue:75
+msgid "Go to Page"
+msgstr "페이지로 이동"
+
+#: src/component/pdf-viewer.vue:22
+msgid "Go to Page %{n}"
+msgstr "%{n} 페이지로 이동"
+
+#: src/locales.js:341
+msgid "Go to page {0}"
+msgstr "페이지 {0}로 이동"
+
+#: src/options/options.js:467
+msgid "Gold"
+msgstr "금색"
+
+#: src/options/options.js:470
+msgid "Green"
+msgstr "녹색"
+
+#: src/options/options.js:476
+msgid "Grey"
+msgstr "회색"
+
+#: src/component/cluster/node/dialog.vue:33 src/component/navigation.vue:224
+#: src/component/navigation.vue:470
+msgid "Groups"
+msgstr "그룹"
+
+#: src/model/cluster-instance.js:38 src/options/auth.js:12
+msgid "Guest"
+msgstr "게스트"
+
+#: src/component/photo/edit/files.vue:136
+msgid "Hash"
+msgstr "해시"
+
+#: src/page/help.vue:5
+msgid "Help"
+msgstr "도움말"
+
+#: src/app/routes.js:101
+msgid "Help & Support"
+msgstr "도움말/지원"
+
+#: src/component/navigation.vue:504 src/component/people/edit/dialog.vue:65
+msgid "Hidden"
+msgstr "숨김"
+
+#: src/app/routes.js:540
+msgid "Hidden Files"
+msgstr "숨김 파일"
+
+#: src/page/people/new.vue:43 src/page/people/recognized.vue:91
+msgid "Hide"
+msgstr "숨기기"
+
+#: src/component/lightbox.vue:1842
+msgid "Hide Caption"
+msgstr "캡션 숨기기"
+
+#: src/component/user/add/dialog.vue:59 src/component/user/add/dialog.vue:65
+#: src/component/service/add.vue:59 src/component/service/edit.vue:193
+#: src/component/settings/apps.vue:46 src/component/settings/passcode.vue:50
+#: src/component/settings/passcode.vue:191
+#: src/component/settings/password.vue:41 src/page/auth/login.vue:116
+msgid "Hide Password"
+msgstr "비밀번호 숨기기"
+
+#: src/page/settings/general.vue:479
+msgid "Hide Scrollbar"
+msgstr "스크롤바 숨기기"
+
+#: src/component/lightbox/sidebar.vue:208
+msgid "Hide face markers"
+msgstr "얼굴 마커 숨기기"
+
+#: src/page/settings/general.vue:201
+msgid "Hide private content from global views while keeping it accessible in the Private section."
+msgstr "비공개 항목은 글로벌 보기에서 숨기고 비공개 섹션에서는 계속 액세스할 수 있습니다."
+
+#: src/page/settings/general.vue:480
+msgid "Hide the permanent scrollbar shown by some desktop browsers."
+msgstr "일부 데스크톱 브라우저에서 표시되는 고정 스크롤바를 숨깁니다."
+
+#: src/options/options.js:400
+msgid "High"
+msgstr "높음"
+
+#: src/component/photo/edit/files.vue:234
+msgid "High Dynamic Range (HDR)"
+msgstr "HDR(하이 다이내믹 레인지)"
+
+#: src/options/options.js:323
+msgid "Hybrid"
+msgstr "하이브리드"
+
+#: src/page/cluster/activity.vue:128 src/page/admin/activity.vue:127
+#: src/locales.js:401
+msgid "IP Address"
+msgstr "IP 주소"
+
+#: src/component/settings/passcode.vue:166
+msgid "If you lose access to your authenticator app or device, you can use your recovery code to regain access to your account."
+msgstr "인증 앱이나 장치에 액세스할 수 없는 경우 복구 코드를 사용하여 계정에 다시 액세스할 수 있습니다."
+
+#: src/common/util.js:945 src/common/util.js:987
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:247 src/model/file.js:205
+#: src/options/options.js:361
+msgid "Image"
+msgstr "이미지"
+
+#: src/page/settings/advanced.vue:299
+msgid "Image Quality"
+msgstr "이미지 품질"
+
+#: src/page/library.vue:66 src/page/library/import.vue:75
+#: src/page/settings/general.vue:260
+msgid "Import"
+msgstr "가져오기"
+
+#: src/page/settings/advanced.vue:142
+msgid "Import Faces from XMP"
+msgstr "XMP에서 얼굴 데이터 가져오기"
+
+#: src/locales.js:494
+msgid "Import canceled"
+msgstr "가져오기 취소됨"
+
+#: src/locales.js:493
+msgid "Import completed in %d s"
+msgstr "%d초 후에 가져오기 완료"
+
+#: src/page/library/import.vue:207
+msgid "Import failed"
+msgstr "가져오기 실패"
+
+#: src/page/library/import.vue:52
+msgid "Imported files will be sorted by date and given a unique name to avoid duplicates."
+msgstr "가져온 파일은 날짜별로 정렬되고 중복을 방지하기 위해 유일한 이름이 지정됩니다."
+
+#: src/page/library/import.vue:5
+msgid "Importing %{s}…"
+msgstr "%{s} 가져오기 중…"
+
+#: src/page/library/import.vue:6
+msgid "Importing files to originals…"
+msgstr "오리지널에 가져 오는중…"
+
+#: src/component/photo/view/cards.vue:14 src/component/photo/view/list.vue:14
+#: src/component/photo/view/mosaic.vue:14 src/page/labels.vue:58
+#: src/page/library/browse.vue:35
+msgid "In case pictures you expect are missing, please rescan your library and wait until indexing has been completed."
+msgstr "예상한 사진이 누락된 경우 라이브러리를 다시 검색하고 색인 생성이 완료될 때까지 기다리십시오."
+
+#: src/page/settings/collections.vue:58 src/page/settings/content.vue:201
+msgid "Include RAW image files when downloading stacks and archives."
+msgstr "스택과 아카이브를 다운로드할 때 RAW 이미지 파일을 포함하세요."
+
+#: src/page/settings/collections.vue:73 src/page/settings/content.vue:216
+msgid "Include sidecar files when downloading stacks and archives."
+msgstr "스택과 아카이브를 다운로드할 때 사이드카 파일을 포함하세요."
+
+#: src/component/upload/dialog.vue:34 src/page/library/import.vue:9
+msgid "Increase storage size or delete files to continue."
+msgstr "계속하려면 저장 용량 크기를 늘리거나 파일을 삭제하세요."
+
+#: src/component/navigation.vue:758 src/page/library.vue:56
+#: src/page/settings/content.vue:6
+msgid "Index"
+msgstr "색인"
+
+#: src/page/library/index.vue:233 src/page/library/index.vue:239
+msgid "Indexing"
+msgstr "색인중"
+
+#: src/locales.js:498
+msgid "Indexing canceled"
+msgstr "인덱싱 취소됨"
+
+#: src/locales.js:495
+msgid "Indexing completed in %d s"
+msgstr "%d초 후에 인덱싱 완료"
+
+#: src/page/library/index.vue:214
+msgid "Indexing failed"
+msgstr "색인 실패"
+
+#: src/locales.js:497
+msgid "Indexing files in %s"
+msgstr "%s에서 파일 색인 생성"
+
+#: src/page/library/index.vue:7
+msgid "Indexing media and sidecar files…"
+msgstr "미디어 및 사이드카 파일 색인중…"
+
+#: src/locales.js:496
+msgid "Indexing originals..."
+msgstr "원본 색인 생성 중..."
+
+#: src/component/lightbox.vue:1607 src/component/lightbox.vue:1608
+#: src/component/lightbox/sidebar.vue:8
+msgid "Information"
+msgstr "정보"
+
+#: src/options/admin.js:28
+msgid "Inherit"
+msgstr "상속"
+
+#: src/component/cluster/node/groups.vue:146 src/options/admin.js:37
+#: src/options/admin.js:38 src/locales.js:411 src/options/auth.js:14
+msgid "Instance"
+msgstr "인스턴스"
+
+#: src/component/photo/edit/files.vue:128
+msgid "Instance ID"
+msgstr "인스턴스 ID"
+
+#: src/component/cluster/node/users.vue:270
+msgid "Instance unreachable. Try again once it's back online."
+msgstr "인스턴스에 연결할 수 없습니다. 다시 온라인 상태가 되면 다시 시도해 주세요."
+
+#: src/component/navigation.vue:168 src/component/navigation.vue:452
+#: src/component/user/edit/dialog.vue:27 src/page/admin/users.vue:303
+#: src/app/routes.js:261 src/locales.js:412
+msgid "Instances"
+msgstr "인스턴스"
+
+#: src/locales.js:471
+msgid "Insufficient storage"
+msgstr "저장 공간 부족"
+
+#: src/component/upload/dialog.vue:34 src/page/library/import.vue:9
+msgid "Insufficient storage."
+msgstr "저장 공간 부족."
+
+#: src/component/service/edit.vue:109
+msgid "Interval"
+msgstr "간격"
+
+#: src/common/form.js:249 src/common/form.js:251 src/common/form.js:258
+#: src/common/form.js:260 src/common/form.js:339 src/common/form.js:342
+#: src/common/form.js:353 src/common/form.js:356 src/common/form.js:382
+#: src/common/form.js:384 src/common/form.js:391 src/common/form.js:393
+#: src/common/form.js:408 src/common/form.js:410 src/model/link.js:39
+msgid "Invalid"
+msgstr "무효한"
+
+#: src/common/form.js:285 src/common/form.js:287
+msgid "Invalid URL"
+msgstr "잘못된 URL"
+
+#: src/common/form.js:276 src/common/form.js:278
+msgid "Invalid address"
+msgstr "잘못된 주소"
+
+#: src/common/form.js:371 src/common/form.js:372 src/common/form.js:375
+msgid "Invalid country"
+msgstr "잘못된 국가"
+
+#: src/locales.js:464
+msgid "Invalid credentials"
+msgstr "잘못된 자격 증명"
+
+#: src/component/photo/edit/details.vue:661
+#: src/component/photo/edit/details.vue:677
+msgid "Invalid date"
+msgstr "잘못된 날짜"
+
+#: src/component/share/dialog.vue:213 src/locales.js:465
+msgid "Invalid link"
+msgstr "유효하지 않은 링크입니다"
+
+#: src/locales.js:466
+msgid "Invalid name"
+msgstr "잘못된 이름"
+
+#: src/page/connect.vue:276 src/page/connect.vue:283 src/page/connect.vue:294
+#: src/page/connect.vue:301 src/page/connect.vue:256 src/page/connect.vue:263
+msgid "Invalid parameters"
+msgstr "잘못된 매개 변수"
+
+#: src/locales.js:458
+msgid "Invalid password, please try again"
+msgstr "비밀번호가 잘못되었습니다. 다시 시도해 주세요"
+
+#: src/component/photo/edit/dialog.vue:298 src/model/thumb.js:272
+msgid "Invalid photo selected"
+msgstr "잘못된 사진을 선택했습니다."
+
+#: src/common/form.js:267 src/common/form.js:269
+msgid "Invalid time"
+msgstr "유효하지 않은 시간"
+
+#: src/locales.js:457
+msgid "Invalid verification code, please try again"
+msgstr "잘못된 인증 코드입니다. 다시 시도해 주세요."
+
+#: src/component/settings/passcode.vue:142
+#: src/component/settings/passcode.vue:167
+msgid "It is a one-time use code that will disable 2FA for your account when you use it."
+msgstr "이는 귀하가 사용할 때 귀하의 계정에 대한 2FA를 비활성화하는 일회성 사용 코드입니다."
+
+#: src/model/rest.js:232
+msgid "Item"
+msgstr "아이템"
+
+#: src/locales.js:271
+msgid "Items per page:"
+msgstr "페이지당 항목:"
+
+#: src/page/settings/advanced.vue:306
+msgid "JPEG Quality: %{n}"
+msgstr "JPEG 품질: %{n}"
+
+#: src/page/settings/advanced.vue:313
+msgid "JPEG Size Limit: %{n}px"
+msgstr "JPEG 크기 제한: %{n}px"
+
+#: src/page/library/import.vue:53
+msgid "JPEGs and thumbnails are automatically rendered as needed."
+msgstr "JPEG 파일과 썸네일은 필요에 따라 자동으로 렌더딩 됩니다."
+
+#: src/common/util.js:999
+msgid "Keyword"
+msgstr "키워드"
+
+#: src/component/lightbox/sidebar.vue:877
+#: src/component/photo/edit/details.vue:348
+#: src/component/photo/edit/details.vue:351
+msgid "Keywords"
+msgstr "키워드"
+
+#: src/options/auth.js:53
+msgid "LDAP/AD"
+msgstr "LDAP/AD"
+
+#: src/component/photo/edit/labels.vue:23
+#: src/component/photo/edit/labels.vue:230 src/model/label.js:122
+msgid "Label"
+msgstr "라벨"
+
+#: src/locales.js:437
+msgid "Label not found"
+msgstr "라벨을 찾을 수 없음"
+
+#: src/locales.js:503
+msgid "Label saved"
+msgstr "라벨이 저장되었습니다"
+
+#: src/component/cluster/node/overview.vue:63 src/app/routes.js:571
+#: src/component/lightbox/sidebar.vue:351 src/component/navigation.vue:436
+#: src/component/photo/batch-edit.vue:444
+#: src/component/photo/edit/dialog.vue:50
+#: src/component/photo/edit/dialog.vue:53 src/locales.js:376
+#: src/options/options.js:282 src/page/settings/general.vue:186
+msgid "Labels"
+msgstr "라벨"
+
+#: src/component/label/clipboard.vue:131 src/locales.js:502
+msgid "Labels deleted"
+msgstr "라벨 삭제됨"
+
+#: src/page/settings/general.vue:32
+msgid "Language"
+msgstr "언어"
+
+#: src/page/admin/sessions.vue:159 src/page/admin/sessions.vue:227
+#: src/page/admin/sessions.vue:199 src/page/admin/sessions.vue:300
+#: src/page/admin/clients.vue:216 src/page/admin/sessions.vue:298
+msgid "Last Active"
+msgstr "마지막 활성"
+
+#: src/page/admin/users.vue:202 src/page/admin/users.vue:312
+#: src/page/admin/users.vue:296 src/locales.js:386
+msgid "Last Login"
+msgstr "마지막 로그인"
+
+#: src/page/services.vue:183
+msgid "Last Sync"
+msgstr "마지막 동기화"
+
+#: src/component/client/edit/dialog.vue:304 src/component/settings/apps.vue:293
+#: src/component/settings/connected-apps.vue:107
+msgid "Last Used"
+msgstr "마지막으로 사용됨"
+
+#: src/locales.js:276 src/locales.js:344
+msgid "Last page"
+msgstr "마지막 페이지"
+
+#: src/component/photo/edit/info.vue:228
+msgid "Latitude"
+msgstr "위도"
+
+#: src/page/admin/sessions.vue:347 src/page/admin/users.vue:422
+#: src/page/admin/clients.vue:258 src/page/admin/sessions.vue:345
+#: src/page/admin/users.vue:351 src/page/labels.vue:316
+#: src/page/services.vue:239
+msgid "Learn More"
+msgstr "자세히 알아보기"
+
+#: src/page/about/about.vue:73 src/page/connect.vue:24 src/page/connect.vue:30
+#: src/component/confirm/sponsor.vue:41 src/page/about/about.vue:8
+#: src/page/about/about.vue:57 src/page/connect.vue:21 src/page/help.vue:8
+msgid "Learn more"
+msgstr "더 보기"
+
+#: src/component/navigation.vue:485 src/component/navigation.vue:783
+msgid "Legal Information"
+msgstr "법률 정보"
+
+#: src/component/lightbox/sidebar.vue:140
+#: src/component/meta/camera/dialog.vue:46
+#: src/component/photo/edit/details.vue:244
+#: src/component/photo/view/cards.vue:214
+msgid "Lens"
+msgstr "렌즈"
+
+#: src/locales.js:439
+msgid "Lens not found"
+msgstr "렌즈를 찾을 수 없습니다"
+
+#: src/app/routes.js:625 src/app/routes.js:641 src/app/routes.js:657
+#: src/component/navigation.vue:483 src/page/settings/general.vue:364
+msgid "Library"
+msgstr "라이브러리"
+
+#: src/page/connect.vue:5 src/app/routes.js:95
+#: src/component/lightbox/sidebar.vue:863 src/component/navigation.vue:575
+#: src/component/photo/batch-edit.vue:409
+#: src/component/photo/batch-edit.vue:412
+#: src/component/photo/edit/details.vue:333
+#: src/component/photo/edit/details.vue:336 src/page/about/license.vue:5
+msgid "License"
+msgstr "라이센스"
+
+#: src/component/lightbox.vue:1677 src/component/lightbox.vue:1678
+msgid "Like"
+msgstr "좋아요"
+
+#: src/options/options.js:469
+msgid "Lime"
+msgstr "라임색"
+
+#: src/page/library/browse.vue:472
+msgid "Limit reached, showing first %{n} files"
+msgstr "한도에 도달하여 처음 %{n} 파일을 표시합니다"
+
+#: src/model/link.js:104 src/options/auth.js:54 src/options/auth.js:55
+msgid "Link"
+msgstr "링크"
+
+#: src/component/photo/toolbar.vue:440
+msgid "List"
+msgstr "리스트"
+
+#: src/page/settings/content.vue:127
+msgid "List View"
+msgstr "목록 보기"
+
+#: src/common/util.js:949 src/component/photo/batch-edit.vue:65
+#: src/component/photo/batch-edit.vue:124
+#: src/component/photo/view/cards.vue:112
+#: src/component/photo/view/cards.vue:225 src/component/photo/view/list.vue:81
+#: src/component/photo/view/mosaic.vue:67 src/options/options.js:369
+msgid "Live"
+msgstr "라이브"
+
+#: src/component/photo/export/dialog.vue:273
+msgid "Live Photo"
+msgstr "라이브 포토"
+
+#: src/app/routes.js:406 src/component/navigation.vue:247
+msgid "Live Photos"
+msgstr "라이브 포토"
+
+#: src/locales.js:358
+msgid "Load more"
+msgstr "더 보기"
+
+#: src/locales.js:253
+msgid "Loading items..."
+msgstr "항목 로드 중..."
+
+#: src/locales.js:356
+msgid "Loading..."
+msgstr "로드 중..."
+
+#: src/component/photo/export/dialog.vue:25
+msgid "Loading…"
+msgstr "로딩 중…"
+
+#: src/locales.js:392 src/options/auth.js:45 src/options/auth.js:51
+#: src/options/options.js:94 src/page/settings/general.vue:46
+msgid "Local"
+msgstr "로컬"
+
+#: src/component/meta/datetime/dialog.vue:170
+#: src/component/photo/edit/details.vue:109
+msgid "Local Time"
+msgstr "현지 시간"
+
+#: src/page/settings/account.vue:372 src/page/settings/account.vue:374
+#: src/common/sort.js:41 src/common/util.js:989
+#: src/component/album/edit/dialog.vue:38
+#: src/component/lightbox/sidebar.vue:150
+#: src/component/photo/batch-edit.vue:267
+#: src/component/photo/batch-edit.vue:597
+#: src/component/photo/edit/details.vue:452
+#: src/component/photo/edit/details.vue:597
+#: src/component/photo/edit/details.vue:719
+#: src/component/photo/view/cards.vue:256 src/component/photo/view/list.vue:43
+#: src/page/settings/account.vue:289 src/page/settings/account.vue:291
+msgid "Location"
+msgstr "위치"
+
+#: src/common/map.js:148
+msgid "Location Not Available"
+msgstr "위치 정보 없음"
+
+#: src/page/library/errors.vue:74
+msgid "Log messages appear here whenever PhotoPrism comes across broken files, or there are other potential issues."
+msgstr "PhotoPrism이 깨진 파일을 발견하거나 다른 잠재적인 문제가 있을 때마다 로그 메시지가 여기에 나타납니다."
+
+#: src/component/navigation.vue:348 src/component/navigation.vue:605
+#: src/component/navigation.vue:720
+msgid "Login"
+msgstr "로그인"
+
+#: src/component/navigation.vue:764 src/page/library.vue:79
+#: src/page/settings/general.vue:394
+msgid "Logs"
+msgstr "로그"
+
+#: src/component/photo/edit/info.vue:236
+msgid "Longitude"
+msgstr "경도"
+
+#: src/component/navigation.vue:635
+msgid "Lost server connection"
+msgstr "서버 연결 끊김"
+
+#: src/options/options.js:404
+msgid "Low"
+msgstr "낮음"
+
+#: src/options/options.js:463
+msgid "Magenta"
+msgstr "마젠타색"
+
+#: src/component/photo/edit/files.vue:313
+msgid "Main Color"
+msgstr "주요 색깔"
+
+#: src/options/options.js:505
+msgid "Male"
+msgstr "남성"
+
+#: src/page/about/about.vue:106 src/page/connect.vue:71
+#: src/page/connect.vue:130 src/page/connect.vue:80 src/page/connect.vue:140
+#: src/component/auth/menu.vue:38 src/page/about/about.vue:73
+#: src/page/connect.vue:62 src/page/connect.vue:120
+msgid "Manage Account"
+msgstr "계정 관리"
+
+#: src/model/cluster-instance.js:30 src/options/auth.js:8
+msgid "Manager"
+msgstr "관리자"
+
+#: src/common/util.js:1011
+msgid "Manual"
+msgstr "매뉴얼"
+
+#: src/component/service/edit.vue:16
+msgid "Manual Upload"
+msgstr "수동 업로드"
+
+#: src/common/map.js:151
+msgid "Map"
+msgstr "지도"
+
+#: src/common/map.js:152
+msgid "Map Marker"
+msgstr "지도 마커"
+
+#: src/component/places/style-control.js:27
+msgid "Map Style"
+msgstr "지도 스타일"
+
+#: src/page/settings/general.vue:520
+msgid "Maps"
+msgstr "지도"
+
+#: src/component/map.vue:109 src/page/places.vue:489 src/page/places.vue:494
+msgid "Maps are unavailable. Try another browser or device."
+msgstr "지도를 이용할 수 없습니다. 다른 브라우저나 기기를 사용해 보세요."
+
+#: src/common/util.js:991 src/model/marker.js:132
+msgid "Marker"
+msgstr "마커"
+
+#: src/component/user/add/dialog.vue:25
+msgid "Maximum number of accounts has been reached."
+msgstr "최대 계정 수에 도달했습니다."
+
+#: src/app/routes.js:399 src/component/navigation.vue:225
+#: src/options/options.js:276 src/page/settings/general.vue:126
+msgid "Media"
+msgstr "미디어"
+
+#: src/options/options.js:298
+msgid "Medium"
+msgstr "중간"
+
+#: src/page/connect.vue:5
+msgid "Membership"
+msgstr "멤버쉽"
+
+#: src/component/people/merge/dialog.vue:57
+msgid "Merge %{a} with %{b}?"
+msgstr "%{a}을 %{b}과(를) 병합하시겠습니까?"
+
+#: src/page/cluster/activity.vue:129 src/page/admin/activity.vue:128
+#: src/locales.js:403
+msgid "Message"
+msgstr "메시지"
+
+#: src/common/util.js:1001
+msgid "Metadata"
+msgstr "메타데이터"
+
+#: src/options/auth.js:91 src/options/auth.js:107
+msgid "Metrics"
+msgstr "측정항목"
+
+#: src/component/navigation.vue:111 src/component/navigation.vue:58
+msgid "Minimize"
+msgstr "최소화"
+
+#: src/component/photo/edit/files.vue:337 src/component/photo/edit/info.vue:218
+msgid "Missing"
+msgstr "누락됨"
+
+#: src/page/auth/login.vue:411
+msgid "Missing or invalid configuration"
+msgstr "구성이 누락되었거나 유효하지 않습니다."
+
+#: src/common/util.js:983
+msgid "Modified"
+msgstr "수정됨"
+
+#: src/app/routes.js:333 src/component/navigation.vue:423
+#: src/options/options.js:281 src/page/settings/collections.vue:133
+#: src/page/settings/general.vue:171
+msgid "Moments"
+msgstr "나의 순간"
+
+#: src/component/navigation.vue:112 src/component/photo/edit/files.vue:324
+msgid "Monochrome"
+msgstr "단색"
+
+#: src/page/settings/account.vue:253 src/component/meta/datetime/dialog.vue:50
+#: src/component/photo/batch-edit.vue:217
+#: src/component/photo/edit/details.vue:67 src/component/photo/toolbar.vue:238
+#: src/page/settings/account.vue:237
+msgid "Month"
+msgstr "달"
+
+#: src/component/lightbox.vue:1732
+msgid "More options"
+msgstr "추가 옵션"
+
+#: src/component/photo/toolbar.vue:442
+msgid "Mosaic"
+msgstr "모자이크"
+
+#: src/page/library/import.vue:43
+msgid "Move Files"
+msgstr "파일 이동하기"
+
+#: src/locales.js:500
+msgid "Moving files from %s"
+msgstr "%s에서 파일 이동"
+
+#: src/component/settings/password.vue:55
+msgid "Must have at least %{n} characters."
+msgstr "%{n}자 이상이어야 합니다."
+
+#: src/component/lightbox.vue:1626 src/component/lightbox.vue:1627
+msgid "Mute"
+msgstr "음소거"
+
+#: src/component/cluster/instance-access.vue:83
+#: src/component/cluster/node/overview.vue:4
+#: src/component/cluster/node/overview.vue:25
+#: src/component/cluster/node/overview.vue:75 src/page/cluster/nodes.vue:156
+#: src/component/client/add/dialog.vue:61
+#: src/component/client/add/dialog.vue:62
+#: src/component/client/edit/dialog.vue:77
+#: src/component/client/edit/dialog.vue:78 src/common/sort.js:34
+#: src/common/sort.js:54 src/common/util.js:985
+#: src/component/album/edit/dialog.vue:30
+#: src/component/album/edit/dialog.vue:31
+#: src/component/input/chip-selector.vue:277
+#: src/component/label/edit/dialog.vue:30
+#: src/component/label/edit/dialog.vue:31
+#: src/component/lightbox/sidebar.vue:239
+#: src/component/lightbox/sidebar.vue:243
+#: src/component/people/edit/dialog.vue:31
+#: src/component/people/edit/dialog.vue:32
+#: src/component/photo/album/dialog.vue:143
+#: src/component/photo/edit/files.vue:421 src/component/photo/edit/info.vue:52
+#: src/component/photo/edit/labels.vue:51
+#: src/component/photo/edit/labels.vue:135
+#: src/component/photo/edit/labels.vue:299
+#: src/component/photo/edit/people.vue:51 src/component/photo/view/list.vue:43
+#: src/component/service/edit.vue:173 src/component/settings/apps.vue:118
+#: src/component/settings/apps.vue:282
+#: src/component/settings/connected-apps.vue:105 src/locales.js:370
+#: src/page/auth/login.vue:80 src/page/people/new.vue:51
+#: src/page/services.vue:179
+msgid "Name"
+msgstr "이름"
+
+#: src/component/lightbox/sidebar.vue:1927
+#: src/component/lightbox/sidebar.vue:1976
+#: src/component/lightbox/sidebar.vue:2025
+#: src/component/lightbox/sidebar.vue:2092
+msgid "Name too long"
+msgstr "이름이 너무 깁니다"
+
+#: src/page/admin/users.vue:295 src/page/admin/users.vue:494
+#: src/component/client/edit/dialog.vue:440 src/page/admin/clients.vue:309
+#: src/page/admin/users.vue:438 src/options/options.js:441
+#: src/options/options.js:451 src/page/services.vue:253
+msgid "Never"
+msgstr "안함"
+
+#: src/page/people.vue:54
+msgid "New"
+msgstr "신규"
+
+#: src/component/settings/password.vue:54
+msgid "New Password"
+msgstr "새로운 비밀번호"
+
+#: src/common/sort.js:6 src/common/sort.js:38
+msgid "Newest"
+msgstr "최신"
+
+#: src/component/lightbox.vue:583 src/component/lightbox.vue:584
+#: src/component/pdf-viewer.vue:127 src/component/pdf-viewer.vue:128
+#: src/locales.js:348
+msgid "Next"
+msgstr "다음"
+
+#: src/component/pdf-viewer.vue:87 src/component/pdf-viewer.vue:88
+msgid "Next Page"
+msgstr "다음 페이지"
+
+#: src/locales.js:295
+msgid "Next month"
+msgstr "다음 달"
+
+#: src/locales.js:273 src/locales.js:339
+msgid "Next page"
+msgstr "다음 페이지"
+
+#: src/locales.js:307
+msgid "Next visual"
+msgstr "다음 비주얼"
+
+#: src/locales.js:298
+msgid "Next year"
+msgstr "내년"
+
+#: src/component/people/merge/dialog.vue:19
+#: src/component/photo/archive/dialog.vue:19
+#: src/component/photo/batch-edit.vue:1140
+#: src/component/photo/edit/info.vue:152 src/component/photo/edit/info.vue:166
+#: src/component/photo/edit/info.vue:180 src/component/photo/edit/info.vue:194
+#: src/component/photo/edit/info.vue:208
+msgid "No"
+msgstr "아니요"
+
+#: src/component/photo/batch-edit.vue:434
+msgid "No albums assigned"
+msgstr "할당된 앨범 없음"
+
+#: src/page/albums.vue:134 src/page/albums.vue:1124
+msgid "No albums found"
+msgstr "앨범이 없습니다"
+
+#: src/locales.js:461
+msgid "No albums selected"
+msgstr "앨범이 선택되지 않았습니다"
+
+#: src/component/settings/connected-apps.vue:115
+msgid "No apps are connected to your account."
+msgstr "귀하의 계정에 연결된 앱이 없습니다."
+
+#: src/locales.js:304
+msgid "No data available"
+msgstr "사용 가능한 데이터 없음"
+
+#: src/component/lightbox.vue:3374 src/component/lightbox.vue:3382
+#: src/component/photo/clipboard.vue:412 src/component/photo/clipboard.vue:420
+#: src/locales.js:462
+msgid "No files available for download"
+msgstr "다운로드할 수 있는 파일이 없습니다"
+
+#: src/locales.js:452
+msgid "No items selected"
+msgstr "선택된 항목이 없습니다"
+
+#: src/component/photo/batch-edit.vue:452
+msgid "No labels assigned"
+msgstr "할당된 레이블 없음"
+
+#: src/page/labels.vue:54 src/page/labels.vue:909
+msgid "No labels found"
+msgstr "라벨이 없습니다"
+
+#: src/locales.js:460
+msgid "No labels selected"
+msgstr "선택한 라벨이 없습니다"
+
+#: src/locales.js:252
+msgid "No matching records found"
+msgstr "일치하는 레코드가 없습니다."
+
+#: src/locales.js:359
+msgid "No more"
+msgstr "더 이상"
+
+#: src/component/photo/edit/people.vue:6 src/page/people/new.vue:23
+#: src/page/people/new.vue:245 src/page/people/recognized.vue:55
+#: src/page/people/recognized.vue:275
+msgid "No people found"
+msgstr "사람이 없습니다"
+
+#: src/component/lightbox.vue:689 src/component/photo/view/cards.vue:9
+#: src/component/photo/view/list.vue:9 src/component/photo/view/mosaic.vue:9
+#: src/page/album/photos.vue:581 src/page/library/browse.vue:31
+#: src/page/photos.vue:740 src/page/places.vue:818 src/page/places.vue:944
+msgid "No pictures found"
+msgstr "사진이 없습니다"
+
+#: src/component/photo/export/dialog.vue:62
+msgid "No preview image available."
+msgstr "미리보기 이미지가 없습니다."
+
+#: src/component/photo/view/cards.vue:6 src/component/photo/view/list.vue:6
+#: src/component/photo/view/mosaic.vue:6
+msgid "No recently edited pictures"
+msgstr "최근에 편집한 사진이 없습니다"
+
+#: src/component/cluster/instance-access.vue:49
+msgid "No registered instances."
+msgstr "등록된 인스턴스가 없습니다."
+
+#: src/component/meta/location/dialog.vue:84
+msgid "No results"
+msgstr "결과 없음"
+
+#: src/component/navigation.vue:363
+msgid "No server connection"
+msgstr "서버 연결 없음"
+
+#: src/component/service/upload.vue:161
+msgid "No servers configured."
+msgstr "구성된 서버가 없습니다."
+
+#: src/page/services.vue:38
+msgid "No services configured."
+msgstr "구성된 서비스가 없습니다."
+
+#: src/component/photo/export/dialog.vue:45
+msgid "No supported files available for export."
+msgstr "내보낼 수 있는 지원되는 파일이 없습니다."
+
+#: src/component/confirm/sponsor.vue:30
+msgid "No thanks"
+msgstr "아니요, 괜찮습니다"
+
+#: src/component/cluster/node/users.vue:47
+msgid "No users on this instance."
+msgstr "이 인스턴스에는 사용자가 없습니다."
+
+#: src/page/library/errors.vue:71
+msgid "No warnings or error containing this keyword. Note that search is case-sensitive."
+msgstr "이 키워드를 포함하는 경고 또는 오류가 없습니다. 검색은 대소문자를 구분합니다."
+
+#: src/locales.js:407
+msgid "Node"
+msgstr "노드"
+
+#: src/locales.js:408
+msgid "Nodes"
+msgstr "노드"
+
+#: src/component/photo/view/cards.vue:16 src/component/photo/view/list.vue:16
+#: src/component/photo/view/list.vue:194 src/component/photo/view/mosaic.vue:16
+#: src/component/upload/dialog.vue:112
+msgid "Non-photographic and low-quality images require a review before they appear in search results."
+msgstr "사진이 아닌 저품질 이미지는 검색 결과에 표시되기 전에 검토가 필요합니다."
+
+#: src/options/auth.js:56 src/options/options.js:290 src/options/options.js:408
+msgid "None"
+msgstr "없음"
+
+#: src/component/lightbox.vue:1176 src/component/service/upload.vue:146
+#: src/component/service/upload.vue:158
+msgid "Not allowed"
+msgstr "허용되지 않음"
+
+#: src/locales.js:444
+msgid "Not available in public mode"
+msgstr "공개 모드에서는 사용할 수 없음"
+
+#: src/locales.js:445
+msgid "Not available in read-only mode"
+msgstr "읽기 전용 모드에서는 사용할 수 없음"
+
+#: src/component/lightbox.vue:1173 src/locales.js:426
+msgid "Not found"
+msgstr "찾을 수 없음"
+
+#: src/locales.js:260
+msgid "Not sorted."
+msgstr "정렬되지 않았습니다."
+
+#: src/component/lightbox.vue:1170 src/component/lightbox.vue:1284
+msgid "Not supported"
+msgstr "지원되지 않음"
+
+#: src/page/library/import.vue:55
+msgid "Note you may manually manage your originals folder and importing is optional."
+msgstr "원본 폴더를 수동으로 관리할 수 있으며 가져오기는 선택 사항입니다."
+
+#: src/page/services.vue:91
+msgid "Note:"
+msgstr "노트:"
+
+#: src/component/service/add.vue:66
+msgid "Note: Only WebDAV servers, like Nextcloud or PhotoPrism, can be configured as remote service for backup and file upload."
+msgstr "주의: Nextcloud 또는 PhotoPrism와 같은 WebDAV서버만 백업 및 파일 업로드를 위한 원격 서비스로 구성할 수 있습니다."
+
+#: src/component/lightbox/sidebar.vue:891
+#: src/component/photo/edit/details.vue:363
+#: src/component/photo/edit/details.vue:366
+msgid "Notes"
+msgstr "노트"
+
+#: src/page/library/logs.vue:5
+msgid "Nothing to see here yet."
+msgstr "아직 볼 것이 없습니다. 인내심을 가지세요."
+
+#: src/page/admin/sessions.vue:11 src/page/admin/users.vue:11
+#: src/component/cluster/node/groups.vue:23 src/page/admin/groups.vue:25
+#: src/page/admin/sessions.vue:47 src/page/admin/users.vue:56
+#: src/page/cluster/activity.vue:60 src/page/cluster/nodes.vue:44
+#: src/component/client/edit/dialog.vue:162 src/page/admin/activity.vue:60
+#: src/page/admin/clients.vue:48 src/component/settings/apps.vue:176
+msgid "Nothing was found."
+msgstr "아무것도 발견되지 않았습니다."
+
+#: src/locales.js:248
+msgid "OK"
+msgstr "확인"
+
+#: src/options/options.js:350
+msgid "Offline"
+msgstr "오프라인"
+
+#: src/component/settings/webdav.vue:38
+msgid "On Windows, enter the following resource in the connection dialog:"
+msgstr "Windows의 경우 연결 대화 상자에 다음 리소스를 입력합니다."
+
+#: src/page/settings/advanced.vue:285
+msgid "On-demand generation of thumbnails may cause high CPU and memory usage. It is not recommended for resource-constrained servers and NAS devices."
+msgstr "썸네일을 주문형으로 생성하면 CPU 및 메모리 사용량이 높아질 수 있습니다. 리소스가 제한된 서버 및 NAS 장치에는 권장되지 않습니다."
+
+#: src/options/options.js:447
+msgid "Once a week"
+msgstr "일주일에 한 번"
+
+#: src/page/albums.vue:1126
+msgid "One album found"
+msgstr "1개 앨범 찾음"
+
+#: src/locales.js:484
+msgid "One entry added to %s"
+msgstr "%s에 항목 1개 추가됨"
+
+#: src/locales.js:486
+msgid "One entry removed from %s"
+msgstr "%s에서 항목 1개 삭제됨"
+
+#: src/page/library/browse.vue:464
+msgid "One file found"
+msgstr "1개 파일 찾음"
+
+#: src/page/library/browse.vue:466
+msgid "One folder found"
+msgstr "1개 폴더 찾음"
+
+#: src/page/labels.vue:911
+msgid "One label found"
+msgstr "라벨 1개를 찾았습니다."
+
+#: src/page/people/new.vue:247 src/page/people/recognized.vue:277
+msgid "One person found"
+msgstr "한 사람이 발견됨"
+
+#: src/page/album/photos.vue:583 src/page/photos.vue:742
+msgid "One picture found"
+msgstr "사진 1장 발견"
+
+#: src/page/auth/consent.vue:30
+msgid "Only allow access if you started connecting this app yourself."
+msgstr "본인이 직접 이 앱 연결을 시작한 경우에만 접근을 허용하십시오."
+
+#: src/component/settings/passcode.vue:213
+msgid "Only locally managed accounts can be set up for authentication with 2FA."
+msgstr "2FA 인증을 위해 로컬로 관리되는 계정만 설정할 수 있습니다."
+
+#: src/component/cluster/node/overview.vue:38
+#: src/component/cluster/node/overview.vue:44 src/page/cluster/nodes.vue:58
+#: src/locales.js:244 src/locales.js:369
+msgid "Open"
+msgstr "열기"
+
+#: src/page/settings/general.vue:450
+msgid "Open menus on hover instead of on click when using a desktop browser."
+msgstr "데스크톱 브라우저를 사용할 때, 클릭 대신 마우스를 올렸을 때 메뉴가 열리도록 합니다."
+
+#: src/page/settings/general.vue:449
+msgid "Open on Hover"
+msgstr "마우스 오버 시 열기"
+
+#: src/options/options.js:466
+msgid "Orange"
+msgstr "주황색"
+
+#: src/page/settings/account.vue:318 src/page/settings/account.vue:320
+msgid "Organization"
+msgstr "조직"
+
+#: src/component/photo/edit/files.vue:264
+msgid "Orientation"
+msgstr "방향"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Original"
+msgstr "오리지널"
+
+#: src/component/photo/edit/files.vue:158 src/component/photo/edit/info.vue:60
+#: src/options/options.js:521
+msgid "Original Name"
+msgstr "원본 이름"
+
+#: src/page/library/import.vue:54
+msgid "Original file names will be stored and indexed."
+msgstr "원본 파일 이름은 저장하고 색인됩니다."
+
+#: src/component/navigation.vue:497 src/model/file.js:186
+#: src/options/options.js:493 src/page/library/browse.vue:7
+#: src/page/settings/collections.vue:42 src/page/settings/content.vue:185
+#: src/page/settings/general.vue:379
+msgid "Originals"
+msgstr "오리지널"
+
+#: src/locales.js:432
+msgid "Originals folder is empty"
+msgstr "원본 폴더가 비어 있습니다"
+
+#: src/options/options.js:484 src/options/options.js:507
+msgid "Other"
+msgstr "다른"
+
+#: src/page/about/about.vue:28 src/page/about/about.vue:29
+#: src/page/about/about.vue:16
+msgid "Our mission is to provide the most user- and privacy-friendly solution to keep your pictures organized and accessible."
+msgstr "우리의 임무는 사진을 정리하고 액세스할 수 있도록 가장 사용자 및 개인 정보 보호 친화적 솔루션을 제공하는 것입니다."
+
+#: src/options/options.js:335
+msgid "Outdoor"
+msgstr "아웃도어"
+
+#: src/locales.js:333
+msgid "PM"
+msgstr "PM"
+
+#: src/page/settings/advanced.vue:320
+msgid "PNG Size Limit: %{n}px"
+msgstr "PNG 크기 제한: %{n}px"
+
+#: src/locales.js:342
+msgid "Page {0}, Current page"
+msgstr "페이지 {0}, 현재 페이지"
+
+#: src/component/photo/edit/files.vue:182 src/model/photo.js:1054
+msgid "Pages"
+msgstr "페이지"
+
+#: src/locales.js:338
+msgid "Pagination Navigation"
+msgstr "페이지 매김 탐색"
+
+#: src/component/photo/batch-edit.vue:1570
+#: src/component/photo/edit/info.vue:201
+msgid "Panorama"
+msgstr "파노라마"
+
+#: src/component/navigation.vue:118
+msgid "Panoramas"
+msgstr "파노라마"
+
+#: src/component/input/chip-selector.vue:196
+msgid "Part of all selected photos"
+msgstr "선택한 모든 사진의 일부"
+
+#: src/component/input/chip-selector.vue:194
+msgid "Part of some selected photos"
+msgstr "일부 선택된 사진의 일부"
+
+#: src/component/user/add/dialog.vue:51 src/component/user/add/dialog.vue:52
+#: src/component/user/add/dialog.vue:57 src/component/user/add/dialog.vue:58
+#: src/component/service/add.vue:52 src/component/service/edit.vue:186
+#: src/component/settings/apps.vue:33 src/component/settings/passcode.vue:36
+#: src/component/settings/passcode.vue:177 src/options/auth.js:126
+#: src/page/auth/login.vue:101
+msgid "Password"
+msgstr "비밀번호"
+
+#: src/component/settings/password.vue:170 src/locales.js:492
+msgid "Password changed"
+msgstr "비밀번호 변경됨"
+
+#: src/component/lightbox.vue:82 src/component/lightbox.vue:83
+msgid "Pause"
+msgstr "일시 정지"
+
+#: src/locales.js:448
+msgid "Payment required"
+msgstr "결제 필요"
+
+#: src/component/photo/export/dialog.vue:316
+msgid "Pending"
+msgstr "대기 중"
+
+#: src/app/routes.js:586 src/app/routes.js:610
+#: src/component/lightbox/sidebar.vue:178 src/component/navigation.vue:289
+#: src/component/navigation.vue:740 src/component/photo/edit/dialog.vue:59
+#: src/component/photo/edit/dialog.vue:62 src/options/options.js:277
+#: src/page/settings/general.vue:141
+msgid "People"
+msgstr "사람"
+
+#: src/component/share/dialog.vue:103
+msgid "People you share a link with will be able to view public contents."
+msgstr "링크를 공유한 사람들은 공개 콘텐츠를 볼 수 있습니다."
+
+#: src/component/photo/clipboard.vue:311 src/component/photo/toolbar.vue:574
+#: src/locales.js:518
+msgid "Permanently deleted"
+msgstr "영구 삭제됨"
+
+#: src/locales.js:447
+msgid "Permission denied"
+msgstr "권한이 없음"
+
+#: src/model/subject.js:192
+msgid "Person"
+msgstr "사람"
+
+#: src/component/photo/edit/people.vue:297
+msgid "Person cover updated"
+msgstr "인물 표지 업데이트"
+
+#: src/locales.js:507
+msgid "Person deleted"
+msgstr "삭제된 사람"
+
+#: src/component/photo/edit/people.vue:249
+#: src/component/photo/edit/people.vue:283 src/locales.js:442
+msgid "Person not found"
+msgstr "사람을 찾을 수 없음"
+
+#: src/locales.js:506
+msgid "Person saved"
+msgstr "사람이 저장됨"
+
+#: src/options/auth.js:76
+msgid "Personal"
+msgstr "개인"
+
+#: src/model/photo.js:1541
+msgid "Photo"
+msgstr "사진"
+
+#: src/common/sort.js:55
+msgid "Photo Count"
+msgstr "사진 수"
+
+#: src/page/about/about.vue:83 src/page/about/about.vue:65
+msgid "PhotoPrism is 100% self-funded and independent."
+msgstr "포토프리즘은 100% 자체 자금으로 독립적으로 운영됩니다."
+
+#: src/page/about/about.vue:42 src/page/about/about.vue:28
+msgid "PhotoPrism+ Membership"
+msgstr "포토프리즘+ 멤버십"
+
+#: src/app/routes.js:326
+msgid "Photos"
+msgstr "사진"
+
+#: src/component/photo/batch-edit.vue:616
+#: src/component/photo/batch-edit.vue:636
+msgid "Picture"
+msgstr "사진"
+
+#: src/options/options.js:464
+msgid "Pink"
+msgstr "분홍색"
+
+#: src/component/cluster/node/groups.vue:148
+msgid "Pinned"
+msgstr "고정됨"
+
+#: src/component/photo/edit/info.vue:215
+msgid "Place"
+msgstr "장소"
+
+#: src/page/settings/content.vue:73
+msgid "Place & Time"
+msgstr "장소 & 시간"
+
+#: src/app/routes.js:485 src/app/routes.js:491 src/app/routes.js:497
+#: src/app/routes.js:512 src/component/navigation.vue:352
+#: src/component/navigation.vue:746 src/options/options.js:279
+#: src/page/places.vue:7 src/page/settings/collections.vue:144
+#: src/page/settings/general.vue:424 src/page/settings/general.vue:508
+msgid "Places"
+msgstr "장소"
+
+#: src/component/lightbox.vue:93 src/component/lightbox.vue:94
+msgid "Play"
+msgstr "재생"
+
+#: src/component/settings/password.vue:75
+msgid "Please confirm your new password."
+msgstr "새 비밀번호를 확인하세요."
+
+#: src/component/settings/apps.vue:69
+msgid "Please copy the following randomly generated app password and keep it in a safe place, as you will not be able to see it again:"
+msgstr "무작위로 생성된 다음 앱 비밀번호는 다시 볼 수 없으므로 복사하여 안전한 곳에 보관하시기 바랍니다."
+
+#: src/component/upload/dialog.vue:105
+msgid "Please do not upload any private, unlawful or offensive pictures."
+msgstr "사적이거나 불법적이거나 불쾌감을 주는 사진은 업로드하지 마세요."
+
+#: src/component/upload/dialog.vue:108
+msgid "Please don't upload photos containing offensive content."
+msgstr "불쾌감한 콘텐츠 포함된 사진을 업로드하지 마십시오."
+
+#: src/locales.js:446
+msgid "Please log in to your account"
+msgstr "귀하의 계정에 로그인하십시오"
+
+#: src/component/settings/password.vue:21
+msgid "Please note that changing your password will log you out on other devices and browsers."
+msgstr "비밀번호를 변경하면 다른 장치 및 브라우저에서 로그아웃됩니다."
+
+#: src/page/connect.vue:57 src/page/connect.vue:65 src/page/connect.vue:47
+msgid "Please restart your instance for the changes to take effect."
+msgstr "변경 사항을 적용하려면 인스턴스를 다시 시작하세요."
+
+#: src/common/notify.js:129
+msgid "Please wait…"
+msgstr "잠시만 기다려주세요…"
+
+#: src/component/cluster/node/groups.vue:150 src/options/admin.js:36
+#: src/locales.js:374 src/options/auth.js:16
+msgid "Portal"
+msgstr "포털"
+
+#: src/component/photo/edit/files.vue:242
+msgid "Portrait"
+msgstr "초상"
+
+#: src/component/service/edit.vue:148
+msgid "Preserve filenames"
+msgstr "파일 이름 보류"
+
+#: src/component/photo/album/dialog.vue:45 src/component/upload/dialog.vue:76
+msgid "Press enter to create a new album."
+msgstr "새 앨범을 만들려면 Enter 키를 누르세요."
+
+#: src/component/input/chip-selector.vue:59
+msgid "Press enter to create new item"
+msgstr "새 항목을 만들려면 Enter 키를 누릅니다."
+
+#: src/page/settings/collections.vue:18
+msgid "Prevent collections from being downloaded as zip archives."
+msgstr "파일 모음이 zip 아카이브로 다운로드되는 것을 방지합니다."
+
+#: src/page/settings/advanced.vue:79
+msgid "Prevent database and album backups as well as YAML sidecar files from being created."
+msgstr "데이터베이스 및 앨범 백업과 YAML 사이드카 파일이 생성되지 않도록 합니다."
+
+#: src/page/settings/advanced.vue:95
+msgid "Prevent other apps from accessing PhotoPrism as a shared network drive."
+msgstr "다른 앱이 공유 네트워크 드라이브로서 PhotoPrism에 액세스하지 못하도록 합니다."
+
+#: src/component/photo/edit/files.vue:38
+msgid "Preview"
+msgstr "미리보기"
+
+#: src/page/settings/advanced.vue:244
+msgid "Preview Images"
+msgstr "이미지 미리보기"
+
+#: src/component/lightbox.vue:583 src/component/lightbox.vue:584
+#: src/component/pdf-viewer.vue:115 src/component/pdf-viewer.vue:116
+#: src/locales.js:349
+msgid "Previous"
+msgstr "이전 게시물"
+
+#: src/component/pdf-viewer.vue:65 src/component/pdf-viewer.vue:66
+msgid "Previous Page"
+msgstr "이전 페이지"
+
+#: src/locales.js:294
+msgid "Previous month"
+msgstr "지난 달"
+
+#: src/locales.js:274 src/locales.js:340
+msgid "Previous page"
+msgstr "이전 페이지"
+
+#: src/locales.js:306
+msgid "Previous visual"
+msgstr "이전 비주얼"
+
+#: src/locales.js:297
+msgid "Previous year"
+msgstr "전년도"
+
+#: src/component/photo/edit/files.vue:79 src/component/photo/edit/files.vue:226
+#: src/component/photo/edit/files.vue:414
+msgid "Primary"
+msgstr "주요"
+
+#: src/app/routes.js:450 src/component/album/edit/dialog.vue:71
+#: src/component/navigation.vue:176 src/component/people/edit/dialog.vue:68
+#: src/component/photo/batch-edit.vue:1569
+#: src/component/photo/edit/info.vue:173 src/page/settings/general.vue:200
+msgid "Private"
+msgstr "비공개"
+
+#: src/locales.js:510
+msgid "Processing upload..."
+msgstr "업로드 처리 중..."
+
+#: src/options/options.js:481
+msgid "Product Feedback"
+msgstr "제품 피드백"
+
+#: src/component/photo/edit/files.vue:250
+msgid "Projection"
+msgstr "투사"
+
+#: src/options/options.js:462
+msgid "Purple"
+msgstr "보라색"
+
+#: src/page/settings/content.vue:17
+msgid "Quality Filter"
+msgstr "품질 필터"
+
+#: src/component/photo/edit/info.vue:117
+msgid "Quality Score"
+msgstr "품질 점수"
+
+#: src/locales.js:472
+msgid "Quota exceeded"
+msgstr "할당량 초과"
+
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:111
+#: src/component/photo/view/mosaic.vue:66 src/page/settings/collections.vue:57
+#: src/page/settings/content.vue:200
+msgid "RAW"
+msgstr "날것의"
+
+#: src/page/discover.vue:17
+msgid "Random"
+msgstr "랜덤"
+
+#: src/locales.js:353
+msgid "Rating {0} of {1}"
+msgstr "{1}의 {0} 등급"
+
+#: src/common/util.js:947 src/options/options.js:365
+msgid "Raw"
+msgstr "원시"
+
+#: src/page/library/index.vue:40
+msgid "Re-index all originals, including already indexed and unchanged files."
+msgstr "이미 인덱싱되고 변경되지 않은 파일을 포함하여 모든 원본을 다시 인덱싱합니다."
+
+#: src/page/settings/advanced.vue:143
+msgid "Read face regions and names from XMP metadata to create people markers."
+msgstr "XMP 메타데이터에서 얼굴 영역과 이름을 읽어와 인물 마커를 생성합니다."
+
+#: src/page/settings/advanced.vue:62
+msgid "Read-Only Mode"
+msgstr "읽기 전용 모드"
+
+#: src/common/sort.js:11 src/common/sort.js:42
+msgid "Recently Added"
+msgstr "최근 추가됨"
+
+#: src/common/sort.js:15
+msgid "Recently Archived"
+msgstr "최근 아카이브"
+
+#: src/common/sort.js:12 src/common/sort.js:45
+msgid "Recently Edited"
+msgstr "최근 편집"
+
+#: src/component/photo/edit/people.vue:10 src/page/people/new.vue:27
+#: src/page/people/recognized.vue:60
+msgid "Recognition starts after indexing has been completed."
+msgstr "인덱싱이 완료된 후 인식이 시작됩니다."
+
+#: src/page/people.vue:41
+msgid "Recognized"
+msgstr "인정"
+
+#: src/page/auth/login.vue:40
+msgid "Recovery Code"
+msgstr "복구 코드"
+
+#: src/options/options.js:465
+msgid "Red"
+msgstr "빨간색"
+
+#: src/page/settings/general.vue:464
+msgid "Reduce Motion"
+msgstr "움직임 줄이기"
+
+#: src/page/settings/general.vue:465
+msgid "Reduce interface animations and motion effects."
+msgstr "인터페이스 애니메이션과 모션 효과를 줄이세요."
+
+#: src/component/cluster/node/groups.vue:6
+#: src/component/cluster/node/users.vue:25 src/page/admin/groups.vue:7
+#: src/page/admin/sessions.vue:338 src/page/admin/users.vue:413
+#: src/page/cluster/activity.vue:42 src/page/cluster/nodes.vue:26
+#: src/page/admin/activity.vue:42 src/page/admin/clients.vue:249
+#: src/page/admin/sessions.vue:336 src/page/admin/users.vue:342
+#: src/component/album/toolbar.vue:146 src/component/photo/toolbar.vue:481
+#: src/locales.js:367 src/page/albums.vue:472 src/page/labels.vue:278
+#: src/page/library/browse.vue:16 src/page/library/errors.vue:194
+#: src/page/people/new.vue:7 src/page/people/recognized.vue:35
+msgid "Refresh"
+msgstr "새로 고침"
+
+#: src/app/routes.js:519 src/component/navigation.vue:330
+#: src/component/navigation.vue:367
+msgid "Regions"
+msgstr "지역"
+
+#: src/page/connect.vue:153 src/page/connect.vue:163 src/page/connect.vue:135
+msgid "Register"
+msgstr "등록하기"
+
+#: src/locales.js:473
+msgid "Registration disabled"
+msgstr "등록 비활성화됨"
+
+#: src/common/sort.js:19 src/common/sort.js:53
+msgid "Relevance"
+msgstr "관련성"
+
+#: src/component/navigation.vue:422 src/component/navigation.vue:692
+#: src/component/update.vue:28 src/page/services.vue:230
+msgid "Reload"
+msgstr "새로고침"
+
+#: src/component/navigation.vue:599 src/component/navigation.vue:908
+#: src/component/update.vue:62 src/page/settings/general.vue:658
+#: src/page/settings/general.vue:675
+msgid "Reloading…"
+msgstr "새로고침 중…"
+
+#: src/component/service/edit.vue:22
+msgid "Remote Sync"
+msgstr "원격 동기화"
+
+#: src/component/client/redirect-uris.vue:22
+#: src/component/lightbox/sidebar.vue:309
+#: src/component/lightbox/sidebar.vue:310
+#: src/component/lightbox/sidebar.vue:374
+#: src/component/lightbox/sidebar.vue:375
+#: src/component/meta/face/markers.vue:82
+#: src/component/photo/edit/people.vue:20
+msgid "Remove"
+msgstr "제거"
+
+#: src/component/photo/toolbar.vue:58
+msgid "Remove Location"
+msgstr "위치 삭제"
+
+#: src/component/lightbox.vue:1764 src/component/photo/clipboard.vue:120
+msgid "Remove from Album"
+msgstr "앨범에서 제거"
+
+#: src/component/input/chip-selector.vue:192
+msgid "Remove from all"
+msgstr "모두에서 제거"
+
+#: src/component/input/chip-selector.vue:192
+msgid "Remove from all selected photos"
+msgstr "선택한 모든 사진에서 제거"
+
+#: src/page/library/import.vue:44
+msgid "Remove imported files to save storage. Unsupported file types will never be deleted, they remain in their current location."
+msgstr "가져온 파일을 제거하여 저장 공간을 절약하십시오. 지원되지 않는 파일 형식은 삭제되지 않으며 현재 위치에 남아 있습니다."
+
+#: src/page/cluster/nodes.vue:108 src/locales.js:413
+msgid "Remove the selected instance from the cluster registry?"
+msgstr "클러스터 레지스트리에서 선택한 인스턴스를 제거하시겠습니까?"
+
+#: src/page/cluster/nodes.vue:270 src/locales.js:377
+msgid "Removed"
+msgstr "제거됨"
+
+#: src/locales.js:499
+msgid "Removed %d files and %d photos"
+msgstr "파일 %d개와 사진 %d개를 삭제했습니다"
+
+#: src/component/photo/edit/labels.vue:286
+msgid "Removed %{name}"
+msgstr "%{name}을(를) 삭제했습니다."
+
+#: src/page/cluster/activity.vue:131 src/page/admin/activity.vue:130
+#: src/locales.js:404
+msgid "Repeated"
+msgstr "반복"
+
+#: src/common/api.js:147 src/component/lightbox.vue:1280
+msgid "Request failed - are you offline?"
+msgstr "요청 실패 - 오프라인 상태인가요?"
+
+#: src/common/api.js:115
+msgid "Request failed - invalid response"
+msgstr "요청 실패 - 잘못된 응답"
+
+#: src/page/settings/content.vue:18
+msgid "Require non-photographic and low-quality images to be reviewed before they appear in search results."
+msgstr "사진이 아닌 이미지와 저화질 이미지는 검색 결과에 표시되기 전에 검토하도록 요구합니다."
+
+#: src/component/client/edit/dialog.vue:202
+msgid "Reset Secret"
+msgstr "시크릿 재설정"
+
+#: src/component/photo/export/dialog.vue:290
+msgid "Resized JPEGs"
+msgstr "크기가 조정된 JPEG 파일"
+
+#: src/component/photo/edit/info.vue:125
+msgid "Resolution"
+msgstr "해상도"
+
+#: src/page/connect.vue:82 src/page/connect.vue:91 src/page/connect.vue:73
+#: src/page/settings/advanced.vue:434
+msgid "Restart"
+msgstr "다시 시작"
+
+#: src/component/user/edit/dialog.vue:355 src/page/admin/users.vue:137
+#: src/component/user/edit/dialog.vue:341 src/page/admin/users.vue:134
+#: src/component/lightbox.vue:1794 src/component/photo/clipboard.vue:48
+msgid "Restore"
+msgstr "복원"
+
+#: src/component/lightbox.vue:3345
+msgid "Restored"
+msgstr "복원됨"
+
+#: src/component/photo/export/dialog.vue:29
+#: src/component/photo/export/dialog.vue:41 src/component/upload/dialog.vue:123
+msgid "Retry"
+msgstr "다시 시도"
+
+#: src/component/photo/export/dialog.vue:41
+msgid "Retry %{filename}"
+msgstr "%{filename} 다시 시도"
+
+#: src/component/service/edit.vue:241
+msgid "Retry Limit"
+msgstr "재시도 제한"
+
+#: src/component/settings/password.vue:74
+msgid "Retype Password"
+msgstr "비밀번호 다시 입력"
+
+#: src/app/routes.js:434 src/component/navigation.vue:169
+msgid "Review"
+msgstr "리뷰"
+
+#: src/component/user/add/dialog.vue:99 src/component/user/edit/dialog.vue:172
+#: src/page/admin/sessions.vue:107 src/page/admin/users.vue:194
+#: src/component/cluster/instance-access.vue:84
+#: src/component/cluster/node/groups.vue:77
+#: src/component/cluster/node/user-edit.vue:128
+#: src/component/cluster/node/users.vue:154
+#: src/component/user/add/dialog.vue:105 src/component/user/edit/dialog.vue:181
+#: src/page/admin/groups.vue:77 src/page/admin/sessions.vue:147
+#: src/page/admin/users.vue:301 src/component/client/add/dialog.vue:86
+#: src/component/client/edit/dialog.vue:100
+#: src/component/user/edit/dialog.vue:174 src/page/admin/clients.vue:213
+#: src/page/admin/users.vue:288 src/locales.js:387
+msgid "Role"
+msgstr "역할"
+
+#: src/locales.js:388
+msgid "Roles"
+msgstr "역할"
+
+#: src/component/cluster/node/overview.vue:81 src/locales.js:397
+msgid "Rotated"
+msgstr "회전"
+
+#: src/locales.js:256
+msgid "Rows per page:"
+msgstr "페이지당 행 수입니다:"
+
+#: src/options/options.js:329
+msgid "Satellite"
+msgstr "위성"
+
+#: src/component/user/edit/dialog.vue:318
+#: src/component/cluster/node/user-edit.vue:265
+#: src/component/user/edit/dialog.vue:355
+#: src/component/client/edit/dialog.vue:215
+#: src/component/user/edit/dialog.vue:341
+#: src/component/album/edit/dialog.vue:80
+#: src/component/label/edit/dialog.vue:46
+#: src/component/lightbox/sidebar/toolbar.vue:22
+#: src/component/meta/camera/dialog.vue:121
+#: src/component/meta/datetime/dialog.vue:124
+#: src/component/people/edit/dialog.vue:77
+#: src/component/photo/batch-edit.vue:497
+#: src/component/photo/edit/details.vue:397 src/component/service/edit.vue:259
+#: src/component/settings/password.vue:94 src/component/share/dialog.vue:92
+msgid "Save"
+msgstr "저장"
+
+#: src/component/meta/camera/dialog.vue:120
+#: src/component/meta/datetime/dialog.vue:123
+#: src/component/photo/edit/details.vue:392
+msgid "Save changes"
+msgstr "변경 사항 저장"
+
+#: src/component/photo/batch-edit.vue:1567
+#: src/component/photo/edit/info.vue:187
+msgid "Scan"
+msgstr "스켄"
+
+#: src/component/settings/passcode.vue:79
+msgid "Scan the QR code with your authenticator app or use the setup key shown below and then enter the generated verification code:"
+msgstr "인증 앱으로 QR 코드를 스캔하거나 아래 표시된 설정 키를 사용한 후 생성된 확인 코드를 입력하세요."
+
+#: src/component/navigation.vue:149
+msgid "Scans"
+msgstr "스켄"
+
+#: src/page/admin/sessions.vue:141 src/page/admin/sessions.vue:225
+#: src/page/admin/sessions.vue:181 src/page/admin/sessions.vue:298
+#: src/component/client/edit/dialog.vue:303 src/component/client/scope.vue:10
+#: src/page/admin/clients.vue:214 src/page/admin/sessions.vue:296
+#: src/component/settings/apps.vue:135 src/component/settings/apps.vue:284
+#: src/component/settings/connected-apps.vue:106 src/locales.js:390
+msgid "Scope"
+msgstr "범위"
+
+#: src/locales.js:391
+msgid "Scopes"
+msgstr "범위"
+
+#: src/component/cluster/node/users.vue:11 src/page/admin/sessions.vue:13
+#: src/page/admin/users.vue:13 src/page/cluster/activity.vue:13
+#: src/page/cluster/nodes.vue:13 src/page/admin/activity.vue:13
+#: src/page/admin/clients.vue:13 src/component/meta/location/dialog.vue:60
+#: src/component/navigation.vue:91 src/component/navigation.vue:728
+#: src/component/photo/toolbar.vue:32 src/locales.js:366
+#: src/options/options.js:274 src/page/albums.vue:19 src/page/labels.vue:15
+#: src/page/library/errors.vue:18 src/page/people/recognized.vue:14
+#: src/page/places.vue:22 src/page/services.vue:15
+#: src/page/settings/content.vue:117
+msgid "Search"
+msgstr "검색"
+
+#: src/component/photo/toolbar.vue:51 src/page/albums.vue:39
+msgid "Search Filters"
+msgstr "검색 필터"
+
+#: src/page/auth/consent.vue:169
+msgid "Search and view your photos and videos, including their labels, people, locations, and file names"
+msgstr "사진과 동영상 검색 및 보기(태그, 인물, 위치, 파일 이름 포함)"
+
+#: src/page/discover.vue:13
+msgid "Season"
+msgstr "계절"
+
+#: src/component/share/dialog.vue:75
+msgid "Secret"
+msgstr "비밀"
+
+#: src/page/settings/account.vue:149 src/page/settings/account.vue:133
+msgid "Security and Access"
+msgstr "보안 및 액세스"
+
+#: src/component/lightbox.vue:1695 src/component/lightbox.vue:1696
+msgid "Select"
+msgstr "선택"
+
+#: src/locales.js:334
+msgid "Select Time"
+msgstr "시간 선택"
+
+#: src/page/library/import.vue:11
+msgid "Select a source folder to import files…"
+msgstr "파일을 가져올 소스 폴더를 선택합니다…"
+
+#: src/locales.js:265
+msgid "Select all"
+msgstr "모두 선택"
+
+#: src/locales.js:288
+msgid "Select date"
+msgstr "날짜 선택"
+
+#: src/locales.js:285
+msgid "Select dates"
+msgstr "날짜 선택"
+
+#: src/locales.js:266
+msgid "Select group"
+msgstr "그룹 선택"
+
+#: src/locales.js:299
+msgid "Select month"
+msgstr "월 선택"
+
+#: src/component/lightbox/sidebar.vue:328
+#: src/component/photo/album/dialog.vue:38
+#: src/component/photo/batch-edit.vue:433 src/component/upload/dialog.vue:60
+msgid "Select or create albums"
+msgstr "앨범 선택 또는 생성"
+
+#: src/component/lightbox/sidebar.vue:393
+#: src/component/photo/batch-edit.vue:451
+msgid "Select or create labels"
+msgstr "레이블 선택 또는 생성"
+
+#: src/component/upload/dialog.vue:37
+msgid "Select or drop files to upload…"
+msgstr "업로드할 파일 선택 또는 드롭…"
+
+#: src/locales.js:264
+msgid "Select row"
+msgstr "행 선택"
+
+#: src/component/upload/dialog.vue:36
+msgid "Select the files to upload…"
+msgstr "업로드할 파일 선택…"
+
+#: src/page/library/index.vue:9
+msgid "Select the folder to be indexed…"
+msgstr "색인할 폴더를 선택합니다…"
+
+#: src/locales.js:296
+msgid "Select year"
+msgstr "연도 선택"
+
+#: src/component/photo/export/dialog.vue:59
+msgid "Selected"
+msgstr "선택됨"
+
+#: src/component/photo/batch-edit.vue:89
+msgid "Selection"
+msgstr "선택"
+
+#: src/locales.js:483
+msgid "Selection added to %s"
+msgstr "선택 항목이 %s에 추가됨"
+
+#: src/component/photo/clipboard.vue:256 src/locales.js:512
+msgid "Selection approved"
+msgstr "선택 항목 승인됨"
+
+#: src/component/photo/clipboard.vue:287 src/locales.js:513
+msgid "Selection archived"
+msgstr "선택 항목 보관됨"
+
+#: src/locales.js:515
+msgid "Selection marked as private"
+msgstr "비공개로 표시된 선택"
+
+#: src/locales.js:433
+msgid "Selection not found"
+msgstr "선택 항목을 찾을 수 없음"
+
+#: src/component/photo/clipboard.vue:326 src/locales.js:514
+msgid "Selection restored"
+msgstr "선택 항목 복원됨"
+
+#: src/page/settings/content.vue:103
+msgid "Sequential Name"
+msgstr "순차 이름"
+
+#: src/options/admin.js:39 src/locales.js:409 src/options/auth.js:15
+msgid "Service"
+msgstr "서비스"
+
+#: src/component/service/add.vue:27 src/component/service/edit.vue:176
+msgid "Service URL"
+msgstr "서비스 URL"
+
+#: src/component/navigation.vue:569 src/locales.js:410
+#: src/page/settings/general.vue:320
+msgid "Services"
+msgstr "서비스"
+
+#: src/locales.js:393 src/model/session.js:83 src/options/auth.js:75
+#: src/options/auth.js:125
+msgid "Session"
+msgstr "세션"
+
+#: src/page/admin/sessions.vue:222 src/page/admin/sessions.vue:295
+#: src/page/admin/sessions.vue:293
+msgid "Session ID"
+msgstr "세션 ID"
+
+#: src/page/admin.vue:67 src/component/navigation.vue:252
+#: src/component/navigation.vue:479 src/page/admin.vue:77
+#: src/page/admin/clients.vue:217 src/locales.js:394
+msgid "Sessions"
+msgstr "세션"
+
+#: src/component/lightbox.vue:1754
+msgid "Set as Album Cover"
+msgstr "앨범 표지로 설정"
+
+#: src/component/photo/edit/people.vue:226
+msgid "Set as Cover Image"
+msgstr "표지 이미지로 설정"
+
+#: src/component/navigation.vue:308 src/component/navigation.vue:439
+#: src/component/navigation.vue:494 src/component/client/edit/dialog.vue:52
+#: src/app/routes.js:206 src/app/routes.js:674 src/app/routes.js:686
+#: src/app/routes.js:698 src/app/routes.js:715 src/app/routes.js:727
+#: src/app/routes.js:747 src/component/navigation.vue:533
+#: src/component/navigation.vue:706 src/options/options.js:284
+msgid "Settings"
+msgstr "설정"
+
+#: src/page/settings/account.vue:558 src/page/settings/account.vue:587
+#: src/component/settings/passcode.vue:378 src/locales.js:491
+#: src/page/settings/account.vue:466 src/page/settings/account.vue:495
+msgid "Settings saved"
+msgstr "설정 저장됨"
+
+#: src/component/service/upload.vue:60 src/component/settings/passcode.vue:70
+msgid "Setup"
+msgstr "설치"
+
+#: src/page/cluster/activity.vue:36 src/page/cluster/activity.vue:127
+#: src/page/admin/activity.vue:36 src/page/admin/activity.vue:126
+#: src/locales.js:398
+msgid "Severity"
+msgstr "심각도"
+
+#: src/component/album/clipboard.vue:24 src/component/album/toolbar.vue:165
+#: src/component/photo/clipboard.vue:24 src/page/settings/general.vue:305
+msgid "Share"
+msgstr "공유"
+
+#: src/component/share/dialog.vue:14
+msgid "Share %{s}"
+msgstr "%{s} 공유하기"
+
+#: src/options/options.js:522
+msgid "Share Friendly"
+msgstr "공유하기"
+
+#: src/page/people/new.vue:42 src/page/people/recognized.vue:90
+msgid "Show"
+msgstr "보이기"
+
+#: src/page/labels.vue:124 src/page/labels.vue:288
+msgid "Show All Labels"
+msgstr "모든 레이블 표시"
+
+#: src/component/lightbox.vue:1831
+msgid "Show Caption"
+msgstr "캡션 표시"
+
+#: src/page/settings/content.vue:155
+msgid "Show Captions"
+msgstr "캡션 표시"
+
+#: src/page/labels.vue:297
+msgid "Show Important Only"
+msgstr "중요만 표시"
+
+#: src/component/user/add/dialog.vue:59 src/component/user/add/dialog.vue:65
+#: src/component/service/add.vue:59 src/component/service/edit.vue:193
+#: src/component/settings/apps.vue:46 src/component/settings/passcode.vue:50
+#: src/component/settings/passcode.vue:191
+#: src/component/settings/password.vue:41 src/page/auth/login.vue:116
+msgid "Show Password"
+msgstr "비밀번호 표시"
+
+#: src/page/settings/content.vue:141
+msgid "Show Titles"
+msgstr "제목 표시"
+
+#: src/page/people/new.vue:32 src/page/people/new.vue:91
+msgid "Show all new faces"
+msgstr "모든 새 얼굴 표시"
+
+#: src/page/settings/general.vue:321
+msgid "Show connected apps and services for remote uploads and sync in the web interface. Turning this off does not stop sync and share jobs."
+msgstr "웹 인터페이스에서 원격 업로드 및 동기화를 위한 연동된 앱과 서비스를 표시합니다. 이 기능을 비활성화하더라도 동기화 및 공유 작업은 중단되지 않습니다."
+
+#: src/component/lightbox/sidebar.vue:208
+msgid "Show face markers"
+msgstr "얼굴 마커 표시"
+
+#: src/page/people/new.vue:9 src/page/people/recognized.vue:38
+msgid "Show hidden"
+msgstr "숨김 표시"
+
+#: src/page/settings/general.vue:395
+msgid "Show logs and errors in the web interface to monitor activity and troubleshoot problems."
+msgstr "웹 인터페이스에서 로그와 오류 메시지를 표시하여 활동을 모니터링하고 문제를 해결합니다."
+
+#: src/page/settings/general.vue:410
+msgid "Show the Account page so users can manage their profile and security settings."
+msgstr "계정 페이지를 표시하여 사용자가 프로필 및 보안 설정을 관리할 수 있도록 합니다."
+
+#: src/page/settings/general.vue:82
+msgid "Show the Albums section in the navigation to manually browse and organize pictures."
+msgstr "사진을 직접 찾아보고 정리할 수 있도록 탐색 메뉴에 ‘앨범’ 섹션을 표시합니다."
+
+#: src/page/settings/general.vue:157
+msgid "Show the Calendar view in the navigation to browse the library by year and month."
+msgstr "탐색 메뉴에서 ‘달력’ 보기를 표시하여 연도 및 월별로 라이브러리를 탐색할 수 있습니다."
+
+#: src/page/settings/general.vue:97
+msgid "Show the Favorites section in the navigation and the controls to mark pictures as favorites."
+msgstr "탐색 메뉴에 ‘즐겨 찾기’ 섹션을 표시하고, 사진을 즐겨 찾기로 지정할 수 있는 제어 기능을 표시합니다."
+
+#: src/page/settings/general.vue:112
+msgid "Show the Folders section in the navigation to browse pictures by directory structure."
+msgstr "탐색 메뉴에 ‘폴더’ 섹션을 표시하여 디렉터리 구조별로 사진을 찾아볼 수 있도록 합니다."
+
+#: src/page/settings/general.vue:187
+msgid "Show the Labels section in the navigation and labels in the sidebar, the Edit dialog, and batch edit."
+msgstr "탐색 메뉴에 ‘라벨’ 섹션을 표시하고, 사이드바, 편집 대화 상자 및 일괄 편집 화면에서 라벨을 표시합니다."
+
+#: src/page/settings/general.vue:365
+msgid "Show the Library section in the navigation to index, manage, and monitor the media library."
+msgstr "미디어 라이브러리를 색인화하고, 관리하고, 모니터링할 수 있도록 탐색 메뉴에 ‘라이브러리’ 섹션을 표시합니다."
+
+#: src/page/settings/general.vue:127
+msgid "Show the Media section in the navigation to browse videos, live photos, and animations."
+msgstr "동영상, 라이브 포토 및 애니메이션을 살펴볼 수 있도록 탐색 메뉴에 ‘미디어’ 섹션을 표시합니다."
+
+#: src/page/settings/general.vue:172
+msgid "Show the Moments view in the navigation with smart albums that group pictures by occasion, trip, or location."
+msgstr "행사, 여행 또는 위치별로 사진을 묶어 주는 스마트 앨범과 함께 탐색 메뉴에 ‘나의 순간’ 보기를 표시합니다."
+
+#: src/page/settings/general.vue:142
+msgid "Show the People section to browse and name the people recognized in your pictures."
+msgstr "사진에서 인식된 사람들을 찾아보고 이름을 지정할 수 있도록 ‘사람’ 섹션을 표시합니다."
+
+#: src/page/settings/general.vue:425
+msgid "Show the Places view in the navigation, locations on cards, and maps in the sidebar and when editing pictures."
+msgstr "탐색 메뉴에 ‘장소’ 보기를 표시하고, 카드에 위치 정보를 표시하며, 사이드바와 사진 편집 시 지도도 표시합니다."
+
+#: src/common/util.js:961 src/model/file.js:201
+#: src/page/settings/collections.vue:72 src/page/settings/content.vue:215
+msgid "Sidecar"
+msgstr "사이드카"
+
+#: src/page/settings/advanced.vue:231
+msgid "Sidecar Files"
+msgstr "사이드카 파일"
+
+#: src/component/navigation.vue:414 src/page/auth/instances.vue:78
+#: src/component/auth/menu.vue:42 src/component/navigation.vue:689
+msgid "Sign Out"
+msgstr "로그아웃"
+
+#: src/page/auth/login.vue:153
+msgid "Sign in"
+msgstr "등록"
+
+#: src/page/discover.vue:9
+msgid "Similar"
+msgstr "비슷한"
+
+#: src/component/cluster/node/overview.vue:36 src/locales.js:402
+msgid "Site URL"
+msgstr "사이트 URL"
+
+#: src/component/photo/edit/files.vue:174
+#: src/component/photo/edit/files.vue:435 src/component/service/edit.vue:58
+msgid "Size"
+msgstr "크기"
+
+#: src/component/lightbox.vue:1642 src/component/lightbox.vue:1643
+msgid "Slideshow"
+msgstr "슬라이드쇼"
+
+#: src/options/options.js:302
+msgid "Slow"
+msgstr "느림"
+
+#: src/component/photo/edit/files.vue:188
+msgid "Software"
+msgstr "소프트웨어"
+
+#: src/component/update.vue:15
+msgid "Software Update"
+msgstr "소프트웨어 업데이트"
+
+#: src/component/album/clipboard.vue:182
+msgid "Some albums could not be copied"
+msgstr "일부 앨범을 복사할 수 없습니다."
+
+#: src/component/photo/album/dialog.vue:200
+msgid "Some albums could not be created. Please edit the names and try again."
+msgstr "일부 앨범을 만들 수 없습니다. 이름을 수정한 후 다시 시도하세요."
+
+#: src/component/file/clipboard.vue:124 src/component/label/clipboard.vue:115
+#: src/component/people/clipboard.vue:113 src/component/photo/clipboard.vue:355
+msgid "Some albums could not be updated"
+msgstr "일부 앨범을 업데이트할 수 없습니다."
+
+#: src/component/photo/export/dialog.vue:89
+msgid "Some files could not be exported. Please try again."
+msgstr "일부 파일을 내보낼 수 없습니다. 다시 시도해 주십시오."
+
+#: src/component/client/edit/dialog.vue:162 src/common/download.js:56
+#: src/component/lightbox.vue:1277
+#: src/component/settings/connected-apps.vue:115 src/locales.js:421
+#: src/page/auth/consent.vue:211 src/page/auth/consent.vue:221
+msgid "Something went wrong, try again"
+msgstr "문제가 발생했습니다. 다시 시도하세요."
+
+#: src/common/sort.js:177 src/common/sort.js:179 src/common/sort.js:181
+#: src/component/album/edit/dialog.vue:65 src/component/sort/list.vue:2
+#: src/page/settings/collections.vue:101
+msgid "Sort Order"
+msgstr "정렬 방법"
+
+#: src/locales.js:268
+msgid "Sort by"
+msgstr "정렬 기준"
+
+#: src/locales.js:259
+msgid "Sorted ascending."
+msgstr "오름차순으로 정렬됩니다."
+
+#: src/locales.js:258
+msgid "Sorted descending."
+msgstr "내림차순으로 정렬됩니다."
+
+#: src/component/cluster/node/groups.vue:78
+#: src/component/photo/edit/labels.vue:28
+#: src/component/photo/edit/labels.vue:236
+msgid "Source"
+msgstr "소스"
+
+#: src/component/photo/view/cards.vue:116
+#: src/component/photo/view/mosaic.vue:71
+msgid "Stack"
+msgstr "스택"
+
+#: src/page/settings/content.vue:89
+msgid "Stack files sharing the same unique image or instance identifier."
+msgstr "동일한 고유 이미지 또는 인스턴스 식별자를 공유하는 스택 파일."
+
+#: src/page/settings/content.vue:74
+msgid "Stack pictures taken at the exact same time and location based on their metadata."
+msgstr "메타데이터를 기반으로 정확히 같은 시간과 위치에서 찍은 사진을 쌓습니다."
+
+#: src/component/photo/edit/info.vue:143
+msgid "Stackable"
+msgstr "스택 할 수 있슴"
+
+#: src/component/navigation.vue:130 src/page/settings/content.vue:62
+msgid "Stacks"
+msgstr "스택"
+
+#: src/page/library/index.vue:64
+msgid "Start"
+msgstr "시작"
+
+#: src/page/settings/general.vue:61
+msgid "Start Page"
+msgstr "시작 페이지"
+
+#: src/page/settings/advanced.vue:251
+msgid "Static Size Limit: %{n}px"
+msgstr "스태틱 크지 제한: %{n}px"
+
+#: src/component/photo/edit/files.vue:449
+msgid "Status"
+msgstr "상태"
+
+#: src/page/auth/login.vue:164
+msgid "Stay signed in on this device"
+msgstr "이 디바이스에서 로그인 상태 유지"
+
+#: src/component/lightbox.vue:127 src/component/lightbox.vue:128
+msgid "Stop Casting"
+msgstr "캐스팅 중지"
+
+#: src/component/photo/edit/files.vue:152
+msgid "Storage"
+msgstr "저장고"
+
+#: src/options/options.js:317
+msgid "Streets"
+msgstr "거리"
+
+#: src/common/util.js:1003 src/component/lightbox/sidebar.vue:821
+#: src/component/photo/batch-edit.vue:337
+#: src/component/photo/batch-edit.vue:340
+#: src/component/photo/edit/details.vue:292
+#: src/component/photo/edit/details.vue:295
+msgid "Subject"
+msgstr "주제"
+
+#: src/locales.js:505
+msgid "Subject deleted"
+msgstr "제목 삭제됨"
+
+#: src/locales.js:441
+msgid "Subject not found"
+msgstr "제목을 찾을 수 없음"
+
+#: src/locales.js:504
+msgid "Subject saved"
+msgstr "주제가 저장됨"
+
+#: src/page/connect.vue:11
+msgid "Successfully Connected"
+msgstr "성공적으로 연결됨"
+
+#: src/component/settings/passcode.vue:363 src/locales.js:521
+msgid "Successfully activated"
+msgstr "성공적으로 활성화되었습니다"
+
+#: src/component/session/remove/dialog.vue:60
+#: src/component/client/edit/dialog.vue:530 src/page/admin/clients.vue:395
+#: src/component/settings/apps.vue:451
+#: src/component/settings/connected-apps.vue:187
+msgid "Successfully deleted"
+msgstr "삭제 성공"
+
+#: src/component/settings/passcode.vue:335 src/locales.js:520
+msgid "Successfully verified"
+msgstr "성공적으로 확인되었습니다"
+
+#: src/component/user/edit/dialog.vue:262 src/page/admin/users.vue:236
+#: src/common/user-format.js:30 src/component/cluster/node/user-edit.vue:212
+#: src/component/user/edit/dialog.vue:278 src/page/admin/users.vue:379
+msgid "Super Admin"
+msgstr "슈퍼 관리자"
+
+#: src/component/confirm/sponsor.vue:15 src/component/navigation.vue:623
+msgid "Support Our Mission"
+msgstr "우리의 임무를 지원"
+
+#: src/component/service/add.vue:67
+msgid "Support for additional services, like Google Drive, will be added over time."
+msgstr "Google 드라이브와 같은 추가 서비스에 대한 지원은 시간이 지남에 따라 추가됩니다."
+
+#: src/page/services.vue:181
+msgid "Sync"
+msgstr "동기화"
+
+#: src/component/service/edit.vue:166
+msgid "Sync YAML sidecar files"
+msgstr "YAML 사이드카 파일 동기화"
+
+#: src/component/service/edit.vue:157
+msgid "Sync raw and video files"
+msgstr "원시 사진과 동영상 파일을 동기화하기"
+
+#: src/component/lightbox/sidebar.vue:98 src/component/photo/edit/info.vue:91
+#: src/component/photo/view/cards.vue:36 src/component/photo/view/cards.vue:200
+#: src/component/photo/view/list.vue:37
+msgid "Taken"
+msgstr "찍음"
+
+#: src/options/options.js:471
+msgid "Teal"
+msgstr "암녹색"
+
+#: src/options/options.js:341
+msgid "Terrain"
+msgstr "지형"
+
+#: src/common/form.js:302
+msgid "Text"
+msgstr "텍스트"
+
+#: src/page/about/about.vue:80 src/page/about/about.vue:63
+msgid "Thank You for Your Support!"
+msgstr "여러분의 성원에 감사드립니다!"
+
+#: src/page/about/about.vue:33 src/page/about/about.vue:34
+#: src/page/about/about.vue:18
+msgid "That's why PhotoPrism was built from the ground up to run wherever you need it, without compromising freedom, privacy, or functionality."
+msgstr "그렇기 때문에 포토프리즘은 처음부터 자유, 개인정보 보호, 기능에 영향을 주지 않으면서 필요한 곳 어디에서나 실행할 수 있도록 설계되었습니다."
+
+#: src/page/library/index.vue:72
+msgid "The index currently contains %{n} hidden files."
+msgstr "현재 색인에서 %{n}개의 숨겨진 파일이 있습니다."
+
+#: src/component/cluster/node/users.vue:265
+msgid "The instance rejected the cluster credentials."
+msgstr "인스턴스가 클러스터 자격 증명을 거부했습니다."
+
+#: src/component/cluster/node/users.vue:268
+msgid "The instance returned an unexpected redirect."
+msgstr "인스턴스에서 예기치 않은 리디렉션이 발생했습니다."
+
+#: src/locales.js:468
+msgid "The wakeup interval is %s, but must be 1h or less"
+msgstr "깨우기 간격은 %s이지만 1시간 이하여야 합니다"
+
+#: src/page/library/index.vue:73
+msgid "Their format may not be supported, they haven't been converted to JPEG yet or there are duplicates."
+msgstr "형식이 지원되지 않을 수 있고, 아직 JPEG 형식으로 변환되지 않았거나 중복이 있을 수 있습니다."
+
+#: src/component/cluster/node/overview.vue:33 src/locales.js:375
+#: src/page/settings/general.vue:18
+msgid "Theme"
+msgstr "테마"
+
+#: src/component/cluster/instance-access.vue:134
+msgid "This account is missing an ID and can't be edited."
+msgstr "이 계정에는 ID가 입력되어 있지 않아 편집할 수 없습니다."
+
+#: src/page/auth/consent.vue:15
+msgid "This authorization request has expired or is invalid. Please return to the app and try again."
+msgstr "이 인증 요청의 유효 기간이 만료되었거나 유효하지 않습니다. 앱으로 돌아가서 다시 시도해 주십시오."
+
+#: src/common/form.js:249 src/common/form.js:258 src/common/form.js:267
+#: src/common/form.js:276 src/common/form.js:285 src/common/form.js:309
+#: src/common/form.js:360 src/common/form.js:370 src/common/form.js:382
+#: src/common/form.js:391 src/common/form.js:408
+msgid "This field is required"
+msgstr "이 필드는 필수 입력 사항입니다."
+
+#: src/page/auth/instances.vue:220
+msgid "This instance has no site URL configured."
+msgstr "이 인스턴스에는 사이트 URL이 설정되어 있지 않습니다."
+
+#: src/component/settings/webdav.vue:58 src/page/services.vue:94
+msgid "This mounts the originals folder as a network drive and allows you to open, edit, and delete files from your computer or smartphone as if they were local."
+msgstr "이렇게 하면 원본 폴더가 네트워크 드라이브로 마운트되고 컴퓨터나 스마트폰에서 파일을 로컬에 있는 것처럼 열고 편집하고 삭제할 수 있습니다."
+
+#: src/page/cluster/activity.vue:126 src/page/admin/activity.vue:125
+#: src/locales.js:400
+msgid "Time"
+msgstr "시간"
+
+#: src/component/meta/datetime/dialog.vue:107
+#: src/component/photo/batch-edit.vue:255
+#: src/component/photo/edit/details.vue:127 src/page/settings/general.vue:47
+msgid "Time Zone"
+msgstr "시간대"
+
+#: src/component/service/edit.vue:227
+msgid "Timeout"
+msgstr "타임아웃"
+
+#: src/common/sort.js:7 src/common/util.js:1005
+#: src/component/photo/view/list.vue:34
+msgid "Title"
+msgstr "주제"
+
+#: src/component/user/edit/dialog.vue:42 src/component/user/edit/dialog.vue:43
+#: src/component/cluster/node/user-edit.vue:33
+#: src/component/cluster/node/user-edit.vue:34
+#: src/component/user/edit/dialog.vue:49 src/component/user/edit/dialog.vue:50
+#: src/page/settings/account.vue:32 src/page/settings/account.vue:34
+#: src/page/settings/account.vue:20 src/page/settings/account.vue:22
+msgctxt "Account"
+msgid "Title"
+msgstr "주제"
+
+#: src/component/lightbox/sidebar.vue:796
+#: src/component/photo/batch-edit.vue:158
+#: src/component/photo/batch-edit.vue:159
+#: src/component/photo/edit/details.vue:17
+#: src/component/photo/edit/details.vue:18 src/component/photo/edit/info.vue:79
+msgctxt "Photo"
+msgid "Title"
+msgstr "주제"
+
+#: src/page/settings/account.vue:304 src/page/settings/account.vue:306
+msgid "Title / Position"
+msgstr "직위"
+
+#: src/component/settings/passcode.vue:141
+msgid "To avoid being locked out of your account, please download, print or copy this recovery code now and keep it in a safe place."
+msgstr "계정이 잠기는 것을 방지하려면 지금 이 복구 코드를 다운로드, 인쇄 또는 복사하여 안전한 곳에 보관하십시오."
+
+#: src/component/settings/apps.vue:107
+msgid "To generate a new app-specific password, please enter the name and authorization scope of the application and select an expiration date:"
+msgstr "새로운 앱 비밀번호를 생성하려면 애플리케이션의 이름과 인증 범위를 입력하고 만료일을 선택하세요."
+
+#: src/component/settings/passcode.vue:170
+msgid "To switch to a new authenticator app or device, first deactivate two-factor authentication and then reactivate it:"
+msgstr "새로운 인증 앱이나 기기로 전환하려면 먼저 2단계 인증을 비활성화한 후 다시 활성화하세요."
+
+#: src/page/connect.vue:104 src/page/connect.vue:114
+msgid "To upgrade, you can either enter an activation code or click \"Register\" to sign up on our website:"
+msgstr "업그레이드하려면 활성화 코드를 입력하거나 '등록'을 클릭하여 웹사이트에서 가입할 수 있습니다:"
+
+#: src/locales.js:314
+msgid "Today"
+msgstr "오늘"
+
+#: src/locales.js:301
+msgid "Today, {0}"
+msgstr "오늘, {0}"
+
+#: src/common/map.js:144
+msgid "Toggle Attribution"
+msgstr "저작권 표시 토글"
+
+#: src/component/pdf-viewer.vue:55 src/component/pdf-viewer.vue:56
+msgid "Toggle Thumbnails"
+msgstr "썸네일 표시/숨기기"
+
+#: src/component/album/toolbar.vue:23 src/component/photo/toolbar.vue:67
+#: src/component/photo/toolbar.vue:68 src/component/photo/toolbar.vue:96
+msgid "Toggle View"
+msgstr "보기형식 변경"
+
+#: src/component/share/dialog.vue:76
+msgid "Token"
+msgstr "토큰"
+
+#: src/component/client/add/dialog.vue:117
+#: src/component/client/edit/dialog.vue:129
+msgid "Token Limit"
+msgstr "토큰 한도"
+
+#: src/component/upload/dialog.vue:406
+msgid "Too many files selected"
+msgstr "선택한 파일이 너무 많습니다."
+
+#: src/common/api.js:172 src/locales.js:470
+msgid "Too many requests"
+msgstr "너무 많은 요청"
+
+#: src/component/photo/toolbar.vue:509 src/page/library/errors.vue:204
+msgid "Troubleshooting"
+msgstr "문제 해결"
+
+#: src/component/photo/view/cards.vue:12 src/component/photo/view/list.vue:12
+#: src/component/photo/view/list.vue:191 src/component/photo/view/mosaic.vue:12
+#: src/page/albums.vue:137 src/page/labels.vue:57
+#: src/page/people/recognized.vue:58
+msgid "Try again using other filters or keywords."
+msgstr "다른 필터 또는 키워드를 사용하여 다시 시도하십시오."
+
+#: src/component/settings/passcode.vue:163
+msgid "Two-factor authentication has been enabled for your account."
+msgstr "귀하의 계정에 이중 인증이 활성화되었습니다."
+
+#: src/component/photo/batch-edit.vue:357
+#: src/component/photo/edit/files.vue:166
+#: src/component/photo/edit/files.vue:443 src/component/photo/edit/info.vue:21
+#: src/component/photo/toolbar.vue:141 src/component/service/edit.vue:213
+msgid "Type"
+msgstr "종류"
+
+#: src/page/cluster/nodes.vue:158
+msgid "URL"
+msgstr "URL"
+
+#: src/component/album/toolbar.vue:240
+msgid "Unable to delete"
+msgstr "삭제할 수 없습니다."
+
+#: src/locales.js:422
+msgid "Unable to do that"
+msgstr "그렇게 할 수 없습니다"
+
+#: src/component/lightbox/sidebar.vue:267
+msgid "Unassign"
+msgstr "할당 취소"
+
+#: src/options/auth.js:18
+msgid "Unauthorized"
+msgstr "승인되지 않은"
+
+#: src/component/lightbox/sidebar/toolbar.vue:11
+#: src/component/meta/location/input.vue:40
+#: src/component/meta/location/input.vue:58
+#: src/component/photo/batch-edit.vue:1195
+#: src/component/photo/edit/people.vue:43
+msgid "Undo"
+msgstr "실행 취소"
+
+#: src/page/settings/content.vue:88
+msgid "Unique ID"
+msgstr "유일 ID"
+
+#: src/model/cluster-node.js:47 src/page/settings/account.vue:234
+#: src/page/settings/account.vue:254 src/page/settings/account.vue:274
+#: src/common/util.js:718 src/component/lightbox/sidebar.vue:120
+#: src/component/lightbox/sidebar.vue:279
+#: src/component/lightbox/sidebar.vue:702
+#: src/component/lightbox/sidebar.vue:714
+#: src/component/lightbox/sidebar.vue:994
+#: src/component/lightbox/sidebar.vue:1747
+#: src/component/meta/datetime/dialog.vue:31
+#: src/component/meta/datetime/dialog.vue:51
+#: src/component/meta/datetime/dialog.vue:71
+#: src/component/photo/edit/details.vue:46
+#: src/component/photo/edit/details.vue:68
+#: src/component/photo/edit/details.vue:89
+#: src/component/photo/edit/details.vue:438 src/component/photo/toolbar.vue:427
+#: src/model/album.js:178 src/model/photo.js:413 src/model/photo.js:963
+#: src/model/photo.js:988 src/model/photo.js:1011 src/model/photo.js:1018
+#: src/model/photo.js:1090 src/model/photo.js:1098 src/model/photo.js:1180
+#: src/model/photo.js:1202 src/model/photo.js:1239 src/model/photo.js:1269
+#: src/model/user.js:138 src/options/options.js:61 src/options/options.js:107
+#: src/options/options.js:125 src/options/options.js:142
+#: src/options/options.js:156 src/options/options.js:168
+#: src/page/library/errors.vue:370 src/page/library/errors.vue:377
+#: src/page/settings/account.vue:218 src/page/settings/account.vue:238
+#: src/page/settings/account.vue:258
+msgid "Unknown"
+msgstr "알 수 없는"
+
+#: src/page/auth/consent.vue:129
+msgid "Unknown App"
+msgstr "알 수 없는 앱"
+
+#: src/page/photos.vue:436
+msgid "Unknown location"
+msgstr "알 수 없는 위치"
+
+#: src/component/navigation.vue:567 src/page/settings/account.vue:487
+#: src/page/settings/account.vue:495 src/component/navigation.vue:876
+#: src/page/settings/account.vue:395 src/page/settings/account.vue:403
+msgid "Unregistered"
+msgstr "미등록"
+
+#: src/app/routes.js:385 src/component/navigation.vue:212
+msgid "Unsorted"
+msgstr "정렬되지 않음"
+
+#: src/component/photo/edit/files.vue:91
+msgid "Unstack"
+msgstr "스택 해제"
+
+#: src/locales.js:429
+msgid "Unsupported"
+msgstr "지원되지 않음"
+
+#: src/locales.js:431
+msgid "Unsupported format"
+msgstr "지원되지 않는 형식"
+
+#: src/locales.js:430
+msgid "Unsupported type"
+msgstr "지원되지 않는 유형"
+
+#: src/component/cluster/node/overview.vue:57 src/page/cluster/nodes.vue:170
+#: src/component/photo/edit/files.vue:355 src/component/photo/edit/info.vue:279
+msgid "Updated"
+msgstr "업로드됨"
+
+#: src/page/library/index.vue:250
+msgid "Updating faces"
+msgstr "얼굴 업데이트"
+
+#: src/page/library/index.vue:256
+msgid "Updating index"
+msgstr "색인을 업데이트 중"
+
+#: src/page/library/index.vue:248
+msgid "Updating moments"
+msgstr "\"나의 순간\" 업데이트 중"
+
+#: src/component/user/edit/dialog.vue:545
+#: src/component/user/edit/dialog.vue:629
+msgid "Updating picture…"
+msgstr "사진 업데이트 중…"
+
+#: src/page/library/index.vue:252
+msgid "Updating previews"
+msgstr "미리보기 업데이트"
+
+#: src/page/library/index.vue:246
+msgid "Updating stacks"
+msgstr "스택을 업데이트 중"
+
+#: src/component/navigation.vue:334 src/page/connect.vue:20
+#: src/component/navigation.vue:589 src/component/navigation.vue:617
+#: src/component/navigation.vue:777 src/page/connect.vue:17
+msgid "Upgrade"
+msgstr "업그레이드"
+
+#: src/page/about/about.vue:60 src/page/about/about.vue:53
+#: src/page/connect.vue:95 src/page/about/about.vue:54 src/page/connect.vue:105
+#: src/component/confirm/sponsor.vue:44 src/page/about/about.vue:43
+#: src/page/connect.vue:87
+msgid "Upgrade Now"
+msgstr "지금 업그레이드"
+
+#: src/component/album/toolbar.vue:175 src/component/navigation.vue:714
+#: src/component/photo/toolbar.vue:491 src/component/service/upload.vue:63
+#: src/component/upload/dialog.vue:133 src/component/upload/dialog.vue:197
+#: src/page/albums.vue:482 src/page/labels.vue:306
+#: src/page/library/import.vue:71 src/page/services.vue:180
+#: src/page/settings/general.vue:215
+msgid "Upload"
+msgstr "업로드"
+
+#: src/component/user/edit/dialog.vue:252
+#: src/component/user/edit/dialog.vue:253
+#: src/component/cluster/node/user-edit.vue:201
+#: src/component/cluster/node/user-edit.vue:202
+#: src/component/user/edit/dialog.vue:275
+#: src/component/user/edit/dialog.vue:276
+#: src/component/user/edit/dialog.vue:268
+#: src/component/user/edit/dialog.vue:269
+msgid "Upload Path"
+msgstr "업로드 경로"
+
+#: src/component/service/edit.vue:81
+msgid "Upload YAML sidecar files"
+msgstr "YAML 사이드카 파일을 업로드하세요"
+
+#: src/component/upload/dialog.vue:517
+msgid "Upload complete"
+msgstr "업로드 완료"
+
+#: src/component/upload/dialog.vue:31
+msgid "Upload complete. Indexing…"
+msgstr "업로드 완료. 색인중…"
+
+#: src/component/upload/dialog.vue:27 src/component/upload/dialog.vue:487
+#: src/component/upload/dialog.vue:534 src/locales.js:450
+msgid "Upload failed"
+msgstr "업로드 실패"
+
+#: src/locales.js:511
+msgid "Upload has been processed"
+msgstr "업로드가 처리되었습니다"
+
+#: src/component/service/edit.vue:138
+msgid "Upload local files"
+msgstr "로컬 파일 업로드"
+
+#: src/locales.js:449
+msgid "Upload might be offensive"
+msgstr "업로드가 불쾌할 수 있습니다"
+
+#: src/component/service/upload.vue:175
+msgid "Upload started"
+msgstr "업로드 시작됨"
+
+#: src/locales.js:451
+msgid "Upload to %s failed"
+msgstr "%s에 업로드 실패"
+
+#: src/component/upload/dialog.vue:29
+msgid "Uploading %{n} of %{t}…"
+msgstr "%{t} 중 %{n} 업로드 중…"
+
+#: src/component/upload/dialog.vue:283 src/component/upload/dialog.vue:291
+#: src/component/upload/dialog.vue:439
+msgid "Uploading photos…"
+msgstr "사진 업로드중…"
+
+#: src/page/settings/account.vue:580 src/page/settings/account.vue:488
+msgid "Uploading…"
+msgstr "업로드 중…"
+
+#: src/component/upload/dialog.vue:109
+msgid "Uploads that may contain such images will be rejected automatically."
+msgstr "이러한 이미지가 포함될 수 있는 업로드는 자동으로 거부됩니다."
+
+#: src/page/auth/consent.vue:168
+msgid "Use PhotoPrism tools in this app"
+msgstr "이 앱에서 PhotoPrism 도구를 사용해 보세요"
+
+#: src/page/settings/advanced.vue:372
+msgid "Use Presets"
+msgstr "사전 설정 사용"
+
+#: src/component/settings/passcode.vue:120
+msgid "Use the following recovery code to access your account when you are unable to generate a valid verification code with your authenticator app:"
+msgstr "인증 앱으로 유효한 인증 코드를 생성할 수 없는 경우 다음 복구 코드를 사용하여 계정에 액세스하세요."
+
+#: src/page/auth/login.vue:174
+msgid "Use your recovery code or contact an administrator for help."
+msgstr "복구 코드를 사용하거나 관리자에게 도움을 요청하세요."
+
+#: src/page/admin/sessions.vue:100 src/page/admin/sessions.vue:223
+#: src/component/cluster/node/overview.vue:77 src/model/cluster-instance.js:32
+#: src/page/admin/sessions.vue:140 src/page/admin/sessions.vue:296
+#: src/component/client/edit/dialog.vue:135 src/page/admin/sessions.vue:294
+#: src/locales.js:380 src/model/user.js:546 src/options/auth.js:9
+msgid "User"
+msgstr "사용자"
+
+#: src/component/navigation.vue:770
+msgid "User Guide"
+msgstr "사용자 가이드"
+
+#: src/page/settings/general.vue:6
+msgid "User Interface"
+msgstr "사용자 인터페이스"
+
+#: src/locales.js:436
+msgid "User not found"
+msgstr "사용자를 찾을 수 없음"
+
+#: src/component/user/add/dialog.vue:32 src/page/admin/sessions.vue:93
+#: src/page/admin/users.vue:192 src/component/cluster/node/users.vue:152
+#: src/component/user/add/dialog.vue:38 src/page/admin/sessions.vue:133
+#: src/page/admin/users.vue:299 src/component/client/edit/dialog.vue:302
+#: src/page/admin/users.vue:286 src/common/form.js:293
+#: src/component/service/add.vue:38 src/component/service/edit.vue:179
+#: src/locales.js:371
+msgid "Username"
+msgstr "사용자 이름"
+
+#: src/common/form.js:293
+msgid "Username may only contain ASCII characters"
+msgstr "사용자 이름에는 ASCII 문자만 포함될 수 있습니다."
+
+#: src/component/navigation.vue:555 src/locales.js:381
+msgid "Users"
+msgstr "사용자"
+
+#: src/common/util.js:957 src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:114
+#: src/component/photo/view/cards.vue:240
+#: src/component/photo/view/mosaic.vue:69 src/options/options.js:385
+msgid "Vector"
+msgstr "벡터"
+
+#: src/component/navigation.vue:143
+msgid "Vectors"
+msgstr "벡터"
+
+#: src/component/settings/passcode.vue:98 src/page/auth/login.vue:62
+msgid "Verification Code"
+msgstr "확인 코드"
+
+#: src/component/people/edit/dialog.vue:58
+msgid "Verified"
+msgstr "인증"
+
+#: src/locales.js:474
+msgid "Verified email required"
+msgstr "인증된 이메일 주소가 필요합니다."
+
+#: src/component/cluster/node/overview.vue:29 src/locales.js:373
+msgid "Version"
+msgstr "버전"
+
+#: src/common/util.js:951 src/component/photo/batch-edit.vue:69
+#: src/component/photo/batch-edit.vue:128
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:122
+#: src/component/photo/view/cards.vue:221 src/component/photo/view/list.vue:83
+#: src/component/photo/view/mosaic.vue:77 src/model/file.js:208
+#: src/model/photo.js:1114 src/model/photo.js:1132 src/options/options.js:373
+msgid "Video"
+msgstr "동영상"
+
+#: src/common/sort.js:10
+msgid "Video Duration"
+msgstr "비디오 시간"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Video Part"
+msgstr "동영상 부분"
+
+#: src/app/routes.js:413 src/component/navigation.vue:240
+msgid "Videos"
+msgstr "동영상"
+
+#: src/component/photo/toolbar.vue:76 src/component/photo/toolbar.vue:200
+#: src/component/photo/view/cards.vue:117
+#: src/component/photo/view/mosaic.vue:72
+msgid "View"
+msgstr "보기"
+
+#: src/page/auth/consent.vue:176
+msgid "View people"
+msgstr "사람 보기"
+
+#: src/page/settings/content.vue:128
+msgid "View search results as a list."
+msgstr "검색 결과를 목록으로 봅니다."
+
+#: src/page/auth/consent.vue:170
+msgid "View your albums"
+msgstr "앨범 보기"
+
+#: src/page/auth/consent.vue:172
+msgid "View your calendar"
+msgstr "캘린더 보기"
+
+#: src/page/auth/consent.vue:173
+msgid "View your folders"
+msgstr "폴더 보기"
+
+#: src/page/auth/consent.vue:175
+msgid "View your labels"
+msgstr "라벨 보기"
+
+#: src/page/auth/consent.vue:171
+msgid "View your moments"
+msgstr "내 추억 보기"
+
+#: src/page/auth/consent.vue:174
+msgid "View your place albums and exact coordinates"
+msgstr "장소 앨범과 정확한 좌표 보기"
+
+#: src/model/cluster-instance.js:36 src/options/auth.js:10
+msgid "Viewer"
+msgstr "뷰어"
+
+#: src/common/util.js:1013
+msgid "Vision"
+msgstr "비전"
+
+#: src/page/admin/sessions.vue:110 src/model/cluster-instance.js:40
+#: src/page/admin/sessions.vue:150 src/options/auth.js:17
+msgid "Visitor"
+msgstr "방문자"
+
+#: src/common/sort.js:18
+msgid "Visual Similarity"
+msgstr "시각적 유사성"
+
+#: src/page/library/errors.vue:363
+msgid "Warning"
+msgstr "경고"
+
+#: src/component/user/add/dialog.vue:140 src/component/user/edit/dialog.vue:273
+#: src/page/admin/users.vue:201 src/component/cluster/node/user-edit.vue:223
+#: src/component/cluster/node/users.vue:155
+#: src/component/user/add/dialog.vue:146 src/component/user/edit/dialog.vue:296
+#: src/page/admin/users.vue:311 src/component/user/edit/dialog.vue:289
+#: src/page/admin/users.vue:295 src/locales.js:385
+msgid "Web Login"
+msgstr "웹 로그인"
+
+#: src/component/user/add/dialog.vue:149 src/component/user/edit/dialog.vue:283
+#: src/page/admin/users.vue:203 src/component/cluster/node/user-edit.vue:233
+#: src/component/user/add/dialog.vue:155 src/component/user/edit/dialog.vue:306
+#: src/page/admin/users.vue:313 src/component/user/edit/dialog.vue:299
+#: src/page/admin/users.vue:297 src/options/auth.js:90 src/options/auth.js:103
+#: src/options/options.js:517
+msgid "WebDAV"
+msgstr "WebDAV"
+
+#: src/component/service/upload.vue:16 src/component/share/dialog.vue:113
+msgid "WebDAV Upload"
+msgstr "WebDAV 업로드"
+
+#: src/component/settings/webdav.vue:19
+msgid "WebDAV clients can connect to PhotoPrism using the following URL:"
+msgstr "WebDAV 클라이언트는 다음 URL을 사용하여 PhotoPrism에 연결할 수 있습니다:"
+
+#: src/page/services.vue:92
+msgid "WebDAV clients, like Microsoft’s Windows Explorer or Apple's Finder, can connect directly to PhotoPrism."
+msgstr "WebDAV 클라이언트 (예: 마이코로소프트 Windows Explorer 또는 애플 Finder) 직접적으로 PhotoPrism에 연결할 수 있습니다."
+
+#: src/page/settings/account.vue:348 src/page/settings/account.vue:404
+#: src/page/settings/account.vue:321
+msgid "Website"
+msgstr "웹사이트"
+
+#: src/options/options.js:475
+msgid "White"
+msgstr "백색"
+
+#: src/page/settings/account.vue:292
+msgid "Work Details"
+msgstr "작업 내용"
+
+#: src/page/settings/account.vue:273 src/component/meta/datetime/dialog.vue:70
+#: src/component/photo/batch-edit.vue:236
+#: src/component/photo/edit/details.vue:88 src/component/photo/toolbar.vue:219
+#: src/page/albums.vue:70 src/page/settings/account.vue:257
+msgid "Year"
+msgstr "년"
+
+#: src/options/options.js:468
+msgid "Yellow"
+msgstr "황색"
+
+#: src/component/confirm/dialog.vue:26 src/component/people/merge/dialog.vue:22
+#: src/component/photo/archive/dialog.vue:22
+#: src/component/photo/batch-edit.vue:1139
+#: src/component/photo/clipboard.vue:156 src/component/photo/edit/files.vue:197
+#: src/component/photo/edit/files.vue:229
+#: src/component/photo/edit/files.vue:237
+#: src/component/photo/edit/files.vue:245
+#: src/component/photo/edit/files.vue:340 src/component/photo/edit/info.vue:152
+#: src/component/photo/edit/info.vue:166 src/component/photo/edit/info.vue:180
+#: src/component/photo/edit/info.vue:194 src/component/photo/edit/info.vue:208
+#: src/component/photo/toolbar.vue:316
+msgid "Yes"
+msgstr "네"
+
+#: src/page/about/about.vue:92 src/component/confirm/sponsor.vue:26
+#: src/page/about/about.vue:69 src/page/connect.vue:154
+msgid "You are welcome to contact us at membership@photoprism.app for questions regarding your membership."
+msgstr "멤버십과 관련하여 궁금한 점이 있으면 membership@photoprism.app 으로 문의하시기 바랍니다."
+
+#: src/component/album/clipboard.vue:199 src/component/people/clipboard.vue:121
+msgid "You can only download one album"
+msgstr "하나의 앨범 만 다운로드할 수 있습니다"
+
+#: src/component/label/clipboard.vue:140
+msgid "You can only download one label"
+msgstr "하나의 라벨 만 다운로드할 수 있습니다"
+
+#: src/component/meta/location/dialog.vue:91
+msgid "You can search for a location or move the marker on the map to change the position:"
+msgstr "위치를 검색하거나 지도에서 마커를 이동하여 위치를 변경할 수 있습니다:"
+
+#: src/component/upload/dialog.vue:104
+msgid "You can upload up to %{n} files for test purposes."
+msgstr "테스트 목적으로 최대 %{n}개의 파일을 업로드할 수 있습니다."
+
+#: src/component/user/edit/dialog.vue:166
+#: src/component/user/edit/dialog.vue:175
+#: src/component/user/edit/dialog.vue:168
+msgid "You cannot change your own role."
+msgstr "자신의 역할은 바꿀 수 없습니다."
+
+#: src/page/auth/instances.vue:34
+msgid "You do not have access to any instances."
+msgstr "현재 어떤 인스턴스에도 액세스할 수 없습니다."
+
+#: src/component/album/clipboard.vue:139 src/component/album/clipboard.vue:150
+msgid "You may only select one item"
+msgstr "하나의 아이템 선택할 수 있습니다"
+
+#: src/component/photo/edit/people.vue:9 src/page/people/new.vue:26
+#: src/page/people/recognized.vue:59
+msgid "You may rescan your library to find additional faces."
+msgstr "추가 얼굴을 찾기 위해 라이브러리를 다시 검색할 수 있습니다."
+
+#: src/locales.js:469
+msgid "Your account could not be connected"
+msgstr "계정을 연결할 수 없습니다"
+
+#: src/page/auth/consent.vue:33
+msgid "Your account does not have the permissions this app requires."
+msgstr "귀하의 계정에는 이 앱에 필요한 권한이 없습니다."
+
+#: src/page/connect.vue:55 src/page/connect.vue:63 src/page/connect.vue:45
+msgid "Your account has been successfully connected."
+msgstr "계정이 성공적으로 연결되었습니다."
+
+#: src/component/photo/export/dialog.vue:84
+msgid "Your browser may ask you to allow multiple downloads."
+msgstr "사용 중인 브라우저에서 여러 개의 다운로드를 허용할지 묻는 메시지가 표시될 수 있습니다."
+
+#: src/page/about/about.vue:48 src/page/about/about.vue:86
+#: src/component/confirm/sponsor.vue:18 src/page/about/about.vue:33
+#: src/page/about/about.vue:67 src/page/connect.vue:96
+msgid "Your continued support helps us provide regular updates and remain independent, so we can fulfill our mission and protect your privacy."
+msgstr "귀하의 지속적인 지원은 정기적인 업데이트를 제공하고 독립적인 상태를 유지하는 데 도움이 되어 당사의 사명을 완수하고 귀하의 개인 정보를 보호할 수 있습니다."
+
+#: src/page/albums.vue:142
+msgid "Your library is continuously analyzed to automatically create albums of special moments, trips, and places."
+msgstr "라이브러리는 지속적으로 분석되어 특별한 순간, 여행 및 장소의 앨범을 자동으로 생성합니다."
+
+#: src/locales.js:517
+msgid "Zip created in %d s"
+msgstr "%d초에 생성된 우편번호"
+
+#: src/common/map.js:154 src/component/pdf-viewer.vue:106
+#: src/component/pdf-viewer.vue:107
+msgid "Zoom In"
+msgstr "확대"
+
+#: src/common/map.js:155 src/component/pdf-viewer.vue:97
+#: src/component/pdf-viewer.vue:98
+msgid "Zoom Out"
+msgstr "축소"
+
+#: src/component/lightbox.vue:581
+msgid "Zoom in/out"
+msgstr "확대/축소"
+
+#: src/options/options.js:13 src/options/options.js:16
+msgid "deleted"
+msgstr "삭제됨"
+
+#: src/component/photo/edit/files.vue:349
+#: src/component/photo/edit/files.vue:359
+msgid "in"
+msgstr "입력"
+
+#: src/options/options.js:24 src/options/options.js:27
+msgid "mixed"
+msgstr "혼합"
+
+#: src/page/auth/consent.vue:181
+msgid "not available"
+msgstr "사용할 수 없음"
+
+#: src/component/service/add.vue:39 src/component/service/add.vue:53
+msgid "optional"
+msgstr "선택 사항"
+
+#: src/locales.js:328
+msgid "or"
+msgstr "또는"
+
+#: src/component/photo/clipboard.vue:367
+msgid "remove failed: unknown album"
+msgstr "제거 실패 - 잘못된 앨범"
+
+#: src/locales.js:280
+msgid "to"
+msgstr "~"
+
+#: src/locales.js:319
+msgid "{0} appended action"
+msgstr "{0} 추가 작업"
+
+#: src/locales.js:323
+msgid "{0} files"
+msgstr "{0} 파일"
+
+#: src/locales.js:324
+msgid "{0} files ({1} in total)"
+msgstr "{0} 파일(총 {1}개)"
+
+#: src/locales.js:313
+msgid "{0} more"
+msgstr "{0} 더보기"
+
+#: src/locales.js:318
+msgid "{0} prepended action"
+msgstr "{0} 선행 작업"
+
+#: src/locales.js:283
+msgid "{0} selected"
+msgstr "{0} 선택됨"
+
+#: src/locales.js:277
+msgid "{0}-{1} of {2}"
+msgstr "{2}의 {0}-{1}"
+
+#~ msgid "Allow users to create and share links, and enable sharing with connected services."
+#~ msgstr "사용자가 링크를 만들고 공유할 수 있도록 허용하고 연결된 서비스와의 공유를 활성화합니다."
+
+#~ msgid "Most Relevant"
+#~ msgstr "가장 관련성"
+
+#~ msgid "Newest First"
+#~ msgstr "최신 순"
+
+#~ msgid "Oldest First"
+#~ msgstr "오래된 순"
+
+#~ msgid "Picture Title"
+#~ msgstr "사진 제목"
+
+#~ msgid "Allow configuration and use of connected apps and services for remote uploads and sync."
+#~ msgstr "원격 업로드 및 동기화를 위해 연결된 앱과 서비스를 구성하고 사용할 수 있도록 허용합니다."
+
+#~ msgid "Allow editing of metadata such as title, description, date, and location."
+#~ msgstr "제목, 설명, 날짜, 위치 등의 메타데이터 편집을 허용합니다."
+
+#~ msgid "Enable face recognition and the People view to easily find people you know."
+#~ msgstr "얼굴 인식과 사람들 보기를 활성화하여 지인을 쉽게 찾을 수 있습니다."
+
+#~ msgid "Show logs in the web interface to monitor activity and troubleshoot problems."
+#~ msgstr "웹 인터페이스에서 로그를 표시하여 활동을 모니터링하고 문제를 해결하세요."
+
+#~ msgid "Show smart albums that group pictures by occasion, trip, or location."
+#~ msgstr "상황, 여행 또는 위치별로 사진을 그룹화하는 스마트 앨범을 표시합니다."
+
+#~ msgid "Show the Albums section to manually browse and organize pictures."
+#~ msgstr "사진을 직접 찾아보고 정리할 수 있도록 ‘앨범’ 섹션을 표시합니다."
+
+#~ msgid "Show the Calendar view to browse the library by year and month."
+#~ msgstr "캘린더 보기를 표시하여 연도 및 월별로 라이브러리를 탐색할 수 있습니다."
+
+#~ msgid "Show the Favorites section to quickly access your starred pictures."
+#~ msgstr "‘즐겨찾기’ 섹션을 표시하여 별표가 표시된 사진에 빠르게 접근하세요."
+
+#~ msgid "Show the Folders section to browse pictures by directory structure."
+#~ msgstr "‘폴더’ 섹션을 표시하여 디렉터리 구조별로 사진을 찾아보세요."
+
+#~ msgid "Show the Labels section to view and manage AI-generated labels."
+#~ msgstr "레이블 섹션을 표시하여 AI가 생성한 레이블을 보고 관리할 수 있습니다."
+
+#~ msgid "Show the Library section to index, manage, and monitor the media library."
+#~ msgstr "라이브러리 섹션을 표시하여 미디어 라이브러리를 색인, 관리 및 모니터링할 수 있습니다."
+
+#~ msgid "Show the Media section to browse videos, live photos, and animations."
+#~ msgstr "‘미디어’ 섹션을 표시하여 동영상, 라이브 사진 및 애니메이션을 살펴보세요."
+
+#~ msgid "Show the Places view with interactive maps so you can browse photos by location."
+#~ msgstr "위치별로 사진을 찾아볼 수 있도록 대화형 지도가 있는 장소 보기를 표시합니다."
+
+#~ msgid "Search and view your photos"
+#~ msgstr "사진 검색 및 보기"
+
+#~ msgid "Search and view your videos"
+#~ msgstr "동영상 검색 및 보기"
+
+#~ msgid "View cameras"
+#~ msgstr "카메라 보기"
+
+#~ msgid "View lenses"
+#~ msgstr "렌즈 보기"
+
+#~ msgid "View your favorites"
+#~ msgstr "즐겨찾기 보기"
+
+#~ msgid "View your files"
+#~ msgstr "파일 보기"
+
+#~ msgid "View your places"
+#~ msgstr "내 방문 장소 보기"
+
+#~ msgid "Sort by Name (A–Z)"
+#~ msgstr "이름별 정렬(A-Z)"
+
+#~ msgid "Sort by Photo Count"
+#~ msgstr "사진 수로 정렬"
+
+#~ msgid "Sort by Relevance"
+#~ msgstr "관련성 기준으로 정렬"
+
+#~ msgid "Time UTC"
+#~ msgstr "표준 시간대"
+
+#~ msgid "A unique still preview could not be found."
+#~ msgstr "해당 이미지에 대한 미리보기를 찾을 수 없습니다."
+
+#~ msgid "Connect App"
+#~ msgstr "Connect 앱"
+
+#~ msgid "No Access"
+#~ msgstr "접근 불가"
+
+#~ msgid "Advertise URL"
+#~ msgstr "Advertise URL"
+
+#~ msgid "UUID"
+#~ msgstr "UUID"
+
+#~ msgid "Please enter OTP character {0}"
+#~ msgstr "OTP 문자 {0}을 입력하세요."
+
+#~ msgid "WebGL support is disabled in your browser"
+#~ msgstr "브라우저에서 WebGL 지원이 비활성화되었습니다."
+
+#~ msgid "Your browser does not support WebGL"
+#~ msgstr "브라우저가 WebGL을 지원하지 않습니다."
+
+#~ msgid "Create"
+#~ msgstr "만듦"
+
+#~ msgid "Create a new person named %{name}?"
+#~ msgstr "%{name}이라는 이름의 새로운 사람을 생성하시겠습니까?"
+
+#~ msgid "%{n} files uploaded"
+#~ msgstr "%{n}개 파일 업로드함"
+
+#~ msgid "One file uploaded"
+#~ msgstr "업로드된 파일 1개"
+
+#~ msgid "Go to page"
+#~ msgstr "페이지로 이동"
+
+#~ msgid "Go to page %{n}"
+#~ msgstr "%{n} 페이지로 이동"
+
+#~ msgid "Toggle thumbnails"
+#~ msgstr "썸네일 표시/숨기기"
+
+#~ msgid "Zoom in"
+#~ msgstr "확대하기"
+
+#~ msgid "Zoom out"
+#~ msgstr "축소하기"
+
+#~ msgid "Client Credentials"
+#~ msgstr "클라이언트 자격 증명"
+
+#~ msgid "Client ID"
+#~ msgstr "클라이언트 ID"
+
+#~ msgid "Logout"
+#~ msgstr "로그아웃"
+
+#~ msgid "OIDC"
+#~ msgstr "OIDC"
+
+#~ msgid "Text too long"
+#~ msgstr "텍스트는 너무 긴다"
+
+#~ msgid "Remove Face"
+#~ msgstr "얼굴 제거"
+
+#~ msgid "Add face"
+#~ msgstr "얼굴 추가"
+
+#~ msgid "Remove Name"
+#~ msgstr "이름 제거"
+
+#~ msgid "Title too long"
+#~ msgstr "주제 너무 긴다"
+
+#~ msgid "Add label"
+#~ msgstr "레이블 추가"
+
+#~ msgid "Coordinates"
+#~ msgstr "좌표"
+
+#~ msgid "Edit Camera Details"
+#~ msgstr "카메라 세부 정보 편집"
+
+#~ msgid "Edit Date & Time"
+#~ msgstr "날짜 및 시간 수정"
+
+#~ msgid "Blackman: Lanczos Modification, Less Ringing Artifacts"
+#~ msgstr "Blackman: Lanczos 수정, 덜 울리는 아티팩트"
+
+#~ msgid "Cubic: Moderate Quality, Good Performance"
+#~ msgstr "큐빅: 보통 품질, 우수한 성능"
+
+#~ msgid "Downscaling Filter"
+#~ msgstr "축소 필터"
+
+#~ msgid "Lanczos: Detail Preservation, Minimal Artifacts"
+#~ msgstr "Lanczos: 디테일 보존, 최소한의 인공물"
+
+#~ msgid "Linear: Very Smooth, Best Performance"
+#~ msgstr "Linear: 매우 부드럽고 최고의 성능"
+
+#~ msgid "Drop files here"
+#~ msgstr "여기에 파일 드롭"
+
+#~ msgid "All fields are required"
+#~ msgstr "모든 항목을 채워야 합니다"
+
+#~ msgid "Due to the high volume of emails we receive, our team may be unable to get back to you immediately."
+#~ msgstr "저희가 받는 이메일의 양이 많기 때문에 저희 팀에서 즉시 연락을 드리지 못할 수도 있습니다."
+
+#~ msgid "E-Mail"
+#~ msgstr "이메일"
+
+#~ msgid "Feedback"
+#~ msgstr "피드백"
+
+#~ msgid "How can we help?"
+#~ msgstr "어떻게 도와 드릴까요?"
+
+#~ msgid "Message sent"
+#~ msgstr "매시지 보냄"
+
+#~ msgid "Submit"
+#~ msgstr "제출하기"
+
+#~ msgid "We appreciate your feedback!"
+#~ msgstr "귀하의 피드백에 감사드립니다!"
+
+#~ msgid "We do our best to respond within five business days or less."
+#~ msgstr "영업일 기준 5일 이내로 답변을 드리기 위해 최선을 다합니다."
+
+#~ msgid "Add files to your library via Web Upload."
+#~ msgstr "웹 업로드로 라이브러리에 파일을 추가하세요."
+
+#~ msgid "Browse and edit image classification labels."
+#~ msgstr "검색하고 이미지 분류 라벨 편집하기."
+
+#~ msgid "Browse and share your pictures organized into monthly albums."
+#~ msgstr "월별 앨범으로 정리된 사진을 찾아보고 공유하세요."
+
+#~ msgid "Browse indexed files and folders in Library."
+#~ msgstr "라이브러리에서 인덱싱된 파일 및 폴더를 검색합니다."
+
+#~ msgid "Change personal profile and security settings."
+#~ msgstr "개인 프로필 및 보안 설정을 변경합니다."
+
+#~ msgid "Change photo titles, locations, and other metadata."
+#~ msgstr "사진 제목, 위치 및 기타 메타데이터를 변경합니다."
+
+#~ msgid "Download single files and zip archives."
+#~ msgstr "단일 파일 및 ZIP 아카이브 다운로드하기."
+
+#~ msgid "Edit the metadata, labels, and albums of multiple pictures at once."
+#~ msgstr "여러 사진의 메타데이터, 레이블, 앨범을 한 번에 편집할 수 있습니다."
+
+#~ msgid "Exclude content marked as private from search results, shared albums, labels, and places."
+#~ msgstr "검색 결과, 공유 앨범, 레이블 및 장소에서 비공개로 표시된 콘텐츠를 제외합니다."
+
+#~ msgid "Generate albums of special moments, journeys, and places."
+#~ msgstr "특별한 순간, 여행 및 장소의 앨범을 자동으로 생성합니다."
+
+#~ msgid "Hide photos that have been moved to archive."
+#~ msgstr "보관함으로 이동한 사진을 숨기기."
+
+#~ msgid "Imported files will be sorted by date and given a unique name."
+#~ msgstr "가져온 파일은 날짜별로 정렬되고 유일한 이름이 지정됩니다."
+
+#~ msgid "Index and import files through the user interface."
+#~ msgstr "사용자 인터페이스를 통해 파일을 인덱싱하고 가져옵니다."
+
+#~ msgid "Permanently remove files to free up storage."
+#~ msgstr "파일을 영구적으로 제거하여 저장 공간을 확보하십시오."
+
+#~ msgid "Recognize faces so people can be assigned and found."
+#~ msgstr "특정 사람을 찾을 수 있도록 얼굴을 인식합니다."
+
+#~ msgid "Search and display photos on a map."
+#~ msgstr "검색하고 지도에서 시진을 표시합니다."
+
+#~ msgid "Share your pictures with other apps and services."
+#~ msgstr "다른 앱 및 서비스와 사진을 공유하십시오."
+
+#~ msgid "Show server logs in Library."
+#~ msgstr "라이브러리에 서버 로그를 표시합니다."
+
+#~ msgid "Upload to WebDAV and share links with friends."
+#~ msgstr "WebDAV에 업로드하고 친구와 링크로 공유합니다."
+
+#~ msgid "Disable TensorFlow"
+#~ msgstr "TensorFlow 비활성화"
+
+#~ msgid "TensorFlow is required for image classification, facial recognition, and detecting unsafe content."
+#~ msgstr "이미지 분류, 얼굴 인식, 안전하지 않은 콘텐츠 감지에는 TensorFlow가 필요합니다."
+
+#~ msgid "Build"
+#~ msgstr "빌드"
+
+#~ msgid "Client Secret"
+#~ msgstr "클라이언트 비밀"
+
+#~ msgid "Continue with %{provider}"
+#~ msgstr "계속하기 %{제공자}로"
+
+#~ msgid "r"
+#~ msgstr "r"
+
+#~ msgid "Some albums could not be cloned"
+#~ msgstr "일부 앨범을 복제할 수 없습니다."
+
+#~ msgid "Select or create an album"
+#~ msgstr "앨범 선택 또는 생성"
+
+#~ msgid "Apply"
+#~ msgstr "적용"
+
+#~ msgid "Show less"
+#~ msgstr "덜 보여"
+
+#~ msgid "Show more"
+#~ msgstr "더 보여"
+
+#~ msgid "Archive"
+#~ msgstr "보관"
+
+#~ msgid "Start/Stop Slideshow"
+#~ msgstr "슬라이드쇼 시작/중지"
+
+#~ msgid "Info"
+#~ msgstr "정보"
+
+#~ msgid "Show/Hide Sidebar"
+#~ msgstr "사이드바 표시/숨기기"
+
+#~ msgid "Add a caption"
+#~ msgstr "캡션 추가"
+
+#~ msgid "Add a title"
+#~ msgstr "제목 추가"
+
+#~ msgid "Topographic"
+#~ msgstr "지형"
+
+#~ msgid "Low Resolution"
+#~ msgstr "저해상도"
+
+#~ msgid "Captions"
+#~ msgstr "캡션"
+
+#~ msgid "Show picture captions in search results."
+#~ msgstr "검색 결과에 사진 캡션을 표시합니다."
+
+#~ msgid "Show picture titles in search results."
+#~ msgstr "검색 결과에 사진 제목을 표시합니다."
+
+#~ msgid "Titles"
+#~ msgstr "제목"
+
+#~ msgid "Customer Support"
+#~ msgstr "고객 지원"
+
+#~ msgid "Donations"
+#~ msgstr "기부"
+
+#~ msgid "Required"
+#~ msgstr "필수"
+
+#~ msgid "Send"
+#~ msgstr "보내기"
+
+#~ msgid "Show caption metadata in search results."
+#~ msgstr "검색 결과에 캡션 메타데이터를 표시합니다."
+
+#~ msgid "Show title metadata in search results."
+#~ msgstr "검색 결과에 제목 메타데이터를 표시합니다."
+
+#~ msgid "Are you sure you want to delete all archived pictures?"
+#~ msgstr "보관된 사진을 모두 삭제하시겠습니까?"
+
+#~ msgid "Expand Search"
+#~ msgstr "확장 검색"
+
+#~ msgid "Troubleshooting Checklists"
+#~ msgstr "문제 해결 체크리스트"
+
+#~ msgid "No new files can be added to your library."
+#~ msgstr "라이브러리에 새 파일을 추가할 수 없습니다."
+
+#~ msgid "Your storage is full."
+#~ msgstr "저장 공간이 꽉 찼습니다."
+
+#~ msgid "Open Folder"
+#~ msgstr "폴더 열기"
+
+#~ msgid "Sound"
+#~ msgstr "사운드"
+
+#~ msgid "Enable new features currently under development."
+#~ msgstr "현재 개발중인 새로운 기능을 활성화하기."
+
+#~ msgid "Base Folder"
+#~ msgstr "기본 폴더"
+
+#~ msgid "Upload Folder"
+#~ msgstr "폴더 업로드"
+
+#~ msgid "Too long"
+#~ msgstr "너무 길다"
+
+#~ msgid "close"
+#~ msgstr "닫기"
+
+#~ msgid "Stacks group files with a similar frame of reference, but differences of quality, format, size or color."
+#~ msgstr "참조 프레임은 유사하지만 품질, 형식, 크기 또는 색상이 다른 그룹 파일을 스택합니다."
+
+#~ msgid "Select a folder to scan for changes…"
+#~ msgstr "변경 사항을 검색할 폴더를 선택합니다…"
+
+#~ msgid "Select a source folder to import files from…"
+#~ msgstr "파일을 가져올 소스 폴더를 선택합니다…"
+
+#~ msgid "Choose an album or create a new one"
+#~ msgstr "앨범을 선택하거나 새 앨범 만들기"
+
+#~ msgid "Press \"Browse\" to select the files to upload…"
+#~ msgstr "'찾아보기'를 눌러 업로드할 파일을 선택합니다…"
+
+#~ msgid "Failed copying to clipboard"
+#~ msgstr "클립보드에 복사하지 못했습니다"
+
+#~ msgid "Press button to start importing…"
+#~ msgstr "가져오기를 시작하려면 버튼을 누르세요…"
+
+#~ msgid "Press button to start indexing…"
+#~ msgstr "색인을 시작하려면 버튼을 누르세요…"
+
+#~ msgid "Select albums or create a new one"
+#~ msgstr "앨범을 선택하거나 새 앨범을 만듭니다"
+
+#~ msgid "States"
+#~ msgstr "상태"
+
+#~ msgid "image"
+#~ msgstr "이미지"
+
+#~ msgid "location"
+#~ msgstr "위치"
+
+#~ msgid "manual"
+#~ msgstr "수동"
+
+#~ msgid "Activating Your License"
+#~ msgstr "라이선스 활성화"
+
+#~ msgid "Enter the verification code generated by your authenticator app:"
+#~ msgstr "인증 앱에서 생성한 인증 코드를 입력합니다:"
+
+#~ msgid "No video selected"
+#~ msgstr "선택한 비디오가 없습니다"
+
+#~ msgid "Automatically generate thumbnails for files that cannot otherwise be indexed or viewed."
+#~ msgstr "색인화하거나 볼 수 없는 파일에 대한 썸네일을 자동으로 생성합니다."
+
+#~ msgid "Estimate the approximate location of pictures without coordinates."
+#~ msgstr "좌표 없이 사진의 대략적인 위치를 추정합니다."
+
+#~ msgid "Estimates"
+#~ msgstr "견적"
+
+#~ msgid "PhotoPrism has been updated…"
+#~ msgstr "PhotoPrism 업데이트되었습니다…"
+
+#~ msgid "Album Name"
+#~ msgstr "앨범 이름"
+
+#~ msgid "Expand"
+#~ msgstr "확장"
+
+#~ msgid "Feed"
+#~ msgstr "최신글"
+
+#~ msgid "Gender"
+#~ msgstr "성별"
+
+#~ msgid "Phone"
+#~ msgstr "전화"
+
+#~ msgid "Recently Deleted"
+#~ msgstr "최근 삭제됨"
+
+#~ msgid "Sign In with %{provider}"
+#~ msgstr "공급자로 로그인 %{공급자}로 로그인"
+
+#~ msgid "Grant Type"
+#~ msgstr "보조금 유형"
+
+#~ msgid "Allow NSFW Uploads"
+#~ msgstr "NSFW 업로드"
+
+#~ msgid "Pictures that might be offensive will otherwise be rejected when using the web upload."
+#~ msgstr "불쾌감을 줄 수 있는 업로드를 허용합니다. 안전하지 않은 콘텐츠를 감지하려면 TensorFlow가 필요합니다."
+
+#~ msgid "File Format Support"
+#~ msgstr "파일 형식 지원"
+
+#~ msgid "Disable built-in WebDAV server. Requires a restart."
+#~ msgstr "내장 WebDAV 서버 비활성화. 다시 시작 필요함."
+
+#~ msgid "Disables reverse geocoding and maps."
+#~ msgstr "역 지오코딩 및 지도 비활성화."
+
+#~ msgid "Don't create ExifTool JSON files for improved metadata extraction."
+#~ msgstr "향상된 메타데이터 추출위해 ExifTool 도구로 JSON 파일 생성하지 않기."
+
+#~ msgid "Don't modify originals folder. Disables import, upload, and delete."
+#~ msgstr "오리지널 폴더 수정하지 않기. 가져오기, 업로드와 삭제 기능 비활성화."
+
+#~ msgid "Don't use TensorFlow for image classification."
+#~ msgstr "TensorFlow로 이미지 분류하지 않기."
+
+#~ msgid "Dynamic rendering requires a powerful server. It is not recommended for NAS devices."
+#~ msgstr "동적 렌더링에는 강력한 서버가 필요합니다. NAS 장치에는 권장하지 않습니다."
+
+#~ msgid "Shows more detailed log messages. Requires a restart."
+#~ msgstr "더 자세한 로그 메시지를 표시합니다. 다시 시작해야 합니다."
+
+#~ msgid "Thumbnail Generation"
+#~ msgstr "썸내일 생성"
+
+#~ msgid "Can't access your authenticator app or device? Enter your recovery code or ask for assistance."
+#~ msgstr "인증 앱이나 기기에 액세스할 수 없나요? 복구 코드를 입력하거나 도움을 요청하세요."
+
+#~ msgid "Don't backup photo and album metadata to YAML files."
+#~ msgstr "YAML 파일에 사진과 앨범 메타데이터를 백업하지 않기."
+
+#~ msgid "providerName"
+#~ msgstr "공급자 이름"
+
+#~ msgid ""
+#~ "This mounts the originals folder as a network drive and allows you to open, edit, and delete files\n"
+#~ "          from your computer or smartphone as if they were local."
+#~ msgstr "이렇게 하면 원본 폴더가 네트워크 드라이브로 마운트되고 컴퓨터나 스마트폰에서 파일을 로컬에 있는 것처럼 열고 편집하고 삭제할 수 있습니다."
+
+#~ msgid ""
+#~ "WebDAV clients, like Microsoft’s Windows Explorer or Apple's Finder, can connect directly to\n"
+#~ "          PhotoPrism."
+#~ msgstr "WebDAV 클라이언트 (예: 마이코로소프트 Windows Explorer 또는 애플 Finder) 직접적으로 PhotoPrism에 연결할 수 있습니다."
+
+#~ msgid "Basic"
+#~ msgstr "기본"
+
+#~ msgid "Automatically create JPEGs for other file types so that they can be displayed in a browser."
+#~ msgstr "브라우저에 표시할 수 있도록 다른 파일 형식에 대한 JPEG를 자동으로 생성합니다."
+
+#~ msgid "Convert to JPEG"
+#~ msgstr "JPEG로 변환하기"
+
+#~ msgid "We reserve the right to delete these automatically."
+#~ msgstr "당사는 이러한 게시물을 자동으로 삭제할 권리를 보유합니다."
+
+#~ msgid "Please be careful not to upload any private or offensive content."
+#~ msgstr "사적이거나 불쾌감을 주는 콘텐츠는 업로드하지 않도록 주의하세요."
+
+#~ msgid "You are welcome to upload files to this public demo for which you own the copyright."
+#~ msgstr "저작권을 소유하고 있는 파일을 이 공개 데모에 업로드할 수 있습니다."
+
+#~ msgid "You may not upload more than %{n} files"
+#~ msgstr "N}개 이상의 파일을 업로드할 수 없습니다."
+
+#~ msgid "Clear Location"
+#~ msgstr "위치 지우기"
+
+#~ msgid "More than 20 albums found"
+#~ msgstr "20개이상의 앨범을 발견함"
+
+#~ msgid "More than 20 labels found"
+#~ msgstr "20개이상의 라벨을 발견함"
+
+#~ msgid "More than 20 people found"
+#~ msgstr "20명 이상 찾았습니다."
+
+#~ msgid "More than %{n} pictures found"
+#~ msgstr "사진을 %{n}개 이상 찾았습니다."
+
+#~ msgid "Delete orphaned index entries, cache files and thumbnails."
+#~ msgstr "고아가 된 인덱스 항목, 캐시 파일 및 썸네일을 삭제합니다."
+
+#~ msgid "Not Found"
+#~ msgstr "찾을 수 없음"
+
+#~ msgid "As this helps us provide more features to the public, we encourage all users to support our mission."
+#~ msgstr "이를 통해 더 많은 기능을 대중에게 제공할 수 있으므로 모든 사용자가 트위터의 사명을 지지해 주시기 바랍니다."
+
+#~ msgid "Frequently Asked Questions"
+#~ msgstr "자주 묻는 질문"
+
+#~ msgid "Our team decides this on an ongoing basis depending on the support effort required, server and licensing costs, and whether the features are generally needed by everyone or mainly requested by organizations and advanced users."
+#~ msgstr "저희 팀은 필요한 지원 노력, 서버 및 라이선스 비용, 해당 기능이 일반적으로 모든 사람에게 필요한지 아니면 주로 조직과 고급 사용자가 요청하는 기능인지에 따라 지속적으로 결정합니다."
+
+#~ msgid "What functionality is generally available?"
+#~ msgstr "일반적으로 사용할 수 있는 기능은 무엇입니까?"
+
+#~ msgid "It is your decision whether you want to sign up to enjoy additional benefits."
+#~ msgstr "추가 혜택을 누리기 위해 가입할지 여부는 회원님이 결정하실 수 있습니다."
+
+#~ msgid "Voluntary donations do not cover the cost of a team working full time to provide you with updates, documentation, and support."
+#~ msgstr "자발적인 기부로는 업데이트, 문서화 및 지원을 제공하기 위해 풀타임으로 일하는 팀의 비용을 충당할 수 없습니다."
+
+#~ msgid "Why are some features only available to sponsors?"
+#~ msgstr "일부 기능은 스폰서만 사용할 수 있는 이유는 무엇입니까?"
+
+#~ msgid "Proceed"
+#~ msgstr "진행하다"
+
+#~ msgid "To upgrade, you may either enter an activation code or click on \"Proceed\" to sign up on our website:"
+#~ msgstr "업그레이드하려면 활성화 코드를 입력하거나 \"진행\"을 클릭하여 당사 웹 사이트에 가입하십시오."
+
+#~ msgid "Something went wrong, are you offline?"
+#~ msgstr "문제가 발생했습니다. 오프라인 상태인가요?"
+
+#~ msgid "At PhotoPrism, we believe that every moment captured through a photograph is precious, and our mission is to enable people to cherish those moments for generations to come."
+#~ msgstr "포토프리즘은 사진을 통해 포착한 모든 순간이 소중하다고 믿으며, 사람들이 그 순간을 오래도록 소중히 간직할 수 있도록 하는 것을 사명으로 삼고 있습니다."
+
+#~ msgid "Become a member today to enjoy additional features and support our mission!"
+#~ msgstr "지금 바로 회원으로 가입하여 추가 기능을 이용하고 저희의 미션을 지원하세요!"
+
+#~ msgid "Feel free to contact us at hello@photoprism.app if you have any questions."
+#~ msgstr "질문이 있거나 도움이 필요하면 hello@photoprism.app으로 문의하십시오."
+
+#~ msgid "Feel free to contact us at membership@photoprism.app for questions regarding your membership."
+#~ msgstr "멤버십과 관련하여 궁금한 점이 있으면 membership@photoprism.app 으로 문의해 주세요."
+
+#~ msgid "An error occurred - are you offline?"
+#~ msgstr "오류가 발생했습니다 - 오프라인 상태인가요?"
+
+#~ msgid "Before submitting a support request, please use our Troubleshooting Checklists to determine the cause of your problem."
+#~ msgstr "지원 요청을 제출하기 전에 문제 해결 체크리스트를 사용하여 문제의 원인을 확인하십시오."
+
+#~ msgid "Browse the Knowledge Base for detailed information on specific product features, services, and related resources."
+#~ msgstr "특정 제품 기능, 서비스 및 관련 리소스에 대한 자세한 정보는 기술 자료를 검색하십시오."
+
+#~ msgid "Common issues can be quickly diagnosed and solved using the troubleshooting checklists we provide."
+#~ msgstr "일반적인 문제는 당사가 제공하는 문제 해결 체크리스트를 사용하여 신속하게 진단하고 해결할 수 있습니다."
+
+#~ msgid "Getting Support"
+#~ msgstr "지원 받기"
+
+#~ msgid "If this doesn't help, or you have other questions:"
+#~ msgstr "이것이 도움이 되지 않거나 다른 질문이 있는 경우:"
+
+#~ msgid "In addition, sponsors receive direct technical support via email."
+#~ msgstr "또한 후원자는 이메일을 통해 직접적인 기술 지원을 받습니다."
+
+#~ msgid "Knowledge Base"
+#~ msgstr "지식 베이스"
+
+#~ msgid "Manage account"
+#~ msgstr "계정 관리"
+
+#~ msgid "or ask in our Community Chat"
+#~ msgstr "또는 커뮤니티 채팅에서 문의하세요."
+
+#~ msgid "Our User Guide also covers many advanced topics, such as migrating from Google Photos and thumbnail quality settings."
+#~ msgstr "또한 사용자 가이드에서는 Google 포토에서 이전 및 미리보기 이미지 품질 설정과 같은 많은 고급 주제를 다룹니다."
+
+#~ msgid "post your question in GitHub Discussions"
+#~ msgstr "GitHub 토론에 질문 게시"
+
+#~ msgid "Read the Docs"
+#~ msgstr "문서 읽기"
+
+#~ msgid "Visit docs.photoprism.app/user-guide to learn how to sync, organize, and share your pictures."
+#~ msgstr "사진을 동기화, 구성 및 공유하는 방법을 알아보려면 docs.photoprism.app/user-guide를 방문하세요."
+
+#~ msgid "We'll do our best to answer all your questions. In return, we ask you to back us on Patreon or GitHub Sponsors."
+#~ msgstr "귀하의 모든 질문에 최선을 다해 답변해 드리겠습니다. 그 대가로 Patreon 또는 GitHub 후원자를 후원해 주시기 바랍니다."
+
+#~ msgid "you are welcome to join us on Reddit"
+#~ msgstr "Reddit에 가입하실 수 있습니다."
+
+#~ msgid "Abyss"
+#~ msgstr "어비스"
+
+#~ msgid "Carbon"
+#~ msgstr "Carbon"
+
+#~ msgid "Cyano"
+#~ msgstr "시아노"
+
+#~ msgid "Gemstone"
+#~ msgstr "보석"
+
+#~ msgid "Grayscale"
+#~ msgstr "회색"
+
+#~ msgid "Lavender"
+#~ msgstr "라벤더색"
+
+#~ msgid "Neon"
+#~ msgstr "네온"
+
+#~ msgid "Onyx"
+#~ msgstr "오닉스색"
+
+#~ msgid "Raspberry"
+#~ msgstr "라즈베리색"
+
+#~ msgid "Shadow"
+#~ msgstr "그림자"
+
+#~ msgid "Snow"
+#~ msgstr "눈"
+
+#~ msgid "Vanta"
+#~ msgstr "반타"
+
+#~ msgid "Yellowstone"
+#~ msgstr "옐로스톤"
+
+#~ msgid "{{ getMembership() }}"
+#~ msgstr "{{ getMembership() }}"
+
+#~ msgid "Activation Failed"
+#~ msgstr "활성화 실패"
+
+#~ msgid "Connect Customer Account"
+#~ msgstr "고객 계정 연결"
+
+#~ msgid "It makes use of the latest technologies to tag and find pictures automatically without getting in your way."
+#~ msgstr "최신 기술을 사용하여 방해 없이 자동으로 사진에 태그를 지정하고 찾습니다."
+
+#~ msgid "PhotoPrism® is an AI-Powered Photos App for the Decentralized Web."
+#~ msgstr "PhotoPrism®은 분산 웹을 위한 AI 기반 사진 앱입니다."
+
+#~ msgid "Uploader"
+#~ msgstr "업로더"
+
+#~ msgid "You can run it at home, on a private server, or in the cloud."
+#~ msgstr "집, 개인 서버 또는 클라우드에서 실행할 수 있습니다."
+
+#~ msgid "Downloads"
+#~ msgstr "다운로드"
+
+#~ msgid "Download only original media files, without any automatically generated sidecar files."
+#~ msgstr "자동으로 생성된 사이드카 파일 없이 원본 미디어 파일만 다운로드하세요."
+
+#~ msgid "Web Login "
+#~ msgstr "웹 로그인 "
+
+#~ msgid "Options"
+#~ msgstr "옵션"
+
+#~ msgid "Don't use ImageMagick to convert or modify images."
+#~ msgstr "이미지를 변환하거나 수정할 때 ImageMagick을 사용하지 마세요."
+
+#~ msgid "Don't transcode videos with FFmpeg."
+#~ msgstr "FFmpeg로 비디오를 트랜스코딩하지 마십시오."
+
+#~ msgid "Images"
+#~ msgstr "이미지"
+
+#~ msgid "RAW Conversion"
+#~ msgstr "RAW 변환"
+
+#~ msgid "Become a sponsor today, support our mission and enjoy our member benefits!"
+#~ msgstr "오늘 스폰서가 되어 미션을 지원하고 멤버 혜택을 누려보세요!"
+
+#~ msgid "Our team decides this on an ongoing basis depending on the support effort required, server and licensing costs, and whether the features are generally needed by everyone or mainly requested by organizations and advanced users. As this allows us to make more features available to the public, we encourage all users to support our mission."
+#~ msgstr "우리 팀은 기능에 필요한 지원 노력, 비용, 일반적으로 모든 사람에게 필요한지 또는 주로 조직 및 고급 사용자가 요청하는지 여부에 따라 이를 지속적으로 평가합니다. 이를 통해 대중에게 더 많은 기능을 제공할 수 있으므로 모든 사용자가 우리의 임무를 지원하도록 권장합니다."
+
+#~ msgid "PhotoPrism is 100% self-funded. Voluntary donations do not cover the cost of a team working full time to provide you with updates, documentation, and support. It is your decision whether you want to sign up to enjoy additional benefits."
+#~ msgstr "포토프리즘은 100% 자체 자금으로 운영됩니다. 자발적인 기부는 업데이트, 문서 및 지원을 제공하기 위해 풀타임으로 일하는 팀의 비용을 충당하지 않습니다. 추가 혜택을 누리기 위해 가입할지 여부는 귀하의 결정입니다."
+
+#~ msgid "Shouldn't free software be free of costs?"
+#~ msgstr "자유 소프트웨어는 비용이 없어야 하지 않습니까?"
+
+#~ msgid "Think of “free software” as in “free speech,” not as in “free beer.” The Free Software Foundation sometimes calls it “libre software,” borrowing the French or Spanish word for “free” as in freedom, to show they do not mean the software is gratis."
+#~ msgstr "\"자유 소프트웨어\"를 \"무료 맥주\"가 아니라 \"표현의 자유\"로 생각하십시오. 자유 소프트웨어 재단(Free Software Foundation)은 소프트웨어가 무료라는 의미가 아님을 보여주기 위해 \"자유\"라는 프랑스어 또는 스페인어 단어를 빌려 \"자유로운 소프트웨어\"라고 부르기도 합니다."
+
+#~ msgid "Moonlight"
+#~ msgstr "월광"
+
+#~ msgid "Upgrade now and enjoy our member benefits!"
+#~ msgstr "지금 업그레이드하고 회원 혜택을 누리십시오!"
+
+#~ msgid "Sign Up"
+#~ msgstr "회원가입"
+
+#~ msgid "To upgrade, you may either enter an activation code or click on \"Sign Up\" to upgrade on our website:"
+#~ msgstr "업그레이드하려면 활성화 코드를 입력하거나 \"가입\"을 클릭하여 당사 웹 사이트에서 업그레이드할 수 있습니다."
+
+#~ msgid "To upgrade, you may either enter an activation code or click on \"Upgrade Now\" to sign up on our website:"
+#~ msgstr "업그레이드하려면 활성화 코드를 입력하거나 \"가입\"을 클릭하여 당사 웹 사이트에서 업그레이드할 수 있습니다."
+
+#~ msgid "Sign up"
+#~ msgstr "회원가입"
+
+#~ msgid "Compare Features"
+#~ msgstr "기능 비교"
+
+#~ msgid "Our team evaluates this on an ongoing basis, depending on the support effort features and config options cause or have caused in the past, and whether they are generally needed by everyone or mainly requested by organizations and advanced users. As this allows us to make more features available to the public, we encourage all users to support our mission."
+#~ msgstr "우리 팀은 지원 노력 기능 및 구성 옵션이 원인이거나 과거에 발생했는지, 그리고 일반적으로 모든 사람에게 필요한지 또는 주로 조직 및 고급 사용자가 요청하는지 여부에 따라 이를 지속적으로 평가합니다. 이를 통해 대중에게 더 많은 기능을 제공할 수 있으므로 모든 사용자가 우리의 임무를 지원하도록 권장합니다."
+
+#~ msgid "Also, please leave a star on GitHub if you like this project. It provides additional motivation to keep going."
+#~ msgstr "이 프로젝트가 마음에 든다 GitHub에 Star를 남겨주세요. 이는 계속 나아가게 하는 동기를 제공합니다."
+
+#~ msgid "Become a sponsor"
+#~ msgstr "후원자가 되십시오"
+
+#~ msgid "I'm a sponsor"
+#~ msgstr "나는 후원자다"
+
+#~ msgid "Sponsors get access to additional features, receive direct technical support via email, and can join our private chat room on matrix.org."
+#~ msgstr "후원자는 추가 기능에 액세스할 수 있고 이메일을 통해 직접적인 기술 지원을 받을 수 있으며 matrix.org의 비공개 대화방에 참여할 수 있습니다."
+
+#~ msgid "This currently is a sponsor feature to thank everyone who supports the development of this application."
+#~ msgstr "이것은 우리의 후원자와 기여자에게 감사의 말을 전하는 초기 액세스 기능입니다."
+
+#~ msgid "We'll let you know how to enable it when you sign up on Patreon or GitHub Sponsors."
+#~ msgstr "Patreon 또는 GitHub 스폰서에 가입할 때 활성화하는 방법을 알려드리겠습니다."
+
+#~ msgid "Your continued support helps us provide regular updates and services like world maps."
+#~ msgstr "귀하의 지속적인 지원은 위성 지도와 같은 서비스를 제공하고 새로운 기능을 개발하는 데 도움이 됩니다."
+
+#~ msgctxt "Account|"
+#~ msgid "Title"
+#~ msgstr "주제"
+
+#~ msgctxt "Photo|"
+#~ msgid "Title"
+#~ msgstr "주제"
+
+#~ msgid "Seaweed"
+#~ msgstr "해초"
+
+#~ msgid "AI-Powered Digital Asset Management"
+#~ msgstr "AI 기반 디지털 자산 관리"
+
+#~ msgid "API Documentation"
+#~ msgstr "API 문서"
+
+#~ msgid "Developer Guide"
+#~ msgstr "개발자 가이드"
+
+#~ msgid "Group by similarity"
+#~ msgstr "유사성으로 그룹화"
+
+#~ msgid "Most relevant"
+#~ msgstr "가장 관련성이 높은"
+
+#~ msgid "Newest first"
+#~ msgstr "날짜 오름차 순"
+
+#~ msgid "Oldest first"
+#~ msgstr "날짜 내림차 순"
+
+#~ msgid "Recently added"
+#~ msgstr "최근 추가됨"
+
+#~ msgid "Recently edited"
+#~ msgstr "최근 편집됨"
+
+#~ msgid "Sort by file name"
+#~ msgstr "파일 이름별 정렬"
+
+#~ msgid "Terms &amp; Privacy"
+#~ msgstr "약관 및 은둔"
+
+#~ msgid "Style"
+#~ msgstr "스타일"
+
+#~ msgid "Add Server"
+#~ msgstr "서버 추가"
+
+#~ msgid "Change"
+#~ msgstr "바꾸기"
+
+#~ msgid "Failure while importing uploaded files"
+#~ msgstr "업로드된 파일을 가져오는 중 실패"
+
+#~ msgid "Note: Updating the password will not revoke access from already authenticated users."
+#~ msgstr "참고: 비밀번호를 업데이트해도 이미 인증된 사용자의 액세스 권한은 취소되지 않습니다."
+
+#~ msgid "Server"
+#~ msgstr "서버"
+
+#~ msgid "Shared with you."
+#~ msgstr "나와 공유됨."
+
+#~ msgid "Show Library in navigation menu."
+#~ msgstr "탐색 메뉴에 라이브러리를 표시합니다."
+
+#~ msgid "The roadmap shows what tasks are in progress, what needs testing, and which feature requests are going to be implemented next."
+#~ msgstr "로드맵은 진행 중인 작업, 테스트가 필요한 항목, 다음에 구현될 기능 요청을 보여줍니다."
+
+#~ msgid "Your message has been sent"
+#~ msgstr "당신의 메시지가 전송되었습니다"
+
+#~ msgid "Bahasa Indonesia"
+#~ msgstr "인도네시아 바하사"
+
+#~ msgid "Brazilian Portuguese"
+#~ msgstr "브라질 포르투갈어"
+
+#~ msgid "Chinese Simplified"
+#~ msgstr "중국어 (간체)"
+
+#~ msgid "Chinese Traditional"
+#~ msgstr "중국어 (번체)"
+
+#~ msgid "Czech"
+#~ msgstr "체코어"
+
+#~ msgid "Danish"
+#~ msgstr "덴마크어"
+
+#~ msgid "Dutch"
+#~ msgstr "네덜란드어"
+
+#~ msgid "English"
+#~ msgstr "영어"
+
+#~ msgid "French"
+#~ msgstr "불어"
+
+#~ msgid "German"
+#~ msgstr "독일어"
+
+#~ msgid "Hebrew"
+#~ msgstr "헤브라이어"
+
+#~ msgid "Hindi"
+#~ msgstr "힌디어"
+
+#~ msgid "Hungarian"
+#~ msgstr "헝가리어"
+
+#~ msgid "Italian"
+#~ msgstr "이탈리아어"
+
+#~ msgid "Japanese"
+#~ msgstr "일본어"
+
+#~ msgid "Korean"
+#~ msgstr "한국어"
+
+#~ msgid "Kurdish"
+#~ msgstr "쿠르드어"
+
+#~ msgid "Last Backup"
+#~ msgstr "마지막 백업"
+
+#~ msgid "Norwegian"
+#~ msgstr "노르웨이어"
+
+#~ msgid "Polish"
+#~ msgstr "폴란드어"
+
+#~ msgid "Português de Portugal"
+#~ msgstr "포르투갈 드 포르투갈"
+
+#~ msgid "Report Bug"
+#~ msgstr "버그 신고하기"
+
+#~ msgid "Russian"
+#~ msgstr "러시아어"
+
+#~ msgid "Slovak"
+#~ msgstr "슬로바키아어"
+
+#~ msgid "Spanish"
+#~ msgstr "스페인어"
+
+#~ msgid "PhotoPrism® is a registered trademark of Michael Mayer."
+#~ msgstr "PhotoPrism® 은 Michael Mayer의 등록 상표입니다."
+
+#~ msgid "Requests endorsed by silver and gold sponsors receive a golden label and will be prioritized."
+#~ msgstr "실버 및 골드 스폰서가 승인한 요청은 골든 라벨을 받고 우선 순위가 지정됩니다."
+
+#~ msgid "Thank you very much!"
+#~ msgstr "매우 감사합니다!"
+
+#~ msgid "Trademarks"
+#~ msgstr "상표"
+
+#~ msgid "You may use it as required to describe our software, run your own server, for educational purposes, but not for offering commercial goods, products, or services without prior written permission. In other words, please ask."
+#~ msgstr "귀하는 교육 목적으로 당사 소프트웨어를 설명하고 자체 서버를 실행하는 데 필요한 대로 사용할 수 있지만 사전 서면 허가 없이 상업 상품, 제품 또는 서비스를 제공할 수 없습니다. 즉, 물어보십시오."
+
+#~ msgid "If you enjoy using PhotoPrism, please consider backing us on Patreon or GitHub Sponsors."
+#~ msgstr "PhotoPrism 사용이 마음에 드시면 Patreon 또는 GitHub 스폰서에서 저희를 후원해 주세요."
+
+#~ msgid "Let us know when we mistakenly label an idea as unfunded."
+#~ msgstr "아이디어에 자금이 지원되지 않는 것으로 잘못 레이블이 지정되면 알려주십시오."
+
+#~ msgid "This open-source project is made possible thanks to our sponsors."
+#~ msgstr "이 오픈 소스 프로젝트는 후원자 덕분에 가능했습니다."
+
+#~ msgid "%{n} results"
+#~ msgstr "%{n}개 결과"
+
+#~ msgid "All %{n} entries loaded"
+#~ msgstr "모든 %{n}개의 엔트리를 로드됨"
+
+#~ msgid "Couldn't find anything"
+#~ msgstr "아무것도 찾을 수 없습니다"
+
+#~ msgid "Couldn't find recently edited"
+#~ msgstr "최근 편집 항목을 찾을 수 없습니다"
+
+#~ msgid "Hide Private"
+#~ msgstr "비공개 숨기기"
+
+#~ msgid "Let PhotoPrism create albums from past events."
+#~ msgstr "PhotoPrism이 지난 이벤트에서 앨범을 생성하도록합니다."
+
+#~ msgid "More than 50 results"
+#~ msgstr "50개이상의 결과를 발견함"
+
+#~ msgid "Not implemented yet"
+#~ msgstr "아직 실현되지 않음"
+
+#~ msgid "Note that you can as well manage and re-index your originals manually."
+#~ msgstr "주의: 오리기널을 수동으로 관리하고 다시 색인할 수 있습니다."
+
+#~ msgid "One result"
+#~ msgstr "1개 결과"
+
+#~ msgid "Please enter your name and password:"
+#~ msgstr "다신의 이름과 비밀번호를 입력하십시요:"
+
+#~ msgid ""
+#~ "Their format may not be supported, they haven't been converted to JPEG yet or there are\n"
+#~ "            duplicates."
+#~ msgstr ""
+#~ "해당 형식이 지원되지 않거나, 아직 JPEG로 변환되지 않았거나, 중복이 있을 수 있습니다.\n"
+#~ "            중복이 있을 수 있습니다."

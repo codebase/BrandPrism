@@ -1,0 +1,453 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-15 05:43+0000\n"
+"PO-Revision-Date: 2026-12-03 11:36+0000\n"
+"Last-Translator: \n"
+"Language-Team: Kurdish <https://translate.photoprism.app/projects/photoprism/"
+"backend/ku/>\n"
+"Language: ckb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.11.2\n"
+
+#: messages.go:115
+msgid "Something went wrong, try again"
+msgstr "هەڵەیەک ڕوویدا، دووبارە هەوڵ بدە"
+
+#: messages.go:116
+msgid "Unable to do that"
+msgstr "ناتوانرێت ئەوە بکرێت"
+
+#: messages.go:117
+msgid "Changes could not be saved"
+msgstr "گۆڕانکاریەکان پاشەکەوت نەکراوە"
+
+#: messages.go:118
+msgid "Could not be deleted"
+msgstr "نەتوانرا بسڕێتەوە"
+
+#: messages.go:119
+#, c-format
+msgid "%s already exists"
+msgstr "%s پێشتر هەیە"
+
+#: messages.go:120
+msgid "Not found"
+msgstr "نەدۆزرایەوە"
+
+#: messages.go:121
+msgid "File not found"
+msgstr "دۆسیەکە نەدۆزرایەوە"
+
+#: messages.go:122
+msgid "File too large"
+msgstr "فایلەکە زۆر گەورەیە"
+
+#: messages.go:123
+msgid "Unsupported"
+msgstr "پشتگیری لێ ناکرێت"
+
+#: messages.go:124
+msgid "Unsupported type"
+msgstr "جۆری پشتگیری نەکراو"
+
+#: messages.go:125
+msgid "Unsupported format"
+msgstr "فۆرمات پشتگیری نەکراو"
+
+#: messages.go:126
+msgid "Originals folder is empty"
+msgstr "فۆڵدەری ئۆرجیناڵەکان بەتاڵە"
+
+#: messages.go:127
+msgid "Selection not found"
+msgstr "هەڵبژاردەکان نەدۆزرایەوە"
+
+#: messages.go:128
+msgid "Entity not found"
+msgstr "نەدۆزرایەوە"
+
+#: messages.go:129
+msgid "Account not found"
+msgstr "هەژمارەکە نەدۆزرایەوە"
+
+#: messages.go:130
+msgid "User not found"
+msgstr "بەکارهێنەرەکە نەدۆزرایەوە"
+
+#: messages.go:131
+msgid "Label not found"
+msgstr "پێناسەکە نەدۆزرایەوە"
+
+#: messages.go:132
+msgid "Camera not found"
+msgstr "کامێراکە نەدۆزرایەوە"
+
+#: messages.go:133
+msgid "Lens not found"
+msgstr "لێنزەکە نەدۆزرایەوە"
+
+#: messages.go:134
+msgid "Album not found"
+msgstr "ئەلبومەکە نەدۆزرایەوە"
+
+#: messages.go:135
+msgid "Subject not found"
+msgstr "بابەتەکە نەدۆزرایەوە"
+
+#: messages.go:136
+msgid "Person not found"
+msgstr "کەسەکە نەدۆزرایەوە"
+
+#: messages.go:137
+msgid "Face not found"
+msgstr "ڕووخسارەکە نەدۆزرایەوە"
+
+#: messages.go:138
+msgid "Not available in public mode"
+msgstr "بەردەست نیە بۆ دۆخی گشتی"
+
+#: messages.go:139
+msgid "Not available in read-only mode"
+msgstr "بەردەست نییە لە دۆخی تەنها-خوێندنەوە"
+
+#: messages.go:140
+msgid "Please log in to your account"
+msgstr "تکایە تێپەڕبە پاشان هەوڵبدەرەوە"
+
+#: messages.go:141
+msgid "Permission denied"
+msgstr "مۆڵەت نەدرا"
+
+#: messages.go:142
+msgid "Payment required"
+msgstr "پارەدان پێویستە"
+
+#: messages.go:143
+msgid "Upload might be offensive"
+msgstr "بارکردن لەوانەیە سووکایەتی بێت"
+
+#: messages.go:144
+msgid "Upload failed"
+msgstr "بارکردنەکە سەرکەوتوو نەبوو"
+
+#: messages.go:145
+#, c-format
+msgid "Upload to %s failed"
+msgstr "بارکردن بۆ %s سەرکەوتوو نەبوو"
+
+#: messages.go:146
+msgid "No items selected"
+msgstr "هیچ ئایتمێک دەستنیشان نەکراوە"
+
+#: messages.go:147
+msgid "Failed creating file, please check permissions"
+msgstr "شکست لە دروستکردنی پەڕگە، تکایە مۆڵەتەکان بپشکنە"
+
+#: messages.go:148
+msgid "Failed creating folder, please check permissions"
+msgstr "شکست لە دروستکردنی بوخچە، تکایە مۆڵەتەکان بپشکنە"
+
+#: messages.go:149
+msgid "Could not connect, please try again"
+msgstr "نەیتوانی پەیوەندی بگرێت، تکایە دووبارە هەوڵ بدەوە"
+
+#: messages.go:150
+msgid "Enter verification code"
+msgstr "کۆدی پشتڕاستکردنەوە بنووسە"
+
+#: messages.go:151
+msgid "Invalid verification code, please try again"
+msgstr "کۆدی پشتڕاستکردنەوە نادروستە، تکایە دووبارە هەوڵ بدە"
+
+#: messages.go:152
+msgid "Invalid password, please try again"
+msgstr "تێپەرەوشە هەڵەیە، تکایە جارێکی تر هەوڵبدەوە"
+
+#: messages.go:153
+msgid "Feature disabled"
+msgstr "تایبەتمەندی ناچالاک کراوە"
+
+#: messages.go:154
+msgid "No labels selected"
+msgstr "هیج لە پێناسەکان هەڵنەبژێردراوە"
+
+#: messages.go:155
+msgid "No albums selected"
+msgstr "هیج لە ئەلبومەکان هەڵنەبژێردراوە"
+
+#: messages.go:156
+msgid "No files available for download"
+msgstr "هیچ پەڕگەیەک ئامادە نیە بۆ داگرتن"
+
+#: messages.go:157
+msgid "Failed to create zip file"
+msgstr "دروستکردنی فایلی زیپ سەرکەوتوو نەبوو"
+
+#: messages.go:158
+msgid "Invalid credentials"
+msgstr "زانیارییەکان نادروستە"
+
+#: messages.go:159
+msgid "Invalid link"
+msgstr "بەستەرەکە نادروستە"
+
+#: messages.go:160
+msgid "Invalid name"
+msgstr "بەروارێکی نادروست"
+
+#: messages.go:161
+msgid "Busy, please try again later"
+msgstr "سەرقاڵە، تکایە دواتر هەوڵ بدەوە"
+
+#: messages.go:162
+#, c-format
+msgid "The wakeup interval is %s, but must be 1h or less"
+msgstr "ماوەی بەئاگایی %s ـە، بەڵام دەبێت ١ کاتژمێر یان کەمتر بێت"
+
+#: messages.go:163
+msgid "Your account could not be connected"
+msgstr "هەژمارەکەت نەبەسترایەوە"
+
+#: messages.go:164
+msgid "Too many requests"
+msgstr "داواکاری زۆر"
+
+#: messages.go:165
+msgid "Insufficient storage"
+msgstr "کەمیی بیرگە"
+
+#: messages.go:166
+msgid "Quota exceeded"
+msgstr "کۆتاکە تێپەڕێنرا"
+
+#: messages.go:167
+msgid "Registration disabled"
+msgstr "تۆمارکردن ناچالاکە"
+
+#: messages.go:168
+msgid "Verified email required"
+msgstr "ئیمەیڵی پشتڕاستکراوە پێویستە"
+
+#: messages.go:169
+msgid "A migration is in progress"
+msgstr "کۆچکردنێک لە جێبەجێکردندایە"
+
+#: messages.go:170
+msgid "Folder name is too long"
+msgstr "ناوی فۆڵدەرەکە زۆر درێژە"
+
+#: messages.go:173
+msgid "Changes successfully saved"
+msgstr "گۆڕانکاریەکان سەرکەوتوانە پاشەکەوتکرا"
+
+#: messages.go:174
+msgid "Album created"
+msgstr "ئەلبومەکە دروستکرا"
+
+#: messages.go:175
+msgid "Album saved"
+msgstr "ئەلبومەکە پاشەکەوتکرا"
+
+#: messages.go:176
+#, c-format
+msgid "Album %s deleted"
+msgstr "ئەلبومی %s سڕایەوە"
+
+#: messages.go:177
+msgid "Album contents cloned"
+msgstr "ناوەڕۆکەکانی ئەلبومەکە هاووێنە کرا"
+
+#: messages.go:178
+msgid "File removed from stack"
+msgstr "دۆسیەکە کۆژاوەتەوە لە کەڵەکەکە"
+
+#: messages.go:179
+msgid "File deleted"
+msgstr "پەڕگە سڕایەوە"
+
+#: messages.go:180
+#, c-format
+msgid "Selection added to %s"
+msgstr "دەستنیشان کراو زیادکرایە %s"
+
+#: messages.go:181
+#, c-format
+msgid "One entry added to %s"
+msgstr "یەک تێکراو زیاد کرایە %s"
+
+#: messages.go:182
+#, c-format
+msgid "%d entries added to %s"
+msgstr "%d تێکراو زیاد کرایە  %s"
+
+#: messages.go:183
+#, c-format
+msgid "One entry removed from %s"
+msgstr "یەک تێکراو لابرا لە %s"
+
+#: messages.go:184
+#, c-format
+msgid "%d entries removed from %s"
+msgstr "%d تێکراو لابرا لە %s"
+
+#: messages.go:185
+msgid "Account created"
+msgstr "هەژمارەکە دروستکرا"
+
+#: messages.go:186
+msgid "Account saved"
+msgstr "هەژمارەکە پاشەکەوتکرا"
+
+#: messages.go:187
+msgid "Account deleted"
+msgstr "هەژمارەکە سڕایەوە"
+
+#: messages.go:188
+msgid "Settings saved"
+msgstr "ڕێکخستنەکان پاشەکەوتکرا"
+
+#: messages.go:189
+msgid "Password changed"
+msgstr "تێپەڕەوشە گۆڕدرا"
+
+#: messages.go:190
+#, c-format
+msgid "Import completed in %d s"
+msgstr "هاوردن تەواو بوو بە %d  چرکە"
+
+#: messages.go:191
+msgid "Import canceled"
+msgstr "هاوردن هەڵوەشێنرایەوە"
+
+#: messages.go:192
+#, c-format
+msgid "Indexing completed in %d s"
+msgstr "نیشانە کردن تەواو بوو بە %d چرکە"
+
+#: messages.go:193
+msgid "Indexing originals..."
+msgstr "نیشانەکردنی ڕەسەنەکان..."
+
+#: messages.go:194
+#, c-format
+msgid "Indexing files in %s"
+msgstr "نیشانەکردنی پەڕگەکان لە %s"
+
+#: messages.go:195
+msgid "Indexing canceled"
+msgstr "نیشانەکردن هەڵوەشێنرایەوە"
+
+#: messages.go:196
+#, c-format
+msgid "Removed %d files and %d photos"
+msgstr "لابردنی %d پەڕگە و  %d وێنە"
+
+#: messages.go:197
+#, c-format
+msgid "Moving files from %s"
+msgstr "گواستنەوەی پەڕگە لە %s"
+
+#: messages.go:198
+#, c-format
+msgid "Copying files from %s"
+msgstr "کۆپی کردنی پەڕگە لە%s"
+
+#: messages.go:199
+msgid "Labels deleted"
+msgstr "پێناسەکان سڕانەوە"
+
+#: messages.go:200
+msgid "Label saved"
+msgstr "پێناسەکە پاشەکەوتکرا"
+
+#: messages.go:201
+msgid "Subject saved"
+msgstr "بابەتەکە پاشەکەوتکرا"
+
+#: messages.go:202
+msgid "Subject deleted"
+msgstr "بابەتەکە سڕایەوە"
+
+#: messages.go:203
+msgid "Person saved"
+msgstr "ڕێکخستنەکان پاشەکەوتکراو"
+
+#: messages.go:204
+msgid "Person deleted"
+msgstr "کەسەکە سڕایەوە"
+
+#: messages.go:205
+msgid "File uploaded"
+msgstr "پەڕگەکە بارکرا"
+
+#: messages.go:206
+#, c-format
+msgid "%d files uploaded in %d s"
+msgstr "%d پەڕگە بارکرە بە %d چرکە"
+
+#: messages.go:207
+msgid "Processing upload..."
+msgstr "پرۆسێسکردنی بارکردن..."
+
+#: messages.go:208
+msgid "Upload has been processed"
+msgstr "پرۆسێسکردنی بارکردنەکە تەواو بوو"
+
+#: messages.go:209
+msgid "Selection approved"
+msgstr "دەستنیشان کراو پەسەند کرا"
+
+#: messages.go:210
+msgid "Selection archived"
+msgstr "هەڵبژاردەکە ئەرشیفکرا"
+
+#: messages.go:211
+msgid "Selection restored"
+msgstr "هەڵبژاردەکە دووبارەکۆگاکرایەوە"
+
+#: messages.go:212
+msgid "Selection marked as private"
+msgstr "دەستنیشانکراوەکان کران بە تایبەتی"
+
+#: messages.go:213
+msgid "Albums deleted"
+msgstr "ئەلبومەکان سڕایەوە"
+
+#: messages.go:214
+#, c-format
+msgid "Zip created in %d s"
+msgstr "زیپ بە %d چرکە دروستکرا"
+
+#: messages.go:215
+msgid "Permanently deleted"
+msgstr "بە هەمیشەیی سڕاوەتەوە"
+
+#: messages.go:216
+#, c-format
+msgid "%s has been restored"
+msgstr "%s دووبارە کۆگاکرایەوە"
+
+#: messages.go:217
+msgid "Successfully verified"
+msgstr "بە سەرکەوتوویی پشتڕاستکرایەوە"
+
+#: messages.go:218
+msgid "Successfully activated"
+msgstr "بە سەرکەوتوویی چالاک کرا"
+
+#~ msgid "Storage is full"
+#~ msgstr "Storage tije ye"
+
+#~ msgid "Invalid request"
+#~ msgstr "داواکاری نادروست"
+
+#~ msgid "Unexpected error, please try again"
+#~ msgstr "هەڵەیەکی چاوەڕوان نەکراو، تکایە دووبارە هەوڵ بدەوە"
+
+#~ msgid "Not found on server, deleted?"
+#~ msgstr "نەدۆزرایەوە لە سەر ڕاژە، سڕایەوە؟"

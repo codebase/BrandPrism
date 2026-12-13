@@ -1,0 +1,5682 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-10 16:23+0000\n"
+"Last-Translator: \n"
+"Language: eu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.12.1\n"
+"Generated-By: easygettext\n"
+
+#: src/locales.js:485
+msgid "%d entries added to %s"
+msgstr "%d sarrera gehitu zaio %s-i"
+
+#: src/locales.js:487
+msgid "%d entries removed from %s"
+msgstr "%d sarrera kendu dira %s-etik"
+
+#: src/locales.js:509
+msgid "%d files uploaded in %d s"
+msgstr "%d fitxategi igo dira %d s-tan"
+
+#: src/locales.js:425
+msgid "%s already exists"
+msgstr "%s dagoeneko existitzen da"
+
+#: src/locales.js:519
+msgid "%s has been restored"
+msgstr "%s berreskuratu da"
+
+#: src/page/auth/consent.vue:23
+msgid "%{client} cannot be connected to your account %{account} on %{site}."
+msgstr "%{client} ezin da lotu zure %{account} kontuarekin %{site} webgunean."
+
+#: src/page/auth/consent.vue:20
+msgid "%{client} wants to access your account %{account} on %{site}."
+msgstr "%{client}ek zure %{account} kontuan sartzea nahi du %{site}n."
+
+#: src/component/navigation.vue:652
+msgid "%{n} GB of %{q} GB used"
+msgstr "%{n} GB-tik %{q} GB erabilita"
+
+#: src/component/photo/export/dialog.vue:59
+msgid "%{n} Selected"
+msgstr "%{n} hautatua"
+
+#: src/page/albums.vue:1128
+msgid "%{n} albums found"
+msgstr "%{n} album aurkitu dira"
+
+#: src/page/library/browse.vue:468
+msgid "%{n} folders found"
+msgstr "%{n} karpeta aurkitu dira"
+
+#: src/page/labels.vue:913
+msgid "%{n} labels found"
+msgstr "%{n} etiketa aurkitu dira"
+
+#: src/page/people/new.vue:249 src/page/people/recognized.vue:279
+msgid "%{n} people found"
+msgstr "%{n} pertsona aurkitu dira"
+
+#: src/page/album/photos.vue:395 src/page/album/photos.vue:585
+#: src/page/photos.vue:527 src/page/photos.vue:744
+msgid "%{n} pictures found"
+msgstr "%{n} argazki aurkitu dira"
+
+#: src/common/form.js:311 src/common/form.js:316
+#: src/component/input/chip-selector.vue:277
+#: src/component/lightbox/sidebar.vue:1682
+#: src/component/photo/album/dialog.vue:143
+#: src/component/photo/edit/labels.vue:299
+msgid "%{s} is too long"
+msgstr "%{s} luzeegia da"
+
+#: src/common/form.js:310 src/common/form.js:315
+msgid "%{s} is too short"
+msgstr "%{s} laburregia da"
+
+#: src/options/options.js:442
+msgid "1 hour"
+msgstr "1 ordu"
+
+#: src/options/options.js:444
+msgid "12 hours"
+msgstr "12 ordu"
+
+#: src/component/user/edit/dialog.vue:304
+#: src/component/cluster/node/user-edit.vue:246
+#: src/component/user/edit/dialog.vue:327 src/page/settings/account.vue:175
+#: src/component/user/edit/dialog.vue:320
+#: src/component/settings/passcode.vue:18 src/page/settings/account.vue:159
+msgid "2-Factor Authentication"
+msgstr "2 faktoreko autentifikazioa"
+
+#: src/component/user/edit/dialog.vue:303
+#: src/component/cluster/node/user-edit.vue:245
+#: src/component/user/edit/dialog.vue:326
+#: src/component/user/edit/dialog.vue:319 src/options/auth.js:81
+msgid "2FA"
+msgstr "2FA"
+
+#: src/component/about/footer.vue:14
+msgid "3rd-party software packages"
+msgstr "Hirugarrenen software-paketeak"
+
+#: src/options/options.js:443
+msgid "4 hours"
+msgstr "4 ordu"
+
+#: src/component/share/dialog.vue:104
+msgid "A click will copy it to your clipboard."
+msgstr "Klik eginez gero, arbelean kopiatuko da."
+
+#: src/locales.js:475
+msgid "A migration is in progress"
+msgstr "Migrazioa martxan dago"
+
+#: src/component/update.vue:53
+msgid "A new version of %{s} is available:"
+msgstr "%{s} bertsio berri bat dago eskuragarri:"
+
+#: src/locales.js:332
+msgid "AM"
+msgstr "AM"
+
+#: src/component/service/edit.vue:205
+msgid "API Key"
+msgstr "API gakoa"
+
+#: src/component/user/edit/dialog.vue:139
+#: src/component/user/edit/dialog.vue:140 src/page/about/about.vue:18
+#: src/component/cluster/node/user-edit.vue:113
+#: src/component/cluster/node/user-edit.vue:114
+#: src/component/user/edit/dialog.vue:146
+#: src/component/user/edit/dialog.vue:147 src/page/settings/account.vue:139
+#: src/page/settings/account.vue:140 src/page/about/about.vue:19
+#: src/app/routes.js:89 src/component/navigation.vue:595
+#: src/page/people/recognized.vue:132 src/page/settings/account.vue:123
+#: src/page/settings/account.vue:124
+msgid "About"
+msgstr "Buruz"
+
+#: src/options/auth.js:50 src/options/auth.js:78
+msgid "Access Token"
+msgstr "Sarbide-tokena"
+
+#: src/component/client/add/dialog.vue:105
+#: src/component/client/edit/dialog.vue:117
+msgid "Access Token Lifetime"
+msgstr "Sarbide-tokena bizitza-iraupena"
+
+#: src/component/cluster/instance-access.vue:209
+#: src/component/cluster/instance-access.vue:211
+msgid "Access granted."
+msgstr "Sarbidea onartuta."
+
+#: src/component/cluster/instance-access.vue:185
+msgid "Access revoked."
+msgstr "Sarbidea ukatu da."
+
+#: src/page/settings/general.vue:438
+msgid "Accessibility"
+msgstr "Sarbidegarritasuna"
+
+#: src/component/navigation.vue:578 src/component/user/edit/dialog.vue:26
+#: src/component/auth/menu.vue:14 src/component/navigation.vue:698
+#: src/component/navigation.vue:887 src/component/service/upload.vue:25
+#: src/locales.js:382 src/model/service.js:86 src/model/user.js:152
+#: src/page/settings.vue:112 src/page/settings/general.vue:409
+msgid "Account"
+msgstr "Kontua"
+
+#: src/component/cluster/node/groups.vue:4 src/page/admin/groups.vue:4
+msgid "Account Group Mappings"
+msgstr "Kontu-taldeen mapaketak"
+
+#: src/component/user/add/dialog.vue:292 src/component/user/add/dialog.vue:306
+#: src/component/service/add.vue:137 src/locales.js:488
+msgid "Account created"
+msgstr "Kontua sortu da"
+
+#: src/component/user/remove/dialog.vue:63
+#: src/component/user/remove/dialog.vue:69 src/component/service/remove.vue:74
+#: src/locales.js:490
+msgid "Account deleted"
+msgstr "Kontua ezabatu da"
+
+#: src/locales.js:435
+msgid "Account not found"
+msgstr "Kontua ez da aurkitu"
+
+#: src/page/admin/users.vue:625 src/page/admin/users.vue:568
+msgid "Account restored"
+msgstr "Kontua leheneratu da"
+
+#: src/locales.js:489
+msgid "Account saved"
+msgstr "Kontua gorde da"
+
+#: src/page/admin.vue:55 src/component/cluster/node/dialog.vue:29
+#: src/component/navigation.vue:196 src/component/navigation.vue:461
+#: src/page/cluster/nodes.vue:92 src/component/client/edit/dialog.vue:56
+#: src/page/admin/clients.vue:85 src/page/admin/clients.vue:218
+#: src/locales.js:383
+msgid "Accounts"
+msgstr "Kontuak"
+
+#: src/component/photo/edit/info.vue:250
+msgid "Accuracy"
+msgstr "Zehaztasuna"
+
+#: src/component/photo/edit/labels.vue:38
+#: src/component/photo/edit/labels.vue:248
+msgid "Action"
+msgstr "Ekintza"
+
+#: src/component/photo/edit/files.vue:54
+msgid "Actions"
+msgstr "Ekintzak"
+
+#: src/page/connect.vue:165 src/page/connect.vue:175
+#: src/component/settings/passcode.vue:151 src/page/connect.vue:147
+msgid "Activate"
+msgstr "Aktibatu"
+
+#: src/locales.js:261
+msgid "Activate to remove sorting."
+msgstr "Aktibatu ordena kentzeko."
+
+#: src/locales.js:263
+msgid "Activate to sort ascending."
+msgstr "Aktibatu goranzko ordenatzeko."
+
+#: src/locales.js:262
+msgid "Activate to sort descending."
+msgstr "Aktibatu beheranzko ordenatzeko."
+
+#: src/page/connect.vue:115 src/page/connect.vue:125 src/page/connect.vue:107
+msgid "Activation Code"
+msgstr "Aktibazio kodea"
+
+#: src/component/navigation.vue:280 src/component/navigation.vue:431
+#: src/page/admin.vue:88 src/locales.js:399
+msgid "Activity"
+msgstr "Jarduera"
+
+#: src/component/user/add/dialog.vue:210 src/page/admin/users.vue:120
+#: src/component/user/add/dialog.vue:217 src/page/admin/users.vue:36
+#: src/component/client/add/dialog.vue:129
+#: src/component/client/redirect-uris.vue:23 src/page/admin/clients.vue:34
+#: src/component/settings/apps.vue:219
+msgid "Add"
+msgstr "Gehitu"
+
+#: src/component/lightbox/sidebar.vue:480
+#: src/component/photo/edit/people.vue:97 src/page/people/new.vue:198
+msgid "Add %{s}?"
+msgstr "%{s} gehitu?"
+
+#: src/component/user/add/dialog.vue:16 src/component/service/add.vue:17
+msgid "Add Account"
+msgstr "Kontua gehitu"
+
+#: src/page/albums.vue:53 src/page/albums.vue:149
+msgid "Add Album"
+msgstr "Gehitu albuma"
+
+#: src/component/client/add/dialog.vue:16
+msgid "Add Client"
+msgstr "Gehitu bezeroa"
+
+#: src/component/share/dialog.vue:15
+msgid "Add Link"
+msgstr "Gehitu esteka"
+
+#: src/component/lightbox/sidebar.vue:892
+msgid "Add Notes"
+msgstr "Oharak gehitu"
+
+#: src/component/lightbox/sidebar.vue:68
+msgid "Add a Caption"
+msgstr "Iruzkina gehitu"
+
+#: src/component/lightbox/sidebar.vue:32
+msgctxt "Photo"
+msgid "Add a Title"
+msgstr "Izenburua gehitu"
+
+#: src/component/lightbox/sidebar.vue:480
+#: src/component/photo/edit/people.vue:97
+#: src/component/photo/edit/people.vue:139
+msgid "Add person?"
+msgstr "Pertsona gehitu?"
+
+#: src/page/albums.vue:232
+msgid "Add pictures from search results by selecting them."
+msgstr "Gehitu bilaketa-emaitzetan argazkiak hautatuta."
+
+#: src/component/album/clipboard.vue:57 src/component/file/clipboard.vue:36
+#: src/component/label/clipboard.vue:24 src/component/people/clipboard.vue:34
+#: src/component/photo/album/dialog.vue:16
+#: src/component/photo/album/dialog.vue:99 src/component/photo/clipboard.vue:96
+msgid "Add to album"
+msgstr "Gehitu albumera"
+
+#: src/component/input/chip-selector.vue:190
+msgid "Add to all"
+msgstr "Gehitu guztiei"
+
+#: src/component/input/chip-selector.vue:190
+msgid "Add to all selected photos"
+msgstr "Gehitu hautatutako argazki guztiei"
+
+#: src/component/photo/edit/files.vue:345
+msgid "Added"
+msgstr "Gehituta"
+
+#: src/component/photo/edit/labels.vue:334
+msgid "Added %{name}"
+msgstr "%{name} gehitu da"
+
+#: src/component/meta/camera/dialog.vue:18
+msgid "Adjust Camera Info"
+msgstr "Kameraren informazioa egokitu"
+
+#: src/component/meta/datetime/dialog.vue:18
+msgid "Adjust Date & Time"
+msgstr "Data eta ordua egokitu"
+
+#: src/component/meta/location/dialog.vue:18
+#: src/component/photo/batch-edit.vue:278
+#: src/component/photo/edit/details.vue:146
+msgid "Adjust Location"
+msgstr "Kokapena egokitu"
+
+#: src/model/cluster-instance.js:28 src/options/admin.js:35
+#: src/common/util.js:1015 src/options/auth.js:6
+msgid "Admin"
+msgstr "Admin"
+
+#: src/page/settings.vue:99
+msgid "Advanced"
+msgstr "Aurreratua"
+
+#: src/options/options.js:452
+msgid "After 1 day"
+msgstr "Egun 1 igaro ondoren"
+
+#: src/options/options.js:453
+msgid "After 3 days"
+msgstr "3 egun igaro ondoren"
+
+#: src/options/options.js:454
+msgid "After 7 days"
+msgstr "7 egun igaro ondoren"
+
+#: src/component/settings/passcode.vue:26
+msgid "After entering your password for confirmation, you can set up two-factor authentication with a compatible authenticator app or device:"
+msgstr "Pasahitza berresteko pasahitza sartu ondoren, bi faktoreko autentifikazioa konfigura dezakezu autentifikazio-aplikazio edo gailu bateragarri batekin:"
+
+#: src/options/options.js:456
+msgid "After one month"
+msgstr "Hilabete baten ondoren"
+
+#: src/options/options.js:458
+msgid "After one year"
+msgstr "Urtebeteren buruan"
+
+#: src/page/albums.vue:139
+msgid "After selecting pictures from search results, you can add them to an album using the context menu."
+msgstr "Bilaketa-emaitzetan argazkiak hautatu ondoren, album batean gehi ditzakezu testuinguru-menua erabiliz."
+
+#: src/options/options.js:457
+msgid "After two months"
+msgstr "Bi hilabeteren ondoren"
+
+#: src/options/options.js:455
+msgid "After two weeks"
+msgstr "Bi asteren ondoren"
+
+#: src/model/album.js:228
+msgid "Album"
+msgstr "Albuma"
+
+#: src/locales.js:479
+msgid "Album %s deleted"
+msgstr "Albuma %s ezabatu da"
+
+#: src/page/settings/advanced.vue:215
+msgid "Album Backups"
+msgstr "Albumen babeskopiak"
+
+#: src/locales.js:480
+msgid "Album contents cloned"
+msgstr "Albumean dagoen edukia klonatu da"
+
+#: src/locales.js:477 src/page/albums.vue:1224
+msgid "Album created"
+msgstr "Sortu da albuma"
+
+#: src/page/album/photos.vue:686
+msgid "Album deleted"
+msgstr "Albuma ezabatuta"
+
+#: src/locales.js:440
+msgid "Album not found"
+msgstr "Albuma ez da aurkitu"
+
+#: src/locales.js:478
+msgid "Album saved"
+msgstr "Albuma gorde da"
+
+#: src/app/routes.js:346 src/component/album/toolbar.vue:118
+#: src/component/lightbox/sidebar.vue:286 src/component/navigation.vue:197
+#: src/component/navigation.vue:734 src/component/photo/batch-edit.vue:428
+#: src/component/photo/edit/info.vue:107 src/options/options.js:275
+#: src/page/settings/collections.vue:111 src/page/settings/general.vue:81
+msgid "Albums"
+msgstr "Albumak"
+
+#: src/component/album/clipboard.vue:194 src/locales.js:516
+msgid "Albums deleted"
+msgstr "Albumak ezabatu dira"
+
+#: src/locales.js:272
+msgid "All"
+msgstr "Denak"
+
+#: src/page/albums.vue:931
+msgid "All %{n} albums loaded"
+msgstr "%{n} album guztiak kargatu dira"
+
+#: src/page/labels.vue:718
+msgid "All %{n} labels loaded"
+msgstr "%{n} etiketa guztiak kargatu dira"
+
+#: src/page/people/recognized.vue:577
+msgid "All %{n} people loaded"
+msgstr "%{n} pertsona guztiak kargatu dira"
+
+#: src/component/photo/toolbar.vue:405
+msgid "All Cameras"
+msgstr "Kamera guztiak"
+
+#: src/component/photo/toolbar.vue:408 src/page/albums.vue:331
+#: src/page/albums.vue:539
+msgid "All Categories"
+msgstr "Kategoria guztiak"
+
+#: src/component/photo/toolbar.vue:407
+msgid "All Colors"
+msgstr "Kolore guztiak"
+
+#: src/component/photo/toolbar.vue:404
+msgid "All Countries"
+msgstr "Herrialde guztiak"
+
+#: src/component/photo/toolbar.vue:406
+msgid "All Lenses"
+msgstr "Lente guztiak"
+
+#: src/component/photo/toolbar.vue:459
+msgid "All Media"
+msgstr "Multimedia guztiak"
+
+#: src/component/photo/toolbar.vue:409
+msgid "All Months"
+msgstr "Hilabete guztiak"
+
+#: src/component/photo/toolbar.vue:410 src/page/albums.vue:386
+msgid "All Years"
+msgstr "Urte guztiak"
+
+#: src/page/library/import.vue:95
+msgid "All files from import folder"
+msgstr "Inportazio karpetako fitxategi guztiak"
+
+#: src/page/library/index.vue:92
+msgid "All originals"
+msgstr "Jatorrizko guztiak"
+
+#: src/page/auth/consent.vue:72
+msgid "Allow"
+msgstr "Baimentu"
+
+#: src/page/settings/general.vue:494
+msgid "Allow Page Zoom"
+msgstr "Orrialdean zoom egiteko baimena eman"
+
+#: src/page/settings/general.vue:306
+msgid "Allow creating and using share links, and enable sharing with connected services."
+msgstr "Partekatzeko estekak sortzea eta erabiltzea ahalbidetu, eta zerbitzu konektatuekin partekatzea gaitzea."
+
+#: src/page/settings/general.vue:276
+msgid "Allow editing of picture details such as title, description, date, and location."
+msgstr "Irudiaren xehetasunak, hala nola izenburua, deskribapena, data eta kokapena, editatzeko aukera eman."
+
+#: src/page/settings/general.vue:291
+msgid "Allow editing the metadata, labels, and albums of multiple pictures at once."
+msgstr "Baimendu hainbat argazkiren metadatuak, etiketak eta albumak aldi berean editatzea."
+
+#: src/page/settings/general.vue:246
+msgid "Allow exporting pictures in different formats and sizes."
+msgstr "Irudiak formatu eta tamaina desberdinetan esportatzea ahalbidetu."
+
+#: src/page/settings/general.vue:261
+msgid "Allow files to be copied or moved from the Import to the Originals folder."
+msgstr "Gaitu Inportazio tresna fitxategiak Inportazio karpetatik Jatorrizkoak karpetara kopiatu edo mugitzeko."
+
+#: src/page/settings/general.vue:351
+msgid "Allow files to be permanently deleted to free up storage space."
+msgstr "Biltegiratze espazioa askatzeko, fitxategiak behin betiko ezabatzea baimendu."
+
+#: src/page/settings/general.vue:336
+msgid "Allow users to archive photos and videos so they are hidden without being deleted."
+msgstr "Erabiltzaileei argazkiak eta bideoak artxibatzeko aukera eman, ezabatu gabe ezkutatuta egon daitezen."
+
+#: src/page/settings/general.vue:216
+msgid "Allow users to upload new photos and videos through the web interface."
+msgstr "Erabiltzaileei argazki eta bideo berriak web interfazearen bidez igotzeko aukera eman."
+
+#: src/page/settings/general.vue:495
+msgid "Allow zooming with pinch gestures on mobile devices."
+msgstr "Gailu mugikorretan hatz-punta-keinuarekin zoom egitea ahalbidetu."
+
+#: src/component/share/dialog.vue:107
+msgid "Alternatively, you can upload files directly to WebDAV servers like Nextcloud."
+msgstr "Bestela, fitxategiak zuzenean igo ditzakezu Nextcloud bezalako WebDAV zerbitzarietara."
+
+#: src/component/photo/edit/info.vue:244
+msgid "Altitude"
+msgstr "Altuera"
+
+#: src/component/photo/batch-edit.vue:317
+#: src/component/photo/edit/details.vue:181
+msgid "Altitude (m)"
+msgstr "Altuera (m)"
+
+#: src/app/routes.js:427 src/common/util.js:955
+#: src/component/photo/batch-edit.vue:68 src/component/photo/batch-edit.vue:127
+#: src/component/photo/edit/files.vue:194
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:113
+#: src/component/photo/view/cards.vue:231 src/component/photo/view/list.vue:82
+#: src/component/photo/view/mosaic.vue:68 src/options/options.js:381
+msgid "Animated"
+msgstr "Animatua"
+
+#: src/page/settings/general.vue:536
+msgid "Animation"
+msgstr "Animazioa"
+
+#: src/component/navigation.vue:261
+msgid "Animations"
+msgstr "Animazioak"
+
+#: src/component/share/dialog.vue:105
+msgid "Any private photos and videos remain private and won't be shared."
+msgstr "Argazki eta bideo pribatu guztiak pribatuak izaten jarraitzen dute eta ez dira partekatuko."
+
+#: src/page/admin/sessions.vue:134 src/component/cluster/node/overview.vue:23
+#: src/page/admin/sessions.vue:174 src/locales.js:405 src/options/auth.js:49
+msgid "Application"
+msgstr "Aplikazio"
+
+#: src/locales.js:406
+msgid "Applications"
+msgstr "Aplikazioak"
+
+#: src/component/photo/clipboard.vue:36
+#: src/component/photo/edit/details.vue:396
+#: src/component/photo/view/cards.vue:178
+msgid "Approve"
+msgstr "Onartu"
+
+#: src/component/photo/edit/details.vue:392
+msgid "Approve and save changes"
+msgstr "Onartu eta gorde aldaketak"
+
+#: src/page/settings/account.vue:190 src/component/settings/apps.vue:18
+#: src/page/settings/account.vue:174
+msgid "Apps and Devices"
+msgstr "Aplikazioak eta gailuak"
+
+#: src/app/routes.js:467 src/component/navigation.vue:183
+#: src/page/settings/general.vue:335
+msgctxt "Noun"
+msgid "Archive"
+msgstr "Artxiboa"
+
+#: src/component/lightbox.vue:1779 src/component/photo/clipboard.vue:108
+#: src/component/photo/view/cards.vue:166
+msgctxt "Verb"
+msgid "Archive"
+msgstr "Artxiboa"
+
+#: src/component/lightbox.vue:3326 src/component/photo/edit/info.vue:303
+msgid "Archived"
+msgstr "Artxibatuta"
+
+#: src/component/photo/archive/dialog.vue:15
+msgid "Are you sure you want to archive the selection?"
+msgstr "Ziur hautapena artxibatu nahi duzula?"
+
+#: src/component/album/delete/dialog.vue:15
+msgid "Are you sure you want to delete these albums?"
+msgstr "Ziur album hauek ezabatu nahi dituzula?"
+
+#: src/component/label/delete/dialog.vue:15
+msgid "Are you sure you want to delete these labels?"
+msgstr "Ziur etiketa hauek ezabatu nahi dituzula?"
+
+#: src/component/user/remove/dialog.vue:15 src/component/service/remove.vue:15
+msgid "Are you sure you want to delete this account?"
+msgstr "Ziur kontu hau ezabatu nahi duzula?"
+
+#: src/component/album/toolbar.vue:56
+msgid "Are you sure you want to delete this album?"
+msgstr "Ziur zaude album hau ezabatu nahi duzula?"
+
+#: src/component/photo/clipboard.vue:155
+msgid "Are you sure you want to permanently delete these pictures?"
+msgstr "Ziur argazki hauek betiko ezabatu nahi dituzula?"
+
+#: src/component/file/delete/dialog.vue:15
+msgid "Are you sure you want to permanently delete this file?"
+msgstr "Ziur fitxategi hau betiko ezabatu nahi duzula?"
+
+#: src/component/session/remove/dialog.vue:15
+#: src/component/confirm/dialog.vue:19
+msgid "Are you sure?"
+msgstr "Ziur zaude?"
+
+#: src/component/lightbox/sidebar.vue:849
+#: src/component/photo/batch-edit.vue:392
+#: src/component/photo/batch-edit.vue:394
+#: src/component/photo/edit/details.vue:320
+#: src/component/photo/edit/details.vue:322
+msgid "Artist"
+msgstr "Artista"
+
+#: src/component/photo/edit/files.vue:258
+msgid "Aspect Ratio"
+msgstr "Aspektu-erlazioa"
+
+#: src/locales.js:389
+msgid "Attributes"
+msgstr "Atributuak"
+
+#: src/app/routes.js:420 src/common/util.js:953
+#: src/component/navigation.vue:254 src/options/options.js:377
+msgid "Audio"
+msgstr "Audioa"
+
+#: src/model/logs.js:137
+msgid "Audit Log"
+msgstr "Auditoria-erregistroa"
+
+#: src/component/user/add/dialog.vue:113 src/component/user/edit/dialog.vue:189
+#: src/page/admin/sessions.vue:114 src/page/admin/sessions.vue:224
+#: src/page/admin/users.vue:196 src/component/cluster/node/user-edit.vue:145
+#: src/component/user/add/dialog.vue:119 src/component/user/edit/dialog.vue:199
+#: src/page/admin/sessions.vue:154 src/page/admin/sessions.vue:297
+#: src/page/admin/users.vue:306 src/component/user/edit/dialog.vue:192
+#: src/page/admin/sessions.vue:295 src/page/admin/users.vue:290
+#: src/locales.js:384
+msgid "Authentication"
+msgstr "Autentifikazioa"
+
+#: src/common/util.js:975
+msgid "Auto"
+msgstr "Autoa"
+
+#: src/component/meta/face/markers.vue:93
+#: src/component/meta/face/markers.vue:94 src/component/settings/apps.vue:56
+msgid "Back"
+msgstr "Itzuli"
+
+#: src/page/auth/consent.vue:61
+msgid "Back to App"
+msgstr "Aplikaziora itzuli"
+
+#: src/component/scroll.vue:6
+msgid "Back to top"
+msgstr "Itzuli gora"
+
+#: src/page/settings/advanced.vue:187
+msgid "Backup"
+msgstr "Babeskopia"
+
+#: src/locales.js:243
+msgid "Badge"
+msgstr "Txapa"
+
+#: src/component/cluster/node/user-edit.vue:186
+#: src/component/cluster/node/user-edit.vue:187
+#: src/component/user/edit/dialog.vue:260
+#: src/component/user/edit/dialog.vue:261
+#: src/component/user/edit/dialog.vue:253
+#: src/component/user/edit/dialog.vue:254
+msgid "Base Path"
+msgstr "Oinarrizko bidea"
+
+#: src/common/util.js:1009
+msgid "Batch"
+msgstr "Multzoa"
+
+#: src/page/settings/general.vue:290
+msgid "Batch Edit"
+msgstr "Multzoka editatzea"
+
+#: src/page/about/about.vue:45 src/page/about/about.vue:31
+#: src/page/connect.vue:94
+msgid "Become a member today, support our mission and enjoy our member benefits!"
+msgstr "Egin zaitez kide gaur, lagundu gure eginkizuna eta gozatu gure kideen abantailak!"
+
+#: src/page/about/about.vue:53 src/component/confirm/sponsor.vue:21
+#: src/page/about/about.vue:36
+msgid "Being 100% self-funded and independent, we can promise you that we will never sell your data and that we will always be transparent about our software and services."
+msgstr "%100 autofinantziatua eta independentea izanik, zure datuak ez ditugula inoiz salduko eta gure softwareari eta zerbitzuei buruz gardenak izango garela agintzen dizugu."
+
+#: src/component/user/edit/dialog.vue:155
+#: src/component/user/edit/dialog.vue:156
+#: src/component/user/edit/dialog.vue:163
+#: src/component/user/edit/dialog.vue:164 src/page/settings/account.vue:123
+#: src/page/settings/account.vue:124 src/component/user/edit/dialog.vue:157
+#: src/page/settings/account.vue:107 src/page/settings/account.vue:108
+msgid "Bio"
+msgstr "Bio"
+
+#: src/page/settings/account.vue:225 src/component/people/edit/dialog.vue:41
+#: src/page/settings/account.vue:209
+msgid "Birth Date"
+msgstr "Urtebetetze data"
+
+#: src/options/options.js:477
+msgid "Black"
+msgstr "Beltza"
+
+#: src/options/options.js:473
+msgid "Blue"
+msgstr "Urdina"
+
+#: src/options/options.js:474
+msgid "Brown"
+msgstr "Marroia"
+
+#: src/component/photo/edit/files.vue:115 src/component/photo/toolbar.vue:124
+#: src/component/upload/dialog.vue:46
+msgid "Browse"
+msgstr "Arakatu"
+
+#: src/locales.js:329
+msgid "Browse Files"
+msgstr "Arakatu fitxategiak"
+
+#: src/component/photo/edit/people.vue:218
+msgid "Browse Pictures"
+msgstr "Arakatu argazkiak"
+
+#: src/options/options.js:483
+msgid "Bug Report"
+msgstr "Akatsen txostena"
+
+#: src/locales.js:467
+msgid "Busy, please try again later"
+msgstr "Zaratatsua, mesedez saiatu berriro geroago"
+
+#: src/page/connect.vue:8 src/common/notify.js:133
+msgid "Busy, please wait…"
+msgstr "Lanpetuta, itxaron mesedez…"
+
+#: src/page/connect.vue:155
+msgid "By using the software and services we provide, you agree to our terms of service, privacy policy, and code of conduct."
+msgstr "Eskaintzen ditugun softwarea eta zerbitzuak erabiliz gero, gure zerbitzu-baldintzak, pribatutasun-politika eta jokabide-kodea onartzen dituzu."
+
+#: src/app/routes.js:359 src/component/navigation.vue:396
+#: src/options/options.js:280 src/page/settings/collections.vue:155
+#: src/page/settings/general.vue:156
+msgid "Calendar"
+msgstr "Egutegia"
+
+#: src/component/lightbox/sidebar.vue:119
+#: src/component/meta/camera/dialog.vue:30
+#: src/component/photo/edit/details.vue:196 src/component/photo/toolbar.vue:179
+#: src/component/photo/view/cards.vue:205 src/component/photo/view/list.vue:40
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/component/photo/edit/info.vue:137
+msgid "Camera Serial"
+msgstr "Kamera seriea"
+
+#: src/locales.js:438
+msgid "Camera not found"
+msgstr "Kamera ez da aurkitu"
+
+#: src/page/auth/login.vue:173
+msgid "Can't access your authenticator app or device?"
+msgstr "Ezin duzu sartu autentifikatzaile-aplikazio edo gailuan?"
+
+#: src/page/album/photos.vue:403 src/page/photos.vue:535
+msgid "Can't load more, limit reached"
+msgstr "Ezin da gehiago kargatu, mugara iritsi da"
+
+#: src/common/clipboard.js:103 src/common/clipboard.js:139
+#: src/page/albums.vue:1234 src/page/albums.vue:1250 src/page/labels.vue:615
+#: src/page/labels.vue:635 src/page/library/browse.vue:331
+#: src/page/library/browse.vue:347 src/page/people/new.vue:438
+#: src/page/people/new.vue:454 src/page/people/recognized.vue:510
+#: src/page/people/recognized.vue:526
+msgid "Can't select more items"
+msgstr "Ezin dira elementu gehiago hautatu"
+
+#: src/component/session/remove/dialog.vue:19
+#: src/component/user/add/dialog.vue:209 src/component/user/edit/dialog.vue:315
+#: src/component/user/remove/dialog.vue:19
+#: src/component/cluster/node/user-edit.vue:254
+#: src/component/user/add/dialog.vue:216 src/component/user/edit/dialog.vue:345
+#: src/page/connect.vue:39 src/component/client/add/dialog.vue:126
+#: src/component/client/edit/dialog.vue:205
+#: src/component/user/edit/dialog.vue:331 src/page/connect.vue:46
+#: src/component/album/delete/dialog.vue:19
+#: src/component/album/edit/dialog.vue:77 src/component/confirm/dialog.vue:23
+#: src/component/file/delete/dialog.vue:19
+#: src/component/label/delete/dialog.vue:19
+#: src/component/label/edit/dialog.vue:43
+#: src/component/meta/camera/dialog.vue:118
+#: src/component/meta/datetime/dialog.vue:121
+#: src/component/meta/face/markers.vue:53
+#: src/component/meta/face/markers.vue:72
+#: src/component/meta/location/dialog.vue:109
+#: src/component/people/edit/dialog.vue:74
+#: src/component/photo/album/dialog.vue:64
+#: src/component/photo/export/dialog.vue:92 src/component/service/add.vue:103
+#: src/component/service/edit.vue:256 src/component/service/remove.vue:19
+#: src/component/service/upload.vue:57 src/component/settings/apps.vue:157
+#: src/component/settings/passcode.vue:107
+#: src/component/settings/passcode.vue:148
+#: src/component/settings/password.vue:91 src/locales.js:249
+#: src/page/auth/login.vue:133 src/page/connect.vue:36
+#: src/page/library/import.vue:61 src/page/library/index.vue:61
+msgid "Cancel"
+msgstr "Utzi"
+
+#: src/common/util.js:1193 src/common/util.js:1200
+msgid "Cannot copy to clipboard"
+msgstr "Ezin da kopiatu arbelean"
+
+#: src/common/util.js:997 src/component/lightbox/sidebar.vue:808
+#: src/component/photo/batch-edit.vue:175
+#: src/component/photo/batch-edit.vue:178
+#: src/component/photo/edit/details.vue:28
+#: src/component/photo/edit/details.vue:31
+#: src/component/photo/view/cards.vue:195
+msgid "Caption"
+msgstr "Epigrafea"
+
+#: src/component/photo/toolbar.vue:438
+msgid "Cards"
+msgstr "Txartelak"
+
+#: src/locales.js:309
+msgid "Carousel slide {0} of {1}"
+msgstr "Karruselaren diapositiba {0}/{1}"
+
+#: src/component/lightbox.vue:139 src/component/lightbox.vue:140
+msgid "Cast"
+msgstr "Aktoreen zerrenda"
+
+#: src/component/album/edit/dialog.vue:59 src/component/photo/toolbar.vue:291
+#: src/page/albums.vue:91
+msgid "Category"
+msgstr "Kategoria"
+
+#: src/component/user/edit/dialog.vue:106
+#: src/component/user/edit/dialog.vue:113 src/page/settings/account.vue:107
+#: src/page/settings/account.vue:91
+msgid "Change Avatar"
+msgstr "Aldatu avatarra"
+
+#: src/page/admin/users.vue:70 src/page/admin/users.vue:124
+#: src/page/auth/instances.vue:67 src/page/settings/account.vue:162
+#: src/page/admin/users.vue:121 src/component/settings/password.vue:16
+#: src/page/settings/account.vue:146
+msgid "Change Password"
+msgstr "Aldatu pasahitza"
+
+#: src/component/photo/clipboard.vue:72
+msgid "Change private flag"
+msgstr "Aldatu bandera pribatua"
+
+#: src/component/user/add/dialog.vue:299 src/component/user/add/dialog.vue:304
+#: src/component/user/edit/dialog.vue:451
+#: src/component/user/edit/dialog.vue:456
+#: src/component/cluster/node/overview.vue:141
+#: src/component/cluster/node/user-edit.vue:374
+#: src/component/cluster/node/user-edit.vue:379
+#: src/component/user/add/dialog.vue:313 src/component/user/add/dialog.vue:318
+#: src/component/user/edit/dialog.vue:550
+#: src/component/user/edit/dialog.vue:555 src/page/settings/account.vue:564
+#: src/page/settings/account.vue:569 src/component/user/edit/dialog.vue:476
+#: src/component/user/edit/dialog.vue:481
+#: src/component/album/edit/dialog.vue:166
+#: src/component/label/edit/dialog.vue:109
+#: src/component/meta/camera/dialog.vue:214
+#: src/component/people/edit/dialog.vue:168
+#: src/component/photo/batch-edit.vue:1472
+#: src/component/photo/edit/details.vue:670 src/locales.js:423
+#: src/page/settings/account.vue:472 src/page/settings/account.vue:477
+msgid "Changes could not be saved"
+msgstr "Ezin izan dira aldaketak gorde"
+
+#: src/component/user/edit/dialog.vue:444
+#: src/component/user/edit/dialog.vue:550
+#: src/component/cluster/node/overview.vue:140
+#: src/component/cluster/node/user-edit.vue:367
+#: src/component/user/edit/dialog.vue:543
+#: src/component/user/edit/dialog.vue:634
+#: src/component/client/edit/dialog.vue:457
+#: src/component/user/edit/dialog.vue:469
+#: src/component/album/edit/dialog.vue:172
+#: src/component/label/edit/dialog.vue:115 src/component/lightbox.vue:3278
+#: src/component/photo/batch-edit.vue:1504
+#: src/component/photo/edit/files.vue:574 src/component/service/edit.vue:382
+#: src/component/share/dialog.vue:222 src/component/share/dialog.vue:241
+#: src/locales.js:476 src/page/albums.vue:1227 src/page/people/new.vue:814
+#: src/page/people/recognized.vue:320 src/page/settings/advanced.vue:507
+#: src/page/settings/collections.vue:231 src/page/settings/content.vue:313
+#: src/page/settings/general.vue:662
+msgid "Changes successfully saved"
+msgstr "Aldaketak ongi gorde dira"
+
+#: src/page/settings/advanced.vue:10
+msgid "Changes to the advanced settings require a restart to take effect."
+msgstr "Ezarpen aurreratuen aldaketek berrabiarazi behar dute eragina izateko."
+
+#: src/component/photo/edit/info.vue:295
+msgid "Checked"
+msgstr "Egiaztatuta"
+
+#: src/page/auth/instances.vue:38
+msgid "Choose an instance to continue:"
+msgstr "Aukeratu jarraitzeko instantzia bat:"
+
+#: src/component/photo/edit/files.vue:321
+msgid "Chroma"
+msgstr "Kroma"
+
+#: src/page/library/index.vue:254
+msgid "Cleaning index and cache"
+msgstr "Indizea eta cachea garbitzea"
+
+#: src/page/library/index.vue:50
+msgid "Cleanup"
+msgstr "Garbitu"
+
+#: src/component/meta/location/input.vue:49
+#: src/component/meta/location/input.vue:67
+#: src/component/photo/batch-edit.vue:1195
+msgid "Clear"
+msgstr "Garbitu"
+
+#: src/locales.js:317
+msgid "Clear {0}"
+msgstr "Garbitu {0}"
+
+#: src/options/admin.js:40 src/model/client.js:181
+#: src/page/admin/clients.vue:211 src/options/auth.js:13 src/options/auth.js:46
+#: src/options/auth.js:77
+msgid "Client"
+msgstr "Bezeroa"
+
+#: src/page/admin.vue:66
+msgid "Clients"
+msgstr "Bezeroak"
+
+#: src/component/user/add/dialog.vue:18 src/component/user/edit/dialog.vue:25
+#: src/page/admin/sessions.vue:186 src/component/cluster/node/dialog.vue:15
+#: src/component/cluster/node/user-edit.vue:18
+#: src/component/cluster/node/user-edit.vue:254
+#: src/component/user/edit/dialog.vue:30 src/component/user/edit/dialog.vue:345
+#: src/page/admin/sessions.vue:226 src/component/client/add/dialog.vue:18
+#: src/component/client/edit/dialog.vue:19
+#: src/component/client/edit/dialog.vue:205
+#: src/component/client/edit/dialog.vue:219
+#: src/component/user/edit/dialog.vue:331
+#: src/component/album/edit/dialog.vue:19
+#: src/component/label/edit/dialog.vue:20 src/component/lightbox.vue:580
+#: src/component/lightbox.vue:1582 src/component/lightbox.vue:1583
+#: src/component/lightbox/sidebar.vue:7 src/component/meta/camera/dialog.vue:20
+#: src/component/meta/datetime/dialog.vue:20
+#: src/component/meta/location/dialog.vue:20
+#: src/component/people/edit/dialog.vue:21
+#: src/component/photo/album/dialog.vue:18
+#: src/component/photo/batch-edit.vue:18 src/component/photo/batch-edit.vue:487
+#: src/component/photo/edit/details.vue:381
+#: src/component/photo/edit/details.vue:386
+#: src/component/photo/export/dialog.vue:19
+#: src/component/photo/export/dialog.vue:92 src/component/photo/toolbar.vue:127
+#: src/component/settings/apps.vue:91 src/component/settings/apps.vue:216
+#: src/component/settings/connected-apps.vue:65
+#: src/component/settings/passcode.vue:67
+#: src/component/settings/passcode.vue:204
+#: src/component/settings/passcode.vue:219 src/component/settings/webdav.vue:74
+#: src/component/share/dialog.vue:116 src/component/update.vue:25
+#: src/component/upload/dialog.vue:20 src/component/upload/dialog.vue:120
+#: src/locales.js:245 src/page/library/errors.vue:105
+msgid "Close"
+msgstr "Itxi"
+
+#: src/app/routes.js:226
+msgid "Cluster"
+msgstr "Multzoa"
+
+#: src/component/user/edit/dialog.vue:285 src/page/admin/users.vue:442
+#: src/options/auth.js:7
+msgid "Cluster Admin"
+msgstr "Kluster administratzailea"
+
+#: src/model/cluster-node.js:96 src/component/client/edit/dialog.vue:17
+msgid "Cluster Node"
+msgstr "Klotxeko nodoa"
+
+#: src/component/photo/edit/files.vue:202
+msgid "Codec"
+msgstr "Kodeka"
+
+#: src/page/settings.vue:86
+msgid "Collections"
+msgstr "Bildumak"
+
+#: src/component/photo/toolbar.vue:271
+msgid "Color"
+msgstr "Kolore"
+
+#: src/component/photo/edit/files.vue:307
+msgid "Color Profile"
+msgstr "Kolore-profila"
+
+#: src/page/discover.vue:5
+msgid "Colors"
+msgstr "Koloreak"
+
+#: src/page/connect.vue:141 src/page/connect.vue:151 src/page/connect.vue:123
+msgid "Compare Editions"
+msgstr "Edizioak alderatu"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Compatible Video"
+msgstr "Bateragarria den bideoa"
+
+#: src/page/library/index.vue:39
+msgid "Complete Rescan"
+msgstr "Berriro eskaneatu osoa"
+
+#: src/component/photo/edit/labels.vue:33
+#: src/component/photo/edit/labels.vue:242
+msgid "Confidence"
+msgstr "Konfiantza"
+
+#: src/component/meta/face/markers.vue:63
+#: src/component/meta/location/dialog.vue:120
+#: src/component/photo/album/dialog.vue:67
+#: src/component/settings/passcode.vue:110 src/page/people/new.vue:101
+msgid "Confirm"
+msgstr "Berretsi"
+
+#: src/app/routes.js:249 src/component/service/add.vue:104
+#: src/page/services.vue:116
+msgid "Connect"
+msgstr "Konektatu"
+
+#: src/page/settings/account.vue:216 src/component/settings/webdav.vue:15
+#: src/page/services.vue:111 src/page/settings/account.vue:200
+msgid "Connect via WebDAV"
+msgstr "Konektatu WebDAV bidez"
+
+#: src/page/connect.vue:263 src/page/connect.vue:281 src/page/connect.vue:243
+msgid "Connected"
+msgstr "Konektatuta"
+
+#: src/page/settings/account.vue:203
+#: src/component/settings/connected-apps.vue:15
+#: src/page/settings/account.vue:187
+msgid "Connected Apps"
+msgstr "Aplikazio konektatuak"
+
+#: src/page/settings/account.vue:359 src/page/settings/account.vue:276
+msgid "Contact Details"
+msgstr "Harremanetarako datuak"
+
+#: src/page/connect.vue:49 src/page/connect.vue:57 src/page/connect.vue:39
+msgid "Contact Us"
+msgstr "Jarri gurekin harremanetan"
+
+#: src/page/albums.vue:239 src/page/labels.vue:116
+#: src/page/people/recognized.vue:140
+msgid "Contains %{n} pictures."
+msgstr "%{n} irudi ditu."
+
+#: src/page/albums.vue:236 src/page/labels.vue:113
+#: src/page/people/recognized.vue:137
+msgid "Contains one picture."
+msgstr "Irudi bat dauka."
+
+#: src/page/settings.vue:73
+msgid "Content"
+msgstr "Edukia"
+
+#: src/component/photo/batch-edit.vue:334
+msgctxt "Edit"
+msgid "Content"
+msgstr "Edukia"
+
+#: src/component/settings/apps.vue:59
+msgid "Continue"
+msgstr "Jarraitu"
+
+#: src/page/auth/login.vue:188
+msgid "Continue with %{s}"
+msgstr "Jarraitu %{s}-rekin"
+
+#: src/model/cluster-instance.js:34 src/options/auth.js:11
+msgid "Contributor"
+msgstr "Laguntzailea"
+
+#: src/page/library/index.vue:264
+msgid "Converting"
+msgstr "Bihurtzea"
+
+#: src/common/util.js:1186
+msgid "Copied to clipboard"
+msgstr "Arbelean kopiatu da"
+
+#: src/component/client/add/dialog.vue:42 src/component/client/copy.vue:16
+#: src/component/client/edit/dialog.vue:43 src/component/settings/apps.vue:97
+#: src/component/settings/passcode.vue:154
+msgid "Copy"
+msgstr "Kopiatu"
+
+#: src/component/client/add/dialog.vue:27
+#: src/component/client/edit/dialog.vue:28
+msgid "Copy the new client secret and keep it in a safe place, as you will not be able to see it again:"
+msgstr "Kopiatatu bezero-gako sekretu berria eta gorde leku seguruan, berriro ezin izango baituzu ikusi:"
+
+#: src/locales.js:501
+msgid "Copying files from %s"
+msgstr "%s-etik fitxategiak kopiatzen"
+
+#: src/component/lightbox/sidebar.vue:835
+#: src/component/photo/batch-edit.vue:375
+#: src/component/photo/batch-edit.vue:377
+#: src/component/photo/edit/details.vue:307
+#: src/component/photo/edit/details.vue:309
+msgid "Copyright"
+msgstr "Copyright"
+
+#: src/locales.js:424
+msgid "Could not be deleted"
+msgstr "Ezabatu ezin izan zen"
+
+#: src/locales.js:455
+msgid "Could not connect, please try again"
+msgstr "Ezin izan da konektatu, mesedez saiatu berriro"
+
+#: src/component/photo/edit/people.vue:302
+msgid "Could not update person cover"
+msgstr "Ezin izan da pertsonaren azala eguneratu"
+
+#: src/component/photo/view/list.vue:189
+msgid "Couldn't find anything."
+msgstr "Ezin izan da ezer aurkitu."
+
+#: src/page/settings/account.vue:382 src/component/photo/batch-edit.vue:293
+#: src/component/photo/edit/details.vue:160 src/component/photo/toolbar.vue:158
+#: src/page/settings/account.vue:299
+msgid "Country"
+msgstr "Herrialdea"
+
+#: src/page/auth/login.vue:143
+msgid "Create Account"
+msgstr "Kontua sortu"
+
+#: src/page/settings/advanced.vue:216
+msgid "Create YAML files to back up album metadata."
+msgstr "Sortu YAML fitxategiak albumen metadatuen babeskopia egiteko."
+
+#: src/page/settings/advanced.vue:232
+msgid "Create YAML sidecar files to back up picture metadata."
+msgstr "Sortu YAML sidecar fitxategiak argazkien metadatuen babeskopia egiteko."
+
+#: src/component/photo/album/dialog.vue:100
+msgid "Create album"
+msgstr "Sortu albuma"
+
+#: src/page/settings/advanced.vue:200
+msgid "Create regular backups based on the configured schedule."
+msgstr "Sortu indizearen babeskopiak konfiguratutako ordutegian oinarrituta."
+
+#: src/page/admin/sessions.vue:153 src/component/cluster/node/overview.vue:55
+#: src/page/admin/sessions.vue:193 src/page/cluster/nodes.vue:169
+#: src/component/photo/edit/info.vue:271
+msgid "Created"
+msgstr "Sortu"
+
+#: src/page/library/index.vue:270
+msgid "Creating thumbnails for"
+msgstr "Miniaturak sortzen"
+
+#: src/options/options.js:520
+msgid "Current Name"
+msgstr "Egungo izena"
+
+#: src/component/settings/password.vue:30
+msgid "Current Password"
+msgstr "oraingo pasahitza"
+
+#: src/options/auth.js:112 src/options/themes.js:1021
+#: src/options/themes.js:1031
+msgid "Custom"
+msgstr "Pertsonalizatua"
+
+#: src/options/options.js:472
+msgid "Cyan"
+msgstr "Zian"
+
+#: src/options/options.js:445
+msgid "Daily"
+msgstr "Egunero"
+
+#: src/component/cluster/node/overview.vue:74 src/locales.js:378
+msgid "Database"
+msgstr "Datu-basea"
+
+#: src/page/settings/advanced.vue:199
+msgid "Database Backups"
+msgstr "Datu-basearen babeskopiak"
+
+#: src/locales.js:379
+msgid "Databases"
+msgstr "Datu-baseak"
+
+#: src/component/photo/batch-edit.vue:194
+msgid "Date & Time"
+msgstr "Data eta ordua"
+
+#: src/page/settings/account.vue:233 src/component/meta/datetime/dialog.vue:30
+#: src/component/photo/batch-edit.vue:198
+#: src/component/photo/edit/details.vue:45 src/page/settings/account.vue:217
+msgid "Day"
+msgstr "Eguna"
+
+#: src/component/settings/passcode.vue:201
+msgid "Deactivate"
+msgstr "Desaktibatu"
+
+#: src/page/settings/advanced.vue:30
+msgid "Debug Logs"
+msgstr "Arazte-erregistroak"
+
+#: src/page/admin/sessions.vue:258 src/page/admin/users.vue:249
+#: src/page/admin/groups.vue:35 src/page/admin/sessions.vue:373
+#: src/page/admin/users.vue:448 src/page/admin/sessions.vue:371
+#: src/page/admin/users.vue:392 src/common/util.js:977
+#: src/component/photo/edit/info.vue:23 src/model/session.js:42
+#: src/model/user.js:413 src/options/auth.js:43 src/options/auth.js:44
+#: src/options/auth.js:73 src/options/auth.js:74 src/options/options.js:270
+#: src/options/options.js:273 src/options/options.js:312
+#: src/options/options.js:396 src/options/themes.js:863
+msgid "Default"
+msgstr "Lehenetsia"
+
+#: src/component/service/edit.vue:49
+msgid "Default Folder"
+msgstr "Karpeta lehenetsia"
+
+#: src/component/session/remove/dialog.vue:22
+#: src/component/user/remove/dialog.vue:22 src/page/admin/sessions.vue:44
+#: src/page/admin/users.vue:82 src/page/admin/sessions.vue:83
+#: src/page/admin/users.vue:150 src/page/cluster/nodes.vue:77
+#: src/page/cluster/nodes.vue:109 src/page/admin/clients.vue:98
+#: src/page/admin/clients.vue:150 src/page/admin/users.vue:147
+#: src/component/album/clipboard.vue:68
+#: src/component/album/delete/dialog.vue:22 src/component/album/toolbar.vue:57
+#: src/component/file/delete/dialog.vue:22 src/component/label/clipboard.vue:34
+#: src/component/label/delete/dialog.vue:22
+#: src/component/photo/clipboard.vue:132 src/component/photo/edit/files.vue:103
+#: src/component/service/remove.vue:22 src/component/settings/apps.vue:198
+#: src/component/share/dialog.vue:86 src/locales.js:368
+#: src/page/services.vue:67 src/page/settings/general.vue:350
+msgid "Delete"
+msgstr "Ezabatu"
+
+#: src/component/album/toolbar.vue:195
+msgid "Delete Album"
+msgstr "Ezabatu albuma"
+
+#: src/component/photo/toolbar.vue:113 src/page/library/errors.vue:35
+msgid "Delete All"
+msgstr "Ezabatu guztiak"
+
+#: src/component/photo/toolbar.vue:315 src/page/library/errors.vue:80
+msgid "Delete all?"
+msgstr "Guztiak ezabatu?"
+
+#: src/page/library/index.vue:51
+msgid "Delete orphaned index entries, sidecar files and thumbnails."
+msgstr "Ezabatu umezurtz indize-sarrerak, sidecar fitxategiak eta miniaturak."
+
+#: src/page/auth/consent.vue:61
+msgid "Deny"
+msgstr "Ukatu"
+
+#: src/component/album/edit/dialog.vue:46
+#: src/component/photo/batch-edit.vue:155 src/page/albums.vue:228
+msgid "Description"
+msgstr "Deskribapena"
+
+#: src/component/settings/webdav.vue:67
+msgid "Detailed instructions can be found in our User Guide."
+msgstr "Argibide zehatzak gure Erabiltzailearen Gidan aurki daitezke."
+
+#: src/page/admin/sessions.vue:55 src/component/cluster/node/dialog.vue:25
+#: src/page/admin/sessions.vue:94 src/page/admin/users.vue:176
+#: src/component/client/edit/dialog.vue:17 src/page/admin/clients.vue:122
+#: src/page/admin/users.vue:173 src/component/photo/edit/dialog.vue:42
+#: src/component/photo/edit/dialog.vue:45
+msgid "Details"
+msgstr "Xehetasunak"
+
+#: src/component/photo/edit/files.vue:427
+msgid "Dimensions"
+msgstr "Neurriak"
+
+#: src/page/settings/advanced.vue:78
+msgid "Disable Backups"
+msgstr "Desgaitu babeskopiak"
+
+#: src/page/settings/advanced.vue:340
+msgid "Disable Darktable"
+msgstr "Desgaitu Darktable"
+
+#: src/page/settings/collections.vue:17
+msgid "Disable Downloads"
+msgstr "Deskargak desgaitu"
+
+#: src/page/settings/advanced.vue:174
+msgid "Disable ExifTool"
+msgstr "Desgaitu ExifTool"
+
+#: src/page/settings/advanced.vue:404
+msgid "Disable FFmpeg"
+msgstr "Desgaitu FFmpeg"
+
+#: src/page/settings/advanced.vue:126
+msgid "Disable Faces"
+msgstr "Desgaitu aurpegiak"
+
+#: src/common/map.js:150
+msgid "Disable Globe"
+msgstr "Desaktibatu Globe"
+
+#: src/page/settings/advanced.vue:388
+msgid "Disable ImageMagick"
+msgstr "Desgaitu ImageMagick"
+
+#: src/page/settings/advanced.vue:110
+msgid "Disable MCP"
+msgstr "MCP desgaitu"
+
+#: src/page/settings/advanced.vue:158
+msgid "Disable Places"
+msgstr "Desgaitu Lekuak"
+
+#: src/page/settings/advanced.vue:356
+msgid "Disable RawTherapee"
+msgstr "Desgaitu RawTherapee"
+
+#: src/common/map.js:157
+msgid "Disable Terrain"
+msgstr "Ezeztatu lurraldea"
+
+#: src/page/settings/advanced.vue:420
+msgid "Disable Vectors"
+msgstr "Desgaitu bektoreak"
+
+#: src/page/settings/advanced.vue:94
+msgid "Disable WebDAV"
+msgstr "Desgaitu WebDAV"
+
+#: src/page/settings/advanced.vue:127
+msgid "Disable all face detection and recognition features."
+msgstr "Desgaitu aurpegia detektatzeko eta ezagutzeko funtzio guztiak."
+
+#: src/page/settings/advanced.vue:63
+msgid "Disable features that require write permission for the originals folder."
+msgstr "Desgaitu jatorrizkoen karpetarako idazteko baimena behar duten funtzioak."
+
+#: src/page/settings/advanced.vue:159
+msgid "Disable interactive world maps and reverse geocoding."
+msgstr "Desgaitu munduko mapa interaktiboak eta alderantzizko geokodeketa."
+
+#: src/page/settings/advanced.vue:111
+msgid "Disable the Model Context Protocol (MCP) API endpoint for AI agent integrations."
+msgstr "Desaktibatu AI agenteen integrazioetarako Model Context Protocol (MCP) API amaierako puntua."
+
+#: src/component/photo/clipboard.vue:447
+msgid "Disabled"
+msgstr "Desgaitua"
+
+#: src/page/settings/advanced.vue:421
+msgid "Disables vector graphics support."
+msgstr "Grafiko bektorialen euskarria desgaitzen du."
+
+#: src/page/settings/advanced.vue:405
+msgid "Disables video transcoding and thumbnail extraction."
+msgstr "Bideoen transkodeketa eta irudi txikien erauzketa desgaitzen ditu."
+
+#: src/component/lightbox/sidebar.vue:472
+#: src/component/photo/batch-edit.vue:486
+#: src/component/photo/edit/details.vue:385
+msgid "Discard"
+msgstr "Baztertu"
+
+#: src/component/photo/edit/details.vue:381
+msgid "Discard changes and close"
+msgstr "Aldaketak baztertu eta itxi"
+
+#: src/component/lightbox/sidebar.vue:931
+msgid "Discard invalid changes?"
+msgstr "Balio gabeko aldaketak baztertu?"
+
+#: src/component/lightbox/sidebar.vue:933
+msgid "Discard unsaved changes?"
+msgstr "Gorde gabeko aldaketak baztertu?"
+
+#: src/component/client/edit/dialog.vue:179
+#: src/component/client/edit/dialog.vue:180
+#: src/component/client/edit/dialog.vue:228
+#: src/component/settings/connected-apps.vue:51
+msgid "Disconnect"
+msgstr "Deskonektatu"
+
+#: src/app/routes.js:758 src/app/routes.js:765 src/app/routes.js:772
+#: src/app/routes.js:779
+msgid "Discover"
+msgstr "Ezagutu"
+
+#: src/locales.js:246
+msgid "Dismiss"
+msgstr "Baztertu"
+
+#: src/component/user/add/dialog.vue:72 src/component/user/add/dialog.vue:73
+#: src/component/user/edit/dialog.vue:89 src/component/user/edit/dialog.vue:90
+#: src/page/admin/users.vue:193 src/component/cluster/node/user-edit.vue:80
+#: src/component/cluster/node/user-edit.vue:81
+#: src/component/cluster/node/users.vue:153
+#: src/component/user/add/dialog.vue:78 src/component/user/add/dialog.vue:79
+#: src/component/user/edit/dialog.vue:96 src/component/user/edit/dialog.vue:97
+#: src/page/admin/users.vue:300 src/page/settings/account.vue:76
+#: src/page/settings/account.vue:78 src/page/admin/users.vue:287
+#: src/locales.js:372 src/page/settings/account.vue:64
+#: src/page/settings/account.vue:66
+msgid "Display Name"
+msgstr "Bistaratzeko izena"
+
+#: src/page/settings/content.vue:156
+msgid "Display picture captions in search results."
+msgstr "Bistaratu irudi-oinak bilaketa-emaitzetan."
+
+#: src/page/settings/content.vue:142
+msgid "Display picture titles in search results."
+msgstr "Bistaratu irudien izenburuak bilaketa-emaitzetan."
+
+#: src/common/util.js:959 src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:115
+#: src/component/photo/view/cards.vue:240
+#: src/component/photo/view/mosaic.vue:70 src/model/thumb.js:247
+#: src/options/options.js:389
+msgid "Document"
+msgstr "Dokumentua"
+
+#: src/component/navigation.vue:162
+msgid "Documents"
+msgstr "Dokumentuak"
+
+#: src/page/settings/advanced.vue:341
+msgid "Don't use Darktable to convert RAW images."
+msgstr "Ez erabili Darktable irudi RAW bihurtzeko."
+
+#: src/page/settings/advanced.vue:389
+msgid "Don't use ImageMagick to convert images."
+msgstr "Ez erabili ImageMagick irudiak bihurtzeko."
+
+#: src/page/settings/advanced.vue:357
+msgid "Don't use RawTherapee to convert RAW images."
+msgstr "Ez erabili RawTherapee RAW irudiak bihurtzeko."
+
+#: src/component/client/add/dialog.vue:39
+#: src/component/client/edit/dialog.vue:40
+#: src/component/lightbox/sidebar.vue:195 src/component/settings/apps.vue:94
+msgid "Done"
+msgstr "Eginda"
+
+#: src/component/upload/dialog.vue:32 src/page/library/import.vue:7
+#: src/page/library/index.vue:8
+msgid "Done."
+msgstr "Eginda."
+
+#: src/component/album/clipboard.vue:46 src/component/album/toolbar.vue:185
+#: src/component/file/clipboard.vue:24 src/component/label/clipboard.vue:21
+#: src/component/lightbox.vue:1820 src/component/people/clipboard.vue:23
+#: src/component/photo/clipboard.vue:84 src/component/photo/edit/files.vue:67
+#: src/page/settings/collections.vue:31 src/page/settings/content.vue:174
+#: src/page/settings/general.vue:230
+msgid "Download"
+msgstr "Deskargatu"
+
+#: src/page/settings/collections.vue:43 src/page/settings/content.vue:186
+msgid "Download only original media files, without any automatically generated files."
+msgstr "Deskargatu jatorrizko multimedia fitxategiak soilik, automatikoki sortutako fitxategirik gabe."
+
+#: src/component/service/edit.vue:127
+msgid "Download remote files"
+msgstr "Deskargatu urruneko fitxategiak"
+
+#: src/component/photo/export/dialog.vue:73
+msgid "Download starts after transcoding."
+msgstr "Deskarga transkodifikazioaren ondoren hasten da."
+
+#: src/component/album/clipboard.vue:203 src/component/album/toolbar.vue:234
+#: src/component/file/clipboard.vue:138 src/component/label/clipboard.vue:149
+#: src/component/lightbox.vue:3372 src/component/people/clipboard.vue:125
+#: src/component/photo/clipboard.vue:410 src/component/photo/clipboard.vue:428
+#: src/component/photo/edit/files.vue:531
+#: src/component/photo/view/cards.vue:461 src/component/photo/view/list.vue:292
+#: src/page/library/browse.vue:237
+msgid "Downloading…"
+msgstr "Deskargatzen…"
+
+#: src/locales.js:327
+msgid "Drag and drop files here"
+msgstr "Arrastatu eta jaregin fitxategiak hemen"
+
+#: src/common/map.js:153
+msgid "Drag to rotate the map, click to reset north"
+msgstr "Mapa biratzeko, arrastatu; iparra berrezartzeko, klik egin."
+
+#: src/component/cluster/node/overview.vue:79 src/locales.js:395
+msgid "Driver"
+msgstr "Gidaria"
+
+#: src/page/library/browse.vue:34
+msgid "Duplicates will be skipped and only appear once."
+msgstr "Bikoiztuak saltatu egingo dira eta behin bakarrik agertuko dira."
+
+#: src/component/photo/edit/files.vue:208
+msgid "Duration"
+msgstr "Iraupena"
+
+#: src/page/settings/advanced.vue:283
+msgid "Dynamic Previews"
+msgstr "Aurrebista dinamikoak"
+
+#: src/page/settings/advanced.vue:259
+msgid "Dynamic Size Limit: %{n}px"
+msgstr "Tamaina dinamikoaren muga: %{n}px"
+
+#: src/page/admin/users.vue:94 src/component/cluster/node/users.vue:85
+#: src/page/admin/users.vue:162 src/page/cluster/nodes.vue:53
+#: src/page/admin/clients.vue:110 src/page/admin/users.vue:159
+#: src/component/album/clipboard.vue:35 src/component/album/toolbar.vue:156
+#: src/component/lightbox.vue:1713 src/component/lightbox.vue:1714
+#: src/component/lightbox/sidebar.vue:111
+#: src/component/lightbox/sidebar.vue:132
+#: src/component/lightbox/sidebar.vue:165
+#: src/component/lightbox/sidebar.vue:195
+#: src/component/lightbox/sidebar/toolbar.vue:32
+#: src/component/photo/clipboard.vue:60 src/page/services.vue:77
+#: src/page/settings/general.vue:275
+msgid "Edit"
+msgstr "Editatu"
+
+#: src/component/album/edit/dialog.vue:17
+#: src/component/label/edit/dialog.vue:18
+#: src/component/people/edit/dialog.vue:19
+msgid "Edit %{s}"
+msgstr "Editatu %{s}"
+
+#: src/component/user/edit/dialog.vue:23
+#: src/component/cluster/node/user-edit.vue:16
+#: src/component/service/edit.vue:28
+msgid "Edit Account"
+msgstr "Editatu kontua"
+
+#: src/component/client/edit/dialog.vue:17
+msgid "Edit Client"
+msgstr "Bezeroa editatu"
+
+#: src/component/photo/edit/dialog.vue:174
+msgid "Edit Photo"
+msgstr "Editatu argazkia"
+
+#: src/component/photo/batch-edit.vue:651
+msgid "Edit Photos (%{n})"
+msgstr "Editatu argazkiak (%{n})"
+
+#: src/component/photo/edit/info.vue:287
+msgid "Edited"
+msgstr "Editatua"
+
+#: src/component/user/add/dialog.vue:86 src/component/user/edit/dialog.vue:123
+#: src/component/cluster/node/user-edit.vue:97
+#: src/component/user/add/dialog.vue:92 src/component/user/edit/dialog.vue:130
+#: src/page/settings/account.vue:91 src/page/settings/account.vue:333
+#: src/page/settings/account.vue:79
+msgid "Email"
+msgstr "Posta elektronikoa"
+
+#: src/common/map.js:149
+msgid "Enable Globe"
+msgstr "Gloa gaitzeko"
+
+#: src/common/map.js:156
+msgid "Enable Terrain"
+msgstr "Egin lur-eremua erabilgarri"
+
+#: src/page/settings/advanced.vue:31
+msgid "Enable debug mode to display additional logs and help with troubleshooting."
+msgstr "Gaitu arazketa modua erregistro gehigarriak bistaratzeko eta arazoak konpontzen laguntzeko."
+
+#: src/page/settings/general.vue:231
+msgid "Enable downloading of original and sidecar files from the web interface."
+msgstr "Gaitu jatorrizko eta alboko fitxategiak web interfazetik deskargatzea."
+
+#: src/page/settings/advanced.vue:47
+msgid "Enable new features that may be incomplete or unstable."
+msgstr "Gaitu osatugabeak edo ezegonkorrak izan daitezkeen eginbide berriak."
+
+#: src/page/settings/general.vue:380
+msgid "Enable the file browser to navigate the Originals folder structure."
+msgstr "Gaitu fitxategi-arakatzailea Jatorrizkoak karpeta-egitura arakatzeko."
+
+#: src/component/client/edit/dialog.vue:144 src/page/admin/clients.vue:215
+msgid "Enabled"
+msgstr "Gaituta"
+
+#: src/page/settings/advanced.vue:373
+msgid "Enables RAW converter presets. May reduce performance."
+msgstr "RAW bihurgailuaren aurrezarpenak gaitzen ditu. Errendimendua murriztu dezake."
+
+#: src/component/settings/passcode.vue:58
+msgid "Enabling two-factor authentication means that you will need a randomly generated verification code to log in, so even if someone gains access to your password, they will not be able to access your account."
+msgstr "Bi faktoreko autentifikazioa gaitzeak esan nahi du ausaz sortutako egiaztapen-kode bat beharko duzula saioa hasteko; beraz, norbaitek zure pasahitza atzitzen badu ere, ezin izango du zure kontuan sartu."
+
+#: src/locales.js:396
+msgid "Engine"
+msgstr "Motorra"
+
+#: src/locales.js:289 src/locales.js:291
+msgid "Enter date"
+msgstr "Sartu data"
+
+#: src/locales.js:286
+msgid "Enter dates"
+msgstr "Sartu datak"
+
+#: src/component/input/chip-selector.vue:131
+msgid "Enter item name..."
+msgstr "Sartu elementuaren izena..."
+
+#: src/component/settings/passcode.vue:88 src/page/auth/login.vue:31
+msgid "Enter the code generated by your authenticator app:"
+msgstr "Sartu zure autentifikazio-aplikazioak sortutako kodea:"
+
+#: src/common/api.js:170 src/locales.js:320 src/locales.js:456
+msgid "Enter verification code"
+msgstr "Sartu egiaztapen-kodea"
+
+#: src/component/settings/apps.vue:25
+msgid "Enter your password to confirm the action and continue:"
+msgstr "Sartu pasahitza ekintza berresteko eta jarraitu:"
+
+#: src/locales.js:434
+msgid "Entity not found"
+msgstr "Entitate ez da aurkitu"
+
+#: src/page/connect.vue:14 src/component/lightbox.vue:585
+#: src/page/library/errors.vue:361
+msgid "Error"
+msgstr "Errorea"
+
+#: src/app/routes.js:556 src/component/navigation.vue:511
+msgid "Errors"
+msgstr "Akatsak"
+
+#: src/common/util.js:979
+msgid "Estimate"
+msgstr "Estimazioa"
+
+#: src/page/settings/content.vue:32
+msgid "Estimate Locations"
+msgstr "Estimatu kokapenak"
+
+#: src/page/settings/content.vue:33
+msgid "Estimate the approximate location of pictures without GPS coordinates."
+msgstr "Kalkulatu argazkien gutxi gorabeherako kokapena GPS koordenaturik gabe."
+
+#: src/options/options.js:446
+msgid "Every two days"
+msgstr "Bi egunetik behin"
+
+#: src/page/people/new.vue:10 src/page/people/recognized.vue:39
+msgid "Exclude hidden"
+msgstr "Ezkutatuta baztertu"
+
+#: src/page/settings/advanced.vue:175
+msgid "ExifTool is required for full support of XMP metadata, videos and Live Photos."
+msgstr "ExifTool-ekin metadatuak erauztea beharrezkoa da Bideo, Live Photo eta XMP laguntza osoa izateko."
+
+#: src/common/map.js:146
+msgid "Exit Fullscreen"
+msgstr "Irten pantaila osotik"
+
+#: src/page/settings/advanced.vue:46
+msgid "Experimental Features"
+msgstr "Ezaugarri esperimentalak"
+
+#: src/page/admin/sessions.vue:165 src/page/admin/sessions.vue:228
+#: src/page/admin/sessions.vue:205 src/page/admin/sessions.vue:301
+#: src/page/admin/sessions.vue:299 src/component/service/edit.vue:69
+#: src/component/settings/apps.vue:144 src/component/settings/apps.vue:302
+#: src/component/share/dialog.vue:185
+msgid "Expires"
+msgstr "Iraungitzen da"
+
+#: src/component/lightbox.vue:1809 src/component/photo/export/dialog.vue:18
+#: src/page/settings/general.vue:245
+msgid "Export"
+msgstr "Exportatu"
+
+#: src/component/photo/export/dialog.vue:135
+msgid "Export %{n} Files"
+msgstr "Exportatu %{n} fitxategiak"
+
+#: src/component/photo/export/dialog.vue:135
+msgid "Export 1 File"
+msgstr "Exportatu 1 fitxategia"
+
+#: src/component/meta/camera/dialog.vue:79
+#: src/component/meta/camera/dialog.vue:83
+#: src/component/photo/edit/details.vue:231
+#: src/component/photo/edit/details.vue:235
+msgid "Exposure"
+msgstr "Esposizio"
+
+#: src/page/settings/content.vue:49
+msgid "Extract still images and generate thumbnails while indexing."
+msgstr "Atera irudi finkoak eta sortu miniaturak indexatzen dituzun bitartean."
+
+#: src/component/meta/camera/dialog.vue:93
+#: src/component/photo/edit/details.vue:264
+msgid "F Number"
+msgstr "F Zenbakia"
+
+#: src/component/photo/edit/files.vue:220
+msgid "FPS"
+msgstr "FPS"
+
+#: src/model/face.js:149
+msgid "Face"
+msgstr "Aurpegia"
+
+#: src/locales.js:443
+msgid "Face not found"
+msgstr "Aurpegia ez da aurkitu"
+
+#: src/component/photo/edit/info.vue:131
+msgid "Faces"
+msgstr "Aurpegiak"
+
+#: src/component/photo/export/dialog.vue:316
+msgid "Failed"
+msgstr "Huts egin du"
+
+#: src/locales.js:453
+msgid "Failed creating file, please check permissions"
+msgstr "Fitxategia sortzean huts egin da, mesedez egiaztatu baimenak"
+
+#: src/locales.js:454
+msgid "Failed creating folder, please check permissions"
+msgstr "Karpetaren sortzea huts egin du, mesedez egiaztatu baimenak."
+
+#: src/component/share/dialog.vue:232
+msgid "Failed removing link"
+msgstr "Ezin izan da esteka kendu"
+
+#: src/page/connect.vue:35 src/page/connect.vue:42 src/page/connect.vue:32
+msgid "Failed to connect account."
+msgstr "Ezin izan da konektatu kontua."
+
+#: src/locales.js:463
+msgid "Failed to create zip file"
+msgstr "Zip fitxategia sortzea huts egin du"
+
+#: src/component/photo/export/dialog.vue:28
+msgid "Failed to load files. Please try again."
+msgstr "Fitxategiak kargatzean huts egin da. Mesedez, saiatu berriro."
+
+#: src/component/pdf-viewer.vue:298
+msgid "Failed to load the PDF document."
+msgstr "PDF dokumentua kargatzean huts egin da."
+
+#: src/component/cluster/node/users.vue:248
+msgid "Failed to load users."
+msgstr "Erabiltzaileak kargatzeko huts egin da."
+
+#: src/component/lightbox.vue:2329
+msgid "Failed to remove face marker"
+msgstr "Aurpegiko markatzailea kentzea huts egin du"
+
+#: src/component/lightbox.vue:2262
+msgid "Failed to remove name"
+msgstr "Izena kentzea huts egin du"
+
+#: src/common/server.js:79 src/common/server.js:85
+msgid "Failed to restart server"
+msgstr "Ezinezkoa izan da zerbitzaria berrabiaraztea"
+
+#: src/component/lightbox/sidebar.vue:1707
+#: src/component/lightbox/sidebar.vue:1951
+#: src/component/lightbox/sidebar.vue:1992
+#: src/component/lightbox/sidebar.vue:2050
+#: src/component/lightbox/sidebar.vue:2070
+#: src/component/lightbox/sidebar.vue:2168
+#: src/component/lightbox/sidebar.vue:2191
+#: src/component/lightbox/sidebar.vue:2221
+#: src/component/photo/batch-edit.vue:1511
+msgid "Failed to save changes"
+msgstr "Aldaketak gordetzea huts egin da"
+
+#: src/component/lightbox.vue:2234
+msgid "Failed to save face marker"
+msgstr "Aurpegiko markatzailea gordetzeko huts egin da"
+
+#: src/component/lightbox/sidebar.vue:1458
+msgid "Failed to save name"
+msgstr "Izena gordetzeko huts egin da"
+
+#: src/component/share/dialog.vue:206
+msgid "Failed updating link"
+msgstr "Ezin izan da eguneratu esteka"
+
+#: src/component/user/edit/dialog.vue:73 src/component/user/edit/dialog.vue:74
+#: src/component/cluster/node/user-edit.vue:64
+#: src/component/cluster/node/user-edit.vue:65
+#: src/component/user/edit/dialog.vue:80 src/component/user/edit/dialog.vue:81
+#: src/page/settings/account.vue:62 src/page/settings/account.vue:64
+#: src/page/settings/account.vue:50 src/page/settings/account.vue:52
+msgid "Family Name"
+msgstr "Abizena"
+
+#: src/options/options.js:294
+msgid "Fast"
+msgstr "Azkar"
+
+#: src/component/album/edit/dialog.vue:68
+#: src/component/label/edit/dialog.vue:37
+#: src/component/people/edit/dialog.vue:52
+#: src/component/photo/batch-edit.vue:1568
+#: src/component/photo/edit/info.vue:159
+msgid "Favorite"
+msgstr "Gogokoena"
+
+#: src/app/routes.js:392 src/common/sort.js:35 src/component/navigation.vue:316
+#: src/options/options.js:278 src/page/settings/general.vue:96
+msgid "Favorites"
+msgstr "Gogokoak"
+
+#: src/options/options.js:482
+msgid "Feature Request"
+msgstr "Ezaugarrien eskaera"
+
+#: src/locales.js:459
+msgid "Feature disabled"
+msgstr "Ezaugarri desgaituta"
+
+#: src/page/settings/collections.vue:6
+msgid "Features"
+msgstr "Ezaugarriak"
+
+#: src/options/options.js:506
+msgid "Female"
+msgstr "Emakumezkoa"
+
+#: src/common/util.js:981 src/component/lightbox/sidebar.vue:1106
+#: src/component/photo/edit/info.vue:94 src/model/file.js:278
+msgid "File"
+msgstr "Fitxategia"
+
+#: src/app/routes.js:525
+msgid "File Browser"
+msgstr "Fitxategien arakatzailea"
+
+#: src/page/settings/advanced.vue:328
+msgid "File Conversion"
+msgstr "Fitxategien Bihurketa"
+
+#: src/common/sort.js:8 src/component/photo/batch-edit.vue:622
+#: src/component/photo/batch-edit.vue:642 src/component/photo/view/list.vue:34
+msgid "File Name"
+msgstr "Fitxategi izena"
+
+#: src/common/sort.js:9
+msgid "File Size"
+msgstr "Fitxategiaren Tamaina"
+
+#: src/locales.js:482
+msgid "File deleted"
+msgstr "Fitxategia ezabatu da"
+
+#: src/common/download.js:56 src/locales.js:427
+msgid "File not found"
+msgstr "Fitxategia ez da aurkitu"
+
+#: src/locales.js:481
+msgid "File removed from stack"
+msgstr "Pila-tik fitxategia kendu da"
+
+#: src/locales.js:428
+msgid "File too large"
+msgstr "Fitxategia handiegia"
+
+#: src/locales.js:508
+msgid "File uploaded"
+msgstr "Fitxategia igo da"
+
+#: src/component/photo/edit/files.vue:144 src/page/settings/collections.vue:86
+#: src/page/settings/content.vue:229
+msgid "Filename"
+msgstr "Fitxategi izena"
+
+#: src/component/navigation.vue:752 src/component/photo/edit/dialog.vue:68
+#: src/component/photo/edit/dialog.vue:71
+msgid "Files"
+msgstr "Fitxategiak"
+
+#: src/page/settings/content.vue:104
+msgid "Files with sequential names like 'IMG_1234 (2)' and 'IMG_1234 (3)' belong to the same picture."
+msgstr "'IMG_1234 (2)' eta 'IMG_1234 (3)' bezalako izen sekuentzialak dituzten fitxategiak irudi berekoak dira."
+
+#: src/common/map.js:147
+msgid "Find My Location"
+msgstr "Bilatu nire kokapena"
+
+#: src/locales.js:275 src/locales.js:343
+msgid "First page"
+msgstr "Lehen orrialdea"
+
+#: src/component/navigation.vue:124
+msgid "Fisheye"
+msgstr "Arrautzako begi"
+
+#: src/component/meta/camera/dialog.vue:105
+#: src/component/photo/edit/details.vue:277
+msgid "Focal Length"
+msgstr "Fokua"
+
+#: src/component/photo/edit/info.vue:44 src/component/service/edit.vue:44
+#: src/component/service/edit.vue:95 src/component/service/edit.vue:100
+#: src/component/service/upload.vue:42 src/component/service/upload.vue:48
+#: src/model/folder.js:185 src/page/library/browse.vue:77
+msgid "Folder"
+msgstr "Karpeta"
+
+#: src/page/library/browse.vue:470
+msgid "Folder contains %{n} files"
+msgstr "Karpetak %{n} fitxategi ditu"
+
+#: src/page/library/browse.vue:462
+msgid "Folder is empty"
+msgstr "Karpeta hutsik dago"
+
+#: src/app/routes.js:372 src/component/navigation.vue:463
+#: src/options/options.js:283 src/page/settings/collections.vue:122
+#: src/page/settings/general.vue:111
+msgid "Folders"
+msgstr "Karpetak"
+
+#: src/page/auth/login.vue:178
+msgid "Forgot password?"
+msgstr "Pasahitza ahaztua?"
+
+#: src/component/photo/edit/files.vue:214
+msgid "Frames"
+msgstr "Markoak"
+
+#: src/component/client/add/dialog.vue:94 src/component/client/scope.vue:59
+#: src/page/admin/clients.vue:282 src/options/auth.js:89 src/options/auth.js:99
+msgid "Full Access"
+msgstr "Sarbide osoa"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full HD"
+msgstr "Full HD"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full Size"
+msgstr "Tamaina osoa"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full-Size Preview"
+msgstr "Tamaina osoko aurrebista"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full-Size Preview (First Page)"
+msgstr "Tamaina osoko aurrebista (lehen orrialdea)"
+
+#: src/common/map.js:145 src/component/lightbox.vue:1659
+#: src/component/lightbox.vue:1660
+msgid "Fullscreen"
+msgstr "Pantaila osoa"
+
+#: src/page/settings.vue:60
+msgid "General"
+msgstr "Orokorra"
+
+#: src/component/settings/apps.vue:160
+msgid "Generate"
+msgstr "Sortu"
+
+#: src/page/settings/content.vue:48
+msgid "Generate Previews"
+msgstr "Sortu Aurrebistak"
+
+#: src/component/photo/edit/info.vue:82
+msgid "Generated"
+msgstr "Sortutakoa"
+
+#: src/component/photo/toolbar.vue:501
+msgid "Get Started"
+msgstr "Hasi"
+
+#: src/component/user/edit/dialog.vue:57 src/component/user/edit/dialog.vue:58
+#: src/component/cluster/node/user-edit.vue:48
+#: src/component/cluster/node/user-edit.vue:49
+#: src/component/user/edit/dialog.vue:64 src/component/user/edit/dialog.vue:65
+#: src/page/settings/account.vue:47 src/page/settings/account.vue:49
+#: src/page/settings/account.vue:35 src/page/settings/account.vue:37
+msgid "Given Name"
+msgstr "Emandako izena"
+
+#: src/page/settings/advanced.vue:18
+msgid "Global Options"
+msgstr "Aukera globalak"
+
+#: src/component/pdf-viewer.vue:75
+msgid "Go to Page"
+msgstr "Joan orrialdera"
+
+#: src/component/pdf-viewer.vue:22
+msgid "Go to Page %{n}"
+msgstr "Joan %{n} orrialdera"
+
+#: src/locales.js:341
+msgid "Go to page {0}"
+msgstr "Joan {0} orrialdera"
+
+#: src/options/options.js:467
+msgid "Gold"
+msgstr "Urrea"
+
+#: src/options/options.js:470
+msgid "Green"
+msgstr "Berdea"
+
+#: src/options/options.js:476
+msgid "Grey"
+msgstr "Grisa"
+
+#: src/component/cluster/node/dialog.vue:33 src/component/navigation.vue:224
+#: src/component/navigation.vue:470
+msgid "Groups"
+msgstr "Taldeak"
+
+#: src/model/cluster-instance.js:38 src/options/auth.js:12
+msgid "Guest"
+msgstr "Gonbidatua"
+
+#: src/component/photo/edit/files.vue:136
+msgid "Hash"
+msgstr "Hash"
+
+#: src/page/help.vue:5
+msgid "Help"
+msgstr "Laguntza"
+
+#: src/app/routes.js:101
+msgid "Help & Support"
+msgstr "Laguntza eta laguntza"
+
+#: src/component/navigation.vue:504 src/component/people/edit/dialog.vue:65
+msgid "Hidden"
+msgstr "Ezkutuan"
+
+#: src/app/routes.js:540
+msgid "Hidden Files"
+msgstr "Ezkutuko Fitxategiak"
+
+#: src/page/people/new.vue:43 src/page/people/recognized.vue:91
+msgid "Hide"
+msgstr "Ezkutatu"
+
+#: src/component/lightbox.vue:1842
+msgid "Hide Caption"
+msgstr "Izenburua ezkutatu"
+
+#: src/component/user/add/dialog.vue:59 src/component/user/add/dialog.vue:65
+#: src/component/service/add.vue:59 src/component/service/edit.vue:193
+#: src/component/settings/apps.vue:46 src/component/settings/passcode.vue:50
+#: src/component/settings/passcode.vue:191
+#: src/component/settings/password.vue:41 src/page/auth/login.vue:116
+msgid "Hide Password"
+msgstr "Gorde pasahitza"
+
+#: src/page/settings/general.vue:479
+msgid "Hide Scrollbar"
+msgstr "Ibilbide-barra ezkutatu"
+
+#: src/component/lightbox/sidebar.vue:208
+msgid "Hide face markers"
+msgstr "Ager ezazu aurpegi-markatzaileak"
+
+#: src/page/settings/general.vue:201
+msgid "Hide private content from global views while keeping it accessible in the Private section."
+msgstr "Ezkutatu elementu pribatuak ikuspegi orokorretatik, Pribatua atalean eskuragarri mantenduz."
+
+#: src/page/settings/general.vue:480
+msgid "Hide the permanent scrollbar shown by some desktop browsers."
+msgstr "Desktop nabigatzaile batzuek erakusten duten scrollbar iraunkorra ezkutatu."
+
+#: src/options/options.js:400
+msgid "High"
+msgstr "Alta"
+
+#: src/component/photo/edit/files.vue:234
+msgid "High Dynamic Range (HDR)"
+msgstr "Gama dinamiko handia (HDR)"
+
+#: src/options/options.js:323
+msgid "Hybrid"
+msgstr "Hibridoa"
+
+#: src/page/cluster/activity.vue:128 src/page/admin/activity.vue:127
+#: src/locales.js:401
+msgid "IP Address"
+msgstr "IP helbidea"
+
+#: src/component/settings/passcode.vue:166
+msgid "If you lose access to your authenticator app or device, you can use your recovery code to regain access to your account."
+msgstr "Zure autentifikazio-aplikaziorako edo gailurako sarbidea galtzen baduzu, berreskuratzeko kodea erabil dezakezu zure konturako sarbidea berreskuratzeko."
+
+#: src/common/util.js:945 src/common/util.js:987
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:247 src/model/file.js:205
+#: src/options/options.js:361
+msgid "Image"
+msgstr "Irudia"
+
+#: src/page/settings/advanced.vue:299
+msgid "Image Quality"
+msgstr "Irudiaren Kalitatea"
+
+#: src/page/library.vue:66 src/page/library/import.vue:75
+#: src/page/settings/general.vue:260
+msgid "Import"
+msgstr "Inportatu"
+
+#: src/page/settings/advanced.vue:142
+msgid "Import Faces from XMP"
+msgstr "XMPtik aurpegiak inportatu"
+
+#: src/locales.js:494
+msgid "Import canceled"
+msgstr "Inportazioa bertan behera utzi da"
+
+#: src/locales.js:493
+msgid "Import completed in %d s"
+msgstr "Inportazioa %d s-tan osatu da"
+
+#: src/page/library/import.vue:207
+msgid "Import failed"
+msgstr "Ezin izan da inportatu"
+
+#: src/page/library/import.vue:52
+msgid "Imported files will be sorted by date and given a unique name to avoid duplicates."
+msgstr "Inportatutako fitxategiak dataren arabera ordenatuko dira eta izen esklusibo bat emango zaie bikoiztuak saihesteko."
+
+#: src/page/library/import.vue:5
+msgid "Importing %{s}…"
+msgstr "%{s} inportatzen…"
+
+#: src/page/library/import.vue:6
+msgid "Importing files to originals…"
+msgstr "Fitxategiak jatorrizkoetara inportatzen…"
+
+#: src/component/photo/view/cards.vue:14 src/component/photo/view/list.vue:14
+#: src/component/photo/view/mosaic.vue:14 src/page/labels.vue:58
+#: src/page/library/browse.vue:35
+msgid "In case pictures you expect are missing, please rescan your library and wait until indexing has been completed."
+msgstr "Espero dituzun argazkiak falta badira, eskaneatu berriro zure liburutegia eta itxaron indexazioa amaitu arte."
+
+#: src/page/settings/collections.vue:58 src/page/settings/content.vue:201
+msgid "Include RAW image files when downloading stacks and archives."
+msgstr "Sartu RAW irudi-fitxategiak pila eta artxiboak deskargatzean."
+
+#: src/page/settings/collections.vue:73 src/page/settings/content.vue:216
+msgid "Include sidecar files when downloading stacks and archives."
+msgstr "Sartu sidecar fitxategiak pilak eta artxiboak deskargatzean."
+
+#: src/component/upload/dialog.vue:34 src/page/library/import.vue:9
+msgid "Increase storage size or delete files to continue."
+msgstr "Aurrera egiteko, handitu biltegiratze-tamaina edo ezabatu fitxategiak."
+
+#: src/component/navigation.vue:758 src/page/library.vue:56
+#: src/page/settings/content.vue:6
+msgid "Index"
+msgstr "Aurkibidea"
+
+#: src/page/library/index.vue:233 src/page/library/index.vue:239
+msgid "Indexing"
+msgstr "Indexatzea"
+
+#: src/locales.js:498
+msgid "Indexing canceled"
+msgstr "Indizeketa bertan behera utzi da"
+
+#: src/locales.js:495
+msgid "Indexing completed in %d s"
+msgstr "Indizeketa %d s-tan amaitu da"
+
+#: src/page/library/index.vue:214
+msgid "Indexing failed"
+msgstr "Ezin izan da indexatu"
+
+#: src/locales.js:497
+msgid "Indexing files in %s"
+msgstr "%s-en fitxategiak indizeatzea"
+
+#: src/page/library/index.vue:7
+msgid "Indexing media and sidecar files…"
+msgstr "Multimedia eta sidecar fitxategiak indexatzen…"
+
+#: src/locales.js:496
+msgid "Indexing originals..."
+msgstr "Jatorrizkoak indizatzen..."
+
+#: src/component/lightbox.vue:1607 src/component/lightbox.vue:1608
+#: src/component/lightbox/sidebar.vue:8
+msgid "Information"
+msgstr "Informazioa"
+
+#: src/options/admin.js:28
+msgid "Inherit"
+msgstr "Ondoretsi"
+
+#: src/component/cluster/node/groups.vue:146 src/options/admin.js:37
+#: src/options/admin.js:38 src/locales.js:411 src/options/auth.js:14
+msgid "Instance"
+msgstr "Instantzia"
+
+#: src/component/photo/edit/files.vue:128
+msgid "Instance ID"
+msgstr "Instantziaren IDa"
+
+#: src/component/cluster/node/users.vue:270
+msgid "Instance unreachable. Try again once it's back online."
+msgstr "Instancea ezin da iritsi. Saiatu berriro linean dagoenean."
+
+#: src/component/navigation.vue:168 src/component/navigation.vue:452
+#: src/component/user/edit/dialog.vue:27 src/page/admin/users.vue:303
+#: src/app/routes.js:261 src/locales.js:412
+msgid "Instances"
+msgstr "Instantziak"
+
+#: src/locales.js:471
+msgid "Insufficient storage"
+msgstr "Biltegiratze nahikoa ez"
+
+#: src/component/upload/dialog.vue:34 src/page/library/import.vue:9
+msgid "Insufficient storage."
+msgstr "Biltegiratze nahikoa ez."
+
+#: src/component/service/edit.vue:109
+msgid "Interval"
+msgstr "Tartea"
+
+#: src/common/form.js:249 src/common/form.js:251 src/common/form.js:258
+#: src/common/form.js:260 src/common/form.js:339 src/common/form.js:342
+#: src/common/form.js:353 src/common/form.js:356 src/common/form.js:382
+#: src/common/form.js:384 src/common/form.js:391 src/common/form.js:393
+#: src/common/form.js:408 src/common/form.js:410 src/model/link.js:39
+msgid "Invalid"
+msgstr "Baliogabea"
+
+#: src/common/form.js:285 src/common/form.js:287
+msgid "Invalid URL"
+msgstr "URL baliogabea"
+
+#: src/common/form.js:276 src/common/form.js:278
+msgid "Invalid address"
+msgstr "Helbide baliogabea"
+
+#: src/common/form.js:371 src/common/form.js:372 src/common/form.js:375
+msgid "Invalid country"
+msgstr "Herrialde baliogabea"
+
+#: src/locales.js:464
+msgid "Invalid credentials"
+msgstr "Ziurtagiri baliogabeak"
+
+#: src/component/photo/edit/details.vue:661
+#: src/component/photo/edit/details.vue:677
+msgid "Invalid date"
+msgstr "Data baliogabea"
+
+#: src/component/share/dialog.vue:213 src/locales.js:465
+msgid "Invalid link"
+msgstr "Esteka baliogabea"
+
+#: src/locales.js:466
+msgid "Invalid name"
+msgstr "Izena baliogabea"
+
+#: src/page/connect.vue:276 src/page/connect.vue:283 src/page/connect.vue:294
+#: src/page/connect.vue:301 src/page/connect.vue:256 src/page/connect.vue:263
+msgid "Invalid parameters"
+msgstr "Parametro baliogabeak"
+
+#: src/locales.js:458
+msgid "Invalid password, please try again"
+msgstr "Pasahitz baliogabea, mesedez saiatu berriro"
+
+#: src/component/photo/edit/dialog.vue:298 src/model/thumb.js:272
+msgid "Invalid photo selected"
+msgstr "Argazki baliogabea hautatu da"
+
+#: src/common/form.js:267 src/common/form.js:269
+msgid "Invalid time"
+msgstr "Ordua baliogabea"
+
+#: src/locales.js:457
+msgid "Invalid verification code, please try again"
+msgstr "Egiaztapen-kode baliogabea. Saiatu berriro"
+
+#: src/component/settings/passcode.vue:142
+#: src/component/settings/passcode.vue:167
+msgid "It is a one-time use code that will disable 2FA for your account when you use it."
+msgstr "Erabilera bakarreko kodea da, erabiltzen duzunean zure konturako 2FA desgaituko duena."
+
+#: src/model/rest.js:232
+msgid "Item"
+msgstr "Elementua"
+
+#: src/locales.js:271
+msgid "Items per page:"
+msgstr "Orrialde bakoitzeko elementuak:"
+
+#: src/page/settings/advanced.vue:306
+msgid "JPEG Quality: %{n}"
+msgstr "JPEG kalitatea: %{n}"
+
+#: src/page/settings/advanced.vue:313
+msgid "JPEG Size Limit: %{n}px"
+msgstr "JPEG tamaina muga: %{n}px"
+
+#: src/page/library/import.vue:53
+msgid "JPEGs and thumbnails are automatically rendered as needed."
+msgstr "JPEG eta miniaturak automatikoki errendatzen dira behar bezala."
+
+#: src/common/util.js:999
+msgid "Keyword"
+msgstr "Gako-hitza"
+
+#: src/component/lightbox/sidebar.vue:877
+#: src/component/photo/edit/details.vue:348
+#: src/component/photo/edit/details.vue:351
+msgid "Keywords"
+msgstr "Gako-hitzak"
+
+#: src/options/auth.js:53
+msgid "LDAP/AD"
+msgstr "LDAP/AD"
+
+#: src/component/photo/edit/labels.vue:23
+#: src/component/photo/edit/labels.vue:230 src/model/label.js:122
+msgid "Label"
+msgstr "Etiketa"
+
+#: src/locales.js:437
+msgid "Label not found"
+msgstr "Etiketa aurkitu ez da"
+
+#: src/locales.js:503
+msgid "Label saved"
+msgstr "Etiketa gorde da"
+
+#: src/component/cluster/node/overview.vue:63 src/app/routes.js:571
+#: src/component/lightbox/sidebar.vue:351 src/component/navigation.vue:436
+#: src/component/photo/batch-edit.vue:444
+#: src/component/photo/edit/dialog.vue:50
+#: src/component/photo/edit/dialog.vue:53 src/locales.js:376
+#: src/options/options.js:282 src/page/settings/general.vue:186
+msgid "Labels"
+msgstr "Etiketak"
+
+#: src/component/label/clipboard.vue:131 src/locales.js:502
+msgid "Labels deleted"
+msgstr "Etiketak ezabatu dira"
+
+#: src/page/settings/general.vue:32
+msgid "Language"
+msgstr "Hizkuntza"
+
+#: src/page/admin/sessions.vue:159 src/page/admin/sessions.vue:227
+#: src/page/admin/sessions.vue:199 src/page/admin/sessions.vue:300
+#: src/page/admin/clients.vue:216 src/page/admin/sessions.vue:298
+msgid "Last Active"
+msgstr "Azken Aktiboa"
+
+#: src/page/admin/users.vue:202 src/page/admin/users.vue:312
+#: src/page/admin/users.vue:296 src/locales.js:386
+msgid "Last Login"
+msgstr "Azken saioa"
+
+#: src/page/services.vue:183
+msgid "Last Sync"
+msgstr "Azken sinkronizazioa"
+
+#: src/component/client/edit/dialog.vue:304 src/component/settings/apps.vue:293
+#: src/component/settings/connected-apps.vue:107
+msgid "Last Used"
+msgstr "Azken erabilia"
+
+#: src/locales.js:276 src/locales.js:344
+msgid "Last page"
+msgstr "Azken orrialdea"
+
+#: src/component/photo/edit/info.vue:228
+msgid "Latitude"
+msgstr "Latitudea"
+
+#: src/page/admin/sessions.vue:347 src/page/admin/users.vue:422
+#: src/page/admin/clients.vue:258 src/page/admin/sessions.vue:345
+#: src/page/admin/users.vue:351 src/page/labels.vue:316
+#: src/page/services.vue:239
+msgid "Learn More"
+msgstr "Argibide gehiago"
+
+#: src/page/about/about.vue:73 src/page/connect.vue:24 src/page/connect.vue:30
+#: src/component/confirm/sponsor.vue:41 src/page/about/about.vue:8
+#: src/page/about/about.vue:57 src/page/connect.vue:21 src/page/help.vue:8
+msgid "Learn more"
+msgstr "Gehiago ikasi"
+
+#: src/component/navigation.vue:485 src/component/navigation.vue:783
+msgid "Legal Information"
+msgstr "Informazio juridikoa"
+
+#: src/component/lightbox/sidebar.vue:140
+#: src/component/meta/camera/dialog.vue:46
+#: src/component/photo/edit/details.vue:244
+#: src/component/photo/view/cards.vue:214
+msgid "Lens"
+msgstr "Lentea"
+
+#: src/locales.js:439
+msgid "Lens not found"
+msgstr "Lentila ez da aurkitu"
+
+#: src/app/routes.js:625 src/app/routes.js:641 src/app/routes.js:657
+#: src/component/navigation.vue:483 src/page/settings/general.vue:364
+msgid "Library"
+msgstr "Liburutegia"
+
+#: src/page/connect.vue:5 src/app/routes.js:95
+#: src/component/lightbox/sidebar.vue:863 src/component/navigation.vue:575
+#: src/component/photo/batch-edit.vue:409
+#: src/component/photo/batch-edit.vue:412
+#: src/component/photo/edit/details.vue:333
+#: src/component/photo/edit/details.vue:336 src/page/about/license.vue:5
+msgid "License"
+msgstr "Lizentzia"
+
+#: src/component/lightbox.vue:1677 src/component/lightbox.vue:1678
+msgid "Like"
+msgstr "Atsegin dut"
+
+#: src/options/options.js:469
+msgid "Lime"
+msgstr "Karea"
+
+#: src/page/library/browse.vue:472
+msgid "Limit reached, showing first %{n} files"
+msgstr "Muga iritsi da, lehen %{n} fitxategi erakusten"
+
+#: src/model/link.js:104 src/options/auth.js:54 src/options/auth.js:55
+msgid "Link"
+msgstr "Esteka"
+
+#: src/component/photo/toolbar.vue:440
+msgid "List"
+msgstr "Zerrenda"
+
+#: src/page/settings/content.vue:127
+msgid "List View"
+msgstr "Zerrenda Ikuspegia"
+
+#: src/common/util.js:949 src/component/photo/batch-edit.vue:65
+#: src/component/photo/batch-edit.vue:124
+#: src/component/photo/view/cards.vue:112
+#: src/component/photo/view/cards.vue:225 src/component/photo/view/list.vue:81
+#: src/component/photo/view/mosaic.vue:67 src/options/options.js:369
+msgid "Live"
+msgstr "Zuzenean"
+
+#: src/component/photo/export/dialog.vue:273
+msgid "Live Photo"
+msgstr "Argazki bizia"
+
+#: src/app/routes.js:406 src/component/navigation.vue:247
+msgid "Live Photos"
+msgstr "Argazki biziak"
+
+#: src/locales.js:358
+msgid "Load more"
+msgstr "Gehiago kargatu"
+
+#: src/locales.js:253
+msgid "Loading items..."
+msgstr "Elementuak kargatzen..."
+
+#: src/locales.js:356
+msgid "Loading..."
+msgstr "Kargatzen..."
+
+#: src/component/photo/export/dialog.vue:25
+msgid "Loading…"
+msgstr "Kargatzen…"
+
+#: src/locales.js:392 src/options/auth.js:45 src/options/auth.js:51
+#: src/options/options.js:94 src/page/settings/general.vue:46
+msgid "Local"
+msgstr "Tokikoa"
+
+#: src/component/meta/datetime/dialog.vue:170
+#: src/component/photo/edit/details.vue:109
+msgid "Local Time"
+msgstr "Tokiko Ordua"
+
+#: src/page/settings/account.vue:372 src/page/settings/account.vue:374
+#: src/common/sort.js:41 src/common/util.js:989
+#: src/component/album/edit/dialog.vue:38
+#: src/component/lightbox/sidebar.vue:150
+#: src/component/photo/batch-edit.vue:267
+#: src/component/photo/batch-edit.vue:597
+#: src/component/photo/edit/details.vue:452
+#: src/component/photo/edit/details.vue:597
+#: src/component/photo/edit/details.vue:719
+#: src/component/photo/view/cards.vue:256 src/component/photo/view/list.vue:43
+#: src/page/settings/account.vue:289 src/page/settings/account.vue:291
+msgid "Location"
+msgstr "Kokapena"
+
+#: src/common/map.js:148
+msgid "Location Not Available"
+msgstr "Kokapena ez dago eskuragarri"
+
+#: src/page/library/errors.vue:74
+msgid "Log messages appear here whenever PhotoPrism comes across broken files, or there are other potential issues."
+msgstr "Erregistro-mezuak hemen agertzen dira PhotoPrism-ek hautsitako fitxategiak aurkitzen dituen bakoitzean edo beste arazo potentzial batzuk daudenean."
+
+#: src/component/navigation.vue:348 src/component/navigation.vue:605
+#: src/component/navigation.vue:720
+msgid "Login"
+msgstr "Saioa hasi"
+
+#: src/component/navigation.vue:764 src/page/library.vue:79
+#: src/page/settings/general.vue:394
+msgid "Logs"
+msgstr "Erregistroak"
+
+#: src/component/photo/edit/info.vue:236
+msgid "Longitude"
+msgstr "Luzera"
+
+#: src/component/navigation.vue:635
+msgid "Lost server connection"
+msgstr "Zerbitzari konexioa galdu da"
+
+#: src/options/options.js:404
+msgid "Low"
+msgstr "Baxua"
+
+#: src/options/options.js:463
+msgid "Magenta"
+msgstr "Magenta"
+
+#: src/component/photo/edit/files.vue:313
+msgid "Main Color"
+msgstr "Kolore Nagusia"
+
+#: src/options/options.js:505
+msgid "Male"
+msgstr "Gizonezkoa"
+
+#: src/page/about/about.vue:106 src/page/connect.vue:71
+#: src/page/connect.vue:130 src/page/connect.vue:80 src/page/connect.vue:140
+#: src/component/auth/menu.vue:38 src/page/about/about.vue:73
+#: src/page/connect.vue:62 src/page/connect.vue:120
+msgid "Manage Account"
+msgstr "Kudeatu kontua"
+
+#: src/model/cluster-instance.js:30 src/options/auth.js:8
+msgid "Manager"
+msgstr "Kudeatzailea"
+
+#: src/common/util.js:1011
+msgid "Manual"
+msgstr "Eskuliburua"
+
+#: src/component/service/edit.vue:16
+msgid "Manual Upload"
+msgstr "Eskuzko igoera"
+
+#: src/common/map.js:151
+msgid "Map"
+msgstr "Mapa"
+
+#: src/common/map.js:152
+msgid "Map Marker"
+msgstr "Mapan markatzailea"
+
+#: src/component/places/style-control.js:27
+msgid "Map Style"
+msgstr "Mapen estiloa"
+
+#: src/page/settings/general.vue:520
+msgid "Maps"
+msgstr "Mapak"
+
+#: src/component/map.vue:109 src/page/places.vue:489 src/page/places.vue:494
+msgid "Maps are unavailable. Try another browser or device."
+msgstr "Mapak ez daude eskuragarri. Saiatu beste nabigatzaile edo gailu batekin."
+
+#: src/common/util.js:991 src/model/marker.js:132
+msgid "Marker"
+msgstr "Markagailua"
+
+#: src/component/user/add/dialog.vue:25
+msgid "Maximum number of accounts has been reached."
+msgstr "Gehienezko kontu kopurura iritsi da."
+
+#: src/app/routes.js:399 src/component/navigation.vue:225
+#: src/options/options.js:276 src/page/settings/general.vue:126
+msgid "Media"
+msgstr "Multimedia"
+
+#: src/options/options.js:298
+msgid "Medium"
+msgstr "Ertaina"
+
+#: src/page/connect.vue:5
+msgid "Membership"
+msgstr "Kidetza"
+
+#: src/component/people/merge/dialog.vue:57
+msgid "Merge %{a} with %{b}?"
+msgstr "%{a} %{b}rekin bateratu?"
+
+#: src/page/cluster/activity.vue:129 src/page/admin/activity.vue:128
+#: src/locales.js:403
+msgid "Message"
+msgstr "Mezua"
+
+#: src/common/util.js:1001
+msgid "Metadata"
+msgstr "Metadatuak"
+
+#: src/options/auth.js:91 src/options/auth.js:107
+msgid "Metrics"
+msgstr "Metrikak"
+
+#: src/component/navigation.vue:111 src/component/navigation.vue:58
+msgid "Minimize"
+msgstr "Minimizatu"
+
+#: src/component/photo/edit/files.vue:337 src/component/photo/edit/info.vue:218
+msgid "Missing"
+msgstr "Falta"
+
+#: src/page/auth/login.vue:411
+msgid "Missing or invalid configuration"
+msgstr "Konfigurazioa falta edo baliogabea"
+
+#: src/common/util.js:983
+msgid "Modified"
+msgstr "Aldatua"
+
+#: src/app/routes.js:333 src/component/navigation.vue:423
+#: src/options/options.js:281 src/page/settings/collections.vue:133
+#: src/page/settings/general.vue:171
+msgid "Moments"
+msgstr "Momentuak"
+
+#: src/component/navigation.vue:112 src/component/photo/edit/files.vue:324
+msgid "Monochrome"
+msgstr "Monokromoa"
+
+#: src/page/settings/account.vue:253 src/component/meta/datetime/dialog.vue:50
+#: src/component/photo/batch-edit.vue:217
+#: src/component/photo/edit/details.vue:67 src/component/photo/toolbar.vue:238
+#: src/page/settings/account.vue:237
+msgid "Month"
+msgstr "Hilabetea"
+
+#: src/component/lightbox.vue:1732
+msgid "More options"
+msgstr "Aukera gehiago"
+
+#: src/component/photo/toolbar.vue:442
+msgid "Mosaic"
+msgstr "Mosaikoa"
+
+#: src/page/library/import.vue:43
+msgid "Move Files"
+msgstr "Mugitu fitxategiak"
+
+#: src/locales.js:500
+msgid "Moving files from %s"
+msgstr "%s-etik fitxategiak mugitzea"
+
+#: src/component/settings/password.vue:55
+msgid "Must have at least %{n} characters."
+msgstr "Gutxienez %{n} karaktere izan behar ditu."
+
+#: src/component/lightbox.vue:1626 src/component/lightbox.vue:1627
+msgid "Mute"
+msgstr "Isildu"
+
+#: src/component/cluster/instance-access.vue:83
+#: src/component/cluster/node/overview.vue:4
+#: src/component/cluster/node/overview.vue:25
+#: src/component/cluster/node/overview.vue:75 src/page/cluster/nodes.vue:156
+#: src/component/client/add/dialog.vue:61
+#: src/component/client/add/dialog.vue:62
+#: src/component/client/edit/dialog.vue:77
+#: src/component/client/edit/dialog.vue:78 src/common/sort.js:34
+#: src/common/sort.js:54 src/common/util.js:985
+#: src/component/album/edit/dialog.vue:30
+#: src/component/album/edit/dialog.vue:31
+#: src/component/input/chip-selector.vue:277
+#: src/component/label/edit/dialog.vue:30
+#: src/component/label/edit/dialog.vue:31
+#: src/component/lightbox/sidebar.vue:239
+#: src/component/lightbox/sidebar.vue:243
+#: src/component/people/edit/dialog.vue:31
+#: src/component/people/edit/dialog.vue:32
+#: src/component/photo/album/dialog.vue:143
+#: src/component/photo/edit/files.vue:421 src/component/photo/edit/info.vue:52
+#: src/component/photo/edit/labels.vue:51
+#: src/component/photo/edit/labels.vue:135
+#: src/component/photo/edit/labels.vue:299
+#: src/component/photo/edit/people.vue:51 src/component/photo/view/list.vue:43
+#: src/component/service/edit.vue:173 src/component/settings/apps.vue:118
+#: src/component/settings/apps.vue:282
+#: src/component/settings/connected-apps.vue:105 src/locales.js:370
+#: src/page/auth/login.vue:80 src/page/people/new.vue:51
+#: src/page/services.vue:179
+msgid "Name"
+msgstr "Izena"
+
+#: src/component/lightbox/sidebar.vue:1927
+#: src/component/lightbox/sidebar.vue:1976
+#: src/component/lightbox/sidebar.vue:2025
+#: src/component/lightbox/sidebar.vue:2092
+msgid "Name too long"
+msgstr "Izena luzeegia"
+
+#: src/page/admin/users.vue:295 src/page/admin/users.vue:494
+#: src/component/client/edit/dialog.vue:440 src/page/admin/clients.vue:309
+#: src/page/admin/users.vue:438 src/options/options.js:441
+#: src/options/options.js:451 src/page/services.vue:253
+msgid "Never"
+msgstr "Inoiz ez"
+
+#: src/page/people.vue:54
+msgid "New"
+msgstr "Berria"
+
+#: src/component/settings/password.vue:54
+msgid "New Password"
+msgstr "pasahitz berria"
+
+#: src/common/sort.js:6 src/common/sort.js:38
+msgid "Newest"
+msgstr "Berrienak"
+
+#: src/component/lightbox.vue:583 src/component/lightbox.vue:584
+#: src/component/pdf-viewer.vue:127 src/component/pdf-viewer.vue:128
+#: src/locales.js:348
+msgid "Next"
+msgstr "Hurrengoa"
+
+#: src/component/pdf-viewer.vue:87 src/component/pdf-viewer.vue:88
+msgid "Next Page"
+msgstr "Hurrengo orrialdea"
+
+#: src/locales.js:295
+msgid "Next month"
+msgstr "Hurrengo hilabetean"
+
+#: src/locales.js:273 src/locales.js:339
+msgid "Next page"
+msgstr "Hurrengo orrialdea"
+
+#: src/locales.js:307
+msgid "Next visual"
+msgstr "Hurrengo bisuala"
+
+#: src/locales.js:298
+msgid "Next year"
+msgstr "Hurrengo urtean"
+
+#: src/component/people/merge/dialog.vue:19
+#: src/component/photo/archive/dialog.vue:19
+#: src/component/photo/batch-edit.vue:1140
+#: src/component/photo/edit/info.vue:152 src/component/photo/edit/info.vue:166
+#: src/component/photo/edit/info.vue:180 src/component/photo/edit/info.vue:194
+#: src/component/photo/edit/info.vue:208
+msgid "No"
+msgstr "Ez"
+
+#: src/component/photo/batch-edit.vue:434
+msgid "No albums assigned"
+msgstr "Ez dago albumik esleituta"
+
+#: src/page/albums.vue:134 src/page/albums.vue:1124
+msgid "No albums found"
+msgstr "Ez da albumik aurkitu"
+
+#: src/locales.js:461
+msgid "No albums selected"
+msgstr "Ez dago aukeratutako albumik"
+
+#: src/component/settings/connected-apps.vue:115
+msgid "No apps are connected to your account."
+msgstr "Zure kontuari aplikaziorik ez dago konektatuta."
+
+#: src/locales.js:304
+msgid "No data available"
+msgstr "Ez dago daturik eskuragarri"
+
+#: src/component/lightbox.vue:3374 src/component/lightbox.vue:3382
+#: src/component/photo/clipboard.vue:412 src/component/photo/clipboard.vue:420
+#: src/locales.js:462
+msgid "No files available for download"
+msgstr "Deskargatzeko fitxategiik ez dago eskuragarri"
+
+#: src/locales.js:452
+msgid "No items selected"
+msgstr "Ez dago hautatutako elementurik"
+
+#: src/component/photo/batch-edit.vue:452
+msgid "No labels assigned"
+msgstr "Ez dago etiketarik esleituta"
+
+#: src/page/labels.vue:54 src/page/labels.vue:909
+msgid "No labels found"
+msgstr "Ez da etiketarik aurkitu"
+
+#: src/locales.js:460
+msgid "No labels selected"
+msgstr "Ez dago aukeratutako etiketarik"
+
+#: src/locales.js:252
+msgid "No matching records found"
+msgstr "Ez da bat datorren erregistrorik aurkitu"
+
+#: src/locales.js:359
+msgid "No more"
+msgstr "Ez gehiago"
+
+#: src/component/photo/edit/people.vue:6 src/page/people/new.vue:23
+#: src/page/people/new.vue:245 src/page/people/recognized.vue:55
+#: src/page/people/recognized.vue:275
+msgid "No people found"
+msgstr "Ez da jenderik aurkitu"
+
+#: src/component/lightbox.vue:689 src/component/photo/view/cards.vue:9
+#: src/component/photo/view/list.vue:9 src/component/photo/view/mosaic.vue:9
+#: src/page/album/photos.vue:581 src/page/library/browse.vue:31
+#: src/page/photos.vue:740 src/page/places.vue:818 src/page/places.vue:944
+msgid "No pictures found"
+msgstr "Ez da argazkirik aurkitu"
+
+#: src/component/photo/export/dialog.vue:62
+msgid "No preview image available."
+msgstr "Ez dago aurrebista-irudirik erabilgarri."
+
+#: src/component/photo/view/cards.vue:6 src/component/photo/view/list.vue:6
+#: src/component/photo/view/mosaic.vue:6
+msgid "No recently edited pictures"
+msgstr "Ez dago duela gutxi editatutako argazkirik"
+
+#: src/component/cluster/instance-access.vue:49
+msgid "No registered instances."
+msgstr "Ez dago erregistratutako instantziarik."
+
+#: src/component/meta/location/dialog.vue:84
+msgid "No results"
+msgstr "Emaitzarik ez"
+
+#: src/component/navigation.vue:363
+msgid "No server connection"
+msgstr "Ez dago zerbitzari konexiorik"
+
+#: src/component/service/upload.vue:161
+msgid "No servers configured."
+msgstr "Ez dago zerbitzaririk konfiguratuta."
+
+#: src/page/services.vue:38
+msgid "No services configured."
+msgstr "Ez dago zerbitzurik konfiguratuta."
+
+#: src/component/photo/export/dialog.vue:45
+msgid "No supported files available for export."
+msgstr "Exportatzeko fitxategi onik ez dago eskuragarri."
+
+#: src/component/confirm/sponsor.vue:30
+msgid "No thanks"
+msgstr "Ez eskerrik asko"
+
+#: src/component/cluster/node/users.vue:47
+msgid "No users on this instance."
+msgstr "Instanzia honetan ez dago erabiltzaileik."
+
+#: src/page/library/errors.vue:71
+msgid "No warnings or error containing this keyword. Note that search is case-sensitive."
+msgstr "Ez dago gako-hitz hau duen abisurik edo errorerik. Kontuan izan bilaketak maiuskulak eta minuskulak bereizten dituela."
+
+#: src/locales.js:407
+msgid "Node"
+msgstr "Nodoa"
+
+#: src/locales.js:408
+msgid "Nodes"
+msgstr "Nodoak"
+
+#: src/component/photo/view/cards.vue:16 src/component/photo/view/list.vue:16
+#: src/component/photo/view/list.vue:194 src/component/photo/view/mosaic.vue:16
+#: src/component/upload/dialog.vue:112
+msgid "Non-photographic and low-quality images require a review before they appear in search results."
+msgstr "Argazkiak ez diren eta kalitate baxuko irudiak berrikusi behar dira bilaketa-emaitzetan agertu aurretik."
+
+#: src/options/auth.js:56 src/options/options.js:290 src/options/options.js:408
+msgid "None"
+msgstr "Bat ere ez"
+
+#: src/component/lightbox.vue:1176 src/component/service/upload.vue:146
+#: src/component/service/upload.vue:158
+msgid "Not allowed"
+msgstr "Ez da onartzen"
+
+#: src/locales.js:444
+msgid "Not available in public mode"
+msgstr "Modu publikoan ez dago eskuragarri"
+
+#: src/locales.js:445
+msgid "Not available in read-only mode"
+msgstr "Bakarrik irakurtzeko moduan ez dago eskuragarri"
+
+#: src/component/lightbox.vue:1173 src/locales.js:426
+msgid "Not found"
+msgstr "Ez da aurkitu"
+
+#: src/locales.js:260
+msgid "Not sorted."
+msgstr "Ez dago sailkatuta."
+
+#: src/component/lightbox.vue:1170 src/component/lightbox.vue:1284
+msgid "Not supported"
+msgstr "Ez da onartzen"
+
+#: src/page/library/import.vue:55
+msgid "Note you may manually manage your originals folder and importing is optional."
+msgstr "Kontuan izan jatorrizkoen karpeta eskuz kudea dezakezula eta inportatzea aukerakoa da."
+
+#: src/page/services.vue:91
+msgid "Note:"
+msgstr "Ohar:"
+
+#: src/component/service/add.vue:66
+msgid "Note: Only WebDAV servers, like Nextcloud or PhotoPrism, can be configured as remote service for backup and file upload."
+msgstr "Oharra: WebDAV zerbitzariak soilik, Nextcloud edo PhotoPrism bezalakoak, urruneko zerbitzu gisa konfigura daitezke babeskopia egiteko eta fitxategiak kargatzeko."
+
+#: src/component/lightbox/sidebar.vue:891
+#: src/component/photo/edit/details.vue:363
+#: src/component/photo/edit/details.vue:366
+msgid "Notes"
+msgstr "Oharrak"
+
+#: src/page/library/logs.vue:5
+msgid "Nothing to see here yet."
+msgstr "Hemen oraindik ez dago ezer ikusteko."
+
+#: src/page/admin/sessions.vue:11 src/page/admin/users.vue:11
+#: src/component/cluster/node/groups.vue:23 src/page/admin/groups.vue:25
+#: src/page/admin/sessions.vue:47 src/page/admin/users.vue:56
+#: src/page/cluster/activity.vue:60 src/page/cluster/nodes.vue:44
+#: src/component/client/edit/dialog.vue:162 src/page/admin/activity.vue:60
+#: src/page/admin/clients.vue:48 src/component/settings/apps.vue:176
+msgid "Nothing was found."
+msgstr "Ez da ezer aurkitu."
+
+#: src/locales.js:248
+msgid "OK"
+msgstr "Ados"
+
+#: src/options/options.js:350
+msgid "Offline"
+msgstr "Lineaz kanpo"
+
+#: src/component/settings/webdav.vue:38
+msgid "On Windows, enter the following resource in the connection dialog:"
+msgstr "Windows-en, sartu baliabide hau konexio-koadroan:"
+
+#: src/page/settings/advanced.vue:285
+msgid "On-demand generation of thumbnails may cause high CPU and memory usage. It is not recommended for resource-constrained servers and NAS devices."
+msgstr "Irudi txikiak eskatuz sortzeak CPU eta memoria erabilera handia eragin dezake. Ez da gomendagarria baliabideak mugatutako zerbitzarietarako eta NAS gailuetarako."
+
+#: src/options/options.js:447
+msgid "Once a week"
+msgstr "Astean behin"
+
+#: src/page/albums.vue:1126
+msgid "One album found"
+msgstr "Album bat aurkitu da"
+
+#: src/locales.js:484
+msgid "One entry added to %s"
+msgstr "Sarrera bat %s-era gehitu da."
+
+#: src/locales.js:486
+msgid "One entry removed from %s"
+msgstr "%s-etik kendutako sarrera bat"
+
+#: src/page/library/browse.vue:464
+msgid "One file found"
+msgstr "Fitxategi bat aurkitu da"
+
+#: src/page/library/browse.vue:466
+msgid "One folder found"
+msgstr "Karpeta bat aurkitu da"
+
+#: src/page/labels.vue:911
+msgid "One label found"
+msgstr "Etiketa bat aurkitu da"
+
+#: src/page/people/new.vue:247 src/page/people/recognized.vue:277
+msgid "One person found"
+msgstr "Pertsona bat aurkitu du"
+
+#: src/page/album/photos.vue:583 src/page/photos.vue:742
+msgid "One picture found"
+msgstr "Irudi bat aurkitu da"
+
+#: src/page/auth/consent.vue:30
+msgid "Only allow access if you started connecting this app yourself."
+msgstr "Baimentu sarbidea soilik zuk aplikazio hau zuk zeuk konektatu baduzu."
+
+#: src/component/settings/passcode.vue:213
+msgid "Only locally managed accounts can be set up for authentication with 2FA."
+msgstr "Lokalean kudeatutako kontuak soilik konfigura daitezke 2FA-rekin autentifikatzeko."
+
+#: src/component/cluster/node/overview.vue:38
+#: src/component/cluster/node/overview.vue:44 src/page/cluster/nodes.vue:58
+#: src/locales.js:244 src/locales.js:369
+msgid "Open"
+msgstr "Ireki"
+
+#: src/page/settings/general.vue:450
+msgid "Open menus on hover instead of on click when using a desktop browser."
+msgstr "Mahaigaineko nabigatzaile batean, klik egin beharrean sagua gainean pasatzean ireki menuak."
+
+#: src/page/settings/general.vue:449
+msgid "Open on Hover"
+msgstr "Gainean gelditzen zarenean ireki"
+
+#: src/options/options.js:466
+msgid "Orange"
+msgstr "Laranja"
+
+#: src/page/settings/account.vue:318 src/page/settings/account.vue:320
+msgid "Organization"
+msgstr "Antolaketa"
+
+#: src/component/photo/edit/files.vue:264
+msgid "Orientation"
+msgstr "Orientazio"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Original"
+msgstr "Jatorrizkoa"
+
+#: src/component/photo/edit/files.vue:158 src/component/photo/edit/info.vue:60
+#: src/options/options.js:521
+msgid "Original Name"
+msgstr "Jatorrizko izena"
+
+#: src/page/library/import.vue:54
+msgid "Original file names will be stored and indexed."
+msgstr "Jatorrizko fitxategi-izenak gorde eta indexatuko dira."
+
+#: src/component/navigation.vue:497 src/model/file.js:186
+#: src/options/options.js:493 src/page/library/browse.vue:7
+#: src/page/settings/collections.vue:42 src/page/settings/content.vue:185
+#: src/page/settings/general.vue:379
+msgid "Originals"
+msgstr "Jatorrizkoak"
+
+#: src/locales.js:432
+msgid "Originals folder is empty"
+msgstr "Jatorrizkoen karpeta hutsik dago"
+
+#: src/options/options.js:484 src/options/options.js:507
+msgid "Other"
+msgstr "Bestela"
+
+#: src/page/about/about.vue:28 src/page/about/about.vue:29
+#: src/page/about/about.vue:16
+msgid "Our mission is to provide the most user- and privacy-friendly solution to keep your pictures organized and accessible."
+msgstr "Gure eginkizuna da erabiltzaileentzako eta pribatutasunerako irtenbiderik egokiena eskaintzea zure argazkiak antolatuta eta eskuragarri mantentzeko."
+
+#: src/options/options.js:335
+msgid "Outdoor"
+msgstr "Kanpoan"
+
+#: src/locales.js:333
+msgid "PM"
+msgstr "PM"
+
+#: src/page/settings/advanced.vue:320
+msgid "PNG Size Limit: %{n}px"
+msgstr "PNG Tamaina Muga: %{n}px"
+
+#: src/locales.js:342
+msgid "Page {0}, Current page"
+msgstr "{0} orria, uneko orria"
+
+#: src/component/photo/edit/files.vue:182 src/model/photo.js:1054
+msgid "Pages"
+msgstr "Orriak"
+
+#: src/locales.js:338
+msgid "Pagination Navigation"
+msgstr "Pagination Nabigazioa"
+
+#: src/component/photo/batch-edit.vue:1570
+#: src/component/photo/edit/info.vue:201
+msgid "Panorama"
+msgstr "Panorama"
+
+#: src/component/navigation.vue:118
+msgid "Panoramas"
+msgstr "Panoramak"
+
+#: src/component/input/chip-selector.vue:196
+msgid "Part of all selected photos"
+msgstr "Hautatutako argazki guztien zati bat"
+
+#: src/component/input/chip-selector.vue:194
+msgid "Part of some selected photos"
+msgstr "Hautatutako argazki batzuen zati bat"
+
+#: src/component/user/add/dialog.vue:51 src/component/user/add/dialog.vue:52
+#: src/component/user/add/dialog.vue:57 src/component/user/add/dialog.vue:58
+#: src/component/service/add.vue:52 src/component/service/edit.vue:186
+#: src/component/settings/apps.vue:33 src/component/settings/passcode.vue:36
+#: src/component/settings/passcode.vue:177 src/options/auth.js:126
+#: src/page/auth/login.vue:101
+msgid "Password"
+msgstr "Pasahitza"
+
+#: src/component/settings/password.vue:170 src/locales.js:492
+msgid "Password changed"
+msgstr "Pasahitza aldatu da"
+
+#: src/component/lightbox.vue:82 src/component/lightbox.vue:83
+msgid "Pause"
+msgstr "Pausa"
+
+#: src/locales.js:448
+msgid "Payment required"
+msgstr "Ordainketa beharrezkoa da"
+
+#: src/component/photo/export/dialog.vue:316
+msgid "Pending"
+msgstr "Itxaroten"
+
+#: src/app/routes.js:586 src/app/routes.js:610
+#: src/component/lightbox/sidebar.vue:178 src/component/navigation.vue:289
+#: src/component/navigation.vue:740 src/component/photo/edit/dialog.vue:59
+#: src/component/photo/edit/dialog.vue:62 src/options/options.js:277
+#: src/page/settings/general.vue:141
+msgid "People"
+msgstr "Jendea"
+
+#: src/component/share/dialog.vue:103
+msgid "People you share a link with will be able to view public contents."
+msgstr "Esteka partekatzen duzun pertsonek eduki publikoak ikusi ahal izango dituzte."
+
+#: src/component/photo/clipboard.vue:311 src/component/photo/toolbar.vue:574
+#: src/locales.js:518
+msgid "Permanently deleted"
+msgstr "Betiko ezabatu da"
+
+#: src/locales.js:447
+msgid "Permission denied"
+msgstr "Baimenik ukatu da"
+
+#: src/model/subject.js:192
+msgid "Person"
+msgstr "Pertsona"
+
+#: src/component/photo/edit/people.vue:297
+msgid "Person cover updated"
+msgstr "Pertsonaren azala eguneratua"
+
+#: src/locales.js:507
+msgid "Person deleted"
+msgstr "Pertsona ezabatu da"
+
+#: src/component/photo/edit/people.vue:249
+#: src/component/photo/edit/people.vue:283 src/locales.js:442
+msgid "Person not found"
+msgstr "Pertsona ez da aurkitu"
+
+#: src/locales.js:506
+msgid "Person saved"
+msgstr "Pertsona salbatu da"
+
+#: src/options/auth.js:76
+msgid "Personal"
+msgstr "Pertsonalak"
+
+#: src/model/photo.js:1541
+msgid "Photo"
+msgstr "Argazkia"
+
+#: src/common/sort.js:55
+msgid "Photo Count"
+msgstr "Argazki kopurua"
+
+#: src/page/about/about.vue:83 src/page/about/about.vue:65
+msgid "PhotoPrism is 100% self-funded and independent."
+msgstr "PhotoPrism %100 autofinantziatua eta independentea da."
+
+#: src/page/about/about.vue:42 src/page/about/about.vue:28
+msgid "PhotoPrism+ Membership"
+msgstr "PhotoPrism+ Kidetza"
+
+#: src/app/routes.js:326
+msgid "Photos"
+msgstr "Argazkiak"
+
+#: src/component/photo/batch-edit.vue:616
+#: src/component/photo/batch-edit.vue:636
+msgid "Picture"
+msgstr "Irudia"
+
+#: src/options/options.js:464
+msgid "Pink"
+msgstr "Arrosa"
+
+#: src/component/cluster/node/groups.vue:148
+msgid "Pinned"
+msgstr "Pinentuta"
+
+#: src/component/photo/edit/info.vue:215
+msgid "Place"
+msgstr "Lekua"
+
+#: src/page/settings/content.vue:73
+msgid "Place & Time"
+msgstr "Lekua eta Ordua"
+
+#: src/app/routes.js:485 src/app/routes.js:491 src/app/routes.js:497
+#: src/app/routes.js:512 src/component/navigation.vue:352
+#: src/component/navigation.vue:746 src/options/options.js:279
+#: src/page/places.vue:7 src/page/settings/collections.vue:144
+#: src/page/settings/general.vue:424 src/page/settings/general.vue:508
+msgid "Places"
+msgstr "Lekuak"
+
+#: src/component/lightbox.vue:93 src/component/lightbox.vue:94
+msgid "Play"
+msgstr "Jolastu"
+
+#: src/component/settings/password.vue:75
+msgid "Please confirm your new password."
+msgstr "Mesedez, berretsi pasahitz berria."
+
+#: src/component/settings/apps.vue:69
+msgid "Please copy the following randomly generated app password and keep it in a safe place, as you will not be able to see it again:"
+msgstr "Mesedez, kopiatu ausaz sortutako aplikazioaren pasahitza eta gorde leku seguru batean, ezingo baituzu berriro ikusi:"
+
+#: src/component/upload/dialog.vue:105
+msgid "Please do not upload any private, unlawful or offensive pictures."
+msgstr "Mesedez, ez igo argazki pribatu, legez kanpoko edo iraingarririk."
+
+#: src/component/upload/dialog.vue:108
+msgid "Please don't upload photos containing offensive content."
+msgstr "Mesedez, ez kargatu eduki iraingarria duten argazkirik."
+
+#: src/locales.js:446
+msgid "Please log in to your account"
+msgstr "Mesedez, saioa hasi zure kontuan"
+
+#: src/component/settings/password.vue:21
+msgid "Please note that changing your password will log you out on other devices and browsers."
+msgstr "Kontuan izan pasahitza aldatzeak beste gailu eta arakatzaile batzuetan saioa amaituko duzula."
+
+#: src/page/connect.vue:57 src/page/connect.vue:65 src/page/connect.vue:47
+msgid "Please restart your instance for the changes to take effect."
+msgstr "Mesedez, berrabiarazi zure instantzia aldaketak indarrean egon daitezen."
+
+#: src/common/notify.js:129
+msgid "Please wait…"
+msgstr "Itxaron mesedez…"
+
+#: src/component/cluster/node/groups.vue:150 src/options/admin.js:36
+#: src/locales.js:374 src/options/auth.js:16
+msgid "Portal"
+msgstr "Ataria"
+
+#: src/component/photo/edit/files.vue:242
+msgid "Portrait"
+msgstr "Erretratua"
+
+#: src/component/service/edit.vue:148
+msgid "Preserve filenames"
+msgstr "Gorde fitxategi-izenak"
+
+#: src/component/photo/album/dialog.vue:45 src/component/upload/dialog.vue:76
+msgid "Press enter to create a new album."
+msgstr "Sakatu Sartu album berri bat sortzeko."
+
+#: src/component/input/chip-selector.vue:59
+msgid "Press enter to create new item"
+msgstr "Sakatu Sartu elementu berria sortzeko"
+
+#: src/page/settings/collections.vue:18
+msgid "Prevent collections from being downloaded as zip archives."
+msgstr "Bildumak zip artxibo gisa deskargatzea saihestu."
+
+#: src/page/settings/advanced.vue:79
+msgid "Prevent database and album backups as well as YAML sidecar files from being created."
+msgstr "Saihestu datu-baseen eta albumen babeskopiak eta baita YAML sidecar fitxategiak sortzea ere."
+
+#: src/page/settings/advanced.vue:95
+msgid "Prevent other apps from accessing PhotoPrism as a shared network drive."
+msgstr "Eragotzi beste aplikazio batzuei PhotoPrism sareko unitate partekatu gisa sartzea."
+
+#: src/component/photo/edit/files.vue:38
+msgid "Preview"
+msgstr "Aurrebista"
+
+#: src/page/settings/advanced.vue:244
+msgid "Preview Images"
+msgstr "Aurrebista Irudiak"
+
+#: src/component/lightbox.vue:583 src/component/lightbox.vue:584
+#: src/component/pdf-viewer.vue:115 src/component/pdf-viewer.vue:116
+#: src/locales.js:349
+msgid "Previous"
+msgstr "Aurrekoa"
+
+#: src/component/pdf-viewer.vue:65 src/component/pdf-viewer.vue:66
+msgid "Previous Page"
+msgstr "Aurreko orrialdea"
+
+#: src/locales.js:294
+msgid "Previous month"
+msgstr "Hile aurrekoa"
+
+#: src/locales.js:274 src/locales.js:340
+msgid "Previous page"
+msgstr "Aurreko orrialdea"
+
+#: src/locales.js:306
+msgid "Previous visual"
+msgstr "Aurreko bisuala"
+
+#: src/locales.js:297
+msgid "Previous year"
+msgstr "Aurreko urtea"
+
+#: src/component/photo/edit/files.vue:79 src/component/photo/edit/files.vue:226
+#: src/component/photo/edit/files.vue:414
+msgid "Primary"
+msgstr "Lehen mailakoa"
+
+#: src/app/routes.js:450 src/component/album/edit/dialog.vue:71
+#: src/component/navigation.vue:176 src/component/people/edit/dialog.vue:68
+#: src/component/photo/batch-edit.vue:1569
+#: src/component/photo/edit/info.vue:173 src/page/settings/general.vue:200
+msgid "Private"
+msgstr "Pribatua"
+
+#: src/locales.js:510
+msgid "Processing upload..."
+msgstr "Igoera prozesatzen ari da..."
+
+#: src/options/options.js:481
+msgid "Product Feedback"
+msgstr "Produktuaren iritzia"
+
+#: src/component/photo/edit/files.vue:250
+msgid "Projection"
+msgstr "Proiekzioa"
+
+#: src/options/options.js:462
+msgid "Purple"
+msgstr "Morea"
+
+#: src/page/settings/content.vue:17
+msgid "Quality Filter"
+msgstr "Kalitate-iragazkia"
+
+#: src/component/photo/edit/info.vue:117
+msgid "Quality Score"
+msgstr "Kalitate-maila"
+
+#: src/locales.js:472
+msgid "Quota exceeded"
+msgstr "Kuota gainditu da"
+
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:111
+#: src/component/photo/view/mosaic.vue:66 src/page/settings/collections.vue:57
+#: src/page/settings/content.vue:200
+msgid "RAW"
+msgstr "GORDINA"
+
+#: src/page/discover.vue:17
+msgid "Random"
+msgstr "Ausazko"
+
+#: src/locales.js:353
+msgid "Rating {0} of {1}"
+msgstr "{0}/{1} balorazioa"
+
+#: src/common/util.js:947 src/options/options.js:365
+msgid "Raw"
+msgstr "Gordinik"
+
+#: src/page/library/index.vue:40
+msgid "Re-index all originals, including already indexed and unchanged files."
+msgstr "Berriro indexatu jatorrizko guztiak, dagoeneko indexatutako eta aldatu gabeko fitxategiak barne."
+
+#: src/page/settings/advanced.vue:143
+msgid "Read face regions and names from XMP metadata to create people markers."
+msgstr "Pertsona-markatzaileak sortzeko, irakurri aurpegi-eremuak eta izenak XMP metadatuetatik."
+
+#: src/page/settings/advanced.vue:62
+msgid "Read-Only Mode"
+msgstr "Irakurtzeko soilik modua"
+
+#: src/common/sort.js:11 src/common/sort.js:42
+msgid "Recently Added"
+msgstr "Duela gutxi Gehitu"
+
+#: src/common/sort.js:15
+msgid "Recently Archived"
+msgstr "Duela gutxi artxibatua"
+
+#: src/common/sort.js:12 src/common/sort.js:45
+msgid "Recently Edited"
+msgstr "Berriki editatua"
+
+#: src/component/photo/edit/people.vue:10 src/page/people/new.vue:27
+#: src/page/people/recognized.vue:60
+msgid "Recognition starts after indexing has been completed."
+msgstr "Aitorpena indexatzea amaitu ondoren hasten da."
+
+#: src/page/people.vue:41
+msgid "Recognized"
+msgstr "Aitortua"
+
+#: src/page/auth/login.vue:40
+msgid "Recovery Code"
+msgstr "Berreskuratzeko Kodea"
+
+#: src/options/options.js:465
+msgid "Red"
+msgstr "Gorria"
+
+#: src/page/settings/general.vue:464
+msgid "Reduce Motion"
+msgstr "Mugimendua murriztu"
+
+#: src/page/settings/general.vue:465
+msgid "Reduce interface animations and motion effects."
+msgstr "Interfazeko animazioak eta mugimendu-efektuak murriztu."
+
+#: src/component/cluster/node/groups.vue:6
+#: src/component/cluster/node/users.vue:25 src/page/admin/groups.vue:7
+#: src/page/admin/sessions.vue:338 src/page/admin/users.vue:413
+#: src/page/cluster/activity.vue:42 src/page/cluster/nodes.vue:26
+#: src/page/admin/activity.vue:42 src/page/admin/clients.vue:249
+#: src/page/admin/sessions.vue:336 src/page/admin/users.vue:342
+#: src/component/album/toolbar.vue:146 src/component/photo/toolbar.vue:481
+#: src/locales.js:367 src/page/albums.vue:472 src/page/labels.vue:278
+#: src/page/library/browse.vue:16 src/page/library/errors.vue:194
+#: src/page/people/new.vue:7 src/page/people/recognized.vue:35
+msgid "Refresh"
+msgstr "Freskatu"
+
+#: src/app/routes.js:519 src/component/navigation.vue:330
+#: src/component/navigation.vue:367
+msgid "Regions"
+msgstr "Eskualdeak"
+
+#: src/page/connect.vue:153 src/page/connect.vue:163 src/page/connect.vue:135
+msgid "Register"
+msgstr "Izena eman"
+
+#: src/locales.js:473
+msgid "Registration disabled"
+msgstr "Erregistroa desgaituta"
+
+#: src/common/sort.js:19 src/common/sort.js:53
+msgid "Relevance"
+msgstr "Garrantzia"
+
+#: src/component/navigation.vue:422 src/component/navigation.vue:692
+#: src/component/update.vue:28 src/page/services.vue:230
+msgid "Reload"
+msgstr "Berriz kargatu"
+
+#: src/component/navigation.vue:599 src/component/navigation.vue:908
+#: src/component/update.vue:62 src/page/settings/general.vue:658
+#: src/page/settings/general.vue:675
+msgid "Reloading…"
+msgstr "Berriro kargatzen…"
+
+#: src/component/service/edit.vue:22
+msgid "Remote Sync"
+msgstr "Urruneko sinkronizazioa"
+
+#: src/component/client/redirect-uris.vue:22
+#: src/component/lightbox/sidebar.vue:309
+#: src/component/lightbox/sidebar.vue:310
+#: src/component/lightbox/sidebar.vue:374
+#: src/component/lightbox/sidebar.vue:375
+#: src/component/meta/face/markers.vue:82
+#: src/component/photo/edit/people.vue:20
+msgid "Remove"
+msgstr "Kendu"
+
+#: src/component/photo/toolbar.vue:58
+msgid "Remove Location"
+msgstr "Kokapena kendu"
+
+#: src/component/lightbox.vue:1764 src/component/photo/clipboard.vue:120
+msgid "Remove from Album"
+msgstr "Kendu albumetik"
+
+#: src/component/input/chip-selector.vue:192
+msgid "Remove from all"
+msgstr "Kendu guztietatik"
+
+#: src/component/input/chip-selector.vue:192
+msgid "Remove from all selected photos"
+msgstr "Kendu hautatutako argazki guztietatik"
+
+#: src/page/library/import.vue:44
+msgid "Remove imported files to save storage. Unsupported file types will never be deleted, they remain in their current location."
+msgstr "Kendu inportatutako fitxategiak biltegia gordetzeko. Onartu gabeko fitxategi motak ez dira inoiz ezabatuko, uneko kokapenan geratzen dira."
+
+#: src/page/cluster/nodes.vue:108 src/locales.js:413
+msgid "Remove the selected instance from the cluster registry?"
+msgstr "Hautatutako instantzia kluster erregistrotik kendu?"
+
+#: src/page/cluster/nodes.vue:270 src/locales.js:377
+msgid "Removed"
+msgstr "Kendu da"
+
+#: src/locales.js:499
+msgid "Removed %d files and %d photos"
+msgstr "%d fitxategi eta %d argazki kendu dira"
+
+#: src/component/photo/edit/labels.vue:286
+msgid "Removed %{name}"
+msgstr "%{name} kendu da"
+
+#: src/page/cluster/activity.vue:131 src/page/admin/activity.vue:130
+#: src/locales.js:404
+msgid "Repeated"
+msgstr "Errepikatua"
+
+#: src/common/api.js:147 src/component/lightbox.vue:1280
+msgid "Request failed - are you offline?"
+msgstr "Eskaerak huts egin du - konexiorik gabe zaude?"
+
+#: src/common/api.js:115
+msgid "Request failed - invalid response"
+msgstr "Eskaerak huts egin du - erantzun baliogabea"
+
+#: src/page/settings/content.vue:18
+msgid "Require non-photographic and low-quality images to be reviewed before they appear in search results."
+msgstr "Eskatu argazkirik gabeko eta kalitate baxuko irudiak berrikustea bilaketa-emaitzetan agertu aurretik."
+
+#: src/component/client/edit/dialog.vue:202
+msgid "Reset Secret"
+msgstr "Berrezarri sekretua"
+
+#: src/component/photo/export/dialog.vue:290
+msgid "Resized JPEGs"
+msgstr "Tamaina aldaturiko JPEGak"
+
+#: src/component/photo/edit/info.vue:125
+msgid "Resolution"
+msgstr "Ebazpena"
+
+#: src/page/connect.vue:82 src/page/connect.vue:91 src/page/connect.vue:73
+#: src/page/settings/advanced.vue:434
+msgid "Restart"
+msgstr "Berriro hasi"
+
+#: src/component/user/edit/dialog.vue:355 src/page/admin/users.vue:137
+#: src/component/user/edit/dialog.vue:341 src/page/admin/users.vue:134
+#: src/component/lightbox.vue:1794 src/component/photo/clipboard.vue:48
+msgid "Restore"
+msgstr "Berreskuratu"
+
+#: src/component/lightbox.vue:3345
+msgid "Restored"
+msgstr "Zaharberritua"
+
+#: src/component/photo/export/dialog.vue:29
+#: src/component/photo/export/dialog.vue:41 src/component/upload/dialog.vue:123
+msgid "Retry"
+msgstr "Berriro saiatu"
+
+#: src/component/photo/export/dialog.vue:41
+msgid "Retry %{filename}"
+msgstr "Berriro saiatu %{filename}"
+
+#: src/component/service/edit.vue:241
+msgid "Retry Limit"
+msgstr "Berriro saiatu muga"
+
+#: src/component/settings/password.vue:74
+msgid "Retype Password"
+msgstr "Berriro idatzi pasahitza"
+
+#: src/app/routes.js:434 src/component/navigation.vue:169
+msgid "Review"
+msgstr "Berrikuspena"
+
+#: src/component/user/add/dialog.vue:99 src/component/user/edit/dialog.vue:172
+#: src/page/admin/sessions.vue:107 src/page/admin/users.vue:194
+#: src/component/cluster/instance-access.vue:84
+#: src/component/cluster/node/groups.vue:77
+#: src/component/cluster/node/user-edit.vue:128
+#: src/component/cluster/node/users.vue:154
+#: src/component/user/add/dialog.vue:105 src/component/user/edit/dialog.vue:181
+#: src/page/admin/groups.vue:77 src/page/admin/sessions.vue:147
+#: src/page/admin/users.vue:301 src/component/client/add/dialog.vue:86
+#: src/component/client/edit/dialog.vue:100
+#: src/component/user/edit/dialog.vue:174 src/page/admin/clients.vue:213
+#: src/page/admin/users.vue:288 src/locales.js:387
+msgid "Role"
+msgstr "Rola"
+
+#: src/locales.js:388
+msgid "Roles"
+msgstr "Rolak"
+
+#: src/component/cluster/node/overview.vue:81 src/locales.js:397
+msgid "Rotated"
+msgstr "Biratuta"
+
+#: src/locales.js:256
+msgid "Rows per page:"
+msgstr "Orrialde bakoitzeko errenkadak:"
+
+#: src/options/options.js:329
+msgid "Satellite"
+msgstr "Satelitea"
+
+#: src/component/user/edit/dialog.vue:318
+#: src/component/cluster/node/user-edit.vue:265
+#: src/component/user/edit/dialog.vue:355
+#: src/component/client/edit/dialog.vue:215
+#: src/component/user/edit/dialog.vue:341
+#: src/component/album/edit/dialog.vue:80
+#: src/component/label/edit/dialog.vue:46
+#: src/component/lightbox/sidebar/toolbar.vue:22
+#: src/component/meta/camera/dialog.vue:121
+#: src/component/meta/datetime/dialog.vue:124
+#: src/component/people/edit/dialog.vue:77
+#: src/component/photo/batch-edit.vue:497
+#: src/component/photo/edit/details.vue:397 src/component/service/edit.vue:259
+#: src/component/settings/password.vue:94 src/component/share/dialog.vue:92
+msgid "Save"
+msgstr "Gorde"
+
+#: src/component/meta/camera/dialog.vue:120
+#: src/component/meta/datetime/dialog.vue:123
+#: src/component/photo/edit/details.vue:392
+msgid "Save changes"
+msgstr "Gorde aldaketak"
+
+#: src/component/photo/batch-edit.vue:1567
+#: src/component/photo/edit/info.vue:187
+msgid "Scan"
+msgstr "Eskaneatu"
+
+#: src/component/settings/passcode.vue:79
+msgid "Scan the QR code with your authenticator app or use the setup key shown below and then enter the generated verification code:"
+msgstr "Eskaneatu QR kodea zure autentifikatzaile aplikazioarekin edo erabili behean agertzen den konfigurazio-gakoa eta idatzi sortutako egiaztapen-kodea:"
+
+#: src/component/navigation.vue:149
+msgid "Scans"
+msgstr "Eskaneatzea"
+
+#: src/page/admin/sessions.vue:141 src/page/admin/sessions.vue:225
+#: src/page/admin/sessions.vue:181 src/page/admin/sessions.vue:298
+#: src/component/client/edit/dialog.vue:303 src/component/client/scope.vue:10
+#: src/page/admin/clients.vue:214 src/page/admin/sessions.vue:296
+#: src/component/settings/apps.vue:135 src/component/settings/apps.vue:284
+#: src/component/settings/connected-apps.vue:106 src/locales.js:390
+msgid "Scope"
+msgstr "Eremua"
+
+#: src/locales.js:391
+msgid "Scopes"
+msgstr "Esparruak"
+
+#: src/component/cluster/node/users.vue:11 src/page/admin/sessions.vue:13
+#: src/page/admin/users.vue:13 src/page/cluster/activity.vue:13
+#: src/page/cluster/nodes.vue:13 src/page/admin/activity.vue:13
+#: src/page/admin/clients.vue:13 src/component/meta/location/dialog.vue:60
+#: src/component/navigation.vue:91 src/component/navigation.vue:728
+#: src/component/photo/toolbar.vue:32 src/locales.js:366
+#: src/options/options.js:274 src/page/albums.vue:19 src/page/labels.vue:15
+#: src/page/library/errors.vue:18 src/page/people/recognized.vue:14
+#: src/page/places.vue:22 src/page/services.vue:15
+#: src/page/settings/content.vue:117
+msgid "Search"
+msgstr "Bilatu"
+
+#: src/component/photo/toolbar.vue:51 src/page/albums.vue:39
+msgid "Search Filters"
+msgstr "Bilaketa-iragazkiak"
+
+#: src/page/auth/consent.vue:169
+msgid "Search and view your photos and videos, including their labels, people, locations, and file names"
+msgstr "Bilatu eta ikusi zure argazki eta bideoak, haien etiketak, pertsonak, kokalekuak eta fitxategi-izenak barne"
+
+#: src/page/discover.vue:13
+msgid "Season"
+msgstr "Denboraldia"
+
+#: src/component/share/dialog.vue:75
+msgid "Secret"
+msgstr "Sekretua"
+
+#: src/page/settings/account.vue:149 src/page/settings/account.vue:133
+msgid "Security and Access"
+msgstr "Segurtasuna eta Sarbidea"
+
+#: src/component/lightbox.vue:1695 src/component/lightbox.vue:1696
+msgid "Select"
+msgstr "Hautatu"
+
+#: src/locales.js:334
+msgid "Select Time"
+msgstr "Hautatu Ordua"
+
+#: src/page/library/import.vue:11
+msgid "Select a source folder to import files…"
+msgstr "Hautatu iturburu karpeta fitxategiak inportatzeko…"
+
+#: src/locales.js:265
+msgid "Select all"
+msgstr "Denak hautatu"
+
+#: src/locales.js:288
+msgid "Select date"
+msgstr "Hautatu data"
+
+#: src/locales.js:285
+msgid "Select dates"
+msgstr "Aukeratu datak"
+
+#: src/locales.js:266
+msgid "Select group"
+msgstr "Taldea hautatu"
+
+#: src/locales.js:299
+msgid "Select month"
+msgstr "Hautatu hilabetea"
+
+#: src/component/lightbox/sidebar.vue:328
+#: src/component/photo/album/dialog.vue:38
+#: src/component/photo/batch-edit.vue:433 src/component/upload/dialog.vue:60
+msgid "Select or create albums"
+msgstr "Hautatu edo sortu albumak"
+
+#: src/component/lightbox/sidebar.vue:393
+#: src/component/photo/batch-edit.vue:451
+msgid "Select or create labels"
+msgstr "Hautatu edo sortu etiketak"
+
+#: src/component/upload/dialog.vue:37
+msgid "Select or drop files to upload…"
+msgstr "Hautatu edo arrastatu fitxategiak igotzeko…"
+
+#: src/locales.js:264
+msgid "Select row"
+msgstr "Hautatu ilara"
+
+#: src/component/upload/dialog.vue:36
+msgid "Select the files to upload…"
+msgstr "Hautatu kargatu beharreko fitxategiak…"
+
+#: src/page/library/index.vue:9
+msgid "Select the folder to be indexed…"
+msgstr "Hautatu indexatu beharreko karpeta…"
+
+#: src/locales.js:296
+msgid "Select year"
+msgstr "Urtea hautatu"
+
+#: src/component/photo/export/dialog.vue:59
+msgid "Selected"
+msgstr "Aukeratua"
+
+#: src/component/photo/batch-edit.vue:89
+msgid "Selection"
+msgstr "Hautaketa"
+
+#: src/locales.js:483
+msgid "Selection added to %s"
+msgstr "Hautaketa %s-era gehitu da"
+
+#: src/component/photo/clipboard.vue:256 src/locales.js:512
+msgid "Selection approved"
+msgstr "Hautaketa onartu da"
+
+#: src/component/photo/clipboard.vue:287 src/locales.js:513
+msgid "Selection archived"
+msgstr "Hautaketa artxibatuta dago"
+
+#: src/locales.js:515
+msgid "Selection marked as private"
+msgstr "Hautaketa pribatutzat markatuta"
+
+#: src/locales.js:433
+msgid "Selection not found"
+msgstr "Hautaketa ez da aurkitu"
+
+#: src/component/photo/clipboard.vue:326 src/locales.js:514
+msgid "Selection restored"
+msgstr "Hautaketa leheneratu da"
+
+#: src/page/settings/content.vue:103
+msgid "Sequential Name"
+msgstr "Izena sekuentziala"
+
+#: src/options/admin.js:39 src/locales.js:409 src/options/auth.js:15
+msgid "Service"
+msgstr "Zerbitzua"
+
+#: src/component/service/add.vue:27 src/component/service/edit.vue:176
+msgid "Service URL"
+msgstr "Zerbitzuaren URLa"
+
+#: src/component/navigation.vue:569 src/locales.js:410
+#: src/page/settings/general.vue:320
+msgid "Services"
+msgstr "Zerbitzuak"
+
+#: src/locales.js:393 src/model/session.js:83 src/options/auth.js:75
+#: src/options/auth.js:125
+msgid "Session"
+msgstr "Saioa"
+
+#: src/page/admin/sessions.vue:222 src/page/admin/sessions.vue:295
+#: src/page/admin/sessions.vue:293
+msgid "Session ID"
+msgstr "Saioaren ID"
+
+#: src/page/admin.vue:67 src/component/navigation.vue:252
+#: src/component/navigation.vue:479 src/page/admin.vue:77
+#: src/page/admin/clients.vue:217 src/locales.js:394
+msgid "Sessions"
+msgstr "Saioak"
+
+#: src/component/lightbox.vue:1754
+msgid "Set as Album Cover"
+msgstr "Ezarri albumaren azala"
+
+#: src/component/photo/edit/people.vue:226
+msgid "Set as Cover Image"
+msgstr "Ezarri azaleko irudi gisa"
+
+#: src/component/navigation.vue:308 src/component/navigation.vue:439
+#: src/component/navigation.vue:494 src/component/client/edit/dialog.vue:52
+#: src/app/routes.js:206 src/app/routes.js:674 src/app/routes.js:686
+#: src/app/routes.js:698 src/app/routes.js:715 src/app/routes.js:727
+#: src/app/routes.js:747 src/component/navigation.vue:533
+#: src/component/navigation.vue:706 src/options/options.js:284
+msgid "Settings"
+msgstr "Ezarpenak"
+
+#: src/page/settings/account.vue:558 src/page/settings/account.vue:587
+#: src/component/settings/passcode.vue:378 src/locales.js:491
+#: src/page/settings/account.vue:466 src/page/settings/account.vue:495
+msgid "Settings saved"
+msgstr "Ezarpenak gorde dira"
+
+#: src/component/service/upload.vue:60 src/component/settings/passcode.vue:70
+msgid "Setup"
+msgstr "Konfigurazioa"
+
+#: src/page/cluster/activity.vue:36 src/page/cluster/activity.vue:127
+#: src/page/admin/activity.vue:36 src/page/admin/activity.vue:126
+#: src/locales.js:398
+msgid "Severity"
+msgstr "Larritasuna"
+
+#: src/component/album/clipboard.vue:24 src/component/album/toolbar.vue:165
+#: src/component/photo/clipboard.vue:24 src/page/settings/general.vue:305
+msgid "Share"
+msgstr "Partekatu"
+
+#: src/component/share/dialog.vue:14
+msgid "Share %{s}"
+msgstr "Partekatu %{s}"
+
+#: src/options/options.js:522
+msgid "Share Friendly"
+msgstr "Partekatu adiskidetsu"
+
+#: src/page/people/new.vue:42 src/page/people/recognized.vue:90
+msgid "Show"
+msgstr "Erakutsi"
+
+#: src/page/labels.vue:124 src/page/labels.vue:288
+msgid "Show All Labels"
+msgstr "Erakutsi etiketa guztiak"
+
+#: src/component/lightbox.vue:1831
+msgid "Show Caption"
+msgstr "Izenburua erakutsi"
+
+#: src/page/settings/content.vue:155
+msgid "Show Captions"
+msgstr "Erakutsi epigrafeak"
+
+#: src/page/labels.vue:297
+msgid "Show Important Only"
+msgstr "Garrantzitsua bakarrik erakutsi"
+
+#: src/component/user/add/dialog.vue:59 src/component/user/add/dialog.vue:65
+#: src/component/service/add.vue:59 src/component/service/edit.vue:193
+#: src/component/settings/apps.vue:46 src/component/settings/passcode.vue:50
+#: src/component/settings/passcode.vue:191
+#: src/component/settings/password.vue:41 src/page/auth/login.vue:116
+msgid "Show Password"
+msgstr "Pasahitza erakutsi"
+
+#: src/page/settings/content.vue:141
+msgid "Show Titles"
+msgstr "Erakutsi Izenburuak"
+
+#: src/page/people/new.vue:32 src/page/people/new.vue:91
+msgid "Show all new faces"
+msgstr "Erakutsi aurpegi berri guztiak"
+
+#: src/page/settings/general.vue:321
+msgid "Show connected apps and services for remote uploads and sync in the web interface. Turning this off does not stop sync and share jobs."
+msgstr "Web interfazean urruneko igotze eta sinkronizazioetarako konektatutako aplikazio eta zerbitzuak erakutsi. Honako hau desaktibatzeak ez ditu eten sinkronizazio eta partekatze lanak."
+
+#: src/component/lightbox/sidebar.vue:208
+msgid "Show face markers"
+msgstr "Aurpegi-markatzaileak erakutsi"
+
+#: src/page/people/new.vue:9 src/page/people/recognized.vue:38
+msgid "Show hidden"
+msgstr "Erakutsi ezkutuan"
+
+#: src/page/settings/general.vue:395
+msgid "Show logs and errors in the web interface to monitor activity and troubleshoot problems."
+msgstr "Web interfazean erregistroak eta akatsak erakutsi jarduera monitorizatzeko eta arazoak konpontzeko."
+
+#: src/page/settings/general.vue:410
+msgid "Show the Account page so users can manage their profile and security settings."
+msgstr "Erakutsi Kontuaren orria erabiltzaileek beren profila eta segurtasun-ezarpenak kudeatu ahal izan ditzaten."
+
+#: src/page/settings/general.vue:82
+msgid "Show the Albums section in the navigation to manually browse and organize pictures."
+msgstr "Erakutsi navigazioan Albumen atala, argazkiak eskuz arakatu eta antolatzeko."
+
+#: src/page/settings/general.vue:157
+msgid "Show the Calendar view in the navigation to browse the library by year and month."
+msgstr "Navigazioan egutegi-ikuspegia erakutsi, liburutegia urte eta hilabetez arakatzeko."
+
+#: src/page/settings/general.vue:97
+msgid "Show the Favorites section in the navigation and the controls to mark pictures as favorites."
+msgstr "Navigazioan erakutsi Gogokoen atala eta argazkiak gogokoen moduan markatzeko kontrolak."
+
+#: src/page/settings/general.vue:112
+msgid "Show the Folders section in the navigation to browse pictures by directory structure."
+msgstr "Navigazioan Karpeten atala erakutsi, karpeten egituraren arabera argazkiak arakatzeko."
+
+#: src/page/settings/general.vue:187
+msgid "Show the Labels section in the navigation and labels in the sidebar, the Edit dialog, and batch edit."
+msgstr "Navigazioan Etiketak atala erakutsi, eta etiketak alboko barran, Editatu elkarrizketa-koadroan eta multzoka editatzean."
+
+#: src/page/settings/general.vue:365
+msgid "Show the Library section in the navigation to index, manage, and monitor the media library."
+msgstr "Navigazioan Liburutegiaren atala erakutsi, multimedia-liburutegia indizatzeko, kudeatzeko eta zaintzeko."
+
+#: src/page/settings/general.vue:127
+msgid "Show the Media section in the navigation to browse videos, live photos, and animations."
+msgstr "Navigazioan Multimedia atala erakutsi bideoak, argazki biziak eta animazioak arakatzeko."
+
+#: src/page/settings/general.vue:172
+msgid "Show the Moments view in the navigation with smart albums that group pictures by occasion, trip, or location."
+msgstr "Navigazioan Momentuak ikuspegia erakutsi, argazkiak ekitaldi, bidaia edo kokapenaren arabera taldekatzen dituzten album adimentsuekin."
+
+#: src/page/settings/general.vue:142
+msgid "Show the People section to browse and name the people recognized in your pictures."
+msgstr "Erakutsi Jendea atala zure argazkietan antzeman diren pertsonak arakatzeko eta izendatzeko."
+
+#: src/page/settings/general.vue:425
+msgid "Show the Places view in the navigation, locations on cards, and maps in the sidebar and when editing pictures."
+msgstr "Navigazioan Lekuak ikuspegia erakutsi, baita kokapenak txarteletan eta mapak alboko barran eta argazkiak editatzean ere."
+
+#: src/common/util.js:961 src/model/file.js:201
+#: src/page/settings/collections.vue:72 src/page/settings/content.vue:215
+msgid "Sidecar"
+msgstr "Sidecar"
+
+#: src/page/settings/advanced.vue:231
+msgid "Sidecar Files"
+msgstr "Sidecar fitxategiak"
+
+#: src/component/navigation.vue:414 src/page/auth/instances.vue:78
+#: src/component/auth/menu.vue:42 src/component/navigation.vue:689
+msgid "Sign Out"
+msgstr "Irten"
+
+#: src/page/auth/login.vue:153
+msgid "Sign in"
+msgstr "Hasi saioa"
+
+#: src/page/discover.vue:9
+msgid "Similar"
+msgstr "Antzekoa"
+
+#: src/component/cluster/node/overview.vue:36 src/locales.js:402
+msgid "Site URL"
+msgstr "Gunearen URLa"
+
+#: src/component/photo/edit/files.vue:174
+#: src/component/photo/edit/files.vue:435 src/component/service/edit.vue:58
+msgid "Size"
+msgstr "Tamaina"
+
+#: src/component/lightbox.vue:1642 src/component/lightbox.vue:1643
+msgid "Slideshow"
+msgstr "Aurkezpena"
+
+#: src/options/options.js:302
+msgid "Slow"
+msgstr "Astiro"
+
+#: src/component/photo/edit/files.vue:188
+msgid "Software"
+msgstr "Softwarea"
+
+#: src/component/update.vue:15
+msgid "Software Update"
+msgstr "Software eguneratzea"
+
+#: src/component/album/clipboard.vue:182
+msgid "Some albums could not be copied"
+msgstr "Album batzuk ezin izan dira kopiatu"
+
+#: src/component/photo/album/dialog.vue:200
+msgid "Some albums could not be created. Please edit the names and try again."
+msgstr "Ezin izan dira album batzuk sortu. Editatu izenak eta saiatu berriro."
+
+#: src/component/file/clipboard.vue:124 src/component/label/clipboard.vue:115
+#: src/component/people/clipboard.vue:113 src/component/photo/clipboard.vue:355
+msgid "Some albums could not be updated"
+msgstr "Album batzuk ezin izan dira eguneratu"
+
+#: src/component/photo/export/dialog.vue:89
+msgid "Some files could not be exported. Please try again."
+msgstr "Fitxategi batzuk ezin izan dira esportatu. Mesedez, saiatu berriro."
+
+#: src/component/client/edit/dialog.vue:162 src/common/download.js:56
+#: src/component/lightbox.vue:1277
+#: src/component/settings/connected-apps.vue:115 src/locales.js:421
+#: src/page/auth/consent.vue:211 src/page/auth/consent.vue:221
+msgid "Something went wrong, try again"
+msgstr "Arazoren bat izan da. Saiatu berriro"
+
+#: src/common/sort.js:177 src/common/sort.js:179 src/common/sort.js:181
+#: src/component/album/edit/dialog.vue:65 src/component/sort/list.vue:2
+#: src/page/settings/collections.vue:101
+msgid "Sort Order"
+msgstr "Ordenatu ordena"
+
+#: src/locales.js:268
+msgid "Sort by"
+msgstr "Ordenatu"
+
+#: src/locales.js:259
+msgid "Sorted ascending."
+msgstr "Goranzko ordenatuta."
+
+#: src/locales.js:258
+msgid "Sorted descending."
+msgstr "Beheranzko ordenatuta."
+
+#: src/component/cluster/node/groups.vue:78
+#: src/component/photo/edit/labels.vue:28
+#: src/component/photo/edit/labels.vue:236
+msgid "Source"
+msgstr "Iturria"
+
+#: src/component/photo/view/cards.vue:116
+#: src/component/photo/view/mosaic.vue:71
+msgid "Stack"
+msgstr "Pila"
+
+#: src/page/settings/content.vue:89
+msgid "Stack files sharing the same unique image or instance identifier."
+msgstr "Pilatu fitxategiak irudi edo instantzia-identifikatzaile esklusibo bera partekatzen dutenak."
+
+#: src/page/settings/content.vue:74
+msgid "Stack pictures taken at the exact same time and location based on their metadata."
+msgstr "Metadatuetan oinarrituta, pilatu ordu eta kokapen berean ateratako argazkiak."
+
+#: src/component/photo/edit/info.vue:143
+msgid "Stackable"
+msgstr "Pilagarria"
+
+#: src/component/navigation.vue:130 src/page/settings/content.vue:62
+msgid "Stacks"
+msgstr "Pilak"
+
+#: src/page/library/index.vue:64
+msgid "Start"
+msgstr "Hasi"
+
+#: src/page/settings/general.vue:61
+msgid "Start Page"
+msgstr "Hasiera orria"
+
+#: src/page/settings/advanced.vue:251
+msgid "Static Size Limit: %{n}px"
+msgstr "Tamaina muga estatikoa: %{n}px"
+
+#: src/component/photo/edit/files.vue:449
+msgid "Status"
+msgstr "Egoera"
+
+#: src/page/auth/login.vue:164
+msgid "Stay signed in on this device"
+msgstr "Gailu honetan saioa hasi-egoeran mantendu"
+
+#: src/component/lightbox.vue:127 src/component/lightbox.vue:128
+msgid "Stop Casting"
+msgstr "Egin ezazu eten"
+
+#: src/component/photo/edit/files.vue:152
+msgid "Storage"
+msgstr "Biltegiratzea"
+
+#: src/options/options.js:317
+msgid "Streets"
+msgstr "Kaleak"
+
+#: src/common/util.js:1003 src/component/lightbox/sidebar.vue:821
+#: src/component/photo/batch-edit.vue:337
+#: src/component/photo/batch-edit.vue:340
+#: src/component/photo/edit/details.vue:292
+#: src/component/photo/edit/details.vue:295
+msgid "Subject"
+msgstr "Gaia"
+
+#: src/locales.js:505
+msgid "Subject deleted"
+msgstr "Gaia ezabatu da"
+
+#: src/locales.js:441
+msgid "Subject not found"
+msgstr "Gaia ez da aurkitu"
+
+#: src/locales.js:504
+msgid "Subject saved"
+msgstr "Gaia gorde da"
+
+#: src/page/connect.vue:11
+msgid "Successfully Connected"
+msgstr "Behar bezala konektatuta"
+
+#: src/component/settings/passcode.vue:363 src/locales.js:521
+msgid "Successfully activated"
+msgstr "Behar bezala aktibatu da"
+
+#: src/component/session/remove/dialog.vue:60
+#: src/component/client/edit/dialog.vue:530 src/page/admin/clients.vue:395
+#: src/component/settings/apps.vue:451
+#: src/component/settings/connected-apps.vue:187
+msgid "Successfully deleted"
+msgstr "Behar bezala ezabatu da"
+
+#: src/component/settings/passcode.vue:335 src/locales.js:520
+msgid "Successfully verified"
+msgstr "Behar bezala egiaztatu da"
+
+#: src/component/user/edit/dialog.vue:262 src/page/admin/users.vue:236
+#: src/common/user-format.js:30 src/component/cluster/node/user-edit.vue:212
+#: src/component/user/edit/dialog.vue:278 src/page/admin/users.vue:379
+msgid "Super Admin"
+msgstr "Super Administratzailea"
+
+#: src/component/confirm/sponsor.vue:15 src/component/navigation.vue:623
+msgid "Support Our Mission"
+msgstr "Lagundu Gure Misioa"
+
+#: src/component/service/add.vue:67
+msgid "Support for additional services, like Google Drive, will be added over time."
+msgstr "Zerbitzu gehigarrietarako laguntza gehituko da denborarekin, Google Drive adibidez."
+
+#: src/page/services.vue:181
+msgid "Sync"
+msgstr "Sinkronizatu"
+
+#: src/component/service/edit.vue:166
+msgid "Sync YAML sidecar files"
+msgstr "Sinkronizatu YAML alboko fitxategiak"
+
+#: src/component/service/edit.vue:157
+msgid "Sync raw and video files"
+msgstr "Sinkronizatu raw eta bideo fitxategiak"
+
+#: src/component/lightbox/sidebar.vue:98 src/component/photo/edit/info.vue:91
+#: src/component/photo/view/cards.vue:36 src/component/photo/view/cards.vue:200
+#: src/component/photo/view/list.vue:37
+msgid "Taken"
+msgstr "Hartua"
+
+#: src/options/options.js:471
+msgid "Teal"
+msgstr "Zertzeta"
+
+#: src/options/options.js:341
+msgid "Terrain"
+msgstr "Lurra"
+
+#: src/common/form.js:302
+msgid "Text"
+msgstr "Testua"
+
+#: src/page/about/about.vue:80 src/page/about/about.vue:63
+msgid "Thank You for Your Support!"
+msgstr "Eskerrik asko zure laguntzagatik!"
+
+#: src/page/about/about.vue:33 src/page/about/about.vue:34
+#: src/page/about/about.vue:18
+msgid "That's why PhotoPrism was built from the ground up to run wherever you need it, without compromising freedom, privacy, or functionality."
+msgstr "Horregatik, PhotoPrism oinarritik sortu zen behar duzun tokian exekutatzeko, askatasuna, pribatutasuna edo funtzionaltasuna arriskuan jarri gabe."
+
+#: src/page/library/index.vue:72
+msgid "The index currently contains %{n} hidden files."
+msgstr "Une honetan indizeak ezkutuko %{n} fitxategi ditu."
+
+#: src/component/cluster/node/users.vue:265
+msgid "The instance rejected the cluster credentials."
+msgstr "Instantziak klaster-kredentzialak baztertu zituen."
+
+#: src/component/cluster/node/users.vue:268
+msgid "The instance returned an unexpected redirect."
+msgstr "Instantziak espero gabeko birbideratze bat itzuli zuen."
+
+#: src/locales.js:468
+msgid "The wakeup interval is %s, but must be 1h or less"
+msgstr "Esnatzeko tartea %s da, baina 1h edo gutxiago izan behar du."
+
+#: src/page/library/index.vue:73
+msgid "Their format may not be supported, they haven't been converted to JPEG yet or there are duplicates."
+msgstr "Baliteke haien formatua ez onartzea, oraindik ez dira JPEG bihurtu edo bikoiztuak daude."
+
+#: src/component/cluster/node/overview.vue:33 src/locales.js:375
+#: src/page/settings/general.vue:18
+msgid "Theme"
+msgstr "Gaia"
+
+#: src/component/cluster/instance-access.vue:134
+msgid "This account is missing an ID and can't be edited."
+msgstr "Kontu honek ID bat falta du eta ezin da editatu."
+
+#: src/page/auth/consent.vue:15
+msgid "This authorization request has expired or is invalid. Please return to the app and try again."
+msgstr "Baimen-eskaera hau iraungi egin da edo baliogabea da. Mesedez, itzuli aplikaziora eta saiatu berriro."
+
+#: src/common/form.js:249 src/common/form.js:258 src/common/form.js:267
+#: src/common/form.js:276 src/common/form.js:285 src/common/form.js:309
+#: src/common/form.js:360 src/common/form.js:370 src/common/form.js:382
+#: src/common/form.js:391 src/common/form.js:408
+msgid "This field is required"
+msgstr "Eremu hau beharrezkoa da"
+
+#: src/page/auth/instances.vue:220
+msgid "This instance has no site URL configured."
+msgstr "Instance honek ez du guneko URL-ik konfiguratuta."
+
+#: src/component/settings/webdav.vue:58 src/page/services.vue:94
+msgid "This mounts the originals folder as a network drive and allows you to open, edit, and delete files from your computer or smartphone as if they were local."
+msgstr "Honek jatorrizko karpeta sareko unitate gisa muntatzen du eta ordenagailutik edo telefonotik fitxategiak ireki, editatu eta ezaba ditzakezu lokalak balira bezala."
+
+#: src/page/cluster/activity.vue:126 src/page/admin/activity.vue:125
+#: src/locales.js:400
+msgid "Time"
+msgstr "Denbora"
+
+#: src/component/meta/datetime/dialog.vue:107
+#: src/component/photo/batch-edit.vue:255
+#: src/component/photo/edit/details.vue:127 src/page/settings/general.vue:47
+msgid "Time Zone"
+msgstr "Ordu eremu"
+
+#: src/component/service/edit.vue:227
+msgid "Timeout"
+msgstr "Denboraz kanpo"
+
+#: src/common/sort.js:7 src/common/util.js:1005
+#: src/component/photo/view/list.vue:34
+msgid "Title"
+msgstr "Izenburua"
+
+#: src/component/user/edit/dialog.vue:42 src/component/user/edit/dialog.vue:43
+#: src/component/cluster/node/user-edit.vue:33
+#: src/component/cluster/node/user-edit.vue:34
+#: src/component/user/edit/dialog.vue:49 src/component/user/edit/dialog.vue:50
+#: src/page/settings/account.vue:32 src/page/settings/account.vue:34
+#: src/page/settings/account.vue:20 src/page/settings/account.vue:22
+msgctxt "Account"
+msgid "Title"
+msgstr "Izenburua"
+
+#: src/component/lightbox/sidebar.vue:796
+#: src/component/photo/batch-edit.vue:158
+#: src/component/photo/batch-edit.vue:159
+#: src/component/photo/edit/details.vue:17
+#: src/component/photo/edit/details.vue:18 src/component/photo/edit/info.vue:79
+msgctxt "Photo"
+msgid "Title"
+msgstr "Izenburua"
+
+#: src/page/settings/account.vue:304 src/page/settings/account.vue:306
+msgid "Title / Position"
+msgstr "Izenburua / Kargua"
+
+#: src/component/settings/passcode.vue:141
+msgid "To avoid being locked out of your account, please download, print or copy this recovery code now and keep it in a safe place."
+msgstr "Zure kontutik kanpo gelditzea saihesteko, deskargatu, inprimatu edo kopiatu berreskuratze-kode hau orain eta gorde leku seguru batean."
+
+#: src/component/settings/apps.vue:107
+msgid "To generate a new app-specific password, please enter the name and authorization scope of the application and select an expiration date:"
+msgstr "Aplikazioaren pasahitz espezifiko berri bat sortzeko, idatzi aplikazioaren izena eta baimen-esparrua eta hautatu iraungitze-data:"
+
+#: src/component/settings/passcode.vue:170
+msgid "To switch to a new authenticator app or device, first deactivate two-factor authentication and then reactivate it:"
+msgstr "Autentifikatzaileen aplikazio edo gailu berri batera aldatzeko, lehenik eta behin desaktibatu bi faktoreko autentifikazioa eta, ondoren, berriro aktibatu:"
+
+#: src/page/connect.vue:104 src/page/connect.vue:114
+msgid "To upgrade, you can either enter an activation code or click \"Register\" to sign up on our website:"
+msgstr "Bertsio-berritzeko, aktibazio-kode bat sar dezakezu edo \"Erregistratu\" sakatu gure webgunean erregistratzeko:"
+
+#: src/locales.js:314
+msgid "Today"
+msgstr "Gaur"
+
+#: src/locales.js:301
+msgid "Today, {0}"
+msgstr "Gaur, {0}"
+
+#: src/common/map.js:144
+msgid "Toggle Attribution"
+msgstr "Egile-eskubidea aldatu"
+
+#: src/component/pdf-viewer.vue:55 src/component/pdf-viewer.vue:56
+msgid "Toggle Thumbnails"
+msgstr "Miniaturak piztu/itzal"
+
+#: src/component/album/toolbar.vue:23 src/component/photo/toolbar.vue:67
+#: src/component/photo/toolbar.vue:68 src/component/photo/toolbar.vue:96
+msgid "Toggle View"
+msgstr "Aldatu ikuspegia"
+
+#: src/component/share/dialog.vue:76
+msgid "Token"
+msgstr "Tokena"
+
+#: src/component/client/add/dialog.vue:117
+#: src/component/client/edit/dialog.vue:129
+msgid "Token Limit"
+msgstr "Tokenen muga"
+
+#: src/component/upload/dialog.vue:406
+msgid "Too many files selected"
+msgstr "Fitxategi gehiegi hautatu dira"
+
+#: src/common/api.js:172 src/locales.js:470
+msgid "Too many requests"
+msgstr "Eskaera gehiegi"
+
+#: src/component/photo/toolbar.vue:509 src/page/library/errors.vue:204
+msgid "Troubleshooting"
+msgstr "Arazoak konpontzea"
+
+#: src/component/photo/view/cards.vue:12 src/component/photo/view/list.vue:12
+#: src/component/photo/view/list.vue:191 src/component/photo/view/mosaic.vue:12
+#: src/page/albums.vue:137 src/page/labels.vue:57
+#: src/page/people/recognized.vue:58
+msgid "Try again using other filters or keywords."
+msgstr "Saiatu berriro beste iragazki edo gako-hitz batzuk erabiliz."
+
+#: src/component/settings/passcode.vue:163
+msgid "Two-factor authentication has been enabled for your account."
+msgstr "Bi faktoreko autentifikazioa gaitu da zure kontuan."
+
+#: src/component/photo/batch-edit.vue:357
+#: src/component/photo/edit/files.vue:166
+#: src/component/photo/edit/files.vue:443 src/component/photo/edit/info.vue:21
+#: src/component/photo/toolbar.vue:141 src/component/service/edit.vue:213
+msgid "Type"
+msgstr "Mota"
+
+#: src/page/cluster/nodes.vue:158
+msgid "URL"
+msgstr "URLa"
+
+#: src/component/album/toolbar.vue:240
+msgid "Unable to delete"
+msgstr "Ezin da ezabatu"
+
+#: src/locales.js:422
+msgid "Unable to do that"
+msgstr "Hori ezin da egin"
+
+#: src/component/lightbox/sidebar.vue:267
+msgid "Unassign"
+msgstr "Esleitu gabe"
+
+#: src/options/auth.js:18
+msgid "Unauthorized"
+msgstr "Baimenik gabe"
+
+#: src/component/lightbox/sidebar/toolbar.vue:11
+#: src/component/meta/location/input.vue:40
+#: src/component/meta/location/input.vue:58
+#: src/component/photo/batch-edit.vue:1195
+#: src/component/photo/edit/people.vue:43
+msgid "Undo"
+msgstr "Desegin"
+
+#: src/page/settings/content.vue:88
+msgid "Unique ID"
+msgstr "ID bakarra"
+
+#: src/model/cluster-node.js:47 src/page/settings/account.vue:234
+#: src/page/settings/account.vue:254 src/page/settings/account.vue:274
+#: src/common/util.js:718 src/component/lightbox/sidebar.vue:120
+#: src/component/lightbox/sidebar.vue:279
+#: src/component/lightbox/sidebar.vue:702
+#: src/component/lightbox/sidebar.vue:714
+#: src/component/lightbox/sidebar.vue:994
+#: src/component/lightbox/sidebar.vue:1747
+#: src/component/meta/datetime/dialog.vue:31
+#: src/component/meta/datetime/dialog.vue:51
+#: src/component/meta/datetime/dialog.vue:71
+#: src/component/photo/edit/details.vue:46
+#: src/component/photo/edit/details.vue:68
+#: src/component/photo/edit/details.vue:89
+#: src/component/photo/edit/details.vue:438 src/component/photo/toolbar.vue:427
+#: src/model/album.js:178 src/model/photo.js:413 src/model/photo.js:963
+#: src/model/photo.js:988 src/model/photo.js:1011 src/model/photo.js:1018
+#: src/model/photo.js:1090 src/model/photo.js:1098 src/model/photo.js:1180
+#: src/model/photo.js:1202 src/model/photo.js:1239 src/model/photo.js:1269
+#: src/model/user.js:138 src/options/options.js:61 src/options/options.js:107
+#: src/options/options.js:125 src/options/options.js:142
+#: src/options/options.js:156 src/options/options.js:168
+#: src/page/library/errors.vue:370 src/page/library/errors.vue:377
+#: src/page/settings/account.vue:218 src/page/settings/account.vue:238
+#: src/page/settings/account.vue:258
+msgid "Unknown"
+msgstr "Ezezaguna"
+
+#: src/page/auth/consent.vue:129
+msgid "Unknown App"
+msgstr "Ezezaguna den aplikazioa"
+
+#: src/page/photos.vue:436
+msgid "Unknown location"
+msgstr "Ezezagun kokalekua"
+
+#: src/component/navigation.vue:567 src/page/settings/account.vue:487
+#: src/page/settings/account.vue:495 src/component/navigation.vue:876
+#: src/page/settings/account.vue:395 src/page/settings/account.vue:403
+msgid "Unregistered"
+msgstr "Erregistratu gabe"
+
+#: src/app/routes.js:385 src/component/navigation.vue:212
+msgid "Unsorted"
+msgstr "Ordenatu gabe"
+
+#: src/component/photo/edit/files.vue:91
+msgid "Unstack"
+msgstr "Despilatu"
+
+#: src/locales.js:429
+msgid "Unsupported"
+msgstr "Onartu gabe"
+
+#: src/locales.js:431
+msgid "Unsupported format"
+msgstr "Euskarririk gabeko formatua"
+
+#: src/locales.js:430
+msgid "Unsupported type"
+msgstr "Onartu gabeko mota"
+
+#: src/component/cluster/node/overview.vue:57 src/page/cluster/nodes.vue:170
+#: src/component/photo/edit/files.vue:355 src/component/photo/edit/info.vue:279
+msgid "Updated"
+msgstr "Eguneratua"
+
+#: src/page/library/index.vue:250
+msgid "Updating faces"
+msgstr "Aurpegiak eguneratzen"
+
+#: src/page/library/index.vue:256
+msgid "Updating index"
+msgstr "Indizea eguneratzen"
+
+#: src/page/library/index.vue:248
+msgid "Updating moments"
+msgstr "Eguneratzea uneak"
+
+#: src/component/user/edit/dialog.vue:545
+#: src/component/user/edit/dialog.vue:629
+msgid "Updating picture…"
+msgstr "Irudia eguneratzen…"
+
+#: src/page/library/index.vue:252
+msgid "Updating previews"
+msgstr "Aurrebistak eguneratzen"
+
+#: src/page/library/index.vue:246
+msgid "Updating stacks"
+msgstr "Pilak eguneratzen"
+
+#: src/component/navigation.vue:334 src/page/connect.vue:20
+#: src/component/navigation.vue:589 src/component/navigation.vue:617
+#: src/component/navigation.vue:777 src/page/connect.vue:17
+msgid "Upgrade"
+msgstr "Berritu"
+
+#: src/page/about/about.vue:60 src/page/about/about.vue:53
+#: src/page/connect.vue:95 src/page/about/about.vue:54 src/page/connect.vue:105
+#: src/component/confirm/sponsor.vue:44 src/page/about/about.vue:43
+#: src/page/connect.vue:87
+msgid "Upgrade Now"
+msgstr "Berritu orain"
+
+#: src/component/album/toolbar.vue:175 src/component/navigation.vue:714
+#: src/component/photo/toolbar.vue:491 src/component/service/upload.vue:63
+#: src/component/upload/dialog.vue:133 src/component/upload/dialog.vue:197
+#: src/page/albums.vue:482 src/page/labels.vue:306
+#: src/page/library/import.vue:71 src/page/services.vue:180
+#: src/page/settings/general.vue:215
+msgid "Upload"
+msgstr "Kargatu"
+
+#: src/component/user/edit/dialog.vue:252
+#: src/component/user/edit/dialog.vue:253
+#: src/component/cluster/node/user-edit.vue:201
+#: src/component/cluster/node/user-edit.vue:202
+#: src/component/user/edit/dialog.vue:275
+#: src/component/user/edit/dialog.vue:276
+#: src/component/user/edit/dialog.vue:268
+#: src/component/user/edit/dialog.vue:269
+msgid "Upload Path"
+msgstr "Kargatu bidea"
+
+#: src/component/service/edit.vue:81
+msgid "Upload YAML sidecar files"
+msgstr "Igo YAML alboko fitxategiak"
+
+#: src/component/upload/dialog.vue:517
+msgid "Upload complete"
+msgstr "Kargatzea osatuta"
+
+#: src/component/upload/dialog.vue:31
+msgid "Upload complete. Indexing…"
+msgstr "Kargatzea osatuta. Indexatzen…"
+
+#: src/component/upload/dialog.vue:27 src/component/upload/dialog.vue:487
+#: src/component/upload/dialog.vue:534 src/locales.js:450
+msgid "Upload failed"
+msgstr "Ezin izan da kargatu"
+
+#: src/locales.js:511
+msgid "Upload has been processed"
+msgstr "Igoera prozesatu da"
+
+#: src/component/service/edit.vue:138
+msgid "Upload local files"
+msgstr "Kargatu tokiko fitxategiak"
+
+#: src/locales.js:449
+msgid "Upload might be offensive"
+msgstr "Kargatzea iraingarri izan daiteke."
+
+#: src/component/service/upload.vue:175
+msgid "Upload started"
+msgstr "Kargatzen hasi da"
+
+#: src/locales.js:451
+msgid "Upload to %s failed"
+msgstr "%s-ra igotzeak huts egin du"
+
+#: src/component/upload/dialog.vue:29
+msgid "Uploading %{n} of %{t}…"
+msgstr "%{t}-tik %{n} kargatzen…"
+
+#: src/component/upload/dialog.vue:283 src/component/upload/dialog.vue:291
+#: src/component/upload/dialog.vue:439
+msgid "Uploading photos…"
+msgstr "Argazkiak kargatzen…"
+
+#: src/page/settings/account.vue:580 src/page/settings/account.vue:488
+msgid "Uploading…"
+msgstr "Kargatzen…"
+
+#: src/component/upload/dialog.vue:109
+msgid "Uploads that may contain such images will be rejected automatically."
+msgstr "Horrelako irudiak izan ditzaketen kargak automatikoki baztertuko dira."
+
+#: src/page/auth/consent.vue:168
+msgid "Use PhotoPrism tools in this app"
+msgstr "Erabili PhotoPrism tresnak aplikazio honetan"
+
+#: src/page/settings/advanced.vue:372
+msgid "Use Presets"
+msgstr "Erabili aurrezarpenak"
+
+#: src/component/settings/passcode.vue:120
+msgid "Use the following recovery code to access your account when you are unable to generate a valid verification code with your authenticator app:"
+msgstr "Erabili berreskuratze-kode hau zure kontura atzitzeko zure autentifikazio-aplikazioarekin baliozko egiaztapen-koderik sortu ezin duzunean:"
+
+#: src/page/auth/login.vue:174
+msgid "Use your recovery code or contact an administrator for help."
+msgstr "Erabili zure berreskuratzeko kodea edo jarri harremanetan administratzaile batekin laguntza eskatzeko."
+
+#: src/page/admin/sessions.vue:100 src/page/admin/sessions.vue:223
+#: src/component/cluster/node/overview.vue:77 src/model/cluster-instance.js:32
+#: src/page/admin/sessions.vue:140 src/page/admin/sessions.vue:296
+#: src/component/client/edit/dialog.vue:135 src/page/admin/sessions.vue:294
+#: src/locales.js:380 src/model/user.js:546 src/options/auth.js:9
+msgid "User"
+msgstr "Erabiltzailea"
+
+#: src/component/navigation.vue:770
+msgid "User Guide"
+msgstr "Erabiltzailearen Gida"
+
+#: src/page/settings/general.vue:6
+msgid "User Interface"
+msgstr "Erabiltzaile Interfazea"
+
+#: src/locales.js:436
+msgid "User not found"
+msgstr "Erabiltzailea ez da aurkitu"
+
+#: src/component/user/add/dialog.vue:32 src/page/admin/sessions.vue:93
+#: src/page/admin/users.vue:192 src/component/cluster/node/users.vue:152
+#: src/component/user/add/dialog.vue:38 src/page/admin/sessions.vue:133
+#: src/page/admin/users.vue:299 src/component/client/edit/dialog.vue:302
+#: src/page/admin/users.vue:286 src/common/form.js:293
+#: src/component/service/add.vue:38 src/component/service/edit.vue:179
+#: src/locales.js:371
+msgid "Username"
+msgstr "Erabiltzaile izena"
+
+#: src/common/form.js:293
+msgid "Username may only contain ASCII characters"
+msgstr "Erabiltzaile-izena ASCII karaktereak soilik izan ditzake."
+
+#: src/component/navigation.vue:555 src/locales.js:381
+msgid "Users"
+msgstr "Erabiltzaileak"
+
+#: src/common/util.js:957 src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:114
+#: src/component/photo/view/cards.vue:240
+#: src/component/photo/view/mosaic.vue:69 src/options/options.js:385
+msgid "Vector"
+msgstr "Bektorea"
+
+#: src/component/navigation.vue:143
+msgid "Vectors"
+msgstr "Bektoreak"
+
+#: src/component/settings/passcode.vue:98 src/page/auth/login.vue:62
+msgid "Verification Code"
+msgstr "Egiaztapen Kodea"
+
+#: src/component/people/edit/dialog.vue:58
+msgid "Verified"
+msgstr "Egiaztatuta"
+
+#: src/locales.js:474
+msgid "Verified email required"
+msgstr "Egiaztatutako helbide elektronikoa beharrezkoa da"
+
+#: src/component/cluster/node/overview.vue:29 src/locales.js:373
+msgid "Version"
+msgstr "Bertsioa"
+
+#: src/common/util.js:951 src/component/photo/batch-edit.vue:69
+#: src/component/photo/batch-edit.vue:128
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:122
+#: src/component/photo/view/cards.vue:221 src/component/photo/view/list.vue:83
+#: src/component/photo/view/mosaic.vue:77 src/model/file.js:208
+#: src/model/photo.js:1114 src/model/photo.js:1132 src/options/options.js:373
+msgid "Video"
+msgstr "Bideoa"
+
+#: src/common/sort.js:10
+msgid "Video Duration"
+msgstr "Bideoaren Iraupena"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Video Part"
+msgstr "Bideo zatia"
+
+#: src/app/routes.js:413 src/component/navigation.vue:240
+msgid "Videos"
+msgstr "Bideoak"
+
+#: src/component/photo/toolbar.vue:76 src/component/photo/toolbar.vue:200
+#: src/component/photo/view/cards.vue:117
+#: src/component/photo/view/mosaic.vue:72
+msgid "View"
+msgstr "Ikusi"
+
+#: src/page/auth/consent.vue:176
+msgid "View people"
+msgstr "Pertsonak ikusi"
+
+#: src/page/settings/content.vue:128
+msgid "View search results as a list."
+msgstr "Ikusi bilaketa-emaitzak zerrenda gisa."
+
+#: src/page/auth/consent.vue:170
+msgid "View your albums"
+msgstr "Ikusi zure albumak"
+
+#: src/page/auth/consent.vue:172
+msgid "View your calendar"
+msgstr "Ikusi zure egutegia"
+
+#: src/page/auth/consent.vue:173
+msgid "View your folders"
+msgstr "Ikusi zure karpetak"
+
+#: src/page/auth/consent.vue:175
+msgid "View your labels"
+msgstr "Ikusi zure etiketak"
+
+#: src/page/auth/consent.vue:171
+msgid "View your moments"
+msgstr "Ikusi zure uneak"
+
+#: src/page/auth/consent.vue:174
+msgid "View your place albums and exact coordinates"
+msgstr "Ikusi zure kokaleku-albumak eta koordenatu zehatzak"
+
+#: src/model/cluster-instance.js:36 src/options/auth.js:10
+msgid "Viewer"
+msgstr "Ikusle"
+
+#: src/common/util.js:1013
+msgid "Vision"
+msgstr "Ikusmena"
+
+#: src/page/admin/sessions.vue:110 src/model/cluster-instance.js:40
+#: src/page/admin/sessions.vue:150 src/options/auth.js:17
+msgid "Visitor"
+msgstr "Bisitaria"
+
+#: src/common/sort.js:18
+msgid "Visual Similarity"
+msgstr "Antzekotasun bisuala"
+
+#: src/page/library/errors.vue:363
+msgid "Warning"
+msgstr "Abisua"
+
+#: src/component/user/add/dialog.vue:140 src/component/user/edit/dialog.vue:273
+#: src/page/admin/users.vue:201 src/component/cluster/node/user-edit.vue:223
+#: src/component/cluster/node/users.vue:155
+#: src/component/user/add/dialog.vue:146 src/component/user/edit/dialog.vue:296
+#: src/page/admin/users.vue:311 src/component/user/edit/dialog.vue:289
+#: src/page/admin/users.vue:295 src/locales.js:385
+msgid "Web Login"
+msgstr "Web Sarrera"
+
+#: src/component/user/add/dialog.vue:149 src/component/user/edit/dialog.vue:283
+#: src/page/admin/users.vue:203 src/component/cluster/node/user-edit.vue:233
+#: src/component/user/add/dialog.vue:155 src/component/user/edit/dialog.vue:306
+#: src/page/admin/users.vue:313 src/component/user/edit/dialog.vue:299
+#: src/page/admin/users.vue:297 src/options/auth.js:90 src/options/auth.js:103
+#: src/options/options.js:517
+msgid "WebDAV"
+msgstr "WebDAV"
+
+#: src/component/service/upload.vue:16 src/component/share/dialog.vue:113
+msgid "WebDAV Upload"
+msgstr "WebDAV igoera"
+
+#: src/component/settings/webdav.vue:19
+msgid "WebDAV clients can connect to PhotoPrism using the following URL:"
+msgstr "WebDAV bezeroak PhotoPrism-era konekta daitezke URL hau erabiliz:"
+
+#: src/page/services.vue:92
+msgid "WebDAV clients, like Microsoft’s Windows Explorer or Apple's Finder, can connect directly to PhotoPrism."
+msgstr "WebDAV bezeroak, Microsoft-en Windows Explorer edo Apple-ren Finder bezalakoak, zuzenean konekta daitezke PhotoPrism-era."
+
+#: src/page/settings/account.vue:348 src/page/settings/account.vue:404
+#: src/page/settings/account.vue:321
+msgid "Website"
+msgstr "Webgunea"
+
+#: src/options/options.js:475
+msgid "White"
+msgstr "Zuria"
+
+#: src/page/settings/account.vue:292
+msgid "Work Details"
+msgstr "Lanaren xehetasunak"
+
+#: src/page/settings/account.vue:273 src/component/meta/datetime/dialog.vue:70
+#: src/component/photo/batch-edit.vue:236
+#: src/component/photo/edit/details.vue:88 src/component/photo/toolbar.vue:219
+#: src/page/albums.vue:70 src/page/settings/account.vue:257
+msgid "Year"
+msgstr "Urtea"
+
+#: src/options/options.js:468
+msgid "Yellow"
+msgstr "Horia"
+
+#: src/component/confirm/dialog.vue:26 src/component/people/merge/dialog.vue:22
+#: src/component/photo/archive/dialog.vue:22
+#: src/component/photo/batch-edit.vue:1139
+#: src/component/photo/clipboard.vue:156 src/component/photo/edit/files.vue:197
+#: src/component/photo/edit/files.vue:229
+#: src/component/photo/edit/files.vue:237
+#: src/component/photo/edit/files.vue:245
+#: src/component/photo/edit/files.vue:340 src/component/photo/edit/info.vue:152
+#: src/component/photo/edit/info.vue:166 src/component/photo/edit/info.vue:180
+#: src/component/photo/edit/info.vue:194 src/component/photo/edit/info.vue:208
+#: src/component/photo/toolbar.vue:316
+msgid "Yes"
+msgstr "Bai"
+
+#: src/page/about/about.vue:92 src/component/confirm/sponsor.vue:26
+#: src/page/about/about.vue:69 src/page/connect.vue:154
+msgid "You are welcome to contact us at membership@photoprism.app for questions regarding your membership."
+msgstr "Ongi etorri gurekin harremanetan jar zaitezke membership@photoprism.app helbidera zure kidetzari buruzko galderak egiteko."
+
+#: src/component/album/clipboard.vue:199 src/component/people/clipboard.vue:121
+msgid "You can only download one album"
+msgstr "Album bakarra deskarga dezakezu"
+
+#: src/component/label/clipboard.vue:140
+msgid "You can only download one label"
+msgstr "Etiketa bakarra deskarga dezakezu"
+
+#: src/component/meta/location/dialog.vue:91
+msgid "You can search for a location or move the marker on the map to change the position:"
+msgstr "Kokapen bat bilatu edo markatzailea mapan mugitu dezakezu posizioa aldatzeko:"
+
+#: src/component/upload/dialog.vue:104
+msgid "You can upload up to %{n} files for test purposes."
+msgstr "%{n} fitxategi karga ditzakezu proba helburuetarako."
+
+#: src/component/user/edit/dialog.vue:166
+#: src/component/user/edit/dialog.vue:175
+#: src/component/user/edit/dialog.vue:168
+msgid "You cannot change your own role."
+msgstr "Zure rola ezin duzu aldatu."
+
+#: src/page/auth/instances.vue:34
+msgid "You do not have access to any instances."
+msgstr "Ez duzu inolako instantziatan sartzeko baimenik."
+
+#: src/component/album/clipboard.vue:139 src/component/album/clipboard.vue:150
+msgid "You may only select one item"
+msgstr "Elementu bakarra hauta dezakezu"
+
+#: src/component/photo/edit/people.vue:9 src/page/people/new.vue:26
+#: src/page/people/recognized.vue:59
+msgid "You may rescan your library to find additional faces."
+msgstr "Zure liburutegia berriro eskaneatu dezakezu aurpegi gehigarriak aurkitzeko."
+
+#: src/locales.js:469
+msgid "Your account could not be connected"
+msgstr "Zure kontua ezin izan da konektatu"
+
+#: src/page/auth/consent.vue:33
+msgid "Your account does not have the permissions this app requires."
+msgstr "Zure kontuak ez ditu aplikazio honek behar dituen baimenak."
+
+#: src/page/connect.vue:55 src/page/connect.vue:63 src/page/connect.vue:45
+msgid "Your account has been successfully connected."
+msgstr "Zure kontua behar bezala konektatu da."
+
+#: src/component/photo/export/dialog.vue:84
+msgid "Your browser may ask you to allow multiple downloads."
+msgstr "Zure nabigatzaileak deskarga anitz baimentzeko eskatuko dizu."
+
+#: src/page/about/about.vue:48 src/page/about/about.vue:86
+#: src/component/confirm/sponsor.vue:18 src/page/about/about.vue:33
+#: src/page/about/about.vue:67 src/page/connect.vue:96
+msgid "Your continued support helps us provide regular updates and remain independent, so we can fulfill our mission and protect your privacy."
+msgstr "Zure etengabeko laguntzak aldizkako eguneraketak eskaintzen eta independente izaten laguntzen digu, gure eginkizuna bete eta zure pribatutasuna babesteko."
+
+#: src/page/albums.vue:142
+msgid "Your library is continuously analyzed to automatically create albums of special moments, trips, and places."
+msgstr "Zure liburutegia etengabe aztertzen da momentu, bidai eta leku berezien albumak automatikoki sortzeko."
+
+#: src/locales.js:517
+msgid "Zip created in %d s"
+msgstr "Zip sortu da %d s-tan"
+
+#: src/common/map.js:154 src/component/pdf-viewer.vue:106
+#: src/component/pdf-viewer.vue:107
+msgid "Zoom In"
+msgstr "Hurbilagotu"
+
+#: src/common/map.js:155 src/component/pdf-viewer.vue:97
+#: src/component/pdf-viewer.vue:98
+msgid "Zoom Out"
+msgstr "Urrunagotu"
+
+#: src/component/lightbox.vue:581
+msgid "Zoom in/out"
+msgstr "Handitu/txikiagotu"
+
+#: src/options/options.js:13 src/options/options.js:16
+msgid "deleted"
+msgstr "ezabatuta"
+
+#: src/component/photo/edit/files.vue:349
+#: src/component/photo/edit/files.vue:359
+msgid "in"
+msgstr "urtean"
+
+#: src/options/options.js:24 src/options/options.js:27
+msgid "mixed"
+msgstr "nahasi"
+
+#: src/page/auth/consent.vue:181
+msgid "not available"
+msgstr "Ez dago eskuragarri"
+
+#: src/component/service/add.vue:39 src/component/service/add.vue:53
+msgid "optional"
+msgstr "aukerakoa"
+
+#: src/locales.js:328
+msgid "or"
+msgstr "edo"
+
+#: src/component/photo/clipboard.vue:367
+msgid "remove failed: unknown album"
+msgstr "kendu huts egin du: album ezezaguna"
+
+#: src/locales.js:280
+msgid "to"
+msgstr "to"
+
+#: src/locales.js:319
+msgid "{0} appended action"
+msgstr "Erantsitako {0} ekintza"
+
+#: src/locales.js:323
+msgid "{0} files"
+msgstr "{0} fitxategi"
+
+#: src/locales.js:324
+msgid "{0} files ({1} in total)"
+msgstr "{0} fitxategi ({1} guztira)"
+
+#: src/locales.js:313
+msgid "{0} more"
+msgstr "{0} gehiago"
+
+#: src/locales.js:318
+msgid "{0} prepended action"
+msgstr "Aurrez aurreko {0} ekintza"
+
+#: src/locales.js:283
+msgid "{0} selected"
+msgstr "{0} hautatuta"
+
+#: src/locales.js:277
+msgid "{0}-{1} of {2}"
+msgstr "{0}-{1}/{2}"
+
+#~ msgid "Allow users to create and share links, and enable sharing with connected services."
+#~ msgstr "Utzi erabiltzaileei estekak sortu eta partekatzen, eta gaitu konektatutako zerbitzuekin partekatzea."
+
+#~ msgid "Most Relevant"
+#~ msgstr "Garrantzitsuena"
+
+#~ msgid "Newest First"
+#~ msgstr "Berriena Lehenengoa"
+
+#~ msgid "Oldest First"
+#~ msgstr "Zaharrena Lehen"
+
+#~ msgid "Picture Title"
+#~ msgstr "Irudiaren izenburua"
+
+#~ msgid "Allow configuration and use of connected apps and services for remote uploads and sync."
+#~ msgstr "Baimendu konektatutako aplikazio eta zerbitzuen konfigurazioa eta erabilera urruneko kargatze eta sinkronizaziorako."
+
+#~ msgid "Allow editing of metadata such as title, description, date, and location."
+#~ msgstr "Baimendu metadatuak editatzea, hala nola izenburua, deskribapena, data eta kokapena."
+
+#~ msgid "Enable face recognition and the People view to easily find people you know."
+#~ msgstr "Gaitu aurpegi-ezagutza eta Pertsonen ikuspegia ezagutzen dituzun pertsonak erraz aurkitzeko."
+
+#~ msgid "Show logs in the web interface to monitor activity and troubleshoot problems."
+#~ msgstr "Erakutsi erregistroak web interfazean jarduera kontrolatu eta arazoak konpontzeko."
+
+#~ msgid "Show smart albums that group pictures by occasion, trip, or location."
+#~ msgstr "Erakutsi argazkiak gertaera, bidaia edo kokapenaren arabera taldekatzen dituzten album adimendunak."
+
+#~ msgid "Show the Albums section to manually browse and organize pictures."
+#~ msgstr "Albumeen atala erakutsi argazkiak eskuz arakatzeko eta antolatzeko."
+
+#~ msgid "Show the Calendar view to browse the library by year and month."
+#~ msgstr "Erakutsi Egutegiaren ikuspegia liburutegia urtez hilabetez hilabete arakatzeko."
+
+#~ msgid "Show the Favorites section to quickly access your starred pictures."
+#~ msgstr "Ikus ezazu Gogokoen atala zure izarrez markatutako argazkiak azkar eskuratzeko."
+
+#~ msgid "Show the Folders section to browse pictures by directory structure."
+#~ msgstr "Directorio-egituraren arabera argazkiak arakatzeko, erakutsi Karpeten atala."
+
+#~ msgid "Show the Labels section to view and manage AI-generated labels."
+#~ msgstr "Erakutsi Etiketak atala IA bidez sortutako etiketak ikusteko eta kudeatzeko."
+
+#~ msgid "Show the Library section to index, manage, and monitor the media library."
+#~ msgstr "Erakutsi Liburutegia atala multimedia liburutegia indexatzeko, kudeatzeko eta kontrolatzeko."
+
+#~ msgid "Show the Media section to browse videos, live photos, and animations."
+#~ msgstr "Erakutsi Media atala bideoak, bizidun argazkiak eta animazioak arakatzeko."
+
+#~ msgid "Show the Places view with interactive maps so you can browse photos by location."
+#~ msgstr "Erakutsi Lekuen ikuspegia mapa interaktiboekin, argazkiak kokapenaren arabera arakatu ahal izateko."
+
+#~ msgid "Search and view your photos"
+#~ msgstr "Bilatu eta ikusi zure argazkiak"
+
+#~ msgid "Search and view your videos"
+#~ msgstr "Bilatu eta ikusi zure bideoak"
+
+#~ msgid "View cameras"
+#~ msgstr "Ikuskako kamerak"
+
+#~ msgid "View lenses"
+#~ msgstr "Ikusi lenteak"
+
+#~ msgid "View your favorites"
+#~ msgstr "Ikusi zure gogokoenak"
+
+#~ msgid "View your files"
+#~ msgstr "Ikusi zure fitxategiak"
+
+#~ msgid "View your places"
+#~ msgstr "Ikusi zure lekuak"
+
+#~ msgid "Sort by Name (A–Z)"
+#~ msgstr "Izenaren arabera ordenatu (A-Z)"
+
+#~ msgid "Sort by Photo Count"
+#~ msgstr "Argazki kopuruaren arabera ordenatu"
+
+#~ msgid "Sort by Relevance"
+#~ msgstr "Ordenatu garrantziaren arabera"
+
+#~ msgid "Time UTC"
+#~ msgstr "Ordua UTC"
+
+#~ msgid "A unique still preview could not be found."
+#~ msgstr "Ez da aurkitu bakarra den iragazki-aurrebista."
+
+#~ msgid "Connect App"
+#~ msgstr "Aplikazioa konektatu"
+
+#~ msgid "No Access"
+#~ msgstr "Sarbiderik ez"
+
+#~ msgid "Advertise URL"
+#~ msgstr "Advertise URL"
+
+#~ msgid "UUID"
+#~ msgstr "UUID"
+
+#~ msgid "Please enter OTP character {0}"
+#~ msgstr "Mesedez, idatzi OTP karakterea {0}"
+
+#~ msgid "WebGL support is disabled in your browser"
+#~ msgstr "WebGL laguntza desgaituta dago zure arakatzailean"
+
+#~ msgid "Your browser does not support WebGL"
+#~ msgstr "Zure arakatzaileak ez du WebGL onartzen"
+
+#~ msgid "Create"
+#~ msgstr "Sortu"
+
+#~ msgid "Create a new person named %{name}?"
+#~ msgstr "Sortu %{name} izeneko pertsona berri bat?"
+
+#~ msgid "%{n} files uploaded"
+#~ msgstr "%{n} fitxategi kargatu dira"
+
+#~ msgid "One file uploaded"
+#~ msgstr "Fitxategi bat kargatu da"
+
+#~ msgid "Go to page"
+#~ msgstr "Joan orrialdera"
+
+#~ msgid "Go to page %{n}"
+#~ msgstr "Joan %{n} orrialdera"
+
+#~ msgid "Toggle thumbnails"
+#~ msgstr "Miniaturak piztu/itzal"
+
+#~ msgid "Zoom in"
+#~ msgstr "Hurbildu"
+
+#~ msgid "Zoom out"
+#~ msgstr "Urratu"
+
+#~ msgid "Client Credentials"
+#~ msgstr "Bezeroaren kredentzialak"
+
+#~ msgid "Client ID"
+#~ msgstr "Bezeroaren IDa"
+
+#~ msgid "Logout"
+#~ msgstr "Saioa amaitu"
+
+#~ msgid "OIDC"
+#~ msgstr "OIDC"
+
+#~ msgid "Text too long"
+#~ msgstr "Testua luzeegia"
+
+#~ msgid "Remove Face"
+#~ msgstr "Kendu aurpegia"
+
+#~ msgid "Add face"
+#~ msgstr "Aukeratu aurpegia"
+
+#~ msgid "Remove Name"
+#~ msgstr "Izena kendu"
+
+#~ msgid "Title too long"
+#~ msgstr "Izenburua luzeegia"
+
+#~ msgid "Add label"
+#~ msgstr "Etiketa gehitu"
+
+#~ msgid "Coordinates"
+#~ msgstr "Koordenatuak"
+
+#~ msgid "Edit Camera Details"
+#~ msgstr "Kameraren xehetasunak editatu"
+
+#~ msgid "Edit Date & Time"
+#~ msgstr "Data eta ordua editatu"
+
+#~ msgid "Blackman: Lanczos Modification, Less Ringing Artifacts"
+#~ msgstr "Blackman: Lanczos Modification, Less Ringing Artifacts"
+
+#~ msgid "Cubic: Moderate Quality, Good Performance"
+#~ msgstr "Kubikoa: kalitate ertaina, errendimendu ona"
+
+#~ msgid "Downscaling Filter"
+#~ msgstr "Beherapen-iragazkia"
+
+#~ msgid "Lanczos: Detail Preservation, Minimal Artifacts"
+#~ msgstr "Lanczos: Xehetasunen kontserbazioa, artefaktu minimoak"
+
+#~ msgid "Linear: Very Smooth, Best Performance"
+#~ msgstr "Lineala: oso leuna, errendimendu onena"
+
+#~ msgid "Drop files here"
+#~ msgstr "Jarri fitxategiak hemen"
+
+#~ msgid "All fields are required"
+#~ msgstr "Eremu guztiak beharrezkoak dira"
+
+#~ msgid "Due to the high volume of emails we receive, our team may be unable to get back to you immediately."
+#~ msgstr "Jasotzen ditugun mezu elektronikoen bolumen handia dela eta, baliteke gure taldeak ezin izatea zurekin berehala itzuli."
+
+#~ msgid "E-Mail"
+#~ msgstr "Posta elektronikoa"
+
+#~ msgid "Feedback"
+#~ msgstr "Iritzia"
+
+#~ msgid "How can we help?"
+#~ msgstr "Nola lagundu dezakegu?"
+
+#~ msgid "Message sent"
+#~ msgstr "Mezua bidali da"
+
+#~ msgid "Submit"
+#~ msgstr "Bidali"
+
+#~ msgid "We appreciate your feedback!"
+#~ msgstr "Zure iritzia eskertzen dugu!"
+
+#~ msgid "We do our best to respond within five business days or less."
+#~ msgstr "Gure onena egiten dugu bost lanegun edo gutxiagoko epean erantzuteko."
+
+#~ msgid "Add files to your library via Web Upload."
+#~ msgstr "Gehitu fitxategiak zure liburutegian web-karga bidez."
+
+#~ msgid "Browse and edit image classification labels."
+#~ msgstr "Arakatu eta editatu irudien sailkapen etiketak."
+
+#~ msgid "Browse and share your pictures organized into monthly albums."
+#~ msgstr "Arakatu eta partekatu zure argazkiak hileroko albumetan antolatuta."
+
+#~ msgid "Browse indexed files and folders in Library."
+#~ msgstr "Arakatu indexatutako fitxategiak eta karpetak Liburutegian."
+
+#~ msgid "Change personal profile and security settings."
+#~ msgstr "Aldatu profil pertsonala eta segurtasun ezarpenak."
+
+#~ msgid "Change photo titles, locations, and other metadata."
+#~ msgstr "Aldatu argazkien izenburuak, kokapenak eta beste metadatuak."
+
+#~ msgid "Download single files and zip archives."
+#~ msgstr "Deskargatu fitxategi bakarrak eta zip artxiboak."
+
+#~ msgid "Edit the metadata, labels, and albums of multiple pictures at once."
+#~ msgstr "Editatu hainbat argazkiren metadatuak, etiketak eta albumak aldi berean."
+
+#~ msgid "Exclude content marked as private from search results, shared albums, labels, and places."
+#~ msgstr "Baztertu pribatu gisa markatutako edukia bilaketa-emaitzetatik, partekatutako albumetatik, etiketetatik eta tokietatik."
+
+#~ msgid "Generate albums of special moments, journeys, and places."
+#~ msgstr "Momentu, bidai eta leku berezien albumak automatikoki sortzen ditu."
+
+#~ msgid "Hide photos that have been moved to archive."
+#~ msgstr "Ezkutatu artxibora eraman diren argazkiak."
+
+#~ msgid "Imported files will be sorted by date and given a unique name."
+#~ msgstr "Inportatutako fitxategiak dataren arabera ordenatuko dira eta izen esklusibo bat emango zaie."
+
+#~ msgid "Index and import files through the user interface."
+#~ msgstr "Fitxategiak indexatu eta inportatu erabiltzailearen interfazearen bidez."
+
+#~ msgid "Permanently remove files to free up storage."
+#~ msgstr "Kendu fitxategiak betiko biltegia askatzeko."
+
+#~ msgid "Recognize faces so people can be assigned and found."
+#~ msgstr "Aurpegiak ezagutzen ditu, pertsona zehatzak aurkitu ahal izateko."
+
+#~ msgid "Search and display photos on a map."
+#~ msgstr "Bilatu eta bistaratu argazkiak mapa batean."
+
+#~ msgid "Share your pictures with other apps and services."
+#~ msgstr "Partekatu zure argazkiak beste aplikazio eta zerbitzuekin."
+
+#~ msgid "Show server logs in Library."
+#~ msgstr "Erakutsi zerbitzariaren erregistroak Liburutegian."
+
+#~ msgid "Upload to WebDAV and share links with friends."
+#~ msgstr "Kargatu WebDAV-era eta partekatu estekak lagunekin."
+
+#~ msgid "Disable TensorFlow"
+#~ msgstr "Desgaitu TensorFlow"
+
+#~ msgid "TensorFlow is required for image classification, facial recognition, and detecting unsafe content."
+#~ msgstr "TensorFlow beharrezkoa da irudiak sailkatzeko, aurpegia ezagutzeko eta eduki ez-segurua detektatzeko."
+
+#~ msgid "Build"
+#~ msgstr "Eraiki"
+
+#~ msgid "Client Secret"
+#~ msgstr "Bezeroaren sekretua"
+
+#~ msgid "Continue with %{provider}"
+#~ msgstr "Jarraitu %{provider}-rekin"
+
+#~ msgid "r"
+#~ msgstr "r"
+
+#~ msgid "Some albums could not be cloned"
+#~ msgstr "Album batzuk ezin izan dira klonatu"
+
+#~ msgid "Select or create an album"
+#~ msgstr "Hautatu edo sortu album bat"
+
+#~ msgid "Apply"
+#~ msgstr "Aplikatu"
+
+#~ msgid "Show less"
+#~ msgstr "Erakutsi gutxiago"
+
+#~ msgid "Show more"
+#~ msgstr "Erakutsi gehiago"
+
+#~ msgid "Archive"
+#~ msgstr "Artxiboa"
+
+#~ msgid "Start/Stop Slideshow"
+#~ msgstr "Hasi/gelditu diaporama"
+
+#~ msgid "Info"
+#~ msgstr "Info"
+
+#~ msgid "Show/Hide Sidebar"
+#~ msgstr "Erakutsi/Ezkutatu alboko barra"
+
+#~ msgid "Add a caption"
+#~ msgstr "Gehitu epigrafe bat"
+
+#~ msgid "Add a title"
+#~ msgstr "Gehitu izenburu bat"
+
+#~ msgid "Topographic"
+#~ msgstr "Topografikoa"
+
+#~ msgid "Low Resolution"
+#~ msgstr "Bereizmen baxua"
+
+#~ msgid "Captions"
+#~ msgstr "Epigrafeak"
+
+#~ msgid "Show picture captions in search results."
+#~ msgstr "Erakutsi irudi-oinak bilaketa-emaitzetan."
+
+#~ msgid "Show picture titles in search results."
+#~ msgstr "Erakutsi irudien izenburuak bilaketa-emaitzetan."
+
+#~ msgid "Titles"
+#~ msgstr "Izenburuak"
+
+#~ msgid "Customer Support"
+#~ msgstr "Bezeroarentzako Arreta"
+
+#~ msgid "Donations"
+#~ msgstr "Dohaintzak"
+
+#~ msgid "Required"
+#~ msgstr "Beharrezkoa"
+
+#~ msgid "Send"
+#~ msgstr "Bidali"
+
+#~ msgid "Show caption metadata in search results."
+#~ msgstr "Erakutsi epigrafeen metadatuak bilaketa-emaitzetan."
+
+#~ msgid "Show title metadata in search results."
+#~ msgstr "Erakutsi izenburuaren metadatuak bilaketa-emaitzetan."
+
+#~ msgid "Are you sure you want to delete all archived pictures?"
+#~ msgstr "Ziur artxibatutako argazki guztiak ezabatu nahi dituzula?"
+
+#~ msgid "Expand Search"
+#~ msgstr "Zabaldu Bilaketa"
+
+#~ msgid "Troubleshooting Checklists"
+#~ msgstr "Arazoak konpontzeko zerrendak"
+
+#~ msgid "No new files can be added to your library."
+#~ msgstr "Ezin da fitxategi berririk gehitu zure liburutegian."
+
+#~ msgid "Your storage is full."
+#~ msgstr "Zure biltegia beteta dago."
+
+#~ msgid "Open Folder"
+#~ msgstr "Ireki Karpeta"
+
+#~ msgid "Sound"
+#~ msgstr "Soinua"
+
+#~ msgid "Enable new features currently under development."
+#~ msgstr "Gaitu funtzio berriak garatzen ari diren."
+
+#~ msgid "Base Folder"
+#~ msgstr "Oinarrizko karpeta"
+
+#~ msgid "Upload Folder"
+#~ msgstr "Karpeta igo"
+
+#~ msgid "Too long"
+#~ msgstr "Luzeegia"
+
+#~ msgid "close"
+#~ msgstr "itxi"
+
+#~ msgid "Stacks group files with a similar frame of reference, but differences of quality, format, size or color."
+#~ msgstr "Fitxategiak multzokatzen ditu erreferentzia-marko antzeko batekin, baina kalitate, formatu, tamaina edo kolore ezberdintasunak dituztenak."
+
+#~ msgid "Select a folder to scan for changes…"
+#~ msgstr "Hautatu karpeta bat aldaketak bilatzeko…"
+
+#~ msgid "Select a source folder to import files from…"
+#~ msgstr "Hautatu iturburu karpeta bat fitxategiak inportatzeko…"
+
+#~ msgid "Choose an album or create a new one"
+#~ msgstr "Aukeratu album bat edo sortu berri bat"
+
+#~ msgid "Press \"Browse\" to select the files to upload…"
+#~ msgstr "Sakatu \"Arakatu\" kargatu beharreko fitxategiak hautatzeko…"
+
+#~ msgid "Failed copying to clipboard"
+#~ msgstr "Ezin izan da kopiatu arbelean"
+
+#~ msgid "Press button to start importing…"
+#~ msgstr "Sakatu botoia inportatzen hasteko…"
+
+#~ msgid "Press button to start indexing…"
+#~ msgstr "Sakatu botoia indexatzen hasteko…"
+
+#~ msgid "Select albums or create a new one"
+#~ msgstr "Hautatu albumak edo sortu berri bat"
+
+#~ msgid "States"
+#~ msgstr "Estatuak"
+
+#~ msgid "image"
+#~ msgstr "irudia"
+
+#~ msgid "location"
+#~ msgstr "kokapena"
+
+#~ msgid "manual"
+#~ msgstr "eskuliburua"
+
+#~ msgid "Activating Your License"
+#~ msgstr "Zure Lizentzia Aktibatzen"
+
+#~ msgid "Enter the verification code generated by your authenticator app:"
+#~ msgstr "Sartu zure autentifikazio-aplikazioak sortutako egiaztapen-kodea:"
+
+#~ msgid "No video selected"
+#~ msgstr "Ez da bideorik hautatu"
+
+#~ msgid "Automatically generate thumbnails for files that cannot otherwise be indexed or viewed."
+#~ msgstr "Sortu automatikoki koadro txikiak bestela indexatu edo ikusi ezin diren fitxategietarako."
+
+#~ msgid "Estimate the approximate location of pictures without coordinates."
+#~ msgstr "Kalkulatu koordenaturik gabeko irudien gutxi gorabeherako kokapena."
+
+#~ msgid "Estimates"
+#~ msgstr "Estimazioak"
+
+#~ msgid "PhotoPrism has been updated…"
+#~ msgstr "PhotoPrism eguneratu da…"
+
+#~ msgid "Album Name"
+#~ msgstr "Albumaren izena"
+
+#~ msgid "Expand"
+#~ msgstr "Zabaldu"
+
+#~ msgid "Feed"
+#~ msgstr "Elikadura"
+
+#~ msgid "Gender"
+#~ msgstr "Generoa"
+
+#~ msgid "Phone"
+#~ msgstr "Mugikorra"
+
+#~ msgid "Recently Deleted"
+#~ msgstr "Duela gutxi ezabatu da"
+
+#~ msgid "Sign In with %{provider}"
+#~ msgstr "Hasi saioa %{provider}-rekin"
+
+#~ msgid "Grant Type"
+#~ msgstr "Diru-laguntza mota"
+
+#~ msgid "Allow NSFW Uploads"
+#~ msgstr "Kargatu NSFW"
+
+#~ msgid "Pictures that might be offensive will otherwise be rejected when using the web upload."
+#~ msgstr "Baimendu iraingarriak izan daitezkeen kargak. Edukia ez-segurua detektatzeko TensorFlow behar da."
+
+#~ msgid "File Format Support"
+#~ msgstr "Fitxategi formatuen euskarria"
+
+#~ msgid "Disable built-in WebDAV server. Requires a restart."
+#~ msgstr "Desgaitu integratutako WebDAV zerbitzaria. Berrabiaraztea eskatzen du."
+
+#~ msgid "Disables reverse geocoding and maps."
+#~ msgstr "Alderantzizko geokodeketa eta mapak desgaitzen ditu."
+
+#~ msgid "Don't create ExifTool JSON files for improved metadata extraction."
+#~ msgstr "Ez sortu ExifTool JSON fitxategiak metadatuen erauzketa hobetzeko."
+
+#~ msgid "Don't modify originals folder. Disables import, upload, and delete."
+#~ msgstr "Ez aldatu jatorrizkoen karpeta. Inportazioa, kargatzea eta ezabatzea desgaitzen du."
+
+#~ msgid "Don't use TensorFlow for image classification."
+#~ msgstr "Ez erabili TensorFlow irudiak sailkatzeko."
+
+#~ msgid "Dynamic rendering requires a powerful server. It is not recommended for NAS devices."
+#~ msgstr "Errendatze dinamikoak zerbitzari indartsu bat behar du. Ez da gomendagarria NAS gailuetarako."
+
+#~ msgid "Shows more detailed log messages. Requires a restart."
+#~ msgstr "Erregistro mezu zehatzagoak erakusten ditu. Berrabiaraztea eskatzen du."
+
+#~ msgid "Thumbnail Generation"
+#~ msgstr "Miniaturak sortzea"
+
+#~ msgid "Can't access your authenticator app or device? Enter your recovery code or ask for assistance."
+#~ msgstr "Ezin duzu autentifikatzaile aplikazioa edo gailua atzitu? Sartu berreskuratzeko kodea edo eskatu laguntza."
+
+#~ msgid "Don't backup photo and album metadata to YAML files."
+#~ msgstr "Ez egin argazkien eta albumen metadatuen babeskopiak YAML fitxategietan."
+
+#~ msgid "providerName"
+#~ msgstr "hornitzailearenIzena"
+
+#~ msgid ""
+#~ "This mounts the originals folder as a network drive and allows you to open, edit, and delete files\n"
+#~ "          from your computer or smartphone as if they were local."
+#~ msgstr ""
+#~ "Honek jatorrizko karpeta sareko unitate gisa muntatzen du eta fitxategiak ireki, editatu eta ezaba ditzakezu\n"
+#~ "          zure ordenagailutik edo telefono mugikorretik bertakoak balira bezala."
+
+#~ msgid ""
+#~ "WebDAV clients, like Microsoft’s Windows Explorer or Apple's Finder, can connect directly to\n"
+#~ "          PhotoPrism."
+#~ msgstr ""
+#~ "WebDAV bezeroak, Microsoft-en Windows Explorer edo Apple-ren Finder bezalakoak, zuzenean konekta daitezke\n"
+#~ "          PhotoPrism."
+
+#~ msgid "Automatically create JPEGs for other file types so that they can be displayed in a browser."
+#~ msgstr "Sortu automatikoki JPEGak beste fitxategi mota batzuetarako, arakatzaile batean bistaratzeko."
+
+#~ msgid "Convert to JPEG"
+#~ msgstr "Bihurtu JPEG"
+
+#~ msgid "We reserve the right to delete these automatically."
+#~ msgstr "Hauek automatikoki ezabatzeko eskubidea gordetzen dugu."
+
+#~ msgid "Please be careful not to upload any private or offensive content."
+#~ msgstr "Mesedez, kontuz eduki pribatu edo iraingarririk ez igotzeko."
+
+#~ msgid "You are welcome to upload files to this public demo for which you own the copyright."
+#~ msgstr "Ongi etorri egile eskubideen jabe zaren demo publiko honetara fitxategiak kargatzera."
+
+#~ msgid "You may not upload more than %{n} files"
+#~ msgstr "Ezin dituzu %{n} fitxategi baino gehiago kargatu"
+
+#~ msgid "Clear Location"
+#~ msgstr "Garbitu kokapena"
+
+#~ msgid "More than 20 albums found"
+#~ msgstr "20 album baino gehiago aurkitu dira"
+
+#~ msgid "More than 20 labels found"
+#~ msgstr "20 etiketa baino gehiago aurkitu dira"
+
+#~ msgid "More than 20 people found"
+#~ msgstr "20 pertsona baino gehiago aurkitu dira"
+
+#~ msgid "More than %{n} pictures found"
+#~ msgstr "%{n} argazki baino gehiago aurkitu dira"
+
+#~ msgid "Delete orphaned index entries, cache files and thumbnails."
+#~ msgstr "Ezabatu umezurtz indize-sarrerak, cache-fitxategiak eta miniaturak."
+
+#~ msgid "Not Found"
+#~ msgstr "Ez da aurkitu"
+
+#~ msgid "As this helps us provide more features to the public, we encourage all users to support our mission."
+#~ msgstr "Honek publikoari eginbide gehiago eskaintzen laguntzen digunez, erabiltzaile guztiak animatzen ditugu gure eginkizuna laguntzera."
+
+#~ msgid "Frequently Asked Questions"
+#~ msgstr "Galdera arruntak"
+
+#~ msgid "Our team decides this on an ongoing basis depending on the support effort required, server and licensing costs, and whether the features are generally needed by everyone or mainly requested by organizations and advanced users."
+#~ msgstr "Gure taldeak etengabe erabakitzen du behar den laguntza-esfortzuaren, zerbitzariaren eta lizentzien kostuen arabera, eta eginbideak oro har denek behar dituzten edo, batez ere, erakundeek eta erabiltzaile aurreratuek eskatzen dituzten ala ez."
+
+#~ msgid "What functionality is generally available?"
+#~ msgstr "Zein funtzionalitate dago eskuragarri orokorrean?"
+
+#~ msgid "It is your decision whether you want to sign up to enjoy additional benefits."
+#~ msgstr "Zure erabakia da abantaila gehigarriez gozatzeko izena eman nahi duzun ala ez."
+
+#~ msgid "Voluntary donations do not cover the cost of a team working full time to provide you with updates, documentation, and support."
+#~ msgstr "Borondatezko dohaintzek ez dute estaltzen lanaldi osoko talde baten kostua eguneratzeak, dokumentazioa eta laguntza emateko."
+
+#~ msgid "Why are some features only available to sponsors?"
+#~ msgstr "Zergatik daude funtzio batzuk babesleentzat soilik eskuragarri?"
+
+#~ msgid "Proceed"
+#~ msgstr "Jarraitu"
+
+#~ msgid "To upgrade, you may either enter an activation code or click on \"Proceed\" to sign up on our website:"
+#~ msgstr "Bertsio-berritzeko, aktibazio-kode bat sartu edo \"Jarraitu\" sakatu dezakezu gure webgunean erregistratzeko:"
+
+#~ msgid "Something went wrong, are you offline?"
+#~ msgstr "Arazoren bat izan da, konexiorik gabe zaude?"
+
+#~ msgid "At PhotoPrism, we believe that every moment captured through a photograph is precious, and our mission is to enable people to cherish those moments for generations to come."
+#~ msgstr "PhotoPrism-en uste dugu argazki baten bidez ateratako une bakoitza baliotsua dela, eta gure eginkizuna da jendeak belaunaldiz belaunaldi une horiek gogoan izan ditzan."
+
+#~ msgid "Become a member today to enjoy additional features and support our mission!"
+#~ msgstr "Egin zaitez kide gaur ezaugarri osagarriez gozatzeko eta gure eginkizuna laguntzeko!"
+
+#~ msgid "Feel free to contact us at hello@photoprism.app if you have any questions."
+#~ msgstr "Galderarik baduzu, jar zaitez gurekin harremanetan hello@photoprism.app helbidera."
+
+#~ msgid "Feel free to contact us at membership@photoprism.app for questions regarding your membership."
+#~ msgstr "Jar zaitez gurekin harremanetan membership@photoprism.app helbidera zure kidetzari buruzko galderak egiteko."
+
+#~ msgid ""
+#~ "Their format may not be supported, they haven't been converted to JPEG yet or there are\n"
+#~ "            duplicates."
+#~ msgstr ""
+#~ "Baliteke haien formatua ez onartzea, oraindik ez dira JPEG bihurtu edo badaude\n"
+#~ "            bikoiztuak."

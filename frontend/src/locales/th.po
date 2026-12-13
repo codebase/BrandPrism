@@ -1,0 +1,5953 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2026-12-10 16:23+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: th\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Weblate 2026.12.1\n"
+"Generated-By: easygettext\n"
+
+#: src/locales.js:485
+msgid "%d entries added to %s"
+msgstr "%d รายการถูกเพิ่มไปยัง %s"
+
+#: src/locales.js:487
+msgid "%d entries removed from %s"
+msgstr "%d รายการถูกลบออกจาก %s"
+
+#: src/locales.js:509
+msgid "%d files uploaded in %d s"
+msgstr "%d ไฟล์ถูกอัปโหลดในเวลา %d วินาที"
+
+#: src/locales.js:425
+msgid "%s already exists"
+msgstr "%s มีอยู่แล้ว"
+
+#: src/locales.js:519
+msgid "%s has been restored"
+msgstr "%s ได้รับการกู้คืนแล้ว"
+
+#: src/page/auth/consent.vue:23
+msgid "%{client} cannot be connected to your account %{account} on %{site}."
+msgstr "ไม่สามารถเชื่อมต่อ %{client} กับบัญชี %{account} ของคุณบน %{site} ได้"
+
+#: src/page/auth/consent.vue:20
+msgid "%{client} wants to access your account %{account} on %{site}."
+msgstr "%{client} ต้องการเข้าถึงบัญชี %{account} ของคุณบน %{site}"
+
+#: src/component/navigation.vue:652
+msgid "%{n} GB of %{q} GB used"
+msgstr "%{n} GB จาก %{q} GB ที่ใช้"
+
+#: src/component/photo/export/dialog.vue:59
+msgid "%{n} Selected"
+msgstr "%{n} รายการที่เลือก"
+
+#: src/page/albums.vue:1128
+msgid "%{n} albums found"
+msgstr "พบ %{n} อัลบั้ม"
+
+#: src/page/library/browse.vue:468
+msgid "%{n} folders found"
+msgstr "พบ %{n} โฟลเดอร์"
+
+#: src/page/labels.vue:913
+msgid "%{n} labels found"
+msgstr "พบ %{n} ป้ายกำกับ"
+
+#: src/page/people/new.vue:249 src/page/people/recognized.vue:279
+msgid "%{n} people found"
+msgstr "พบบุคคล %{n} คน"
+
+#: src/page/album/photos.vue:395 src/page/album/photos.vue:585
+#: src/page/photos.vue:527 src/page/photos.vue:744
+msgid "%{n} pictures found"
+msgstr "พบ %{n} รูปภาพ"
+
+#: src/common/form.js:311 src/common/form.js:316
+#: src/component/input/chip-selector.vue:277
+#: src/component/lightbox/sidebar.vue:1682
+#: src/component/photo/album/dialog.vue:143
+#: src/component/photo/edit/labels.vue:299
+msgid "%{s} is too long"
+msgstr "%{s} ยาวเกินไป"
+
+#: src/common/form.js:310 src/common/form.js:315
+msgid "%{s} is too short"
+msgstr "%{s} สั้นเกินไป"
+
+#: src/options/options.js:442
+msgid "1 hour"
+msgstr "1 ชั่วโมง"
+
+#: src/options/options.js:444
+msgid "12 hours"
+msgstr "12 ชั่วโมง"
+
+#: src/component/user/edit/dialog.vue:304
+#: src/component/cluster/node/user-edit.vue:246
+#: src/component/user/edit/dialog.vue:327 src/page/settings/account.vue:175
+#: src/component/user/edit/dialog.vue:320
+#: src/component/settings/passcode.vue:18 src/page/settings/account.vue:159
+msgid "2-Factor Authentication"
+msgstr "การรับรองความถูกต้องแบบ 2 ปัจจัย"
+
+#: src/component/user/edit/dialog.vue:303
+#: src/component/cluster/node/user-edit.vue:245
+#: src/component/user/edit/dialog.vue:326
+#: src/component/user/edit/dialog.vue:319 src/options/auth.js:81
+msgid "2FA"
+msgstr "2FA"
+
+#: src/component/about/footer.vue:14
+msgid "3rd-party software packages"
+msgstr "ชุดซอฟต์แวร์ของฝ่ายที่สาม"
+
+#: src/options/options.js:443
+msgid "4 hours"
+msgstr "4 ชั่วโมง"
+
+#: src/component/share/dialog.vue:104
+msgid "A click will copy it to your clipboard."
+msgstr "คลิกเพื่อคัดลอกไปยังคลิปบอร์ด"
+
+#: src/locales.js:475
+msgid "A migration is in progress"
+msgstr "การย้ายข้อมูลกำลังดำเนินการอยู่"
+
+#: src/component/update.vue:53
+msgid "A new version of %{s} is available:"
+msgstr "%{s} เวอร์ชันใหม่พร้อมให้ใช้งานแล้ว:"
+
+#: src/locales.js:332
+msgid "AM"
+msgstr "เช้า"
+
+#: src/component/service/edit.vue:205
+msgid "API Key"
+msgstr "กุญแจ API"
+
+#: src/component/user/edit/dialog.vue:139
+#: src/component/user/edit/dialog.vue:140 src/page/about/about.vue:18
+#: src/component/cluster/node/user-edit.vue:113
+#: src/component/cluster/node/user-edit.vue:114
+#: src/component/user/edit/dialog.vue:146
+#: src/component/user/edit/dialog.vue:147 src/page/settings/account.vue:139
+#: src/page/settings/account.vue:140 src/page/about/about.vue:19
+#: src/app/routes.js:89 src/component/navigation.vue:595
+#: src/page/people/recognized.vue:132 src/page/settings/account.vue:123
+#: src/page/settings/account.vue:124
+msgid "About"
+msgstr "เกี่ยวกับ"
+
+#: src/options/auth.js:50 src/options/auth.js:78
+msgid "Access Token"
+msgstr "โทเค็นการเข้าถึง"
+
+#: src/component/client/add/dialog.vue:105
+#: src/component/client/edit/dialog.vue:117
+msgid "Access Token Lifetime"
+msgstr "ระยะเวลาใช้งานของ Access Token"
+
+#: src/component/cluster/instance-access.vue:209
+#: src/component/cluster/instance-access.vue:211
+msgid "Access granted."
+msgstr "อนุญาตให้เข้าถึง"
+
+#: src/component/cluster/instance-access.vue:185
+msgid "Access revoked."
+msgstr "การเข้าถึงถูกยกเลิก"
+
+#: src/page/settings/general.vue:438
+msgid "Accessibility"
+msgstr "ความสะดวกในการใช้งาน"
+
+#: src/component/navigation.vue:578 src/component/user/edit/dialog.vue:26
+#: src/component/auth/menu.vue:14 src/component/navigation.vue:698
+#: src/component/navigation.vue:887 src/component/service/upload.vue:25
+#: src/locales.js:382 src/model/service.js:86 src/model/user.js:152
+#: src/page/settings.vue:112 src/page/settings/general.vue:409
+msgid "Account"
+msgstr "บัญชี"
+
+#: src/component/cluster/node/groups.vue:4 src/page/admin/groups.vue:4
+msgid "Account Group Mappings"
+msgstr "การเชื่อมโยงกลุ่มบัญชี"
+
+#: src/component/user/add/dialog.vue:292 src/component/user/add/dialog.vue:306
+#: src/component/service/add.vue:137 src/locales.js:488
+msgid "Account created"
+msgstr "สร้างบัญชีแล้ว"
+
+#: src/component/user/remove/dialog.vue:63
+#: src/component/user/remove/dialog.vue:69 src/component/service/remove.vue:74
+#: src/locales.js:490
+msgid "Account deleted"
+msgstr "ลบบัญชีแล้ว"
+
+#: src/locales.js:435
+msgid "Account not found"
+msgstr "ไม่พบบัญชี"
+
+#: src/page/admin/users.vue:625 src/page/admin/users.vue:568
+msgid "Account restored"
+msgstr "บัญชีได้รับการคืนสภาพแล้ว"
+
+#: src/locales.js:489
+msgid "Account saved"
+msgstr "บัญชีถูกบันทึกแล้ว"
+
+#: src/page/admin.vue:55 src/component/cluster/node/dialog.vue:29
+#: src/component/navigation.vue:196 src/component/navigation.vue:461
+#: src/page/cluster/nodes.vue:92 src/component/client/edit/dialog.vue:56
+#: src/page/admin/clients.vue:85 src/page/admin/clients.vue:218
+#: src/locales.js:383
+msgid "Accounts"
+msgstr "บัญชี"
+
+#: src/component/photo/edit/info.vue:250
+msgid "Accuracy"
+msgstr "ความแม่นยำ"
+
+#: src/component/photo/edit/labels.vue:38
+#: src/component/photo/edit/labels.vue:248
+msgid "Action"
+msgstr "การกระทำ"
+
+#: src/component/photo/edit/files.vue:54
+msgid "Actions"
+msgstr "การกระทำ"
+
+#: src/page/connect.vue:165 src/page/connect.vue:175
+#: src/component/settings/passcode.vue:151 src/page/connect.vue:147
+msgid "Activate"
+msgstr "เปิดใช้งาน"
+
+#: src/locales.js:261
+msgid "Activate to remove sorting."
+msgstr "เปิดใช้งานเพื่อลบการเรียงลำดับ"
+
+#: src/locales.js:263
+msgid "Activate to sort ascending."
+msgstr "เปิดใช้งานเพื่อเรียงลำดับจากน้อยไปมาก"
+
+#: src/locales.js:262
+msgid "Activate to sort descending."
+msgstr "เปิดใช้งานการเรียงลำดับจากมากไปน้อย"
+
+#: src/page/connect.vue:115 src/page/connect.vue:125 src/page/connect.vue:107
+msgid "Activation Code"
+msgstr "รหัสเปิดใช้งาน"
+
+#: src/component/navigation.vue:280 src/component/navigation.vue:431
+#: src/page/admin.vue:88 src/locales.js:399
+msgid "Activity"
+msgstr "กิจกรรม"
+
+#: src/component/user/add/dialog.vue:210 src/page/admin/users.vue:120
+#: src/component/user/add/dialog.vue:217 src/page/admin/users.vue:36
+#: src/component/client/add/dialog.vue:129
+#: src/component/client/redirect-uris.vue:23 src/page/admin/clients.vue:34
+#: src/component/settings/apps.vue:219
+msgid "Add"
+msgstr "เพิ่ม"
+
+#: src/component/lightbox/sidebar.vue:480
+#: src/component/photo/edit/people.vue:97 src/page/people/new.vue:198
+msgid "Add %{s}?"
+msgstr "เพิ่ม %{s}?"
+
+#: src/component/user/add/dialog.vue:16 src/component/service/add.vue:17
+msgid "Add Account"
+msgstr "แก้ไขบัญชี"
+
+#: src/page/albums.vue:53 src/page/albums.vue:149
+msgid "Add Album"
+msgstr "เพิ่มอัลบั้ม"
+
+#: src/component/client/add/dialog.vue:16
+msgid "Add Client"
+msgstr "เพิ่มไคลเอนต์"
+
+#: src/component/share/dialog.vue:15
+msgid "Add Link"
+msgstr "เพิ่มลิงก์"
+
+#: src/component/lightbox/sidebar.vue:892
+msgid "Add Notes"
+msgstr "เพิ่มบันทึก"
+
+#: src/component/lightbox/sidebar.vue:68
+msgid "Add a Caption"
+msgstr "เพิ่มคำบรรยาย"
+
+#: src/component/lightbox/sidebar.vue:32
+msgctxt "Photo"
+msgid "Add a Title"
+msgstr "เพิ่มชื่อเรื่อง"
+
+#: src/component/lightbox/sidebar.vue:480
+#: src/component/photo/edit/people.vue:97
+#: src/component/photo/edit/people.vue:139
+msgid "Add person?"
+msgstr "เพิ่มบุคคล?"
+
+#: src/page/albums.vue:232
+msgid "Add pictures from search results by selecting them."
+msgstr "เพิ่มรูปภาพจากผลการค้นหาโดยเลือกรูปภาพเหล่านั้น"
+
+#: src/component/album/clipboard.vue:57 src/component/file/clipboard.vue:36
+#: src/component/label/clipboard.vue:24 src/component/people/clipboard.vue:34
+#: src/component/photo/album/dialog.vue:16
+#: src/component/photo/album/dialog.vue:99 src/component/photo/clipboard.vue:96
+msgid "Add to album"
+msgstr "เพิ่มไปยังอัลบั้ม"
+
+#: src/component/input/chip-selector.vue:190
+msgid "Add to all"
+msgstr "เพิ่มทั้งหมด"
+
+#: src/component/input/chip-selector.vue:190
+msgid "Add to all selected photos"
+msgstr "เพิ่มไปยังรูปภาพที่เลือกทั้งหมด"
+
+#: src/component/photo/edit/files.vue:345
+msgid "Added"
+msgstr "เพิ่มแล้ว"
+
+#: src/component/photo/edit/labels.vue:334
+msgid "Added %{name}"
+msgstr "เพิ่ม %{name}"
+
+#: src/component/meta/camera/dialog.vue:18
+msgid "Adjust Camera Info"
+msgstr "ปรับข้อมูลกล้อง"
+
+#: src/component/meta/datetime/dialog.vue:18
+msgid "Adjust Date & Time"
+msgstr "ปรับวันที่และเวลา"
+
+#: src/component/meta/location/dialog.vue:18
+#: src/component/photo/batch-edit.vue:278
+#: src/component/photo/edit/details.vue:146
+msgid "Adjust Location"
+msgstr "ปรับตำแหน่ง"
+
+#: src/model/cluster-instance.js:28 src/options/admin.js:35
+#: src/common/util.js:1015 src/options/auth.js:6
+msgid "Admin"
+msgstr "ผู้ดูแลระบบ"
+
+#: src/page/settings.vue:99
+msgid "Advanced"
+msgstr "ขั้นสูง"
+
+#: src/options/options.js:452
+msgid "After 1 day"
+msgstr "หลังจาก 1 วัน"
+
+#: src/options/options.js:453
+msgid "After 3 days"
+msgstr "หลังจาก 3 วัน"
+
+#: src/options/options.js:454
+msgid "After 7 days"
+msgstr "หลังจาก 7 วัน"
+
+#: src/component/settings/passcode.vue:26
+msgid "After entering your password for confirmation, you can set up two-factor authentication with a compatible authenticator app or device:"
+msgstr "หลังจากป้อนรหัสผ่านเพื่อยืนยัน คุณสามารถตั้งค่าการตรวจสอบสิทธิ์แบบสองปัจจัยด้วยแอพหรืออุปกรณ์ตรวจสอบสิทธิ์ที่เข้ากันได้:"
+
+#: src/options/options.js:456
+msgid "After one month"
+msgstr "หลังจากหนึ่งเดือน"
+
+#: src/options/options.js:458
+msgid "After one year"
+msgstr "หลังจากหนึ่งปี"
+
+#: src/page/albums.vue:139
+msgid "After selecting pictures from search results, you can add them to an album using the context menu."
+msgstr "หลังจากเลือกรูปภาพจากผลการค้นหาแล้ว คุณสามารถเพิ่มรูปภาพลงในอัลบั้มโดยใช้เมนูบริบท"
+
+#: src/options/options.js:457
+msgid "After two months"
+msgstr "หลังจากสองเดือน"
+
+#: src/options/options.js:455
+msgid "After two weeks"
+msgstr "หลังจากสองสัปดาห์"
+
+#: src/model/album.js:228
+msgid "Album"
+msgstr "อัลบั้ม"
+
+#: src/locales.js:479
+msgid "Album %s deleted"
+msgstr "อัลบั้ม %s ถูก삭제"
+
+#: src/page/settings/advanced.vue:215
+msgid "Album Backups"
+msgstr "การสำรองข้อมูลอัลบั้ม"
+
+#: src/locales.js:480
+msgid "Album contents cloned"
+msgstr "เนื้อหาอัลบั้มถูกคัดลอก"
+
+#: src/locales.js:477 src/page/albums.vue:1224
+msgid "Album created"
+msgstr "สร้างอัลบั้มแล้ว"
+
+#: src/page/album/photos.vue:686
+msgid "Album deleted"
+msgstr "อัลบั้มถูกลบแล้ว"
+
+#: src/locales.js:440
+msgid "Album not found"
+msgstr "ไม่พบอัลบั้ม"
+
+#: src/locales.js:478
+msgid "Album saved"
+msgstr "อัลบั้มบันทึกแล้ว"
+
+#: src/app/routes.js:346 src/component/album/toolbar.vue:118
+#: src/component/lightbox/sidebar.vue:286 src/component/navigation.vue:197
+#: src/component/navigation.vue:734 src/component/photo/batch-edit.vue:428
+#: src/component/photo/edit/info.vue:107 src/options/options.js:275
+#: src/page/settings/collections.vue:111 src/page/settings/general.vue:81
+msgid "Albums"
+msgstr "อัลบั้ม"
+
+#: src/component/album/clipboard.vue:194 src/locales.js:516
+msgid "Albums deleted"
+msgstr "ลบอัลบั้มแล้ว"
+
+#: src/locales.js:272
+msgid "All"
+msgstr "ทั้งหมด"
+
+#: src/page/albums.vue:931
+msgid "All %{n} albums loaded"
+msgstr "โหลด %{n} อัลบั้มทั้งหมดแล้ว"
+
+#: src/page/labels.vue:718
+msgid "All %{n} labels loaded"
+msgstr "โหลดป้ายกำกับ %{n} ทั้งหมดแล้ว"
+
+#: src/page/people/recognized.vue:577
+msgid "All %{n} people loaded"
+msgstr "โหลด %{n} คนทั้งหมดแล้ว"
+
+#: src/component/photo/toolbar.vue:405
+msgid "All Cameras"
+msgstr "กล้องทั้งหมด"
+
+#: src/component/photo/toolbar.vue:408 src/page/albums.vue:331
+#: src/page/albums.vue:539
+msgid "All Categories"
+msgstr "หมวดหมู่ทั้งหมด"
+
+#: src/component/photo/toolbar.vue:407
+msgid "All Colors"
+msgstr "สีทั้งหมด"
+
+#: src/component/photo/toolbar.vue:404
+msgid "All Countries"
+msgstr "ประเทศทั้งหมด"
+
+#: src/component/photo/toolbar.vue:406
+msgid "All Lenses"
+msgstr "เลนส์ทั้งหมด"
+
+#: src/component/photo/toolbar.vue:459
+msgid "All Media"
+msgstr "สื่อทุกประเภท"
+
+#: src/component/photo/toolbar.vue:409
+msgid "All Months"
+msgstr "เดือนทั้งหมด"
+
+#: src/component/photo/toolbar.vue:410 src/page/albums.vue:386
+msgid "All Years"
+msgstr "ปีทั้งหมด"
+
+#: src/page/library/import.vue:95
+msgid "All files from import folder"
+msgstr "ทุกไฟล์จากโฟลเดอร์นำเข้า"
+
+#: src/page/library/index.vue:92
+msgid "All originals"
+msgstr "ต้นฉบับทั้งหมด"
+
+#: src/page/auth/consent.vue:72
+msgid "Allow"
+msgstr "อนุญาต"
+
+#: src/page/settings/general.vue:494
+msgid "Allow Page Zoom"
+msgstr "อนุญาตให้ปรับขนาดหน้า"
+
+#: src/page/settings/general.vue:306
+msgid "Allow creating and using share links, and enable sharing with connected services."
+msgstr "อนุญาตให้สร้างและใช้ลิงก์แชร์ และเปิดใช้งานการแชร์กับบริการที่เชื่อมต่อ"
+
+#: src/page/settings/general.vue:276
+msgid "Allow editing of picture details such as title, description, date, and location."
+msgstr "อนุญาตให้แก้ไขรายละเอียดรูปภาพ เช่น ชื่อ คำอธิบาย วันที่ และสถานที่"
+
+#: src/page/settings/general.vue:291
+msgid "Allow editing the metadata, labels, and albums of multiple pictures at once."
+msgstr "อนุญาตให้แก้ไขข้อมูลเมตา, ป้ายกำกับ, และอัลบั้มของรูปภาพหลายรูปพร้อมกัน"
+
+#: src/page/settings/general.vue:246
+msgid "Allow exporting pictures in different formats and sizes."
+msgstr "อนุญาตให้ส่งออกรูปภาพในรูปแบบและขนาดต่าง ๆ"
+
+#: src/page/settings/general.vue:261
+msgid "Allow files to be copied or moved from the Import to the Originals folder."
+msgstr "เปิดใช้งานเครื่องมือการนำเข้าเพื่อคัดลอกหรือย้ายไฟล์จากโฟลเดอร์นำเข้าไปยังไฟล์ต้นฉบับ"
+
+#: src/page/settings/general.vue:351
+msgid "Allow files to be permanently deleted to free up storage space."
+msgstr "อนุญาตให้ลบไฟล์ถาวรเพื่อเพิ่มพื้นที่จัดเก็บ"
+
+#: src/page/settings/general.vue:336
+msgid "Allow users to archive photos and videos so they are hidden without being deleted."
+msgstr "อนุญาตให้ผู้ใช้เก็บรูปภาพและวิดีโอไว้ในคลังเก็บเพื่อให้ซ่อนอยู่โดยไม่ถูกลบ"
+
+#: src/page/settings/general.vue:216
+msgid "Allow users to upload new photos and videos through the web interface."
+msgstr "อนุญาตให้ผู้ใช้สามารถอัปโหลดรูปภาพและวิดีโอใหม่ผ่านเว็บอินเตอร์เฟซ"
+
+#: src/page/settings/general.vue:495
+msgid "Allow zooming with pinch gestures on mobile devices."
+msgstr "อนุญาตให้ซูมได้ด้วยการใช้นิ้วบีบบนอุปกรณ์มือถือ"
+
+#: src/component/share/dialog.vue:107
+msgid "Alternatively, you can upload files directly to WebDAV servers like Nextcloud."
+msgstr "หรือคุณสามารถอัปโหลดไฟล์โดยตรงไปยังเซิร์ฟเวอร์ WebDAV เช่น Nextcloud"
+
+#: src/component/photo/edit/info.vue:244
+msgid "Altitude"
+msgstr "ระดับความสูง"
+
+#: src/component/photo/batch-edit.vue:317
+#: src/component/photo/edit/details.vue:181
+msgid "Altitude (m)"
+msgstr "ระดับความสูง (ม.)"
+
+#: src/app/routes.js:427 src/common/util.js:955
+#: src/component/photo/batch-edit.vue:68 src/component/photo/batch-edit.vue:127
+#: src/component/photo/edit/files.vue:194
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:113
+#: src/component/photo/view/cards.vue:231 src/component/photo/view/list.vue:82
+#: src/component/photo/view/mosaic.vue:68 src/options/options.js:381
+msgid "Animated"
+msgstr "เคลื่อนไหว"
+
+#: src/page/settings/general.vue:536
+msgid "Animation"
+msgstr "แอนิเมชัน"
+
+#: src/component/navigation.vue:261
+msgid "Animations"
+msgstr "แอนิเมชั่น"
+
+#: src/component/share/dialog.vue:105
+msgid "Any private photos and videos remain private and won't be shared."
+msgstr "รูปภาพและวิดีโอส่วนตัวทั้งหมดจะยังคงเป็นส่วนตัว และจะไม่แชร์กับผู้อื่น"
+
+#: src/page/admin/sessions.vue:134 src/component/cluster/node/overview.vue:23
+#: src/page/admin/sessions.vue:174 src/locales.js:405 src/options/auth.js:49
+msgid "Application"
+msgstr "แอปพลิเคชัน"
+
+#: src/locales.js:406
+msgid "Applications"
+msgstr "แอปพลิเคชัน"
+
+#: src/component/photo/clipboard.vue:36
+#: src/component/photo/edit/details.vue:396
+#: src/component/photo/view/cards.vue:178
+msgid "Approve"
+msgstr "อนุมัติ"
+
+#: src/component/photo/edit/details.vue:392
+msgid "Approve and save changes"
+msgstr "อนุมัติและบันทึกการเปลี่ยนแปลง"
+
+#: src/page/settings/account.vue:190 src/component/settings/apps.vue:18
+#: src/page/settings/account.vue:174
+msgid "Apps and Devices"
+msgstr "แอพและอุปกรณ์"
+
+#: src/app/routes.js:467 src/component/navigation.vue:183
+#: src/page/settings/general.vue:335
+msgctxt "Noun"
+msgid "Archive"
+msgstr "คลังเก็บเอกสารสำคัญ"
+
+#: src/component/lightbox.vue:1779 src/component/photo/clipboard.vue:108
+#: src/component/photo/view/cards.vue:166
+msgctxt "Verb"
+msgid "Archive"
+msgstr "คลังเก็บเอกสารสำคัญ"
+
+#: src/component/lightbox.vue:3326 src/component/photo/edit/info.vue:303
+msgid "Archived"
+msgstr "ที่เก็บถาวร"
+
+#: src/component/photo/archive/dialog.vue:15
+msgid "Are you sure you want to archive the selection?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการเก็บถาวรส่วนที่เลือก"
+
+#: src/component/album/delete/dialog.vue:15
+msgid "Are you sure you want to delete these albums?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการลบอัลบั้มเหล่านี้"
+
+#: src/component/label/delete/dialog.vue:15
+msgid "Are you sure you want to delete these labels?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการลบป้ายกำกับเหล่านี้"
+
+#: src/component/user/remove/dialog.vue:15 src/component/service/remove.vue:15
+msgid "Are you sure you want to delete this account?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการลบบัญชีนี้"
+
+#: src/component/album/toolbar.vue:56
+msgid "Are you sure you want to delete this album?"
+msgstr "คุณแน่ใจว่าต้องการลบอัลบั้มนี้หรือไม่?"
+
+#: src/component/photo/clipboard.vue:155
+msgid "Are you sure you want to permanently delete these pictures?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการลบรูปภาพเหล่านี้อย่างถาวร"
+
+#: src/component/file/delete/dialog.vue:15
+msgid "Are you sure you want to permanently delete this file?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการลบไฟล์นี้อย่างถาวร"
+
+#: src/component/session/remove/dialog.vue:15
+#: src/component/confirm/dialog.vue:19
+msgid "Are you sure?"
+msgstr "คุณแน่ใจหรือไม่?"
+
+#: src/component/lightbox/sidebar.vue:849
+#: src/component/photo/batch-edit.vue:392
+#: src/component/photo/batch-edit.vue:394
+#: src/component/photo/edit/details.vue:320
+#: src/component/photo/edit/details.vue:322
+msgid "Artist"
+msgstr "ศิลปิน"
+
+#: src/component/photo/edit/files.vue:258
+msgid "Aspect Ratio"
+msgstr "อัตราส่วน"
+
+#: src/locales.js:389
+msgid "Attributes"
+msgstr "คุณสมบัติ"
+
+#: src/app/routes.js:420 src/common/util.js:953
+#: src/component/navigation.vue:254 src/options/options.js:377
+msgid "Audio"
+msgstr "เสียง"
+
+#: src/model/logs.js:137
+msgid "Audit Log"
+msgstr "บันทึกการตรวจสอบ"
+
+#: src/component/user/add/dialog.vue:113 src/component/user/edit/dialog.vue:189
+#: src/page/admin/sessions.vue:114 src/page/admin/sessions.vue:224
+#: src/page/admin/users.vue:196 src/component/cluster/node/user-edit.vue:145
+#: src/component/user/add/dialog.vue:119 src/component/user/edit/dialog.vue:199
+#: src/page/admin/sessions.vue:154 src/page/admin/sessions.vue:297
+#: src/page/admin/users.vue:306 src/component/user/edit/dialog.vue:192
+#: src/page/admin/sessions.vue:295 src/page/admin/users.vue:290
+#: src/locales.js:384
+msgid "Authentication"
+msgstr "การรับรองความถูกต้อง"
+
+#: src/common/util.js:975
+msgid "Auto"
+msgstr "ออโต้"
+
+#: src/component/meta/face/markers.vue:93
+#: src/component/meta/face/markers.vue:94 src/component/settings/apps.vue:56
+msgid "Back"
+msgstr "กลับ"
+
+#: src/page/auth/consent.vue:61
+msgid "Back to App"
+msgstr "กลับสู่แอป"
+
+#: src/component/scroll.vue:6
+msgid "Back to top"
+msgstr "กลับสู่ด้านบน"
+
+#: src/page/settings/advanced.vue:187
+msgid "Backup"
+msgstr "สำรองข้อมูล"
+
+#: src/locales.js:243
+msgid "Badge"
+msgstr "ป้าย"
+
+#: src/component/cluster/node/user-edit.vue:186
+#: src/component/cluster/node/user-edit.vue:187
+#: src/component/user/edit/dialog.vue:260
+#: src/component/user/edit/dialog.vue:261
+#: src/component/user/edit/dialog.vue:253
+#: src/component/user/edit/dialog.vue:254
+msgid "Base Path"
+msgstr "เส้นทางฐาน"
+
+#: src/common/util.js:1009
+msgid "Batch"
+msgstr "แบตช์"
+
+#: src/page/settings/general.vue:290
+msgid "Batch Edit"
+msgstr "แก้ไขแบบกลุ่ม"
+
+#: src/page/about/about.vue:45 src/page/about/about.vue:31
+#: src/page/connect.vue:94
+msgid "Become a member today, support our mission and enjoy our member benefits!"
+msgstr "เป็นสมาชิกวันนี้ สนับสนุนพันธกิจของเรา และเพลิดเพลินไปกับสิทธิประโยชน์สำหรับสมาชิกของเรา!"
+
+#: src/page/about/about.vue:53 src/component/confirm/sponsor.vue:21
+#: src/page/about/about.vue:36
+msgid "Being 100% self-funded and independent, we can promise you that we will never sell your data and that we will always be transparent about our software and services."
+msgstr "ด้วยการจัดหาเงินทุนด้วยตนเองและเป็นอิสระ 100% เราสามารถสัญญากับคุณได้ว่าเราจะไม่ขายข้อมูลของคุณและเราจะมีความโปร่งใสเกี่ยวกับซอฟต์แวร์และบริการของเราเสมอ"
+
+#: src/component/user/edit/dialog.vue:155
+#: src/component/user/edit/dialog.vue:156
+#: src/component/user/edit/dialog.vue:163
+#: src/component/user/edit/dialog.vue:164 src/page/settings/account.vue:123
+#: src/page/settings/account.vue:124 src/component/user/edit/dialog.vue:157
+#: src/page/settings/account.vue:107 src/page/settings/account.vue:108
+msgid "Bio"
+msgstr "ไปโอ"
+
+#: src/page/settings/account.vue:225 src/component/people/edit/dialog.vue:41
+#: src/page/settings/account.vue:209
+msgid "Birth Date"
+msgstr "วันที่เกิด"
+
+#: src/options/options.js:477
+msgid "Black"
+msgstr "สีดำ"
+
+#: src/options/options.js:473
+msgid "Blue"
+msgstr "สีฟ้า"
+
+#: src/options/options.js:474
+msgid "Brown"
+msgstr "สีน้ำตาล"
+
+#: src/component/photo/edit/files.vue:115 src/component/photo/toolbar.vue:124
+#: src/component/upload/dialog.vue:46
+msgid "Browse"
+msgstr "เรียกดู"
+
+#: src/locales.js:329
+msgid "Browse Files"
+msgstr "เรียกดูไฟล์"
+
+#: src/component/photo/edit/people.vue:218
+msgid "Browse Pictures"
+msgstr "เรียกดูรูปภาพ"
+
+#: src/options/options.js:483
+msgid "Bug Report"
+msgstr "รายงานข้อผิดพลาด"
+
+#: src/locales.js:467
+msgid "Busy, please try again later"
+msgstr "กำลังยุ่ง กรุณาลองใหม่อีกครั้ง"
+
+#: src/page/connect.vue:8 src/common/notify.js:133
+msgid "Busy, please wait…"
+msgstr "ไม่ว่าง โปรดรอ…"
+
+#: src/page/connect.vue:155
+msgid "By using the software and services we provide, you agree to our terms of service, privacy policy, and code of conduct."
+msgstr "โดยการใช้ซอฟต์แวร์และบริการที่เรามอบให้ แสดงว่าคุณยอมรับข้อกำหนดในการให้บริการ นโยบายความเป็นส่วนตัว และจรรยาบรรณของเรา"
+
+#: src/app/routes.js:359 src/component/navigation.vue:396
+#: src/options/options.js:280 src/page/settings/collections.vue:155
+#: src/page/settings/general.vue:156
+msgid "Calendar"
+msgstr "ปฏิทิน"
+
+#: src/component/lightbox/sidebar.vue:119
+#: src/component/meta/camera/dialog.vue:30
+#: src/component/photo/edit/details.vue:196 src/component/photo/toolbar.vue:179
+#: src/component/photo/view/cards.vue:205 src/component/photo/view/list.vue:40
+msgid "Camera"
+msgstr "กล้อง"
+
+#: src/component/photo/edit/info.vue:137
+msgid "Camera Serial"
+msgstr "อนุกรมกล้อง"
+
+#: src/locales.js:438
+msgid "Camera not found"
+msgstr "ไม่พบกล้อง"
+
+#: src/page/auth/login.vue:173
+msgid "Can't access your authenticator app or device?"
+msgstr "ไม่สามารถเข้าถึงแอปหรืออุปกรณ์ยืนยันตัวตนของคุณได้ใช่ไหม"
+
+#: src/page/album/photos.vue:403 src/page/photos.vue:535
+msgid "Can't load more, limit reached"
+msgstr "โหลดเพิ่มไม่ได้แล้ว หมดเขตแล้ว"
+
+#: src/common/clipboard.js:103 src/common/clipboard.js:139
+#: src/page/albums.vue:1234 src/page/albums.vue:1250 src/page/labels.vue:615
+#: src/page/labels.vue:635 src/page/library/browse.vue:331
+#: src/page/library/browse.vue:347 src/page/people/new.vue:438
+#: src/page/people/new.vue:454 src/page/people/recognized.vue:510
+#: src/page/people/recognized.vue:526
+msgid "Can't select more items"
+msgstr "ไม่สามารถเลือกรายการเพิ่มเติมได้"
+
+#: src/component/session/remove/dialog.vue:19
+#: src/component/user/add/dialog.vue:209 src/component/user/edit/dialog.vue:315
+#: src/component/user/remove/dialog.vue:19
+#: src/component/cluster/node/user-edit.vue:254
+#: src/component/user/add/dialog.vue:216 src/component/user/edit/dialog.vue:345
+#: src/page/connect.vue:39 src/component/client/add/dialog.vue:126
+#: src/component/client/edit/dialog.vue:205
+#: src/component/user/edit/dialog.vue:331 src/page/connect.vue:46
+#: src/component/album/delete/dialog.vue:19
+#: src/component/album/edit/dialog.vue:77 src/component/confirm/dialog.vue:23
+#: src/component/file/delete/dialog.vue:19
+#: src/component/label/delete/dialog.vue:19
+#: src/component/label/edit/dialog.vue:43
+#: src/component/meta/camera/dialog.vue:118
+#: src/component/meta/datetime/dialog.vue:121
+#: src/component/meta/face/markers.vue:53
+#: src/component/meta/face/markers.vue:72
+#: src/component/meta/location/dialog.vue:109
+#: src/component/people/edit/dialog.vue:74
+#: src/component/photo/album/dialog.vue:64
+#: src/component/photo/export/dialog.vue:92 src/component/service/add.vue:103
+#: src/component/service/edit.vue:256 src/component/service/remove.vue:19
+#: src/component/service/upload.vue:57 src/component/settings/apps.vue:157
+#: src/component/settings/passcode.vue:107
+#: src/component/settings/passcode.vue:148
+#: src/component/settings/password.vue:91 src/locales.js:249
+#: src/page/auth/login.vue:133 src/page/connect.vue:36
+#: src/page/library/import.vue:61 src/page/library/index.vue:61
+msgid "Cancel"
+msgstr "ยกเลิก"
+
+#: src/common/util.js:1193 src/common/util.js:1200
+msgid "Cannot copy to clipboard"
+msgstr "ไม่สามารถคัดลอกไปยังคลิปบอร์ดได้"
+
+#: src/common/util.js:997 src/component/lightbox/sidebar.vue:808
+#: src/component/photo/batch-edit.vue:175
+#: src/component/photo/batch-edit.vue:178
+#: src/component/photo/edit/details.vue:28
+#: src/component/photo/edit/details.vue:31
+#: src/component/photo/view/cards.vue:195
+msgid "Caption"
+msgstr "คำบรรยาย"
+
+#: src/component/photo/toolbar.vue:438
+msgid "Cards"
+msgstr "การ์ด"
+
+#: src/locales.js:309
+msgid "Carousel slide {0} of {1}"
+msgstr "สไลด์หมุน {0} จาก {1}"
+
+#: src/component/lightbox.vue:139 src/component/lightbox.vue:140
+msgid "Cast"
+msgstr "นักแสดง"
+
+#: src/component/album/edit/dialog.vue:59 src/component/photo/toolbar.vue:291
+#: src/page/albums.vue:91
+msgid "Category"
+msgstr "หมวดหมู่"
+
+#: src/component/user/edit/dialog.vue:106
+#: src/component/user/edit/dialog.vue:113 src/page/settings/account.vue:107
+#: src/page/settings/account.vue:91
+msgid "Change Avatar"
+msgstr "เปลี่ยนแฟล็กส่วนตัว"
+
+#: src/page/admin/users.vue:70 src/page/admin/users.vue:124
+#: src/page/auth/instances.vue:67 src/page/settings/account.vue:162
+#: src/page/admin/users.vue:121 src/component/settings/password.vue:16
+#: src/page/settings/account.vue:146
+msgid "Change Password"
+msgstr "รหัสผ่านใหม่"
+
+#: src/component/photo/clipboard.vue:72
+msgid "Change private flag"
+msgstr "เปลี่ยนแฟล็กส่วนตัว"
+
+#: src/component/user/add/dialog.vue:299 src/component/user/add/dialog.vue:304
+#: src/component/user/edit/dialog.vue:451
+#: src/component/user/edit/dialog.vue:456
+#: src/component/cluster/node/overview.vue:141
+#: src/component/cluster/node/user-edit.vue:374
+#: src/component/cluster/node/user-edit.vue:379
+#: src/component/user/add/dialog.vue:313 src/component/user/add/dialog.vue:318
+#: src/component/user/edit/dialog.vue:550
+#: src/component/user/edit/dialog.vue:555 src/page/settings/account.vue:564
+#: src/page/settings/account.vue:569 src/component/user/edit/dialog.vue:476
+#: src/component/user/edit/dialog.vue:481
+#: src/component/album/edit/dialog.vue:166
+#: src/component/label/edit/dialog.vue:109
+#: src/component/meta/camera/dialog.vue:214
+#: src/component/people/edit/dialog.vue:168
+#: src/component/photo/batch-edit.vue:1472
+#: src/component/photo/edit/details.vue:670 src/locales.js:423
+#: src/page/settings/account.vue:472 src/page/settings/account.vue:477
+msgid "Changes could not be saved"
+msgstr "ไม่สามารถบันทึกการเปลี่ยนแปลง"
+
+#: src/component/user/edit/dialog.vue:444
+#: src/component/user/edit/dialog.vue:550
+#: src/component/cluster/node/overview.vue:140
+#: src/component/cluster/node/user-edit.vue:367
+#: src/component/user/edit/dialog.vue:543
+#: src/component/user/edit/dialog.vue:634
+#: src/component/client/edit/dialog.vue:457
+#: src/component/user/edit/dialog.vue:469
+#: src/component/album/edit/dialog.vue:172
+#: src/component/label/edit/dialog.vue:115 src/component/lightbox.vue:3278
+#: src/component/photo/batch-edit.vue:1504
+#: src/component/photo/edit/files.vue:574 src/component/service/edit.vue:382
+#: src/component/share/dialog.vue:222 src/component/share/dialog.vue:241
+#: src/locales.js:476 src/page/albums.vue:1227 src/page/people/new.vue:814
+#: src/page/people/recognized.vue:320 src/page/settings/advanced.vue:507
+#: src/page/settings/collections.vue:231 src/page/settings/content.vue:313
+#: src/page/settings/general.vue:662
+msgid "Changes successfully saved"
+msgstr "บันทึกการเปลี่ยนแปลงเรียบร้อยแล้ว"
+
+#: src/page/settings/advanced.vue:10
+msgid "Changes to the advanced settings require a restart to take effect."
+msgstr "การเปลี่ยนแปลงการตั้งค่าขั้นสูงจำเป็นต้องรีสตาร์ทจึงจะมีผล"
+
+#: src/component/photo/edit/info.vue:295
+msgid "Checked"
+msgstr "ตรวจสอบแล้ว"
+
+#: src/page/auth/instances.vue:38
+msgid "Choose an instance to continue:"
+msgstr "เลือกอินสแตนซ์เพื่อดำเนินการต่อ:"
+
+#: src/component/photo/edit/files.vue:321
+msgid "Chroma"
+msgstr "โครมา"
+
+#: src/page/library/index.vue:254
+msgid "Cleaning index and cache"
+msgstr "การทำความสะอาดดัชนีและแคช"
+
+#: src/page/library/index.vue:50
+msgid "Cleanup"
+msgstr "ทำความสะอาด"
+
+#: src/component/meta/location/input.vue:49
+#: src/component/meta/location/input.vue:67
+#: src/component/photo/batch-edit.vue:1195
+msgid "Clear"
+msgstr "ล้าง"
+
+#: src/locales.js:317
+msgid "Clear {0}"
+msgstr "เคลียร์ {0}"
+
+#: src/options/admin.js:40 src/model/client.js:181
+#: src/page/admin/clients.vue:211 src/options/auth.js:13 src/options/auth.js:46
+#: src/options/auth.js:77
+msgid "Client"
+msgstr "ไคลเอนต์"
+
+#: src/page/admin.vue:66
+msgid "Clients"
+msgstr "ไคลเอนต์"
+
+#: src/component/user/add/dialog.vue:18 src/component/user/edit/dialog.vue:25
+#: src/page/admin/sessions.vue:186 src/component/cluster/node/dialog.vue:15
+#: src/component/cluster/node/user-edit.vue:18
+#: src/component/cluster/node/user-edit.vue:254
+#: src/component/user/edit/dialog.vue:30 src/component/user/edit/dialog.vue:345
+#: src/page/admin/sessions.vue:226 src/component/client/add/dialog.vue:18
+#: src/component/client/edit/dialog.vue:19
+#: src/component/client/edit/dialog.vue:205
+#: src/component/client/edit/dialog.vue:219
+#: src/component/user/edit/dialog.vue:331
+#: src/component/album/edit/dialog.vue:19
+#: src/component/label/edit/dialog.vue:20 src/component/lightbox.vue:580
+#: src/component/lightbox.vue:1582 src/component/lightbox.vue:1583
+#: src/component/lightbox/sidebar.vue:7 src/component/meta/camera/dialog.vue:20
+#: src/component/meta/datetime/dialog.vue:20
+#: src/component/meta/location/dialog.vue:20
+#: src/component/people/edit/dialog.vue:21
+#: src/component/photo/album/dialog.vue:18
+#: src/component/photo/batch-edit.vue:18 src/component/photo/batch-edit.vue:487
+#: src/component/photo/edit/details.vue:381
+#: src/component/photo/edit/details.vue:386
+#: src/component/photo/export/dialog.vue:19
+#: src/component/photo/export/dialog.vue:92 src/component/photo/toolbar.vue:127
+#: src/component/settings/apps.vue:91 src/component/settings/apps.vue:216
+#: src/component/settings/connected-apps.vue:65
+#: src/component/settings/passcode.vue:67
+#: src/component/settings/passcode.vue:204
+#: src/component/settings/passcode.vue:219 src/component/settings/webdav.vue:74
+#: src/component/share/dialog.vue:116 src/component/update.vue:25
+#: src/component/upload/dialog.vue:20 src/component/upload/dialog.vue:120
+#: src/locales.js:245 src/page/library/errors.vue:105
+msgid "Close"
+msgstr "ปิด"
+
+#: src/app/routes.js:226
+msgid "Cluster"
+msgstr "กลุ่ม"
+
+#: src/component/user/edit/dialog.vue:285 src/page/admin/users.vue:442
+#: src/options/auth.js:7
+msgid "Cluster Admin"
+msgstr "ผู้ดูแลกลุ่ม"
+
+#: src/model/cluster-node.js:96 src/component/client/edit/dialog.vue:17
+msgid "Cluster Node"
+msgstr "โหนดคลัสเตอร์"
+
+#: src/component/photo/edit/files.vue:202
+msgid "Codec"
+msgstr "ตัวแปลงสัญญาณ"
+
+#: src/page/settings.vue:86
+msgid "Collections"
+msgstr "คอลเลกชัน"
+
+#: src/component/photo/toolbar.vue:271
+msgid "Color"
+msgstr "สี"
+
+#: src/component/photo/edit/files.vue:307
+msgid "Color Profile"
+msgstr "สีโปรไฟล์"
+
+#: src/page/discover.vue:5
+msgid "Colors"
+msgstr "สี"
+
+#: src/page/connect.vue:141 src/page/connect.vue:151 src/page/connect.vue:123
+msgid "Compare Editions"
+msgstr "เปรียบเทียบรุ่น"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Compatible Video"
+msgstr "วิดีโอที่รองรับ"
+
+#: src/page/library/index.vue:39
+msgid "Complete Rescan"
+msgstr "สแกนใหม่ให้เสร็จ"
+
+#: src/component/photo/edit/labels.vue:33
+#: src/component/photo/edit/labels.vue:242
+msgid "Confidence"
+msgstr "ค่าความมั่นใจ"
+
+#: src/component/meta/face/markers.vue:63
+#: src/component/meta/location/dialog.vue:120
+#: src/component/photo/album/dialog.vue:67
+#: src/component/settings/passcode.vue:110 src/page/people/new.vue:101
+msgid "Confirm"
+msgstr "ยืนยัน"
+
+#: src/app/routes.js:249 src/component/service/add.vue:104
+#: src/page/services.vue:116
+msgid "Connect"
+msgstr "เชื่อมต่อ"
+
+#: src/page/settings/account.vue:216 src/component/settings/webdav.vue:15
+#: src/page/services.vue:111 src/page/settings/account.vue:200
+msgid "Connect via WebDAV"
+msgstr "เชื่อมต่อผ่าน WebDAV"
+
+#: src/page/connect.vue:263 src/page/connect.vue:281 src/page/connect.vue:243
+msgid "Connected"
+msgstr "เชื่อมต่อ"
+
+#: src/page/settings/account.vue:203
+#: src/component/settings/connected-apps.vue:15
+#: src/page/settings/account.vue:187
+msgid "Connected Apps"
+msgstr "แอปที่เชื่อมต่อ"
+
+#: src/page/settings/account.vue:359 src/page/settings/account.vue:276
+msgid "Contact Details"
+msgstr "ติดต่อเรา"
+
+#: src/page/connect.vue:49 src/page/connect.vue:57 src/page/connect.vue:39
+msgid "Contact Us"
+msgstr "ติดต่อเรา"
+
+#: src/page/albums.vue:239 src/page/labels.vue:116
+#: src/page/people/recognized.vue:140
+msgid "Contains %{n} pictures."
+msgstr "มี %{n} รูป"
+
+#: src/page/albums.vue:236 src/page/labels.vue:113
+#: src/page/people/recognized.vue:137
+msgid "Contains one picture."
+msgstr "ประกอบด้วยหนึ่งภาพ"
+
+#: src/page/settings.vue:73
+msgid "Content"
+msgstr "เนื้อหา"
+
+#: src/component/photo/batch-edit.vue:334
+msgctxt "Edit"
+msgid "Content"
+msgstr "เนื้อหา"
+
+#: src/component/settings/apps.vue:59
+msgid "Continue"
+msgstr "ดำเนินการต่อ"
+
+#: src/page/auth/login.vue:188
+msgid "Continue with %{s}"
+msgstr "ดำเนินการต่อด้วย %{s}"
+
+#: src/model/cluster-instance.js:34 src/options/auth.js:11
+msgid "Contributor"
+msgstr "ผู้ให้ข้อมูล"
+
+#: src/page/library/index.vue:264
+msgid "Converting"
+msgstr "กำลังแปลง"
+
+#: src/common/util.js:1186
+msgid "Copied to clipboard"
+msgstr "คัดลอกไปยังคลิปบอร์ดแล้ว"
+
+#: src/component/client/add/dialog.vue:42 src/component/client/copy.vue:16
+#: src/component/client/edit/dialog.vue:43 src/component/settings/apps.vue:97
+#: src/component/settings/passcode.vue:154
+msgid "Copy"
+msgstr "สำเนา"
+
+#: src/component/client/add/dialog.vue:27
+#: src/component/client/edit/dialog.vue:28
+msgid "Copy the new client secret and keep it in a safe place, as you will not be able to see it again:"
+msgstr "คัดลอกรหัสลับลูกค้าใหม่และเก็บไว้ที่ปลอดภัย เพราะคุณจะไม่สามารถดูมันได้อีก:"
+
+#: src/locales.js:501
+msgid "Copying files from %s"
+msgstr "คัดลอกไฟล์จาก %s"
+
+#: src/component/lightbox/sidebar.vue:835
+#: src/component/photo/batch-edit.vue:375
+#: src/component/photo/batch-edit.vue:377
+#: src/component/photo/edit/details.vue:307
+#: src/component/photo/edit/details.vue:309
+msgid "Copyright"
+msgstr "ลิขสิทธิ์"
+
+#: src/locales.js:424
+msgid "Could not be deleted"
+msgstr "ไม่สามารถลบได้"
+
+#: src/locales.js:455
+msgid "Could not connect, please try again"
+msgstr "ไม่สามารถเชื่อมต่อได้ กรุณาลองอีกครั้ง"
+
+#: src/component/photo/edit/people.vue:302
+msgid "Could not update person cover"
+msgstr "ไม่สามารถอัปเดตปกบุคคลได้"
+
+#: src/component/photo/view/list.vue:189
+msgid "Couldn't find anything."
+msgstr "ไม่พบอะไรเลย"
+
+#: src/page/settings/account.vue:382 src/component/photo/batch-edit.vue:293
+#: src/component/photo/edit/details.vue:160 src/component/photo/toolbar.vue:158
+#: src/page/settings/account.vue:299
+msgid "Country"
+msgstr "ประเทศ"
+
+#: src/page/auth/login.vue:143
+msgid "Create Account"
+msgstr "สร้างบัญชี"
+
+#: src/page/settings/advanced.vue:216
+msgid "Create YAML files to back up album metadata."
+msgstr "สร้างไฟล์ YAML เพื่อสำรองข้อมูลเมตาของอัลบั้ม"
+
+#: src/page/settings/advanced.vue:232
+msgid "Create YAML sidecar files to back up picture metadata."
+msgstr "สร้างไฟล์ช่วยเหลือ YAML เพื่อสำรองข้อมูลเมตาของรูปภาพ"
+
+#: src/component/photo/album/dialog.vue:100
+msgid "Create album"
+msgstr "สร้างอัลบั้ม"
+
+#: src/page/settings/advanced.vue:200
+msgid "Create regular backups based on the configured schedule."
+msgstr "สร้างการสำรองข้อมูลดัชนีตามกำหนดเวลาที่กำหนดไว้"
+
+#: src/page/admin/sessions.vue:153 src/component/cluster/node/overview.vue:55
+#: src/page/admin/sessions.vue:193 src/page/cluster/nodes.vue:169
+#: src/component/photo/edit/info.vue:271
+msgid "Created"
+msgstr "สร้างเมื่อ"
+
+#: src/page/library/index.vue:270
+msgid "Creating thumbnails for"
+msgstr "การสร้างภาพขนาดย่อสำหรับ"
+
+#: src/options/options.js:520
+msgid "Current Name"
+msgstr "ชื่อปัจจุบัน"
+
+#: src/component/settings/password.vue:30
+msgid "Current Password"
+msgstr "รหัสผ่านปัจจุบัน"
+
+#: src/options/auth.js:112 src/options/themes.js:1021
+#: src/options/themes.js:1031
+msgid "Custom"
+msgstr "กำหนดเอง"
+
+#: src/options/options.js:472
+msgid "Cyan"
+msgstr "สีฟ้า"
+
+#: src/options/options.js:445
+msgid "Daily"
+msgstr "รายวัน"
+
+#: src/component/cluster/node/overview.vue:74 src/locales.js:378
+msgid "Database"
+msgstr "ฐานข้อมูล"
+
+#: src/page/settings/advanced.vue:199
+msgid "Database Backups"
+msgstr "การสำรองฐานข้อมูล"
+
+#: src/locales.js:379
+msgid "Databases"
+msgstr "ฐานข้อมูล"
+
+#: src/component/photo/batch-edit.vue:194
+msgid "Date & Time"
+msgstr "วันที่ & เวลา"
+
+#: src/page/settings/account.vue:233 src/component/meta/datetime/dialog.vue:30
+#: src/component/photo/batch-edit.vue:198
+#: src/component/photo/edit/details.vue:45 src/page/settings/account.vue:217
+msgid "Day"
+msgstr "วัน"
+
+#: src/component/settings/passcode.vue:201
+msgid "Deactivate"
+msgstr "ปิดการใช้งาน"
+
+#: src/page/settings/advanced.vue:30
+msgid "Debug Logs"
+msgstr "บันทึกการดีบัก"
+
+#: src/page/admin/sessions.vue:258 src/page/admin/users.vue:249
+#: src/page/admin/groups.vue:35 src/page/admin/sessions.vue:373
+#: src/page/admin/users.vue:448 src/page/admin/sessions.vue:371
+#: src/page/admin/users.vue:392 src/common/util.js:977
+#: src/component/photo/edit/info.vue:23 src/model/session.js:42
+#: src/model/user.js:413 src/options/auth.js:43 src/options/auth.js:44
+#: src/options/auth.js:73 src/options/auth.js:74 src/options/options.js:270
+#: src/options/options.js:273 src/options/options.js:312
+#: src/options/options.js:396 src/options/themes.js:863
+msgid "Default"
+msgstr "ค่าเริ่มต้น"
+
+#: src/component/service/edit.vue:49
+msgid "Default Folder"
+msgstr "โฟลเดอร์เริ่มต้น"
+
+#: src/component/session/remove/dialog.vue:22
+#: src/component/user/remove/dialog.vue:22 src/page/admin/sessions.vue:44
+#: src/page/admin/users.vue:82 src/page/admin/sessions.vue:83
+#: src/page/admin/users.vue:150 src/page/cluster/nodes.vue:77
+#: src/page/cluster/nodes.vue:109 src/page/admin/clients.vue:98
+#: src/page/admin/clients.vue:150 src/page/admin/users.vue:147
+#: src/component/album/clipboard.vue:68
+#: src/component/album/delete/dialog.vue:22 src/component/album/toolbar.vue:57
+#: src/component/file/delete/dialog.vue:22 src/component/label/clipboard.vue:34
+#: src/component/label/delete/dialog.vue:22
+#: src/component/photo/clipboard.vue:132 src/component/photo/edit/files.vue:103
+#: src/component/service/remove.vue:22 src/component/settings/apps.vue:198
+#: src/component/share/dialog.vue:86 src/locales.js:368
+#: src/page/services.vue:67 src/page/settings/general.vue:350
+msgid "Delete"
+msgstr "ลบ"
+
+#: src/component/album/toolbar.vue:195
+msgid "Delete Album"
+msgstr "ลบอัลบั้ม"
+
+#: src/component/photo/toolbar.vue:113 src/page/library/errors.vue:35
+msgid "Delete All"
+msgstr "ลบทั้งหมด"
+
+#: src/component/photo/toolbar.vue:315 src/page/library/errors.vue:80
+msgid "Delete all?"
+msgstr "ลบทั้งหมด?"
+
+#: src/page/library/index.vue:51
+msgid "Delete orphaned index entries, sidecar files and thumbnails."
+msgstr "ลบรายการดัชนีที่ถูกละเลย ไฟล์รถเทียมข้างรถจักรยานยนต์ และภาพขนาดย่อ"
+
+#: src/page/auth/consent.vue:61
+msgid "Deny"
+msgstr "ปฏิเสธ"
+
+#: src/component/album/edit/dialog.vue:46
+#: src/component/photo/batch-edit.vue:155 src/page/albums.vue:228
+msgid "Description"
+msgstr "คำอธิบาย"
+
+#: src/component/settings/webdav.vue:67
+msgid "Detailed instructions can be found in our User Guide."
+msgstr "คำแนะนำโดยละเอียดสามารถพบได้ในคู่มือผู้ใช้ของเรา"
+
+#: src/page/admin/sessions.vue:55 src/component/cluster/node/dialog.vue:25
+#: src/page/admin/sessions.vue:94 src/page/admin/users.vue:176
+#: src/component/client/edit/dialog.vue:17 src/page/admin/clients.vue:122
+#: src/page/admin/users.vue:173 src/component/photo/edit/dialog.vue:42
+#: src/component/photo/edit/dialog.vue:45
+msgid "Details"
+msgstr "รายละเอียด"
+
+#: src/component/photo/edit/files.vue:427
+msgid "Dimensions"
+msgstr "ขนาด"
+
+#: src/page/settings/advanced.vue:78
+msgid "Disable Backups"
+msgstr "ปิดการสำรองข้อมูล"
+
+#: src/page/settings/advanced.vue:340
+msgid "Disable Darktable"
+msgstr "ปิดการใช้งาน Darktable"
+
+#: src/page/settings/collections.vue:17
+msgid "Disable Downloads"
+msgstr "ปิดการดาวน์โหลด"
+
+#: src/page/settings/advanced.vue:174
+msgid "Disable ExifTool"
+msgstr "ปิดการใช้งาน ExifTool"
+
+#: src/page/settings/advanced.vue:404
+msgid "Disable FFmpeg"
+msgstr "ปิดการใช้งาน FFmpeg"
+
+#: src/page/settings/advanced.vue:126
+msgid "Disable Faces"
+msgstr "ปิดใช้งานใบหน้า"
+
+#: src/common/map.js:150
+msgid "Disable Globe"
+msgstr "ปิด Globe"
+
+#: src/page/settings/advanced.vue:388
+msgid "Disable ImageMagick"
+msgstr "ปิดการใช้งาน ImageMagick"
+
+#: src/page/settings/advanced.vue:110
+msgid "Disable MCP"
+msgstr "ปิดการใช้งาน MCP"
+
+#: src/page/settings/advanced.vue:158
+msgid "Disable Places"
+msgstr "ปิดการใช้งานสถานที่"
+
+#: src/page/settings/advanced.vue:356
+msgid "Disable RawTherapee"
+msgstr "ปิดการใช้งาน RawTherapee"
+
+#: src/common/map.js:157
+msgid "Disable Terrain"
+msgstr "ปิดใช้งานภูมิประเทศ"
+
+#: src/page/settings/advanced.vue:420
+msgid "Disable Vectors"
+msgstr "ปิดการใช้งานเวกเตอร์"
+
+#: src/page/settings/advanced.vue:94
+msgid "Disable WebDAV"
+msgstr "ปิดการใช้งาน WebDAV"
+
+#: src/page/settings/advanced.vue:127
+msgid "Disable all face detection and recognition features."
+msgstr "ปิดการใช้งานคุณสมบัติการตรวจจับใบหน้าและการจดจำใบหน้าทั้งหมด"
+
+#: src/page/settings/advanced.vue:63
+msgid "Disable features that require write permission for the originals folder."
+msgstr "ปิดใช้งานคุณลักษณะที่ต้องมีสิทธิ์ในการเขียนสำหรับโฟลเดอร์ต้นฉบับ"
+
+#: src/page/settings/advanced.vue:159
+msgid "Disable interactive world maps and reverse geocoding."
+msgstr "ปิดการใช้งานแผนที่โลกเชิงโต้ตอบและการเข้ารหัสทางภูมิศาสตร์แบบย้อนกลับ"
+
+#: src/page/settings/advanced.vue:111
+msgid "Disable the Model Context Protocol (MCP) API endpoint for AI agent integrations."
+msgstr "ปิดใช้งานจุดสิ้นสุด API ของ Model Context Protocol (MCP) สำหรับการผสานรวมกับตัวแทน AI"
+
+#: src/component/photo/clipboard.vue:447
+msgid "Disabled"
+msgstr "พิการ"
+
+#: src/page/settings/advanced.vue:421
+msgid "Disables vector graphics support."
+msgstr "ปิดใช้งานการสนับสนุนกราฟิกแบบเวกเตอร์"
+
+#: src/page/settings/advanced.vue:405
+msgid "Disables video transcoding and thumbnail extraction."
+msgstr "ปิดใช้งานการแปลงรหัสวิดีโอและการดึงภาพขนาดย่อ"
+
+#: src/component/lightbox/sidebar.vue:472
+#: src/component/photo/batch-edit.vue:486
+#: src/component/photo/edit/details.vue:385
+msgid "Discard"
+msgstr "ทิ้ง"
+
+#: src/component/photo/edit/details.vue:381
+msgid "Discard changes and close"
+msgstr "ยกเลิกการเปลี่ยนแปลงและปิด"
+
+#: src/component/lightbox/sidebar.vue:931
+msgid "Discard invalid changes?"
+msgstr "ทิ้งการเปลี่ยนแปลงที่ไม่ถูกต้อง?"
+
+#: src/component/lightbox/sidebar.vue:933
+msgid "Discard unsaved changes?"
+msgstr "ทิ้งการเปลี่ยนแปลงที่ไม่ได้บันทึก?"
+
+#: src/component/client/edit/dialog.vue:179
+#: src/component/client/edit/dialog.vue:180
+#: src/component/client/edit/dialog.vue:228
+#: src/component/settings/connected-apps.vue:51
+msgid "Disconnect"
+msgstr "ตัดการเชื่อมต่อ"
+
+#: src/app/routes.js:758 src/app/routes.js:765 src/app/routes.js:772
+#: src/app/routes.js:779
+msgid "Discover"
+msgstr "ค้นพบ"
+
+#: src/locales.js:246
+msgid "Dismiss"
+msgstr "อนุญาตให้ออกไป"
+
+#: src/component/user/add/dialog.vue:72 src/component/user/add/dialog.vue:73
+#: src/component/user/edit/dialog.vue:89 src/component/user/edit/dialog.vue:90
+#: src/page/admin/users.vue:193 src/component/cluster/node/user-edit.vue:80
+#: src/component/cluster/node/user-edit.vue:81
+#: src/component/cluster/node/users.vue:153
+#: src/component/user/add/dialog.vue:78 src/component/user/add/dialog.vue:79
+#: src/component/user/edit/dialog.vue:96 src/component/user/edit/dialog.vue:97
+#: src/page/admin/users.vue:300 src/page/settings/account.vue:76
+#: src/page/settings/account.vue:78 src/page/admin/users.vue:287
+#: src/locales.js:372 src/page/settings/account.vue:64
+#: src/page/settings/account.vue:66
+msgid "Display Name"
+msgstr "ชื่อที่แสดง"
+
+#: src/page/settings/content.vue:156
+msgid "Display picture captions in search results."
+msgstr "แสดงคำบรรยายภาพในผลการค้นหา"
+
+#: src/page/settings/content.vue:142
+msgid "Display picture titles in search results."
+msgstr "แสดงชื่อรูปภาพในผลการค้นหา"
+
+#: src/common/util.js:959 src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:115
+#: src/component/photo/view/cards.vue:240
+#: src/component/photo/view/mosaic.vue:70 src/model/thumb.js:247
+#: src/options/options.js:389
+msgid "Document"
+msgstr "เอกสาร"
+
+#: src/component/navigation.vue:162
+msgid "Documents"
+msgstr "เอกสาร"
+
+#: src/page/settings/advanced.vue:341
+msgid "Don't use Darktable to convert RAW images."
+msgstr "อย่าใช้ Darktable เพื่อแปลงไฟล์ RAW"
+
+#: src/page/settings/advanced.vue:389
+msgid "Don't use ImageMagick to convert images."
+msgstr "อย่าใช้ ImageMagick เพื่อแปลงรูปภาพ"
+
+#: src/page/settings/advanced.vue:357
+msgid "Don't use RawTherapee to convert RAW images."
+msgstr "อย่าใช้ RawTherapee เพื่อแปลงไฟล์ RAW"
+
+#: src/component/client/add/dialog.vue:39
+#: src/component/client/edit/dialog.vue:40
+#: src/component/lightbox/sidebar.vue:195 src/component/settings/apps.vue:94
+msgid "Done"
+msgstr "เสร็จแล้ว"
+
+#: src/component/upload/dialog.vue:32 src/page/library/import.vue:7
+#: src/page/library/index.vue:8
+msgid "Done."
+msgstr "เสร็จแล้ว."
+
+#: src/component/album/clipboard.vue:46 src/component/album/toolbar.vue:185
+#: src/component/file/clipboard.vue:24 src/component/label/clipboard.vue:21
+#: src/component/lightbox.vue:1820 src/component/people/clipboard.vue:23
+#: src/component/photo/clipboard.vue:84 src/component/photo/edit/files.vue:67
+#: src/page/settings/collections.vue:31 src/page/settings/content.vue:174
+#: src/page/settings/general.vue:230
+msgid "Download"
+msgstr "ดาวน์โหลด"
+
+#: src/page/settings/collections.vue:43 src/page/settings/content.vue:186
+msgid "Download only original media files, without any automatically generated files."
+msgstr "ดาวน์โหลดเฉพาะไฟล์มีเดียต้นฉบับ โดยไม่มีไฟล์ที่สร้างขึ้นโดยอัตโนมัติ"
+
+#: src/component/service/edit.vue:127
+msgid "Download remote files"
+msgstr "ดาวน์โหลดไฟล์ระยะไกล"
+
+#: src/component/photo/export/dialog.vue:73
+msgid "Download starts after transcoding."
+msgstr "การดาวน์โหลดจะเริ่มขึ้นหลังจากเสร็จสิ้นการแปลงรหัส"
+
+#: src/component/album/clipboard.vue:203 src/component/album/toolbar.vue:234
+#: src/component/file/clipboard.vue:138 src/component/label/clipboard.vue:149
+#: src/component/lightbox.vue:3372 src/component/people/clipboard.vue:125
+#: src/component/photo/clipboard.vue:410 src/component/photo/clipboard.vue:428
+#: src/component/photo/edit/files.vue:531
+#: src/component/photo/view/cards.vue:461 src/component/photo/view/list.vue:292
+#: src/page/library/browse.vue:237
+msgid "Downloading…"
+msgstr "กำลังดาวน์โหลด…"
+
+#: src/locales.js:327
+msgid "Drag and drop files here"
+msgstr "ลากและวางไฟล์ที่นี่"
+
+#: src/common/map.js:153
+msgid "Drag to rotate the map, click to reset north"
+msgstr "ลากเพื่อหมุนแผนที่ คลิกเพื่อตั้งทิศเหนือใหม่"
+
+#: src/component/cluster/node/overview.vue:79 src/locales.js:395
+msgid "Driver"
+msgstr "คนขับรถ"
+
+#: src/page/library/browse.vue:34
+msgid "Duplicates will be skipped and only appear once."
+msgstr "รายการที่ซ้ำกันจะถูกข้ามและปรากฏเพียงครั้งเดียว"
+
+#: src/component/photo/edit/files.vue:208
+msgid "Duration"
+msgstr "ระยะเวลา"
+
+#: src/page/settings/advanced.vue:283
+msgid "Dynamic Previews"
+msgstr "การแสดงตัวอย่างแบบไดนามิก"
+
+#: src/page/settings/advanced.vue:259
+msgid "Dynamic Size Limit: %{n}px"
+msgstr "ขีดจำกัดขนาดไดนามิก: %{n}px"
+
+#: src/page/admin/users.vue:94 src/component/cluster/node/users.vue:85
+#: src/page/admin/users.vue:162 src/page/cluster/nodes.vue:53
+#: src/page/admin/clients.vue:110 src/page/admin/users.vue:159
+#: src/component/album/clipboard.vue:35 src/component/album/toolbar.vue:156
+#: src/component/lightbox.vue:1713 src/component/lightbox.vue:1714
+#: src/component/lightbox/sidebar.vue:111
+#: src/component/lightbox/sidebar.vue:132
+#: src/component/lightbox/sidebar.vue:165
+#: src/component/lightbox/sidebar.vue:195
+#: src/component/lightbox/sidebar/toolbar.vue:32
+#: src/component/photo/clipboard.vue:60 src/page/services.vue:77
+#: src/page/settings/general.vue:275
+msgid "Edit"
+msgstr "แก้ไข"
+
+#: src/component/album/edit/dialog.vue:17
+#: src/component/label/edit/dialog.vue:18
+#: src/component/people/edit/dialog.vue:19
+msgid "Edit %{s}"
+msgstr "แก้ไข %{s}"
+
+#: src/component/user/edit/dialog.vue:23
+#: src/component/cluster/node/user-edit.vue:16
+#: src/component/service/edit.vue:28
+msgid "Edit Account"
+msgstr "แก้ไขบัญชี"
+
+#: src/component/client/edit/dialog.vue:17
+msgid "Edit Client"
+msgstr "แก้ไขไคลเอนต์"
+
+#: src/component/photo/edit/dialog.vue:174
+msgid "Edit Photo"
+msgstr "แก้ไขรูปภาพ"
+
+#: src/component/photo/batch-edit.vue:651
+msgid "Edit Photos (%{n})"
+msgstr "แก้ไขรูปภาพ (%{n})"
+
+#: src/component/photo/edit/info.vue:287
+msgid "Edited"
+msgstr "แก้ไขแล้ว"
+
+#: src/component/user/add/dialog.vue:86 src/component/user/edit/dialog.vue:123
+#: src/component/cluster/node/user-edit.vue:97
+#: src/component/user/add/dialog.vue:92 src/component/user/edit/dialog.vue:130
+#: src/page/settings/account.vue:91 src/page/settings/account.vue:333
+#: src/page/settings/account.vue:79
+msgid "Email"
+msgstr "อีเมล"
+
+#: src/common/map.js:149
+msgid "Enable Globe"
+msgstr "เปิดใช้งาน Globe"
+
+#: src/common/map.js:156
+msgid "Enable Terrain"
+msgstr "เปิดใช้งานภูมิประเทศ"
+
+#: src/page/settings/advanced.vue:31
+msgid "Enable debug mode to display additional logs and help with troubleshooting."
+msgstr "เปิดใช้งานโหมดแก้ไขข้อบกพร่องเพื่อแสดงบันทึกเพิ่มเติมและช่วยเหลือในการแก้ปัญหา"
+
+#: src/page/settings/general.vue:231
+msgid "Enable downloading of original and sidecar files from the web interface."
+msgstr "เปิดใช้งานการดาวน์โหลดไฟล์ต้นฉบับและไฟล์ไซด์คาร์จากเว็บอินเตอร์เฟซ"
+
+#: src/page/settings/advanced.vue:47
+msgid "Enable new features that may be incomplete or unstable."
+msgstr "เปิดใช้งานฟีเจอร์ใหม่ที่อาจไม่สมบูรณ์หรือไม่เสถียร"
+
+#: src/page/settings/general.vue:380
+msgid "Enable the file browser to navigate the Originals folder structure."
+msgstr "เปิดใช้งานตัวเรียกดูไฟล์เพื่อนำทางโครงสร้างโฟลเดอร์ Originals"
+
+#: src/component/client/edit/dialog.vue:144 src/page/admin/clients.vue:215
+msgid "Enabled"
+msgstr "เปิดใช้งาน"
+
+#: src/page/settings/advanced.vue:373
+msgid "Enables RAW converter presets. May reduce performance."
+msgstr "เปิดใช้งานการตั้งค่าล่วงหน้าของตัวแปลง RAW อาจลดประสิทธิภาพลง"
+
+#: src/component/settings/passcode.vue:58
+msgid "Enabling two-factor authentication means that you will need a randomly generated verification code to log in, so even if someone gains access to your password, they will not be able to access your account."
+msgstr "การเปิดใช้งานการตรวจสอบสิทธิ์แบบสองปัจจัยหมายความว่าคุณจะต้องใช้รหัสยืนยันที่สร้างขึ้นแบบสุ่มเพื่อเข้าสู่ระบบ ดังนั้นแม้ว่าจะมีคนเข้าถึงรหัสผ่านของคุณ พวกเขาจะไม่สามารถเข้าถึงบัญชีของคุณได้"
+
+#: src/locales.js:396
+msgid "Engine"
+msgstr "เครื่องยนต์"
+
+#: src/locales.js:289 src/locales.js:291
+msgid "Enter date"
+msgstr "กรอกวันที่"
+
+#: src/locales.js:286
+msgid "Enter dates"
+msgstr "ป้อนวันที่"
+
+#: src/component/input/chip-selector.vue:131
+msgid "Enter item name..."
+msgstr "กรุณากรอกชื่อรายการ..."
+
+#: src/component/settings/passcode.vue:88 src/page/auth/login.vue:31
+msgid "Enter the code generated by your authenticator app:"
+msgstr "ป้อนรหัสที่สร้างโดยแอปพลิเคชันการตรวจสอบสิทธิ์ของคุณ:"
+
+#: src/common/api.js:170 src/locales.js:320 src/locales.js:456
+msgid "Enter verification code"
+msgstr "ระบุรหัสยืนยืน"
+
+#: src/component/settings/apps.vue:25
+msgid "Enter your password to confirm the action and continue:"
+msgstr "ป้อนรหัสผ่านของคุณเพื่อยืนยันการดำเนินการและดำเนินการต่อ:"
+
+#: src/locales.js:434
+msgid "Entity not found"
+msgstr "ไม่พบหน่วยงาน"
+
+#: src/page/connect.vue:14 src/component/lightbox.vue:585
+#: src/page/library/errors.vue:361
+msgid "Error"
+msgstr "ข้อผิดพลาด"
+
+#: src/app/routes.js:556 src/component/navigation.vue:511
+msgid "Errors"
+msgstr "ข้อผิดพลาด"
+
+#: src/common/util.js:979
+msgid "Estimate"
+msgstr "ประมาณการ"
+
+#: src/page/settings/content.vue:32
+msgid "Estimate Locations"
+msgstr "สถานที่ประมาณการ"
+
+#: src/page/settings/content.vue:33
+msgid "Estimate the approximate location of pictures without GPS coordinates."
+msgstr "ประมาณตำแหน่งโดยประมาณของรูปภาพโดยปราศจากพิกัด GPS"
+
+#: src/options/options.js:446
+msgid "Every two days"
+msgstr "ทุกสองวัน"
+
+#: src/page/people/new.vue:10 src/page/people/recognized.vue:39
+msgid "Exclude hidden"
+msgstr "ไม่รวมซ่อน"
+
+#: src/page/settings/advanced.vue:175
+msgid "ExifTool is required for full support of XMP metadata, videos and Live Photos."
+msgstr "จำเป็นต้องมีการแยกข้อมูลเมตาด้วย ExifTool เพื่อสนับสนุนวิดีโอเต็มรูปแบบ Live Photo และ XMP"
+
+#: src/common/map.js:146
+msgid "Exit Fullscreen"
+msgstr "ปิดโหมดเต็มหน้าจอ"
+
+#: src/page/settings/advanced.vue:46
+msgid "Experimental Features"
+msgstr "คุณสมบัติทดลอง"
+
+#: src/page/admin/sessions.vue:165 src/page/admin/sessions.vue:228
+#: src/page/admin/sessions.vue:205 src/page/admin/sessions.vue:301
+#: src/page/admin/sessions.vue:299 src/component/service/edit.vue:69
+#: src/component/settings/apps.vue:144 src/component/settings/apps.vue:302
+#: src/component/share/dialog.vue:185
+msgid "Expires"
+msgstr "หมดอายุ"
+
+#: src/component/lightbox.vue:1809 src/component/photo/export/dialog.vue:18
+#: src/page/settings/general.vue:245
+msgid "Export"
+msgstr "ส่งออก"
+
+#: src/component/photo/export/dialog.vue:135
+msgid "Export %{n} Files"
+msgstr "ส่งออกไฟล์ %{n} ไฟล์"
+
+#: src/component/photo/export/dialog.vue:135
+msgid "Export 1 File"
+msgstr "ส่งออกไฟล์ 1 ไฟล์"
+
+#: src/component/meta/camera/dialog.vue:79
+#: src/component/meta/camera/dialog.vue:83
+#: src/component/photo/edit/details.vue:231
+#: src/component/photo/edit/details.vue:235
+msgid "Exposure"
+msgstr "การเปิดรับ"
+
+#: src/page/settings/content.vue:49
+msgid "Extract still images and generate thumbnails while indexing."
+msgstr "สกัดภาพนิ่งและสร้างภาพขนาดย่อในระหว่างการสร้างดัชนี"
+
+#: src/component/meta/camera/dialog.vue:93
+#: src/component/photo/edit/details.vue:264
+msgid "F Number"
+msgstr "F Number"
+
+#: src/component/photo/edit/files.vue:220
+msgid "FPS"
+msgstr "FPS"
+
+#: src/model/face.js:149
+msgid "Face"
+msgstr "ใบหน้า"
+
+#: src/locales.js:443
+msgid "Face not found"
+msgstr "ไม่พบใบหน้า"
+
+#: src/component/photo/edit/info.vue:131
+msgid "Faces"
+msgstr "ใบหน้า"
+
+#: src/component/photo/export/dialog.vue:316
+msgid "Failed"
+msgstr "ล้มเหลว"
+
+#: src/locales.js:453
+msgid "Failed creating file, please check permissions"
+msgstr "ไม่สามารถสร้างไฟล์ได้ กรุณาตรวจสอบสิทธิ์การใช้งาน"
+
+#: src/locales.js:454
+msgid "Failed creating folder, please check permissions"
+msgstr "ไม่สามารถสร้างโฟลเดอร์ได้ กรุณาตรวจสอบสิทธิ์การใช้งาน"
+
+#: src/component/share/dialog.vue:232
+msgid "Failed removing link"
+msgstr "ลบลิงค์ไม่สำเร็จ"
+
+#: src/page/connect.vue:35 src/page/connect.vue:42 src/page/connect.vue:32
+msgid "Failed to connect account."
+msgstr "ไม่สามารถเชื่อมต่อบัญชีได้"
+
+#: src/locales.js:463
+msgid "Failed to create zip file"
+msgstr "ไม่สามารถสร้างไฟล์ zip ได้"
+
+#: src/component/photo/export/dialog.vue:28
+msgid "Failed to load files. Please try again."
+msgstr "ไม่สามารถโหลดไฟล์ได้ โปรดลองอีกครั้ง"
+
+#: src/component/pdf-viewer.vue:298
+msgid "Failed to load the PDF document."
+msgstr "ไม่สามารถโหลดเอกสาร PDF ได้"
+
+#: src/component/cluster/node/users.vue:248
+msgid "Failed to load users."
+msgstr "ไม่สามารถโหลดผู้ใช้ได้"
+
+#: src/component/lightbox.vue:2329
+msgid "Failed to remove face marker"
+msgstr "ไม่สามารถลบเครื่องหมายบนใบหน้าได้"
+
+#: src/component/lightbox.vue:2262
+msgid "Failed to remove name"
+msgstr "ไม่สามารถลบชื่อได้"
+
+#: src/common/server.js:79 src/common/server.js:85
+msgid "Failed to restart server"
+msgstr "ไม่สามารถรีสตาร์ทเซิร์ฟเวอร์ได้"
+
+#: src/component/lightbox/sidebar.vue:1707
+#: src/component/lightbox/sidebar.vue:1951
+#: src/component/lightbox/sidebar.vue:1992
+#: src/component/lightbox/sidebar.vue:2050
+#: src/component/lightbox/sidebar.vue:2070
+#: src/component/lightbox/sidebar.vue:2168
+#: src/component/lightbox/sidebar.vue:2191
+#: src/component/lightbox/sidebar.vue:2221
+#: src/component/photo/batch-edit.vue:1511
+msgid "Failed to save changes"
+msgstr "ไม่สามารถบันทึกการเปลี่ยนแปลงได้"
+
+#: src/component/lightbox.vue:2234
+msgid "Failed to save face marker"
+msgstr "ไม่สามารถบันทึกเครื่องหมายบันทึกหน้าได้"
+
+#: src/component/lightbox/sidebar.vue:1458
+msgid "Failed to save name"
+msgstr "ไม่สามารถบันทึกชื่อได้"
+
+#: src/component/share/dialog.vue:206
+msgid "Failed updating link"
+msgstr "ไม่สามารถอัปเดตลิงก์"
+
+#: src/component/user/edit/dialog.vue:73 src/component/user/edit/dialog.vue:74
+#: src/component/cluster/node/user-edit.vue:64
+#: src/component/cluster/node/user-edit.vue:65
+#: src/component/user/edit/dialog.vue:80 src/component/user/edit/dialog.vue:81
+#: src/page/settings/account.vue:62 src/page/settings/account.vue:64
+#: src/page/settings/account.vue:50 src/page/settings/account.vue:52
+msgid "Family Name"
+msgstr "นามสกุล"
+
+#: src/options/options.js:294
+msgid "Fast"
+msgstr "เร็ว"
+
+#: src/component/album/edit/dialog.vue:68
+#: src/component/label/edit/dialog.vue:37
+#: src/component/people/edit/dialog.vue:52
+#: src/component/photo/batch-edit.vue:1568
+#: src/component/photo/edit/info.vue:159
+msgid "Favorite"
+msgstr "ที่ชื่นชอบ"
+
+#: src/app/routes.js:392 src/common/sort.js:35 src/component/navigation.vue:316
+#: src/options/options.js:278 src/page/settings/general.vue:96
+msgid "Favorites"
+msgstr "รายการโปรด"
+
+#: src/options/options.js:482
+msgid "Feature Request"
+msgstr "คำขอคุณสมบัติ"
+
+#: src/locales.js:459
+msgid "Feature disabled"
+msgstr "ฟีเจอร์ถูกปิดใช้งาน"
+
+#: src/page/settings/collections.vue:6
+msgid "Features"
+msgstr "คุณสมบัติ"
+
+#: src/options/options.js:506
+msgid "Female"
+msgstr "หญิง"
+
+#: src/common/util.js:981 src/component/lightbox/sidebar.vue:1106
+#: src/component/photo/edit/info.vue:94 src/model/file.js:278
+msgid "File"
+msgstr "ไฟล์"
+
+#: src/app/routes.js:525
+msgid "File Browser"
+msgstr "ไฟล์เบราว์เซอร์"
+
+#: src/page/settings/advanced.vue:328
+msgid "File Conversion"
+msgstr "การแปลงไฟล์"
+
+#: src/common/sort.js:8 src/component/photo/batch-edit.vue:622
+#: src/component/photo/batch-edit.vue:642 src/component/photo/view/list.vue:34
+msgid "File Name"
+msgstr "ชื่อไฟล์"
+
+#: src/common/sort.js:9
+msgid "File Size"
+msgstr "ไฟล์"
+
+#: src/locales.js:482
+msgid "File deleted"
+msgstr "ไฟล์ถูกลบ"
+
+#: src/common/download.js:56 src/locales.js:427
+msgid "File not found"
+msgstr "ไม่พบไฟล์"
+
+#: src/locales.js:481
+msgid "File removed from stack"
+msgstr "ไฟล์ถูกลบออกจากสแตก"
+
+#: src/locales.js:428
+msgid "File too large"
+msgstr "ไฟล์มีขนาดใหญ่เกินไป"
+
+#: src/locales.js:508
+msgid "File uploaded"
+msgstr "ไฟล์ถูกอัปโหลดแล้ว"
+
+#: src/component/photo/edit/files.vue:144 src/page/settings/collections.vue:86
+#: src/page/settings/content.vue:229
+msgid "Filename"
+msgstr "ชื่อไฟล์"
+
+#: src/component/navigation.vue:752 src/component/photo/edit/dialog.vue:68
+#: src/component/photo/edit/dialog.vue:71
+msgid "Files"
+msgstr "ไฟล์"
+
+#: src/page/settings/content.vue:104
+msgid "Files with sequential names like 'IMG_1234 (2)' and 'IMG_1234 (3)' belong to the same picture."
+msgstr "ไฟล์ที่มีชื่อตามลำดับ เช่น 'IMG_1234 (2)' และ 'IMG_1234 (3)' เป็นของรูปภาพเดียวกัน"
+
+#: src/common/map.js:147
+msgid "Find My Location"
+msgstr "ค้นหาตำแหน่งของฉัน"
+
+#: src/locales.js:275 src/locales.js:343
+msgid "First page"
+msgstr "หน้าแรก"
+
+#: src/component/navigation.vue:124
+msgid "Fisheye"
+msgstr "เลนส์ตาปลา"
+
+#: src/component/meta/camera/dialog.vue:105
+#: src/component/photo/edit/details.vue:277
+msgid "Focal Length"
+msgstr "ความยาวโฟกัส"
+
+#: src/component/photo/edit/info.vue:44 src/component/service/edit.vue:44
+#: src/component/service/edit.vue:95 src/component/service/edit.vue:100
+#: src/component/service/upload.vue:42 src/component/service/upload.vue:48
+#: src/model/folder.js:185 src/page/library/browse.vue:77
+msgid "Folder"
+msgstr "โฟลเดอร์"
+
+#: src/page/library/browse.vue:470
+msgid "Folder contains %{n} files"
+msgstr "โฟลเดอร์มี %{n} ไฟล์"
+
+#: src/page/library/browse.vue:462
+msgid "Folder is empty"
+msgstr "โฟลเดอร์ว่างเปล่า"
+
+#: src/app/routes.js:372 src/component/navigation.vue:463
+#: src/options/options.js:283 src/page/settings/collections.vue:122
+#: src/page/settings/general.vue:111
+msgid "Folders"
+msgstr "โฟลเดอร์"
+
+#: src/page/auth/login.vue:178
+msgid "Forgot password?"
+msgstr "ลืมรหัสผ่าน?"
+
+#: src/component/photo/edit/files.vue:214
+msgid "Frames"
+msgstr "เฟรม"
+
+#: src/component/client/add/dialog.vue:94 src/component/client/scope.vue:59
+#: src/page/admin/clients.vue:282 src/options/auth.js:89 src/options/auth.js:99
+msgid "Full Access"
+msgstr "การเข้าถึงแบบเต็ม"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full HD"
+msgstr "Full HD"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full Size"
+msgstr "ขนาดเต็ม"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full-Size Preview"
+msgstr "ดูตัวอย่างขนาดเต็ม"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Full-Size Preview (First Page)"
+msgstr "ดูตัวอย่างขนาดเต็ม (หน้าแรก)"
+
+#: src/common/map.js:145 src/component/lightbox.vue:1659
+#: src/component/lightbox.vue:1660
+msgid "Fullscreen"
+msgstr "เต็มจอ"
+
+#: src/page/settings.vue:60
+msgid "General"
+msgstr "ทั่วไป"
+
+#: src/component/settings/apps.vue:160
+msgid "Generate"
+msgstr "สร้าง"
+
+#: src/page/settings/content.vue:48
+msgid "Generate Previews"
+msgstr "สร้างการแสดงตัวอย่าง"
+
+#: src/component/photo/edit/info.vue:82
+msgid "Generated"
+msgstr "สร้างขึ้น"
+
+#: src/component/photo/toolbar.vue:501
+msgid "Get Started"
+msgstr "เริ่มต้นใช้งาน"
+
+#: src/component/user/edit/dialog.vue:57 src/component/user/edit/dialog.vue:58
+#: src/component/cluster/node/user-edit.vue:48
+#: src/component/cluster/node/user-edit.vue:49
+#: src/component/user/edit/dialog.vue:64 src/component/user/edit/dialog.vue:65
+#: src/page/settings/account.vue:47 src/page/settings/account.vue:49
+#: src/page/settings/account.vue:35 src/page/settings/account.vue:37
+msgid "Given Name"
+msgstr "ชื่อจริง"
+
+#: src/page/settings/advanced.vue:18
+msgid "Global Options"
+msgstr "ตัวเลือกระดับโลก"
+
+#: src/component/pdf-viewer.vue:75
+msgid "Go to Page"
+msgstr "ไปยังหน้า"
+
+#: src/component/pdf-viewer.vue:22
+msgid "Go to Page %{n}"
+msgstr "ไปที่หน้า %{n}"
+
+#: src/locales.js:341
+msgid "Go to page {0}"
+msgstr "ไปที่หน้า {0}"
+
+#: src/options/options.js:467
+msgid "Gold"
+msgstr "ทอง"
+
+#: src/options/options.js:470
+msgid "Green"
+msgstr "สีเขียว"
+
+#: src/options/options.js:476
+msgid "Grey"
+msgstr "สีเทา"
+
+#: src/component/cluster/node/dialog.vue:33 src/component/navigation.vue:224
+#: src/component/navigation.vue:470
+msgid "Groups"
+msgstr "กลุ่ม"
+
+#: src/model/cluster-instance.js:38 src/options/auth.js:12
+msgid "Guest"
+msgstr "แขก"
+
+#: src/component/photo/edit/files.vue:136
+msgid "Hash"
+msgstr "กัญชา"
+
+#: src/page/help.vue:5
+msgid "Help"
+msgstr "ช่วย"
+
+#: src/app/routes.js:101
+msgid "Help & Support"
+msgstr "ช่วยเหลือและสนับสนุน"
+
+#: src/component/navigation.vue:504 src/component/people/edit/dialog.vue:65
+msgid "Hidden"
+msgstr "ที่ซ่อนอยู่"
+
+#: src/app/routes.js:540
+msgid "Hidden Files"
+msgstr "ไฟล์ที่ซ่อนอยู่"
+
+#: src/page/people/new.vue:43 src/page/people/recognized.vue:91
+msgid "Hide"
+msgstr "ซ่อน"
+
+#: src/component/lightbox.vue:1842
+msgid "Hide Caption"
+msgstr "ซ่อนคำบรรยาย"
+
+#: src/component/user/add/dialog.vue:59 src/component/user/add/dialog.vue:65
+#: src/component/service/add.vue:59 src/component/service/edit.vue:193
+#: src/component/settings/apps.vue:46 src/component/settings/passcode.vue:50
+#: src/component/settings/passcode.vue:191
+#: src/component/settings/password.vue:41 src/page/auth/login.vue:116
+msgid "Hide Password"
+msgstr "ซ่อนรหัสผ่าน"
+
+#: src/page/settings/general.vue:479
+msgid "Hide Scrollbar"
+msgstr "ซ่อนแถบเลื่อน"
+
+#: src/component/lightbox/sidebar.vue:208
+msgid "Hide face markers"
+msgstr "ซ่อนเครื่องหมายบนใบหน้า"
+
+#: src/page/settings/general.vue:201
+msgid "Hide private content from global views while keeping it accessible in the Private section."
+msgstr "ซ่อนรายการส่วนตัวจากมุมมองทั่วโลกในขณะที่ยังคงสามารถเข้าถึงได้ในส่วนส่วนตัว"
+
+#: src/page/settings/general.vue:480
+msgid "Hide the permanent scrollbar shown by some desktop browsers."
+msgstr "ซ่อนแถบเลื่อนแบบถาวรที่แสดงขึ้นโดยเบราว์เซอร์บนเดสก์ท็อปบางตัว"
+
+#: src/options/options.js:400
+msgid "High"
+msgstr "สูง"
+
+#: src/component/photo/edit/files.vue:234
+msgid "High Dynamic Range (HDR)"
+msgstr "ช่วงไดนามิกสูง (HDR)"
+
+#: src/options/options.js:323
+msgid "Hybrid"
+msgstr "ไฮบริด"
+
+#: src/page/cluster/activity.vue:128 src/page/admin/activity.vue:127
+#: src/locales.js:401
+msgid "IP Address"
+msgstr "ที่อยู่ IP"
+
+#: src/component/settings/passcode.vue:166
+msgid "If you lose access to your authenticator app or device, you can use your recovery code to regain access to your account."
+msgstr "หากคุณสูญเสียการเข้าถึงแอปหรืออุปกรณ์ยืนยันตัวตน คุณสามารถใช้รหัสกู้คืนเพื่อเข้าถึงบัญชีของคุณได้อีกครั้ง"
+
+#: src/common/util.js:945 src/common/util.js:987
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:247 src/model/file.js:205
+#: src/options/options.js:361
+msgid "Image"
+msgstr "ภาพ"
+
+#: src/page/settings/advanced.vue:299
+msgid "Image Quality"
+msgstr "คุณภาพของภาพ"
+
+#: src/page/library.vue:66 src/page/library/import.vue:75
+#: src/page/settings/general.vue:260
+msgid "Import"
+msgstr "นำเข้า"
+
+#: src/page/settings/advanced.vue:142
+msgid "Import Faces from XMP"
+msgstr "นำเข้าข้อมูลใบหน้าจาก XMP"
+
+#: src/locales.js:494
+msgid "Import canceled"
+msgstr "ยกเลิกการนำเข้า"
+
+#: src/locales.js:493
+msgid "Import completed in %d s"
+msgstr "การนำเข้าเสร็จสมบูรณ์ในเวลา %d วินาที"
+
+#: src/page/library/import.vue:207
+msgid "Import failed"
+msgstr "นำเข้าไม่สำเร็จ"
+
+#: src/page/library/import.vue:52
+msgid "Imported files will be sorted by date and given a unique name to avoid duplicates."
+msgstr "ไฟล์ที่นำเข้าจะถูกจัดเรียงตามวันที่และกำหนดชื่อเฉพาะเพื่อหลีกเลี่ยงการซ้ำซ้อน"
+
+#: src/page/library/import.vue:5
+msgid "Importing %{s}…"
+msgstr "กำลังนำเข้า %{s}…"
+
+#: src/page/library/import.vue:6
+msgid "Importing files to originals…"
+msgstr "กำลังนำเข้าไฟล์ไปยังต้นฉบับ…"
+
+#: src/component/photo/view/cards.vue:14 src/component/photo/view/list.vue:14
+#: src/component/photo/view/mosaic.vue:14 src/page/labels.vue:58
+#: src/page/library/browse.vue:35
+msgid "In case pictures you expect are missing, please rescan your library and wait until indexing has been completed."
+msgstr "ในกรณีที่รูปภาพที่คุณคาดว่าจะหายไป โปรดสแกนไลบรารีของคุณอีกครั้งและรอจนกว่าการจัดทำดัชนีจะเสร็จสมบูรณ์"
+
+#: src/page/settings/collections.vue:58 src/page/settings/content.vue:201
+msgid "Include RAW image files when downloading stacks and archives."
+msgstr "รวมไฟล์ภาพ RAW เมื่อดาวน์โหลดสแต็คและไฟล์เก็บถาวร"
+
+#: src/page/settings/collections.vue:73 src/page/settings/content.vue:216
+msgid "Include sidecar files when downloading stacks and archives."
+msgstr "รวมไฟล์ sidecar เมื่อดาวน์โหลดสแต็คและไฟล์เก็บถาวร"
+
+#: src/component/upload/dialog.vue:34 src/page/library/import.vue:9
+msgid "Increase storage size or delete files to continue."
+msgstr "เพิ่มขนาดพื้นที่เก็บข้อมูลหรือลบไฟล์เพื่อดำเนินการต่อ"
+
+#: src/component/navigation.vue:758 src/page/library.vue:56
+#: src/page/settings/content.vue:6
+msgid "Index"
+msgstr "ดัชนี"
+
+#: src/page/library/index.vue:233 src/page/library/index.vue:239
+msgid "Indexing"
+msgstr "การจัดทำดัชนี"
+
+#: src/locales.js:498
+msgid "Indexing canceled"
+msgstr "ยกเลิกการจัดทำดัชนี"
+
+#: src/locales.js:495
+msgid "Indexing completed in %d s"
+msgstr "การดัชนีเสร็จสมบูรณ์ใน %d วินาที"
+
+#: src/page/library/index.vue:214
+msgid "Indexing failed"
+msgstr "การจัดทำดัชนีล้มเหลว"
+
+#: src/locales.js:497
+msgid "Indexing files in %s"
+msgstr "การจัดทำดัชนีไฟล์ใน %s"
+
+#: src/page/library/index.vue:7
+msgid "Indexing media and sidecar files…"
+msgstr "กำลังสร้างดัชนีสื่อและไฟล์ไซด์คาร์…"
+
+#: src/locales.js:496
+msgid "Indexing originals..."
+msgstr "กำลังจัดทำดัชนีต้นฉบับ..."
+
+#: src/component/lightbox.vue:1607 src/component/lightbox.vue:1608
+#: src/component/lightbox/sidebar.vue:8
+msgid "Information"
+msgstr "ข้อมูล"
+
+#: src/options/admin.js:28
+msgid "Inherit"
+msgstr "รับมรดก"
+
+#: src/component/cluster/node/groups.vue:146 src/options/admin.js:37
+#: src/options/admin.js:38 src/locales.js:411 src/options/auth.js:14
+msgid "Instance"
+msgstr "ตัวอย่าง"
+
+#: src/component/photo/edit/files.vue:128
+msgid "Instance ID"
+msgstr "รหัสอินสแตนซ์"
+
+#: src/component/cluster/node/users.vue:270
+msgid "Instance unreachable. Try again once it's back online."
+msgstr "ไม่สามารถเข้าถึงอินสแตนซ์ได้ กรุณาลองใหม่อีกครั้งเมื่อกลับมาออนไลน์"
+
+#: src/component/navigation.vue:168 src/component/navigation.vue:452
+#: src/component/user/edit/dialog.vue:27 src/page/admin/users.vue:303
+#: src/app/routes.js:261 src/locales.js:412
+msgid "Instances"
+msgstr "อินสแตนซ์"
+
+#: src/locales.js:471
+msgid "Insufficient storage"
+msgstr "พื้นที่เก็บข้อมูลไม่เพียงพอ"
+
+#: src/component/upload/dialog.vue:34 src/page/library/import.vue:9
+msgid "Insufficient storage."
+msgstr "พื้นที่เก็บข้อมูลไม่เพียงพอ."
+
+#: src/component/service/edit.vue:109
+msgid "Interval"
+msgstr "ช่วงเวลา"
+
+#: src/common/form.js:249 src/common/form.js:251 src/common/form.js:258
+#: src/common/form.js:260 src/common/form.js:339 src/common/form.js:342
+#: src/common/form.js:353 src/common/form.js:356 src/common/form.js:382
+#: src/common/form.js:384 src/common/form.js:391 src/common/form.js:393
+#: src/common/form.js:408 src/common/form.js:410 src/model/link.js:39
+msgid "Invalid"
+msgstr "วันที่ไม่ถูกต้อง"
+
+#: src/common/form.js:285 src/common/form.js:287
+msgid "Invalid URL"
+msgstr "URL ไม่ถูกต้อง"
+
+#: src/common/form.js:276 src/common/form.js:278
+msgid "Invalid address"
+msgstr "ที่อยู่ไม่ถูกต้อง"
+
+#: src/common/form.js:371 src/common/form.js:372 src/common/form.js:375
+msgid "Invalid country"
+msgstr "ประเทศไม่ถูกต้อง"
+
+#: src/locales.js:464
+msgid "Invalid credentials"
+msgstr "ข้อมูลประจำตัวไม่ถูกต้อง"
+
+#: src/component/photo/edit/details.vue:661
+#: src/component/photo/edit/details.vue:677
+msgid "Invalid date"
+msgstr "วันที่ไม่ถูกต้อง"
+
+#: src/component/share/dialog.vue:213 src/locales.js:465
+msgid "Invalid link"
+msgstr "ลิงก์ไม่ถูกต้อง"
+
+#: src/locales.js:466
+msgid "Invalid name"
+msgstr "ชื่อไม่ถูกต้อง"
+
+#: src/page/connect.vue:276 src/page/connect.vue:283 src/page/connect.vue:294
+#: src/page/connect.vue:301 src/page/connect.vue:256 src/page/connect.vue:263
+msgid "Invalid parameters"
+msgstr "วันที่ไม่ถูกต้อง"
+
+#: src/locales.js:458
+msgid "Invalid password, please try again"
+msgstr "รหัสผ่านไม่ถูกต้อง กรุณาลองอีกครั้ง"
+
+#: src/component/photo/edit/dialog.vue:298 src/model/thumb.js:272
+msgid "Invalid photo selected"
+msgstr "เลือกรูปภาพไม่ถูกต้อง"
+
+#: src/common/form.js:267 src/common/form.js:269
+msgid "Invalid time"
+msgstr "เวลาไม่ถูกต้อง"
+
+#: src/locales.js:457
+msgid "Invalid verification code, please try again"
+msgstr "รหัสยืนยันไม่ถูกต้อง โปรดลองอีกครั้ง"
+
+#: src/component/settings/passcode.vue:142
+#: src/component/settings/passcode.vue:167
+msgid "It is a one-time use code that will disable 2FA for your account when you use it."
+msgstr "เป็นรหัสแบบใช้ครั้งเดียวที่จะปิดการใช้งาน 2FA สำหรับบัญชีของคุณเมื่อคุณใช้งาน"
+
+#: src/model/rest.js:232
+msgid "Item"
+msgstr "สิ่งของ"
+
+#: src/locales.js:271
+msgid "Items per page:"
+msgstr "รายการต่อหน้า:"
+
+#: src/page/settings/advanced.vue:306
+msgid "JPEG Quality: %{n}"
+msgstr "คุณภาพ JPEG: %{n}"
+
+#: src/page/settings/advanced.vue:313
+msgid "JPEG Size Limit: %{n}px"
+msgstr "ขีดจำกัดขนาด JPEG: %{n}px"
+
+#: src/page/library/import.vue:53
+msgid "JPEGs and thumbnails are automatically rendered as needed."
+msgstr "JPEG และภาพขนาดย่อจะแสดงผลโดยอัตโนมัติตามต้องการ"
+
+#: src/common/util.js:999
+msgid "Keyword"
+msgstr "คำสำคัญ"
+
+#: src/component/lightbox/sidebar.vue:877
+#: src/component/photo/edit/details.vue:348
+#: src/component/photo/edit/details.vue:351
+msgid "Keywords"
+msgstr "คีย์เวิร์ด"
+
+#: src/options/auth.js:53
+msgid "LDAP/AD"
+msgstr "แอลดีเอพี/ค.ศ"
+
+#: src/component/photo/edit/labels.vue:23
+#: src/component/photo/edit/labels.vue:230 src/model/label.js:122
+msgid "Label"
+msgstr "ป้ายกำกับ"
+
+#: src/locales.js:437
+msgid "Label not found"
+msgstr "ไม่พบป้ายกำกับ"
+
+#: src/locales.js:503
+msgid "Label saved"
+msgstr "ป้ายบันทึกแล้ว"
+
+#: src/component/cluster/node/overview.vue:63 src/app/routes.js:571
+#: src/component/lightbox/sidebar.vue:351 src/component/navigation.vue:436
+#: src/component/photo/batch-edit.vue:444
+#: src/component/photo/edit/dialog.vue:50
+#: src/component/photo/edit/dialog.vue:53 src/locales.js:376
+#: src/options/options.js:282 src/page/settings/general.vue:186
+msgid "Labels"
+msgstr "ป้าย"
+
+#: src/component/label/clipboard.vue:131 src/locales.js:502
+msgid "Labels deleted"
+msgstr "ป้ายกำกับถูกลบ"
+
+#: src/page/settings/general.vue:32
+msgid "Language"
+msgstr "ภาษา"
+
+#: src/page/admin/sessions.vue:159 src/page/admin/sessions.vue:227
+#: src/page/admin/sessions.vue:199 src/page/admin/sessions.vue:300
+#: src/page/admin/clients.vue:216 src/page/admin/sessions.vue:298
+msgid "Last Active"
+msgstr "ใช้งานล่าสุด"
+
+#: src/page/admin/users.vue:202 src/page/admin/users.vue:312
+#: src/page/admin/users.vue:296 src/locales.js:386
+msgid "Last Login"
+msgstr "เข้าสู่ระบบครั้งล่าสุด"
+
+#: src/page/services.vue:183
+msgid "Last Sync"
+msgstr "ซิงค์ล่าสุด"
+
+#: src/component/client/edit/dialog.vue:304 src/component/settings/apps.vue:293
+#: src/component/settings/connected-apps.vue:107
+msgid "Last Used"
+msgstr "ใช้ล่าสุด"
+
+#: src/locales.js:276 src/locales.js:344
+msgid "Last page"
+msgstr "หน้าสุดท้าย"
+
+#: src/component/photo/edit/info.vue:228
+msgid "Latitude"
+msgstr "ละติจูด"
+
+#: src/page/admin/sessions.vue:347 src/page/admin/users.vue:422
+#: src/page/admin/clients.vue:258 src/page/admin/sessions.vue:345
+#: src/page/admin/users.vue:351 src/page/labels.vue:316
+#: src/page/services.vue:239
+msgid "Learn More"
+msgstr "เรียนรู้เพิ่มเติม"
+
+#: src/page/about/about.vue:73 src/page/connect.vue:24 src/page/connect.vue:30
+#: src/component/confirm/sponsor.vue:41 src/page/about/about.vue:8
+#: src/page/about/about.vue:57 src/page/connect.vue:21 src/page/help.vue:8
+msgid "Learn more"
+msgstr "เรียนรู้เพิ่มเติม"
+
+#: src/component/navigation.vue:485 src/component/navigation.vue:783
+msgid "Legal Information"
+msgstr "ข้อมูลทางกฎหมาย"
+
+#: src/component/lightbox/sidebar.vue:140
+#: src/component/meta/camera/dialog.vue:46
+#: src/component/photo/edit/details.vue:244
+#: src/component/photo/view/cards.vue:214
+msgid "Lens"
+msgstr "เลนส์"
+
+#: src/locales.js:439
+msgid "Lens not found"
+msgstr "ไม่พบเลนส์"
+
+#: src/app/routes.js:625 src/app/routes.js:641 src/app/routes.js:657
+#: src/component/navigation.vue:483 src/page/settings/general.vue:364
+msgid "Library"
+msgstr "ไลบรารี"
+
+#: src/page/connect.vue:5 src/app/routes.js:95
+#: src/component/lightbox/sidebar.vue:863 src/component/navigation.vue:575
+#: src/component/photo/batch-edit.vue:409
+#: src/component/photo/batch-edit.vue:412
+#: src/component/photo/edit/details.vue:333
+#: src/component/photo/edit/details.vue:336 src/page/about/license.vue:5
+msgid "License"
+msgstr "ใบอนุญาต"
+
+#: src/component/lightbox.vue:1677 src/component/lightbox.vue:1678
+msgid "Like"
+msgstr "ชอบ"
+
+#: src/options/options.js:469
+msgid "Lime"
+msgstr "มะนาว"
+
+#: src/page/library/browse.vue:472
+msgid "Limit reached, showing first %{n} files"
+msgstr "ถึงขีดจำกัดแล้ว กำลังแสดง %{n} ไฟล์แรก"
+
+#: src/model/link.js:104 src/options/auth.js:54 src/options/auth.js:55
+msgid "Link"
+msgstr "ลิงค์"
+
+#: src/component/photo/toolbar.vue:440
+msgid "List"
+msgstr "รายการ"
+
+#: src/page/settings/content.vue:127
+msgid "List View"
+msgstr "มุมมองรายการ"
+
+#: src/common/util.js:949 src/component/photo/batch-edit.vue:65
+#: src/component/photo/batch-edit.vue:124
+#: src/component/photo/view/cards.vue:112
+#: src/component/photo/view/cards.vue:225 src/component/photo/view/list.vue:81
+#: src/component/photo/view/mosaic.vue:67 src/options/options.js:369
+msgid "Live"
+msgstr "Live"
+
+#: src/component/photo/export/dialog.vue:273
+msgid "Live Photo"
+msgstr "Live Photo"
+
+#: src/app/routes.js:406 src/component/navigation.vue:247
+msgid "Live Photos"
+msgstr "Live Photos"
+
+#: src/locales.js:358
+msgid "Load more"
+msgstr "โหลดเพิ่มเติม"
+
+#: src/locales.js:253
+msgid "Loading items..."
+msgstr "กำลังโหลดรายการ..."
+
+#: src/locales.js:356
+msgid "Loading..."
+msgstr "กำลังโหลด..."
+
+#: src/component/photo/export/dialog.vue:25
+msgid "Loading…"
+msgstr "กำลังโหลด…"
+
+#: src/locales.js:392 src/options/auth.js:45 src/options/auth.js:51
+#: src/options/options.js:94 src/page/settings/general.vue:46
+msgid "Local"
+msgstr "ท้องถิ่น"
+
+#: src/component/meta/datetime/dialog.vue:170
+#: src/component/photo/edit/details.vue:109
+msgid "Local Time"
+msgstr "เวลาท้องถิ่น"
+
+#: src/page/settings/account.vue:372 src/page/settings/account.vue:374
+#: src/common/sort.js:41 src/common/util.js:989
+#: src/component/album/edit/dialog.vue:38
+#: src/component/lightbox/sidebar.vue:150
+#: src/component/photo/batch-edit.vue:267
+#: src/component/photo/batch-edit.vue:597
+#: src/component/photo/edit/details.vue:452
+#: src/component/photo/edit/details.vue:597
+#: src/component/photo/edit/details.vue:719
+#: src/component/photo/view/cards.vue:256 src/component/photo/view/list.vue:43
+#: src/page/settings/account.vue:289 src/page/settings/account.vue:291
+msgid "Location"
+msgstr "ที่ตั้ง"
+
+#: src/common/map.js:148
+msgid "Location Not Available"
+msgstr "ไม่มีข้อมูลเกี่ยวกับสถานที่"
+
+#: src/page/library/errors.vue:74
+msgid "Log messages appear here whenever PhotoPrism comes across broken files, or there are other potential issues."
+msgstr "ข้อความบันทึกจะปรากฏที่นี่ทุกครั้งที่ PhotoPrism เจอไฟล์เสีย หรือมีปัญหาอื่นๆ ที่อาจเกิดขึ้น"
+
+#: src/component/navigation.vue:348 src/component/navigation.vue:605
+#: src/component/navigation.vue:720
+msgid "Login"
+msgstr "เข้าสู่ระบบ"
+
+#: src/component/navigation.vue:764 src/page/library.vue:79
+#: src/page/settings/general.vue:394
+msgid "Logs"
+msgstr "บันทึก"
+
+#: src/component/photo/edit/info.vue:236
+msgid "Longitude"
+msgstr "ลองจิจูด"
+
+#: src/component/navigation.vue:635
+msgid "Lost server connection"
+msgstr "สูญเสียการเชื่อมต่อเซิร์ฟเวอร์"
+
+#: src/options/options.js:404
+msgid "Low"
+msgstr "ต่ำ"
+
+#: src/options/options.js:463
+msgid "Magenta"
+msgstr "สีม่วงแดง"
+
+#: src/component/photo/edit/files.vue:313
+msgid "Main Color"
+msgstr "สีหลัก"
+
+#: src/options/options.js:505
+msgid "Male"
+msgstr "ชาย"
+
+#: src/page/about/about.vue:106 src/page/connect.vue:71
+#: src/page/connect.vue:130 src/page/connect.vue:80 src/page/connect.vue:140
+#: src/component/auth/menu.vue:38 src/page/about/about.vue:73
+#: src/page/connect.vue:62 src/page/connect.vue:120
+msgid "Manage Account"
+msgstr "จัดการบัญชี"
+
+#: src/model/cluster-instance.js:30 src/options/auth.js:8
+msgid "Manager"
+msgstr "ผู้จัดการ"
+
+#: src/common/util.js:1011
+msgid "Manual"
+msgstr "คู่มือ"
+
+#: src/component/service/edit.vue:16
+msgid "Manual Upload"
+msgstr "อัพโหลดด้วยตนเอง"
+
+#: src/common/map.js:151
+msgid "Map"
+msgstr "แผนที่"
+
+#: src/common/map.js:152
+msgid "Map Marker"
+msgstr "จุดหมายบนแผนที่"
+
+#: src/component/places/style-control.js:27
+msgid "Map Style"
+msgstr "สไตล์แผนที่"
+
+#: src/page/settings/general.vue:520
+msgid "Maps"
+msgstr "แผนที่"
+
+#: src/component/map.vue:109 src/page/places.vue:489 src/page/places.vue:494
+msgid "Maps are unavailable. Try another browser or device."
+msgstr "แผนที่ไม่สามารถใช้งานได้ โปรดลองใช้เบราว์เซอร์หรืออุปกรณ์อื่น"
+
+#: src/common/util.js:991 src/model/marker.js:132
+msgid "Marker"
+msgstr "เครื่องหมาย"
+
+#: src/component/user/add/dialog.vue:25
+msgid "Maximum number of accounts has been reached."
+msgstr "จำนวนบัญชีถึงขีดจำกัดแล้ว"
+
+#: src/app/routes.js:399 src/component/navigation.vue:225
+#: src/options/options.js:276 src/page/settings/general.vue:126
+msgid "Media"
+msgstr "สื่อ"
+
+#: src/options/options.js:298
+msgid "Medium"
+msgstr "ปานกลาง"
+
+#: src/page/connect.vue:5
+msgid "Membership"
+msgstr "การเป็นสมาชิก"
+
+#: src/component/people/merge/dialog.vue:57
+msgid "Merge %{a} with %{b}?"
+msgstr "ผสาน %{a} กับ %{b}?"
+
+#: src/page/cluster/activity.vue:129 src/page/admin/activity.vue:128
+#: src/locales.js:403
+msgid "Message"
+msgstr "ข้อความ"
+
+#: src/common/util.js:1001
+msgid "Metadata"
+msgstr "ข้อมูลเมตา"
+
+#: src/options/auth.js:91 src/options/auth.js:107
+msgid "Metrics"
+msgstr "เมตริก"
+
+#: src/component/navigation.vue:111 src/component/navigation.vue:58
+msgid "Minimize"
+msgstr "ย่อเล็กสุด"
+
+#: src/component/photo/edit/files.vue:337 src/component/photo/edit/info.vue:218
+msgid "Missing"
+msgstr "หายไป"
+
+#: src/page/auth/login.vue:411
+msgid "Missing or invalid configuration"
+msgstr "การกำหนดค่าหายไปหรือไม่ถูกต้อง"
+
+#: src/common/util.js:983
+msgid "Modified"
+msgstr "แก้ไขแล้ว"
+
+#: src/app/routes.js:333 src/component/navigation.vue:423
+#: src/options/options.js:281 src/page/settings/collections.vue:133
+#: src/page/settings/general.vue:171
+msgid "Moments"
+msgstr "ช่วงเวลา"
+
+#: src/component/navigation.vue:112 src/component/photo/edit/files.vue:324
+msgid "Monochrome"
+msgstr "ขาวดำ"
+
+#: src/page/settings/account.vue:253 src/component/meta/datetime/dialog.vue:50
+#: src/component/photo/batch-edit.vue:217
+#: src/component/photo/edit/details.vue:67 src/component/photo/toolbar.vue:238
+#: src/page/settings/account.vue:237
+msgid "Month"
+msgstr "เดือน"
+
+#: src/component/lightbox.vue:1732
+msgid "More options"
+msgstr "ตัวเลือกเพิ่มเติม"
+
+#: src/component/photo/toolbar.vue:442
+msgid "Mosaic"
+msgstr "โมเสก"
+
+#: src/page/library/import.vue:43
+msgid "Move Files"
+msgstr "ย้ายไฟล์"
+
+#: src/locales.js:500
+msgid "Moving files from %s"
+msgstr "ย้ายไฟล์จาก %s"
+
+#: src/component/settings/password.vue:55
+msgid "Must have at least %{n} characters."
+msgstr "ต้องมีอักขระอย่างน้อย %{n} ตัว"
+
+#: src/component/lightbox.vue:1626 src/component/lightbox.vue:1627
+msgid "Mute"
+msgstr "ปิดเสียง"
+
+#: src/component/cluster/instance-access.vue:83
+#: src/component/cluster/node/overview.vue:4
+#: src/component/cluster/node/overview.vue:25
+#: src/component/cluster/node/overview.vue:75 src/page/cluster/nodes.vue:156
+#: src/component/client/add/dialog.vue:61
+#: src/component/client/add/dialog.vue:62
+#: src/component/client/edit/dialog.vue:77
+#: src/component/client/edit/dialog.vue:78 src/common/sort.js:34
+#: src/common/sort.js:54 src/common/util.js:985
+#: src/component/album/edit/dialog.vue:30
+#: src/component/album/edit/dialog.vue:31
+#: src/component/input/chip-selector.vue:277
+#: src/component/label/edit/dialog.vue:30
+#: src/component/label/edit/dialog.vue:31
+#: src/component/lightbox/sidebar.vue:239
+#: src/component/lightbox/sidebar.vue:243
+#: src/component/people/edit/dialog.vue:31
+#: src/component/people/edit/dialog.vue:32
+#: src/component/photo/album/dialog.vue:143
+#: src/component/photo/edit/files.vue:421 src/component/photo/edit/info.vue:52
+#: src/component/photo/edit/labels.vue:51
+#: src/component/photo/edit/labels.vue:135
+#: src/component/photo/edit/labels.vue:299
+#: src/component/photo/edit/people.vue:51 src/component/photo/view/list.vue:43
+#: src/component/service/edit.vue:173 src/component/settings/apps.vue:118
+#: src/component/settings/apps.vue:282
+#: src/component/settings/connected-apps.vue:105 src/locales.js:370
+#: src/page/auth/login.vue:80 src/page/people/new.vue:51
+#: src/page/services.vue:179
+msgid "Name"
+msgstr "ชื่อ"
+
+#: src/component/lightbox/sidebar.vue:1927
+#: src/component/lightbox/sidebar.vue:1976
+#: src/component/lightbox/sidebar.vue:2025
+#: src/component/lightbox/sidebar.vue:2092
+msgid "Name too long"
+msgstr "ชื่อยาวเกินไป"
+
+#: src/page/admin/users.vue:295 src/page/admin/users.vue:494
+#: src/component/client/edit/dialog.vue:440 src/page/admin/clients.vue:309
+#: src/page/admin/users.vue:438 src/options/options.js:441
+#: src/options/options.js:451 src/page/services.vue:253
+msgid "Never"
+msgstr "ไม่เคย"
+
+#: src/page/people.vue:54
+msgid "New"
+msgstr "ใหม่"
+
+#: src/component/settings/password.vue:54
+msgid "New Password"
+msgstr "รหัสผ่านใหม่"
+
+#: src/common/sort.js:6 src/common/sort.js:38
+msgid "Newest"
+msgstr "ล่าสุด"
+
+#: src/component/lightbox.vue:583 src/component/lightbox.vue:584
+#: src/component/pdf-viewer.vue:127 src/component/pdf-viewer.vue:128
+#: src/locales.js:348
+msgid "Next"
+msgstr "ต่อไป"
+
+#: src/component/pdf-viewer.vue:87 src/component/pdf-viewer.vue:88
+msgid "Next Page"
+msgstr "หน้าถัดไป"
+
+#: src/locales.js:295
+msgid "Next month"
+msgstr "เดือนหน้า"
+
+#: src/locales.js:273 src/locales.js:339
+msgid "Next page"
+msgstr "หน้าถัดไป"
+
+#: src/locales.js:307
+msgid "Next visual"
+msgstr "ภาพถัดไป"
+
+#: src/locales.js:298
+msgid "Next year"
+msgstr "ปีหน้า"
+
+#: src/component/people/merge/dialog.vue:19
+#: src/component/photo/archive/dialog.vue:19
+#: src/component/photo/batch-edit.vue:1140
+#: src/component/photo/edit/info.vue:152 src/component/photo/edit/info.vue:166
+#: src/component/photo/edit/info.vue:180 src/component/photo/edit/info.vue:194
+#: src/component/photo/edit/info.vue:208
+msgid "No"
+msgstr "ไม่"
+
+#: src/component/photo/batch-edit.vue:434
+msgid "No albums assigned"
+msgstr "ไม่มีอัลบั้มที่จัดสรร"
+
+#: src/page/albums.vue:134 src/page/albums.vue:1124
+msgid "No albums found"
+msgstr "ไม่พบอัลบั้ม"
+
+#: src/locales.js:461
+msgid "No albums selected"
+msgstr "ไม่พบอัลบั้มที่เลือก"
+
+#: src/component/settings/connected-apps.vue:115
+msgid "No apps are connected to your account."
+msgstr "ไม่มีแอปใดที่เชื่อมต่อกับบัญชีของคุณ"
+
+#: src/locales.js:304
+msgid "No data available"
+msgstr "ไม่มีข้อมูล"
+
+#: src/component/lightbox.vue:3374 src/component/lightbox.vue:3382
+#: src/component/photo/clipboard.vue:412 src/component/photo/clipboard.vue:420
+#: src/locales.js:462
+msgid "No files available for download"
+msgstr "ไม่มีไฟล์ให้ดาวน์โหลด"
+
+#: src/locales.js:452
+msgid "No items selected"
+msgstr "ไม่มีรายการที่เลือก"
+
+#: src/component/photo/batch-edit.vue:452
+msgid "No labels assigned"
+msgstr "ไม่มีป้ายกำกับ"
+
+#: src/page/labels.vue:54 src/page/labels.vue:909
+msgid "No labels found"
+msgstr "ไม่พบป้ายกำกับ"
+
+#: src/locales.js:460
+msgid "No labels selected"
+msgstr "ไม่เลือกป้ายกำกับ"
+
+#: src/locales.js:252
+msgid "No matching records found"
+msgstr "ไม่พบรายการที่ตรงกัน"
+
+#: src/locales.js:359
+msgid "No more"
+msgstr "ไม่มีอีกต่อไป"
+
+#: src/component/photo/edit/people.vue:6 src/page/people/new.vue:23
+#: src/page/people/new.vue:245 src/page/people/recognized.vue:55
+#: src/page/people/recognized.vue:275
+msgid "No people found"
+msgstr "ไม่พบผู้คน"
+
+#: src/component/lightbox.vue:689 src/component/photo/view/cards.vue:9
+#: src/component/photo/view/list.vue:9 src/component/photo/view/mosaic.vue:9
+#: src/page/album/photos.vue:581 src/page/library/browse.vue:31
+#: src/page/photos.vue:740 src/page/places.vue:818 src/page/places.vue:944
+msgid "No pictures found"
+msgstr "ไม่พบรูปภาพ"
+
+#: src/component/photo/export/dialog.vue:62
+msgid "No preview image available."
+msgstr "ไม่มีภาพตัวอย่าง"
+
+#: src/component/photo/view/cards.vue:6 src/component/photo/view/list.vue:6
+#: src/component/photo/view/mosaic.vue:6
+msgid "No recently edited pictures"
+msgstr "ไม่มีรูปภาพที่แก้ไขล่าสุด"
+
+#: src/component/cluster/instance-access.vue:49
+msgid "No registered instances."
+msgstr "ไม่มีกรณีลงทะเบียน"
+
+#: src/component/meta/location/dialog.vue:84
+msgid "No results"
+msgstr "ไม่มีผลลัพธ์"
+
+#: src/component/navigation.vue:363
+msgid "No server connection"
+msgstr "ไม่มีการเชื่อมต่อกับเซิร์ฟเวอร์"
+
+#: src/component/service/upload.vue:161
+msgid "No servers configured."
+msgstr "ไม่มีการกำหนดค่าเซิร์ฟเวอร์"
+
+#: src/page/services.vue:38
+msgid "No services configured."
+msgstr "ไม่มีการกำหนดค่าเซิร์ฟเวอร์"
+
+#: src/component/photo/export/dialog.vue:45
+msgid "No supported files available for export."
+msgstr "ไม่มีไฟล์ที่รองรับสำหรับการส่งออก"
+
+#: src/component/confirm/sponsor.vue:30
+msgid "No thanks"
+msgstr "ไม่เป็นไรขอบคุณ"
+
+#: src/component/cluster/node/users.vue:47
+msgid "No users on this instance."
+msgstr "ไม่มีผู้ใช้ในระบบนี้"
+
+#: src/page/library/errors.vue:71
+msgid "No warnings or error containing this keyword. Note that search is case-sensitive."
+msgstr "ไม่มีคำเตือนหรือข้อผิดพลาดที่มีคีย์เวิร์ดนี้ โปรดทราบว่าการค้นหาคำนึงถึงตัวพิมพ์เล็กและตัวพิมพ์ใหญ่"
+
+#: src/locales.js:407
+msgid "Node"
+msgstr "โหนด"
+
+#: src/locales.js:408
+msgid "Nodes"
+msgstr "โหนด"
+
+#: src/component/photo/view/cards.vue:16 src/component/photo/view/list.vue:16
+#: src/component/photo/view/list.vue:194 src/component/photo/view/mosaic.vue:16
+#: src/component/upload/dialog.vue:112
+msgid "Non-photographic and low-quality images require a review before they appear in search results."
+msgstr "รูปภาพที่ไม่ใช่ภาพถ่ายและคุณภาพต่ำต้องได้รับการตรวจสอบก่อนที่จะปรากฏในผลการค้นหา"
+
+#: src/options/auth.js:56 src/options/options.js:290 src/options/options.js:408
+msgid "None"
+msgstr "ไม่มี"
+
+#: src/component/lightbox.vue:1176 src/component/service/upload.vue:146
+#: src/component/service/upload.vue:158
+msgid "Not allowed"
+msgstr "ไม่อนุญาต"
+
+#: src/locales.js:444
+msgid "Not available in public mode"
+msgstr "ไม่สามารถใช้งานได้ในโหมดสาธารณะ"
+
+#: src/locales.js:445
+msgid "Not available in read-only mode"
+msgstr "ไม่สามารถใช้งานได้ในโหมดอ่านอย่างเดียว"
+
+#: src/component/lightbox.vue:1173 src/locales.js:426
+msgid "Not found"
+msgstr "ไม่พบ"
+
+#: src/locales.js:260
+msgid "Not sorted."
+msgstr "ไม่ได้จัดเรียง"
+
+#: src/component/lightbox.vue:1170 src/component/lightbox.vue:1284
+msgid "Not supported"
+msgstr "ไม่รองรับ"
+
+#: src/page/library/import.vue:55
+msgid "Note you may manually manage your originals folder and importing is optional."
+msgstr "โปรดทราบว่าคุณสามารถจัดการโฟลเดอร์ต้นฉบับของคุณได้ด้วยตนเอง และการนำเข้าเป็นทางเลือก"
+
+#: src/page/services.vue:91
+msgid "Note:"
+msgstr "บันทึก:"
+
+#: src/component/service/add.vue:66
+msgid "Note: Only WebDAV servers, like Nextcloud or PhotoPrism, can be configured as remote service for backup and file upload."
+msgstr "หมายเหตุ: เฉพาะเซิร์ฟเวอร์ WebDAV เช่น Nextcloud หรือ PhotoPrism เท่านั้นที่สามารถกำหนดค่าเป็นบริการระยะไกลสำหรับการสำรองข้อมูลและการอัปโหลดไฟล์"
+
+#: src/component/lightbox/sidebar.vue:891
+#: src/component/photo/edit/details.vue:363
+#: src/component/photo/edit/details.vue:366
+msgid "Notes"
+msgstr "หมายเหตุ"
+
+#: src/page/library/logs.vue:5
+msgid "Nothing to see here yet."
+msgstr "ยังไม่มีอะไรให้ดูที่นี่ อดทน"
+
+#: src/page/admin/sessions.vue:11 src/page/admin/users.vue:11
+#: src/component/cluster/node/groups.vue:23 src/page/admin/groups.vue:25
+#: src/page/admin/sessions.vue:47 src/page/admin/users.vue:56
+#: src/page/cluster/activity.vue:60 src/page/cluster/nodes.vue:44
+#: src/component/client/edit/dialog.vue:162 src/page/admin/activity.vue:60
+#: src/page/admin/clients.vue:48 src/component/settings/apps.vue:176
+msgid "Nothing was found."
+msgstr "ไม่พบสิ่งใด"
+
+#: src/locales.js:248
+msgid "OK"
+msgstr "ตกลง"
+
+#: src/options/options.js:350
+msgid "Offline"
+msgstr "ออฟไลน์"
+
+#: src/component/settings/webdav.vue:38
+msgid "On Windows, enter the following resource in the connection dialog:"
+msgstr "บน Windows ให้ป้อนทรัพยากรต่อไปนี้ในกล่องโต้ตอบการเชื่อมต่อ:"
+
+#: src/page/settings/advanced.vue:285
+msgid "On-demand generation of thumbnails may cause high CPU and memory usage. It is not recommended for resource-constrained servers and NAS devices."
+msgstr "การสร้างภาพขนาดย่อตามความต้องการอาจทำให้มีการใช้งาน CPU และหน่วยความจำสูง ไม่แนะนำสำหรับเซิร์ฟเวอร์และอุปกรณ์ NAS ที่จำกัดทรัพยากร"
+
+#: src/options/options.js:447
+msgid "Once a week"
+msgstr "สัปดาห์ละครั้ง"
+
+#: src/page/albums.vue:1126
+msgid "One album found"
+msgstr "พบหนึ่งอัลบั้ม"
+
+#: src/locales.js:484
+msgid "One entry added to %s"
+msgstr "มีการเพิ่มรายการหนึ่งไปยัง %s"
+
+#: src/locales.js:486
+msgid "One entry removed from %s"
+msgstr "รายการหนึ่งถูกลบออกจาก %s"
+
+#: src/page/library/browse.vue:464
+msgid "One file found"
+msgstr "พบหนึ่งไฟล์"
+
+#: src/page/library/browse.vue:466
+msgid "One folder found"
+msgstr "พบหนึ่งโฟลเดอร์"
+
+#: src/page/labels.vue:911
+msgid "One label found"
+msgstr "พบหนึ่งป้าย"
+
+#: src/page/people/new.vue:247 src/page/people/recognized.vue:277
+msgid "One person found"
+msgstr "พบหนึ่งคน"
+
+#: src/page/album/photos.vue:583 src/page/photos.vue:742
+msgid "One picture found"
+msgstr "พบหนึ่งภาพ"
+
+#: src/page/auth/consent.vue:30
+msgid "Only allow access if you started connecting this app yourself."
+msgstr "อนุญาตให้เข้าถึงได้เฉพาะเมื่อคุณเป็นผู้เริ่มเชื่อมต่อแอปนี้ด้วยตัวเองเท่านั้น"
+
+#: src/component/settings/passcode.vue:213
+msgid "Only locally managed accounts can be set up for authentication with 2FA."
+msgstr "เฉพาะบัญชีที่จัดการภายในเครื่องเท่านั้นที่สามารถตั้งค่าสำหรับการตรวจสอบสิทธิ์ด้วย 2FA ได้"
+
+#: src/component/cluster/node/overview.vue:38
+#: src/component/cluster/node/overview.vue:44 src/page/cluster/nodes.vue:58
+#: src/locales.js:244 src/locales.js:369
+msgid "Open"
+msgstr "เปิด"
+
+#: src/page/settings/general.vue:450
+msgid "Open menus on hover instead of on click when using a desktop browser."
+msgstr "เมื่อใช้เบราว์เซอร์บนเดสก์ท็อป ให้เปิดเมนูเมื่อนำเมาส์ไปวางเหนือแทนที่จะคลิก"
+
+#: src/page/settings/general.vue:449
+msgid "Open on Hover"
+msgstr "เปิดเมื่อนำเมาส์ไปวางเหนือ"
+
+#: src/options/options.js:466
+msgid "Orange"
+msgstr "ส้ม"
+
+#: src/page/settings/account.vue:318 src/page/settings/account.vue:320
+msgid "Organization"
+msgstr "ปฐมนิเทศ"
+
+#: src/component/photo/edit/files.vue:264
+msgid "Orientation"
+msgstr "ปฐมนิเทศ"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Original"
+msgstr "ต้นฉบับ"
+
+#: src/component/photo/edit/files.vue:158 src/component/photo/edit/info.vue:60
+#: src/options/options.js:521
+msgid "Original Name"
+msgstr "ชื่อจริง"
+
+#: src/page/library/import.vue:54
+msgid "Original file names will be stored and indexed."
+msgstr "ชื่อไฟล์ต้นฉบับจะถูกจัดเก็บและจัดทำดัชนี"
+
+#: src/component/navigation.vue:497 src/model/file.js:186
+#: src/options/options.js:493 src/page/library/browse.vue:7
+#: src/page/settings/collections.vue:42 src/page/settings/content.vue:185
+#: src/page/settings/general.vue:379
+msgid "Originals"
+msgstr "ต้นฉบับ"
+
+#: src/locales.js:432
+msgid "Originals folder is empty"
+msgstr "โฟลเดอร์ต้นฉบับว่างเปล่า"
+
+#: src/options/options.js:484 src/options/options.js:507
+msgid "Other"
+msgstr "อื่น"
+
+#: src/page/about/about.vue:28 src/page/about/about.vue:29
+#: src/page/about/about.vue:16
+msgid "Our mission is to provide the most user- and privacy-friendly solution to keep your pictures organized and accessible."
+msgstr "ภารกิจของเราคือการจัดหาโซลูชันที่เป็นมิตรต่อผู้ใช้และความเป็นส่วนตัวมากที่สุด เพื่อให้รูปภาพของคุณเป็นระเบียบและเข้าถึงได้"
+
+#: src/options/options.js:335
+msgid "Outdoor"
+msgstr "กลางแจ้ง"
+
+#: src/locales.js:333
+msgid "PM"
+msgstr "นายกฯ"
+
+#: src/page/settings/advanced.vue:320
+msgid "PNG Size Limit: %{n}px"
+msgstr "ขีดจำกัดขนาด PNG: %{n}px"
+
+#: src/locales.js:342
+msgid "Page {0}, Current page"
+msgstr "หน้า {0}, หน้าปัจจุบัน"
+
+#: src/component/photo/edit/files.vue:182 src/model/photo.js:1054
+msgid "Pages"
+msgstr "หน้า"
+
+#: src/locales.js:338
+msgid "Pagination Navigation"
+msgstr "การนำทางการแบ่งหน้า"
+
+#: src/component/photo/batch-edit.vue:1570
+#: src/component/photo/edit/info.vue:201
+msgid "Panorama"
+msgstr "พาโนรามา"
+
+#: src/component/navigation.vue:118
+msgid "Panoramas"
+msgstr "พาโนรามา"
+
+#: src/component/input/chip-selector.vue:196
+msgid "Part of all selected photos"
+msgstr "ส่วนหนึ่งของภาพถ่ายทั้งหมดที่เลือก"
+
+#: src/component/input/chip-selector.vue:194
+msgid "Part of some selected photos"
+msgstr "ส่วนหนึ่งของภาพถ่ายที่คัดสรร"
+
+#: src/component/user/add/dialog.vue:51 src/component/user/add/dialog.vue:52
+#: src/component/user/add/dialog.vue:57 src/component/user/add/dialog.vue:58
+#: src/component/service/add.vue:52 src/component/service/edit.vue:186
+#: src/component/settings/apps.vue:33 src/component/settings/passcode.vue:36
+#: src/component/settings/passcode.vue:177 src/options/auth.js:126
+#: src/page/auth/login.vue:101
+msgid "Password"
+msgstr "รหัสผ่าน"
+
+#: src/component/settings/password.vue:170 src/locales.js:492
+msgid "Password changed"
+msgstr "รหัสผ่านเปลี่ยน"
+
+#: src/component/lightbox.vue:82 src/component/lightbox.vue:83
+msgid "Pause"
+msgstr "หยุดชั่วคราว"
+
+#: src/locales.js:448
+msgid "Payment required"
+msgstr "ต้องชำระเงิน"
+
+#: src/component/photo/export/dialog.vue:316
+msgid "Pending"
+msgstr "กำลังรอ"
+
+#: src/app/routes.js:586 src/app/routes.js:610
+#: src/component/lightbox/sidebar.vue:178 src/component/navigation.vue:289
+#: src/component/navigation.vue:740 src/component/photo/edit/dialog.vue:59
+#: src/component/photo/edit/dialog.vue:62 src/options/options.js:277
+#: src/page/settings/general.vue:141
+msgid "People"
+msgstr "บุคคล"
+
+#: src/component/share/dialog.vue:103
+msgid "People you share a link with will be able to view public contents."
+msgstr "คนที่คุณแชร์ลิงก์ด้วยจะสามารถดูเนื้อหาสาธารณะได้"
+
+#: src/component/photo/clipboard.vue:311 src/component/photo/toolbar.vue:574
+#: src/locales.js:518
+msgid "Permanently deleted"
+msgstr "ลบอย่างถาวร"
+
+#: src/locales.js:447
+msgid "Permission denied"
+msgstr "ไม่อนุญาต"
+
+#: src/model/subject.js:192
+msgid "Person"
+msgstr "บุคคล"
+
+#: src/component/photo/edit/people.vue:297
+msgid "Person cover updated"
+msgstr "อัพเดทปกบุคคล"
+
+#: src/locales.js:507
+msgid "Person deleted"
+msgstr "บุคคลถูกลบ"
+
+#: src/component/photo/edit/people.vue:249
+#: src/component/photo/edit/people.vue:283 src/locales.js:442
+msgid "Person not found"
+msgstr "ไม่พบบุคคล"
+
+#: src/locales.js:506
+msgid "Person saved"
+msgstr "บุคคลที่ได้รับการช่วยเหลือ"
+
+#: src/options/auth.js:76
+msgid "Personal"
+msgstr "ส่วนตัว"
+
+#: src/model/photo.js:1541
+msgid "Photo"
+msgstr "รูปถ่าย"
+
+#: src/common/sort.js:55
+msgid "Photo Count"
+msgstr "จำนวนรูปภาพ"
+
+#: src/page/about/about.vue:83 src/page/about/about.vue:65
+msgid "PhotoPrism is 100% self-funded and independent."
+msgstr "PhotoPrism ใช้เงินตัวเอง 100% และเป็นอิสระ"
+
+#: src/page/about/about.vue:42 src/page/about/about.vue:28
+msgid "PhotoPrism+ Membership"
+msgstr "PhotoPrism+ การเป็นสมาชิก"
+
+#: src/app/routes.js:326
+msgid "Photos"
+msgstr "ภาพถ่าย"
+
+#: src/component/photo/batch-edit.vue:616
+#: src/component/photo/batch-edit.vue:636
+msgid "Picture"
+msgstr "รูปภาพ"
+
+#: src/options/options.js:464
+msgid "Pink"
+msgstr "สีชมพู"
+
+#: src/component/cluster/node/groups.vue:148
+msgid "Pinned"
+msgstr "ปักหมุด"
+
+#: src/component/photo/edit/info.vue:215
+msgid "Place"
+msgstr "สถานที่"
+
+#: src/page/settings/content.vue:73
+msgid "Place & Time"
+msgstr "สถานที่และเวลา"
+
+#: src/app/routes.js:485 src/app/routes.js:491 src/app/routes.js:497
+#: src/app/routes.js:512 src/component/navigation.vue:352
+#: src/component/navigation.vue:746 src/options/options.js:279
+#: src/page/places.vue:7 src/page/settings/collections.vue:144
+#: src/page/settings/general.vue:424 src/page/settings/general.vue:508
+msgid "Places"
+msgstr "สถานที่"
+
+#: src/component/lightbox.vue:93 src/component/lightbox.vue:94
+msgid "Play"
+msgstr "เล่น"
+
+#: src/component/settings/password.vue:75
+msgid "Please confirm your new password."
+msgstr "กรุณายืนยันรหัสผ่านใหม่ของคุณ"
+
+#: src/component/settings/apps.vue:69
+msgid "Please copy the following randomly generated app password and keep it in a safe place, as you will not be able to see it again:"
+msgstr "โปรดคัดลอกรหัสผ่านสำหรับแอปที่สร้างขึ้นแบบสุ่มต่อไปนี้และเก็บไว้ในที่ปลอดภัย เนื่องจากคุณจะไม่สามารถดูได้อีก:"
+
+#: src/component/upload/dialog.vue:105
+msgid "Please do not upload any private, unlawful or offensive pictures."
+msgstr "กรุณาอย่าอัพโหลดภาพส่วนตัว ผิดกฎหมาย หรือไม่เหมาะสม"
+
+#: src/component/upload/dialog.vue:108
+msgid "Please don't upload photos containing offensive content."
+msgstr "กรุณาอย่าอัปโหลดรูปภาพที่มีเนื้อหาที่ไม่เหมาะสม"
+
+#: src/locales.js:446
+msgid "Please log in to your account"
+msgstr "กรุณาเข้าสู่ระบบบัญชีของคุณ"
+
+#: src/component/settings/password.vue:21
+msgid "Please note that changing your password will log you out on other devices and browsers."
+msgstr "โปรดทราบว่าการเปลี่ยนรหัสผ่านจะทำให้คุณออกจากระบบบนอุปกรณ์และเบราว์เซอร์อื่นๆ"
+
+#: src/page/connect.vue:57 src/page/connect.vue:65 src/page/connect.vue:47
+msgid "Please restart your instance for the changes to take effect."
+msgstr "โปรดรีสตาร์ทอินสแตนซ์ของคุณเพื่อให้การเปลี่ยนแปลงมีผล"
+
+#: src/common/notify.js:129
+msgid "Please wait…"
+msgstr "โปรดรอ…"
+
+#: src/component/cluster/node/groups.vue:150 src/options/admin.js:36
+#: src/locales.js:374 src/options/auth.js:16
+msgid "Portal"
+msgstr "พอร์ทัล"
+
+#: src/component/photo/edit/files.vue:242
+msgid "Portrait"
+msgstr "ภาพเหมือน"
+
+#: src/component/service/edit.vue:148
+msgid "Preserve filenames"
+msgstr "รักษาชื่อไฟล์"
+
+#: src/component/photo/album/dialog.vue:45 src/component/upload/dialog.vue:76
+msgid "Press enter to create a new album."
+msgstr "กด Enter เพื่อสร้างอัลบั้มใหม่"
+
+#: src/component/input/chip-selector.vue:59
+msgid "Press enter to create new item"
+msgstr "กด Enter เพื่อสร้างรายการใหม่"
+
+#: src/page/settings/collections.vue:18
+msgid "Prevent collections from being downloaded as zip archives."
+msgstr "ป้องกันไม่ให้ไฟล์คอลเลกชันถูกดาวน์โหลดในรูปแบบไฟล์ ZIP"
+
+#: src/page/settings/advanced.vue:79
+msgid "Prevent database and album backups as well as YAML sidecar files from being created."
+msgstr "ป้องกันการสำรองข้อมูลฐานข้อมูลและอัลบั้ม รวมถึงไฟล์ช่วยเหลือ YAML ไม่ให้ถูกสร้างขึ้น"
+
+#: src/page/settings/advanced.vue:95
+msgid "Prevent other apps from accessing PhotoPrism as a shared network drive."
+msgstr "ป้องกันไม่ให้แอปอื่นเข้าถึง PhotoPrism เป็นไดรฟ์เครือข่ายที่ใช้ร่วมกัน"
+
+#: src/component/photo/edit/files.vue:38
+msgid "Preview"
+msgstr "ดูตัวอย่าง"
+
+#: src/page/settings/advanced.vue:244
+msgid "Preview Images"
+msgstr "ดูตัวอย่างรูปภาพ"
+
+#: src/component/lightbox.vue:583 src/component/lightbox.vue:584
+#: src/component/pdf-viewer.vue:115 src/component/pdf-viewer.vue:116
+#: src/locales.js:349
+msgid "Previous"
+msgstr "ก่อนหน้า"
+
+#: src/component/pdf-viewer.vue:65 src/component/pdf-viewer.vue:66
+msgid "Previous Page"
+msgstr "หน้าก่อน"
+
+#: src/locales.js:294
+msgid "Previous month"
+msgstr "เดือนที่แล้ว"
+
+#: src/locales.js:274 src/locales.js:340
+msgid "Previous page"
+msgstr "หน้าก่อน"
+
+#: src/locales.js:306
+msgid "Previous visual"
+msgstr "ภาพก่อนหน้า"
+
+#: src/locales.js:297
+msgid "Previous year"
+msgstr "ปีที่แล้ว"
+
+#: src/component/photo/edit/files.vue:79 src/component/photo/edit/files.vue:226
+#: src/component/photo/edit/files.vue:414
+msgid "Primary"
+msgstr "หลัก"
+
+#: src/app/routes.js:450 src/component/album/edit/dialog.vue:71
+#: src/component/navigation.vue:176 src/component/people/edit/dialog.vue:68
+#: src/component/photo/batch-edit.vue:1569
+#: src/component/photo/edit/info.vue:173 src/page/settings/general.vue:200
+msgid "Private"
+msgstr "ส่วนตัว"
+
+#: src/locales.js:510
+msgid "Processing upload..."
+msgstr "กำลังประมวลผลไฟล์ที่อัปโหลด..."
+
+#: src/options/options.js:481
+msgid "Product Feedback"
+msgstr "คำติชมสินค้า"
+
+#: src/component/photo/edit/files.vue:250
+msgid "Projection"
+msgstr "การฉายภาพ"
+
+#: src/options/options.js:462
+msgid "Purple"
+msgstr "สีม่วง"
+
+#: src/page/settings/content.vue:17
+msgid "Quality Filter"
+msgstr "ตัวกรองคุณภาพ"
+
+#: src/component/photo/edit/info.vue:117
+msgid "Quality Score"
+msgstr "คะแนนคุณภาพ"
+
+#: src/locales.js:472
+msgid "Quota exceeded"
+msgstr "เกินโควตา"
+
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:111
+#: src/component/photo/view/mosaic.vue:66 src/page/settings/collections.vue:57
+#: src/page/settings/content.vue:200
+msgid "RAW"
+msgstr "ดิบ"
+
+#: src/page/discover.vue:17
+msgid "Random"
+msgstr "สุ่ม"
+
+#: src/locales.js:353
+msgid "Rating {0} of {1}"
+msgstr "คะแนน {0} จาก {1}"
+
+#: src/common/util.js:947 src/options/options.js:365
+msgid "Raw"
+msgstr "ดิบ"
+
+#: src/page/library/index.vue:40
+msgid "Re-index all originals, including already indexed and unchanged files."
+msgstr "จัดทำดัชนีต้นฉบับทั้งหมดใหม่ รวมทั้งไฟล์ที่จัดทำดัชนีแล้วและไม่เปลี่ยนแปลง"
+
+#: src/page/settings/advanced.vue:143
+msgid "Read face regions and names from XMP metadata to create people markers."
+msgstr "อ่านข้อมูลเกี่ยวกับบริเวณใบหน้าและชื่อจากข้อมูลเมตาดาต้า XMP เพื่อสร้างเครื่องหมายระบุบุคคล"
+
+#: src/page/settings/advanced.vue:62
+msgid "Read-Only Mode"
+msgstr "โหมดอ่านอย่างเดียว"
+
+#: src/common/sort.js:11 src/common/sort.js:42
+msgid "Recently Added"
+msgstr "เพิ่มมาเร็ว ๆ นี้"
+
+#: src/common/sort.js:15
+msgid "Recently Archived"
+msgstr "เก็บถาวรเมื่อเร็วๆ นี้"
+
+#: src/common/sort.js:12 src/common/sort.js:45
+msgid "Recently Edited"
+msgstr "แก้ไขล่าสุด"
+
+#: src/component/photo/edit/people.vue:10 src/page/people/new.vue:27
+#: src/page/people/recognized.vue:60
+msgid "Recognition starts after indexing has been completed."
+msgstr "การรับรู้เริ่มต้นหลังจากการจัดทำดัชนีเสร็จสิ้น"
+
+#: src/page/people.vue:41
+msgid "Recognized"
+msgstr "ได้รับการยอมรับ"
+
+#: src/page/auth/login.vue:40
+msgid "Recovery Code"
+msgstr "รหัสการกู้คืน"
+
+#: src/options/options.js:465
+msgid "Red"
+msgstr "สีแดง"
+
+#: src/page/settings/general.vue:464
+msgid "Reduce Motion"
+msgstr "ลดการเคลื่อนไหว"
+
+#: src/page/settings/general.vue:465
+msgid "Reduce interface animations and motion effects."
+msgstr "ลดการใช้แอนิเมชันและเอฟเฟกต์การเคลื่อนไหวในอินเทอร์เฟซ"
+
+#: src/component/cluster/node/groups.vue:6
+#: src/component/cluster/node/users.vue:25 src/page/admin/groups.vue:7
+#: src/page/admin/sessions.vue:338 src/page/admin/users.vue:413
+#: src/page/cluster/activity.vue:42 src/page/cluster/nodes.vue:26
+#: src/page/admin/activity.vue:42 src/page/admin/clients.vue:249
+#: src/page/admin/sessions.vue:336 src/page/admin/users.vue:342
+#: src/component/album/toolbar.vue:146 src/component/photo/toolbar.vue:481
+#: src/locales.js:367 src/page/albums.vue:472 src/page/labels.vue:278
+#: src/page/library/browse.vue:16 src/page/library/errors.vue:194
+#: src/page/people/new.vue:7 src/page/people/recognized.vue:35
+msgid "Refresh"
+msgstr "รีเฟรช"
+
+#: src/app/routes.js:519 src/component/navigation.vue:330
+#: src/component/navigation.vue:367
+msgid "Regions"
+msgstr "ภูมิภาค"
+
+#: src/page/connect.vue:153 src/page/connect.vue:163 src/page/connect.vue:135
+msgid "Register"
+msgstr "ลงทะเบียน"
+
+#: src/locales.js:473
+msgid "Registration disabled"
+msgstr "การลงทะเบียนถูกปิดใช้งาน"
+
+#: src/common/sort.js:19 src/common/sort.js:53
+msgid "Relevance"
+msgstr "ความเกี่ยวข้อง"
+
+#: src/component/navigation.vue:422 src/component/navigation.vue:692
+#: src/component/update.vue:28 src/page/services.vue:230
+msgid "Reload"
+msgstr "โหลดซ้ำ"
+
+#: src/component/navigation.vue:599 src/component/navigation.vue:908
+#: src/component/update.vue:62 src/page/settings/general.vue:658
+#: src/page/settings/general.vue:675
+msgid "Reloading…"
+msgstr "กำลังโหลดซ้ำ…"
+
+#: src/component/service/edit.vue:22
+msgid "Remote Sync"
+msgstr "ซิงค์ระยะไกล"
+
+#: src/component/client/redirect-uris.vue:22
+#: src/component/lightbox/sidebar.vue:309
+#: src/component/lightbox/sidebar.vue:310
+#: src/component/lightbox/sidebar.vue:374
+#: src/component/lightbox/sidebar.vue:375
+#: src/component/meta/face/markers.vue:82
+#: src/component/photo/edit/people.vue:20
+msgid "Remove"
+msgstr "ลบ"
+
+#: src/component/photo/toolbar.vue:58
+msgid "Remove Location"
+msgstr "ลบตำแหน่ง"
+
+#: src/component/lightbox.vue:1764 src/component/photo/clipboard.vue:120
+msgid "Remove from Album"
+msgstr "นำออกจากอัลบั้ม"
+
+#: src/component/input/chip-selector.vue:192
+msgid "Remove from all"
+msgstr "นำออกจากทั้งหมด"
+
+#: src/component/input/chip-selector.vue:192
+msgid "Remove from all selected photos"
+msgstr "ลบออกจากรูปภาพที่เลือกทั้งหมด"
+
+#: src/page/library/import.vue:44
+msgid "Remove imported files to save storage. Unsupported file types will never be deleted, they remain in their current location."
+msgstr "ลบไฟล์ที่นำเข้าเพื่อประหยัดพื้นที่จัดเก็บ ประเภทไฟล์ที่ไม่รองรับจะไม่ถูกลบ โดยจะยังคงอยู่ในตำแหน่งปัจจุบัน"
+
+#: src/page/cluster/nodes.vue:108 src/locales.js:413
+msgid "Remove the selected instance from the cluster registry?"
+msgstr "ลบอินสแตนซ์ที่เลือกออกจากรีจิสทรีคลัสเตอร์หรือไม่"
+
+#: src/page/cluster/nodes.vue:270 src/locales.js:377
+msgid "Removed"
+msgstr "ลบออก"
+
+#: src/locales.js:499
+msgid "Removed %d files and %d photos"
+msgstr "ลบไฟล์ %d ไฟล์ และรูปภาพ %d รูป"
+
+#: src/component/photo/edit/labels.vue:286
+msgid "Removed %{name}"
+msgstr "ลบ %{name}"
+
+#: src/page/cluster/activity.vue:131 src/page/admin/activity.vue:130
+#: src/locales.js:404
+msgid "Repeated"
+msgstr "ซ้ำแล้วซ้ำเล่า"
+
+#: src/common/api.js:147 src/component/lightbox.vue:1280
+msgid "Request failed - are you offline?"
+msgstr "คำขอล้มเหลว - คุณออฟไลน์อยู่หรือไม่"
+
+#: src/common/api.js:115
+msgid "Request failed - invalid response"
+msgstr "คำขอล้มเหลว - ตอบกลับไม่ถูกต้อง"
+
+#: src/page/settings/content.vue:18
+msgid "Require non-photographic and low-quality images to be reviewed before they appear in search results."
+msgstr "กำหนดให้ต้องตรวจสอบรูปภาพที่ไม่ใช่ภาพถ่ายและคุณภาพต่ำก่อนที่จะปรากฏในผลการค้นหา"
+
+#: src/component/client/edit/dialog.vue:202
+msgid "Reset Secret"
+msgstr "ตั้งรหัสลับใหม่"
+
+#: src/component/photo/export/dialog.vue:290
+msgid "Resized JPEGs"
+msgstr "ไฟล์ JPEG ที่ปรับขนาดแล้ว"
+
+#: src/component/photo/edit/info.vue:125
+msgid "Resolution"
+msgstr "ปณิธาน"
+
+#: src/page/connect.vue:82 src/page/connect.vue:91 src/page/connect.vue:73
+#: src/page/settings/advanced.vue:434
+msgid "Restart"
+msgstr "เริ่มต้นใหม่"
+
+#: src/component/user/edit/dialog.vue:355 src/page/admin/users.vue:137
+#: src/component/user/edit/dialog.vue:341 src/page/admin/users.vue:134
+#: src/component/lightbox.vue:1794 src/component/photo/clipboard.vue:48
+msgid "Restore"
+msgstr "คืนค่า"
+
+#: src/component/lightbox.vue:3345
+msgid "Restored"
+msgstr "ฟื้นฟูแล้ว"
+
+#: src/component/photo/export/dialog.vue:29
+#: src/component/photo/export/dialog.vue:41 src/component/upload/dialog.vue:123
+msgid "Retry"
+msgstr "ลองอีกครั้ง"
+
+#: src/component/photo/export/dialog.vue:41
+msgid "Retry %{filename}"
+msgstr "ลองอีกครั้ง %{filename}"
+
+#: src/component/service/edit.vue:241
+msgid "Retry Limit"
+msgstr "ขีดจำกัดการลองใหม่"
+
+#: src/component/settings/password.vue:74
+msgid "Retype Password"
+msgstr "พิมพ์รหัสผ่านอีกครั้ง"
+
+#: src/app/routes.js:434 src/component/navigation.vue:169
+msgid "Review"
+msgstr "ทบทวน"
+
+#: src/component/user/add/dialog.vue:99 src/component/user/edit/dialog.vue:172
+#: src/page/admin/sessions.vue:107 src/page/admin/users.vue:194
+#: src/component/cluster/instance-access.vue:84
+#: src/component/cluster/node/groups.vue:77
+#: src/component/cluster/node/user-edit.vue:128
+#: src/component/cluster/node/users.vue:154
+#: src/component/user/add/dialog.vue:105 src/component/user/edit/dialog.vue:181
+#: src/page/admin/groups.vue:77 src/page/admin/sessions.vue:147
+#: src/page/admin/users.vue:301 src/component/client/add/dialog.vue:86
+#: src/component/client/edit/dialog.vue:100
+#: src/component/user/edit/dialog.vue:174 src/page/admin/clients.vue:213
+#: src/page/admin/users.vue:288 src/locales.js:387
+msgid "Role"
+msgstr "บทบาท"
+
+#: src/locales.js:388
+msgid "Roles"
+msgstr "บทบาท"
+
+#: src/component/cluster/node/overview.vue:81 src/locales.js:397
+msgid "Rotated"
+msgstr "หมุน"
+
+#: src/locales.js:256
+msgid "Rows per page:"
+msgstr "จำนวนแถวต่อหน้า:"
+
+#: src/options/options.js:329
+msgid "Satellite"
+msgstr "ดาวเทียม"
+
+#: src/component/user/edit/dialog.vue:318
+#: src/component/cluster/node/user-edit.vue:265
+#: src/component/user/edit/dialog.vue:355
+#: src/component/client/edit/dialog.vue:215
+#: src/component/user/edit/dialog.vue:341
+#: src/component/album/edit/dialog.vue:80
+#: src/component/label/edit/dialog.vue:46
+#: src/component/lightbox/sidebar/toolbar.vue:22
+#: src/component/meta/camera/dialog.vue:121
+#: src/component/meta/datetime/dialog.vue:124
+#: src/component/people/edit/dialog.vue:77
+#: src/component/photo/batch-edit.vue:497
+#: src/component/photo/edit/details.vue:397 src/component/service/edit.vue:259
+#: src/component/settings/password.vue:94 src/component/share/dialog.vue:92
+msgid "Save"
+msgstr "บันทึก"
+
+#: src/component/meta/camera/dialog.vue:120
+#: src/component/meta/datetime/dialog.vue:123
+#: src/component/photo/edit/details.vue:392
+msgid "Save changes"
+msgstr "บันทึกการเปลี่ยนแปลง"
+
+#: src/component/photo/batch-edit.vue:1567
+#: src/component/photo/edit/info.vue:187
+msgid "Scan"
+msgstr "สแกน"
+
+#: src/component/settings/passcode.vue:79
+msgid "Scan the QR code with your authenticator app or use the setup key shown below and then enter the generated verification code:"
+msgstr "สแกนโค้ด QR ด้วยแอปยืนยันตัวตนของคุณ หรือใช้คีย์การตั้งค่าที่แสดงด้านล่าง จากนั้นป้อนรหัสยืนยันที่สร้างขึ้น:"
+
+#: src/component/navigation.vue:149
+msgid "Scans"
+msgstr "สแกน"
+
+#: src/page/admin/sessions.vue:141 src/page/admin/sessions.vue:225
+#: src/page/admin/sessions.vue:181 src/page/admin/sessions.vue:298
+#: src/component/client/edit/dialog.vue:303 src/component/client/scope.vue:10
+#: src/page/admin/clients.vue:214 src/page/admin/sessions.vue:296
+#: src/component/settings/apps.vue:135 src/component/settings/apps.vue:284
+#: src/component/settings/connected-apps.vue:106 src/locales.js:390
+msgid "Scope"
+msgstr "ขอบเขต"
+
+#: src/locales.js:391
+msgid "Scopes"
+msgstr "ขอบเขต"
+
+#: src/component/cluster/node/users.vue:11 src/page/admin/sessions.vue:13
+#: src/page/admin/users.vue:13 src/page/cluster/activity.vue:13
+#: src/page/cluster/nodes.vue:13 src/page/admin/activity.vue:13
+#: src/page/admin/clients.vue:13 src/component/meta/location/dialog.vue:60
+#: src/component/navigation.vue:91 src/component/navigation.vue:728
+#: src/component/photo/toolbar.vue:32 src/locales.js:366
+#: src/options/options.js:274 src/page/albums.vue:19 src/page/labels.vue:15
+#: src/page/library/errors.vue:18 src/page/people/recognized.vue:14
+#: src/page/places.vue:22 src/page/services.vue:15
+#: src/page/settings/content.vue:117
+msgid "Search"
+msgstr "ค้นหา"
+
+#: src/component/photo/toolbar.vue:51 src/page/albums.vue:39
+msgid "Search Filters"
+msgstr "ตัวกรองการค้นหา"
+
+#: src/page/auth/consent.vue:169
+msgid "Search and view your photos and videos, including their labels, people, locations, and file names"
+msgstr "ค้นหาและดูรูปภาพและวิดีโอของคุณ รวมถึงป้ายกำกับ บุคคล สถานที่ และชื่อไฟล์"
+
+#: src/page/discover.vue:13
+msgid "Season"
+msgstr "ฤดูกาล"
+
+#: src/component/share/dialog.vue:75
+msgid "Secret"
+msgstr "ความลับ"
+
+#: src/page/settings/account.vue:149 src/page/settings/account.vue:133
+msgid "Security and Access"
+msgstr "ความปลอดภัยและการเข้าถึง"
+
+#: src/component/lightbox.vue:1695 src/component/lightbox.vue:1696
+msgid "Select"
+msgstr "เลือก"
+
+#: src/locales.js:334
+msgid "Select Time"
+msgstr "เลือกเวลา"
+
+#: src/page/library/import.vue:11
+msgid "Select a source folder to import files…"
+msgstr "เลือกโฟลเดอร์ต้นทางที่จะนำเข้าไฟล์…"
+
+#: src/locales.js:265
+msgid "Select all"
+msgstr "เลือกทั้งหมด"
+
+#: src/locales.js:288
+msgid "Select date"
+msgstr "เลือกวันที่"
+
+#: src/locales.js:285
+msgid "Select dates"
+msgstr "เลือกวันที่"
+
+#: src/locales.js:266
+msgid "Select group"
+msgstr "เลือกกลุ่ม"
+
+#: src/locales.js:299
+msgid "Select month"
+msgstr "เลือกเดือน"
+
+#: src/component/lightbox/sidebar.vue:328
+#: src/component/photo/album/dialog.vue:38
+#: src/component/photo/batch-edit.vue:433 src/component/upload/dialog.vue:60
+msgid "Select or create albums"
+msgstr "เลือกหรือสร้างอัลบั้ม"
+
+#: src/component/lightbox/sidebar.vue:393
+#: src/component/photo/batch-edit.vue:451
+msgid "Select or create labels"
+msgstr "เลือกหรือสร้างป้ายกำกับ"
+
+#: src/component/upload/dialog.vue:37
+msgid "Select or drop files to upload…"
+msgstr "เลือกหรือปล่อยไฟล์เพื่ออัปโหลด…"
+
+#: src/locales.js:264
+msgid "Select row"
+msgstr "เลือกแถว"
+
+#: src/component/upload/dialog.vue:36
+msgid "Select the files to upload…"
+msgstr "เลือกไฟล์ที่จะอัพโหลด…"
+
+#: src/page/library/index.vue:9
+msgid "Select the folder to be indexed…"
+msgstr "เลือกโฟลเดอร์ที่จะสร้างดัชนี…"
+
+#: src/locales.js:296
+msgid "Select year"
+msgstr "เลือกปี"
+
+#: src/component/photo/export/dialog.vue:59
+msgid "Selected"
+msgstr "เลือกแล้ว"
+
+#: src/component/photo/batch-edit.vue:89
+msgid "Selection"
+msgstr "การคัดเลือก"
+
+#: src/locales.js:483
+msgid "Selection added to %s"
+msgstr "เพิ่มการคัดเลือกไปยัง %s"
+
+#: src/component/photo/clipboard.vue:256 src/locales.js:512
+msgid "Selection approved"
+msgstr "อนุมัติการคัดเลือก"
+
+#: src/component/photo/clipboard.vue:287 src/locales.js:513
+msgid "Selection archived"
+msgstr "การเลือกที่เก็บถาวร"
+
+#: src/locales.js:515
+msgid "Selection marked as private"
+msgstr "การเลือกที่ถูกทำเครื่องหมายเป็นส่วนตัว"
+
+#: src/locales.js:433
+msgid "Selection not found"
+msgstr "ไม่พบสิ่งที่เลือก"
+
+#: src/component/photo/clipboard.vue:326 src/locales.js:514
+msgid "Selection restored"
+msgstr "คืนค่าการเลือกแล้ว"
+
+#: src/page/settings/content.vue:103
+msgid "Sequential Name"
+msgstr "ชื่อลำดับ"
+
+#: src/options/admin.js:39 src/locales.js:409 src/options/auth.js:15
+msgid "Service"
+msgstr "บริการ"
+
+#: src/component/service/add.vue:27 src/component/service/edit.vue:176
+msgid "Service URL"
+msgstr "URL บริการ"
+
+#: src/component/navigation.vue:569 src/locales.js:410
+#: src/page/settings/general.vue:320
+msgid "Services"
+msgstr "บริการ"
+
+#: src/locales.js:393 src/model/session.js:83 src/options/auth.js:75
+#: src/options/auth.js:125
+msgid "Session"
+msgstr "การประชุม"
+
+#: src/page/admin/sessions.vue:222 src/page/admin/sessions.vue:295
+#: src/page/admin/sessions.vue:293
+msgid "Session ID"
+msgstr "รหัสเซสชัน"
+
+#: src/page/admin.vue:67 src/component/navigation.vue:252
+#: src/component/navigation.vue:479 src/page/admin.vue:77
+#: src/page/admin/clients.vue:217 src/locales.js:394
+msgid "Sessions"
+msgstr "เซสชัน"
+
+#: src/component/lightbox.vue:1754
+msgid "Set as Album Cover"
+msgstr "ตั้งเป็นปกอัลบั้ม"
+
+#: src/component/photo/edit/people.vue:226
+msgid "Set as Cover Image"
+msgstr "ตั้งเป็นภาพปก"
+
+#: src/component/navigation.vue:308 src/component/navigation.vue:439
+#: src/component/navigation.vue:494 src/component/client/edit/dialog.vue:52
+#: src/app/routes.js:206 src/app/routes.js:674 src/app/routes.js:686
+#: src/app/routes.js:698 src/app/routes.js:715 src/app/routes.js:727
+#: src/app/routes.js:747 src/component/navigation.vue:533
+#: src/component/navigation.vue:706 src/options/options.js:284
+msgid "Settings"
+msgstr "การตั้งค่า"
+
+#: src/page/settings/account.vue:558 src/page/settings/account.vue:587
+#: src/component/settings/passcode.vue:378 src/locales.js:491
+#: src/page/settings/account.vue:466 src/page/settings/account.vue:495
+msgid "Settings saved"
+msgstr "การตั้งค่าที่บันทึกไว้"
+
+#: src/component/service/upload.vue:60 src/component/settings/passcode.vue:70
+msgid "Setup"
+msgstr "ติดตั้ง"
+
+#: src/page/cluster/activity.vue:36 src/page/cluster/activity.vue:127
+#: src/page/admin/activity.vue:36 src/page/admin/activity.vue:126
+#: src/locales.js:398
+msgid "Severity"
+msgstr "ความรุนแรง"
+
+#: src/component/album/clipboard.vue:24 src/component/album/toolbar.vue:165
+#: src/component/photo/clipboard.vue:24 src/page/settings/general.vue:305
+msgid "Share"
+msgstr "แบ่งปัน"
+
+#: src/component/share/dialog.vue:14
+msgid "Share %{s}"
+msgstr "แบ่งปัน %{s}"
+
+#: src/options/options.js:522
+msgid "Share Friendly"
+msgstr "แชร์ได้ง่าย"
+
+#: src/page/people/new.vue:42 src/page/people/recognized.vue:90
+msgid "Show"
+msgstr "แสดง"
+
+#: src/page/labels.vue:124 src/page/labels.vue:288
+msgid "Show All Labels"
+msgstr "แสดงป้ายกำกับทั้งหมด"
+
+#: src/component/lightbox.vue:1831
+msgid "Show Caption"
+msgstr "แสดงคำบรรยาย"
+
+#: src/page/settings/content.vue:155
+msgid "Show Captions"
+msgstr "แสดงคำบรรยาย"
+
+#: src/page/labels.vue:297
+msgid "Show Important Only"
+msgstr "แสดงเฉพาะสิ่งสำคัญเท่านั้น"
+
+#: src/component/user/add/dialog.vue:59 src/component/user/add/dialog.vue:65
+#: src/component/service/add.vue:59 src/component/service/edit.vue:193
+#: src/component/settings/apps.vue:46 src/component/settings/passcode.vue:50
+#: src/component/settings/passcode.vue:191
+#: src/component/settings/password.vue:41 src/page/auth/login.vue:116
+msgid "Show Password"
+msgstr "แสดงรหัสผ่าน"
+
+#: src/page/settings/content.vue:141
+msgid "Show Titles"
+msgstr "แสดงชื่อเรื่อง"
+
+#: src/page/people/new.vue:32 src/page/people/new.vue:91
+msgid "Show all new faces"
+msgstr "แสดงใบหน้าใหม่ทั้งหมด"
+
+#: src/page/settings/general.vue:321
+msgid "Show connected apps and services for remote uploads and sync in the web interface. Turning this off does not stop sync and share jobs."
+msgstr "แสดงแอปและบริการที่เชื่อมต่อไว้สำหรับการอัปโหลดและซิงค์จากระยะไกลในอินเทอร์เฟซเว็บ การปิดตัวเลือกนี้จะไม่หยุดงานซิงค์และงานแชร์"
+
+#: src/component/lightbox/sidebar.vue:208
+msgid "Show face markers"
+msgstr "แสดงเครื่องหมายใบหน้า"
+
+#: src/page/people/new.vue:9 src/page/people/recognized.vue:38
+msgid "Show hidden"
+msgstr "แสดงที่ซ่อนอยู่"
+
+#: src/page/settings/general.vue:395
+msgid "Show logs and errors in the web interface to monitor activity and troubleshoot problems."
+msgstr "แสดงบันทึกและข้อผิดพลาดในอินเทอร์เฟซเว็บ เพื่อติดตามกิจกรรมและแก้ไขปัญหา"
+
+#: src/page/settings/general.vue:410
+msgid "Show the Account page so users can manage their profile and security settings."
+msgstr "แสดงหน้าบัญชีเพื่อให้ผู้ใช้สามารถจัดการโปรไฟล์และการตั้งค่าความปลอดภัยของพวกเขาได้"
+
+#: src/page/settings/general.vue:82
+msgid "Show the Albums section in the navigation to manually browse and organize pictures."
+msgstr "แสดงส่วน \"อัลบั้ม\" ในเมนูนำทาง เพื่อดูและจัดเรียงรูปภาพด้วยตนเอง"
+
+#: src/page/settings/general.vue:157
+msgid "Show the Calendar view in the navigation to browse the library by year and month."
+msgstr "แสดงมุมมองปฏิทินในเมนูนำทาง เพื่อเรียกดูไลบรารีตามปีและเดือน"
+
+#: src/page/settings/general.vue:97
+msgid "Show the Favorites section in the navigation and the controls to mark pictures as favorites."
+msgstr "แสดงส่วน \"รายการโปรด\" ในเมนูนำทาง และปุ่มควบคุมเพื่อทำเครื่องหมายรูปภาพให้เป็นรายการโปรด"
+
+#: src/page/settings/general.vue:112
+msgid "Show the Folders section in the navigation to browse pictures by directory structure."
+msgstr "แสดงส่วน \"โฟลเดอร์\" ในเมนูนำทาง เพื่อดูรูปภาพตามโครงสร้างโฟลเดอร์"
+
+#: src/page/settings/general.vue:187
+msgid "Show the Labels section in the navigation and labels in the sidebar, the Edit dialog, and batch edit."
+msgstr "แสดงส่วน \"ป้าย\" ในเมนูนำทาง และแสดงป้ายกำกับในแถบด้านข้าง กล่องโต้ตอบ \"แก้ไข\" และการแก้ไขแบบกลุ่ม"
+
+#: src/page/settings/general.vue:365
+msgid "Show the Library section in the navigation to index, manage, and monitor the media library."
+msgstr "แสดงส่วน \"ไลบรารี\" ในเมนูนำทาง เพื่อทำดัชนี จัดการ และติดตามไลบรารีสื่อ"
+
+#: src/page/settings/general.vue:127
+msgid "Show the Media section in the navigation to browse videos, live photos, and animations."
+msgstr "แสดงส่วน \"สื่อ\" ในเมนูนำทาง เพื่อดูวิดีโอ Live Photo และแอนิเมชั่น"
+
+#: src/page/settings/general.vue:172
+msgid "Show the Moments view in the navigation with smart albums that group pictures by occasion, trip, or location."
+msgstr "แสดงมุมมอง \"ช่วงเวลา\" ในเมนูนำทาง พร้อมด้วยอัลบั้มอัจฉริยะที่จัดกลุ่มรูปภาพตามโอกาส การเดินทาง หรือสถานที่"
+
+#: src/page/settings/general.vue:142
+msgid "Show the People section to browse and name the people recognized in your pictures."
+msgstr "แสดงส่วน \"บุคคล\" เพื่อดูและตั้งชื่อให้กับบุคคลที่ปรากฏในรูปภาพของคุณ"
+
+#: src/page/settings/general.vue:425
+msgid "Show the Places view in the navigation, locations on cards, and maps in the sidebar and when editing pictures."
+msgstr "แสดงมุมมอง \"สถานที่\" ในส่วนนำทาง แสดงตำแหน่งบนการ์ด และแสดงแผนที่ในแถบด้านข้าง รวมถึงเมื่อกำลังแก้ไขรูปภาพ"
+
+#: src/common/util.js:961 src/model/file.js:201
+#: src/page/settings/collections.vue:72 src/page/settings/content.vue:215
+msgid "Sidecar"
+msgstr "ไซด์คาร์"
+
+#: src/page/settings/advanced.vue:231
+msgid "Sidecar Files"
+msgstr "ไฟล์รถไซด์คาร์"
+
+#: src/component/navigation.vue:414 src/page/auth/instances.vue:78
+#: src/component/auth/menu.vue:42 src/component/navigation.vue:689
+msgid "Sign Out"
+msgstr "ลงชื่อออก"
+
+#: src/page/auth/login.vue:153
+msgid "Sign in"
+msgstr "เข้าสู่ระบบ"
+
+#: src/page/discover.vue:9
+msgid "Similar"
+msgstr "คล้ายกัน"
+
+#: src/component/cluster/node/overview.vue:36 src/locales.js:402
+msgid "Site URL"
+msgstr "URL ของไซต์"
+
+#: src/component/photo/edit/files.vue:174
+#: src/component/photo/edit/files.vue:435 src/component/service/edit.vue:58
+msgid "Size"
+msgstr "ขนาด"
+
+#: src/component/lightbox.vue:1642 src/component/lightbox.vue:1643
+msgid "Slideshow"
+msgstr "สไลด์โชว์"
+
+#: src/options/options.js:302
+msgid "Slow"
+msgstr "ช้า"
+
+#: src/component/photo/edit/files.vue:188
+msgid "Software"
+msgstr "ซอฟต์แวร์"
+
+#: src/component/update.vue:15
+msgid "Software Update"
+msgstr "การอัปเดตซอฟต์แวร์"
+
+#: src/component/album/clipboard.vue:182
+msgid "Some albums could not be copied"
+msgstr "บางอัลบั้มไม่สามารถคัดลอกได้"
+
+#: src/component/photo/album/dialog.vue:200
+msgid "Some albums could not be created. Please edit the names and try again."
+msgstr "ไม่สามารถสร้างอัลบั้มบางรายการได้ โปรดแก้ไขชื่อและลองอีกครั้ง"
+
+#: src/component/file/clipboard.vue:124 src/component/label/clipboard.vue:115
+#: src/component/people/clipboard.vue:113 src/component/photo/clipboard.vue:355
+msgid "Some albums could not be updated"
+msgstr "ไม่สามารถอัปเดตอัลบั้มบางอัลบั้มได้"
+
+#: src/component/photo/export/dialog.vue:89
+msgid "Some files could not be exported. Please try again."
+msgstr "ไม่สามารถส่งออกไฟล์บางไฟล์ได้ โปรดลองอีกครั้ง"
+
+#: src/component/client/edit/dialog.vue:162 src/common/download.js:56
+#: src/component/lightbox.vue:1277
+#: src/component/settings/connected-apps.vue:115 src/locales.js:421
+#: src/page/auth/consent.vue:211 src/page/auth/consent.vue:221
+msgid "Something went wrong, try again"
+msgstr "เกิดข้อผิดพลาด โปรดลองอีกครั้ง"
+
+#: src/common/sort.js:177 src/common/sort.js:179 src/common/sort.js:181
+#: src/component/album/edit/dialog.vue:65 src/component/sort/list.vue:2
+#: src/page/settings/collections.vue:101
+msgid "Sort Order"
+msgstr "เรียงลำดับ"
+
+#: src/locales.js:268
+msgid "Sort by"
+msgstr "จัดเรียงตาม"
+
+#: src/locales.js:259
+msgid "Sorted ascending."
+msgstr "เรียงลำดับจากน้อยไปมาก"
+
+#: src/locales.js:258
+msgid "Sorted descending."
+msgstr "เรียงลำดับจากมากไปน้อย"
+
+#: src/component/cluster/node/groups.vue:78
+#: src/component/photo/edit/labels.vue:28
+#: src/component/photo/edit/labels.vue:236
+msgid "Source"
+msgstr "แหล่งที่มา"
+
+#: src/component/photo/view/cards.vue:116
+#: src/component/photo/view/mosaic.vue:71
+msgid "Stack"
+msgstr "ซ้อนกัน"
+
+#: src/page/settings/content.vue:89
+msgid "Stack files sharing the same unique image or instance identifier."
+msgstr "สแต็คไฟล์ที่แชร์รูปภาพที่ไม่ซ้ำกันหรือตัวระบุอินสแตนซ์เดียวกัน"
+
+#: src/page/settings/content.vue:74
+msgid "Stack pictures taken at the exact same time and location based on their metadata."
+msgstr "กองรูปภาพที่ถ่ายในเวลาและสถานที่เดียวกันโดยอิงตามข้อมูลเมตา"
+
+#: src/component/photo/edit/info.vue:143
+msgid "Stackable"
+msgstr "วางซ้อนกันได้"
+
+#: src/component/navigation.vue:130 src/page/settings/content.vue:62
+msgid "Stacks"
+msgstr "กอง"
+
+#: src/page/library/index.vue:64
+msgid "Start"
+msgstr "เริ่ม"
+
+#: src/page/settings/general.vue:61
+msgid "Start Page"
+msgstr "หน้าแรก"
+
+#: src/page/settings/advanced.vue:251
+msgid "Static Size Limit: %{n}px"
+msgstr "ขีดจำกัดขนาดคงที่: %{n}px"
+
+#: src/component/photo/edit/files.vue:449
+msgid "Status"
+msgstr "สถานะ"
+
+#: src/page/auth/login.vue:164
+msgid "Stay signed in on this device"
+msgstr "ลงชื่อเข้าใช้ไว้บนอุปกรณ์นี้"
+
+#: src/component/lightbox.vue:127 src/component/lightbox.vue:128
+msgid "Stop Casting"
+msgstr "หยุดการคัดเลือก"
+
+#: src/component/photo/edit/files.vue:152
+msgid "Storage"
+msgstr "พื้นที่จัดเก็บ"
+
+#: src/options/options.js:317
+msgid "Streets"
+msgstr "ถนน"
+
+#: src/common/util.js:1003 src/component/lightbox/sidebar.vue:821
+#: src/component/photo/batch-edit.vue:337
+#: src/component/photo/batch-edit.vue:340
+#: src/component/photo/edit/details.vue:292
+#: src/component/photo/edit/details.vue:295
+msgid "Subject"
+msgstr "เรื่อง"
+
+#: src/locales.js:505
+msgid "Subject deleted"
+msgstr "หัวข้อถูกลบ"
+
+#: src/locales.js:441
+msgid "Subject not found"
+msgstr "ไม่พบหัวข้อ"
+
+#: src/locales.js:504
+msgid "Subject saved"
+msgstr "บันทึกหัวข้อแล้ว"
+
+#: src/page/connect.vue:11
+msgid "Successfully Connected"
+msgstr "เชื่อมต่อเรียบร้อยแล้ว"
+
+#: src/component/settings/passcode.vue:363 src/locales.js:521
+msgid "Successfully activated"
+msgstr "เปิดใช้งานสำเร็จแล้ว"
+
+#: src/component/session/remove/dialog.vue:60
+#: src/component/client/edit/dialog.vue:530 src/page/admin/clients.vue:395
+#: src/component/settings/apps.vue:451
+#: src/component/settings/connected-apps.vue:187
+msgid "Successfully deleted"
+msgstr "ลบเรียบร้อยแล้ว"
+
+#: src/component/settings/passcode.vue:335 src/locales.js:520
+msgid "Successfully verified"
+msgstr "ตรวจสอบเรียบร้อยแล้ว"
+
+#: src/component/user/edit/dialog.vue:262 src/page/admin/users.vue:236
+#: src/common/user-format.js:30 src/component/cluster/node/user-edit.vue:212
+#: src/component/user/edit/dialog.vue:278 src/page/admin/users.vue:379
+msgid "Super Admin"
+msgstr "ผู้ดูแลระบบขั้นสูง"
+
+#: src/component/confirm/sponsor.vue:15 src/component/navigation.vue:623
+msgid "Support Our Mission"
+msgstr "สนับสนุนภารกิจของเรา"
+
+#: src/component/service/add.vue:67
+msgid "Support for additional services, like Google Drive, will be added over time."
+msgstr "การสนับสนุนบริการเพิ่มเติม เช่น Google ไดรฟ์ จะถูกเพิ่มเข้ามาเรื่อยๆ"
+
+#: src/page/services.vue:181
+msgid "Sync"
+msgstr "ซิงค์"
+
+#: src/component/service/edit.vue:166
+msgid "Sync YAML sidecar files"
+msgstr "ซิงค์ไฟล์ YAML sidecar"
+
+#: src/component/service/edit.vue:157
+msgid "Sync raw and video files"
+msgstr "ซิงค์ไฟล์ดิบและวิดีโอ"
+
+#: src/component/lightbox/sidebar.vue:98 src/component/photo/edit/info.vue:91
+#: src/component/photo/view/cards.vue:36 src/component/photo/view/cards.vue:200
+#: src/component/photo/view/list.vue:37
+msgid "Taken"
+msgstr "ถ่าย"
+
+#: src/options/options.js:471
+msgid "Teal"
+msgstr "นกเป็ดน้ำ"
+
+#: src/options/options.js:341
+msgid "Terrain"
+msgstr "ภูมิประเทศ"
+
+#: src/common/form.js:302
+msgid "Text"
+msgstr "ข้อความ"
+
+#: src/page/about/about.vue:80 src/page/about/about.vue:63
+msgid "Thank You for Your Support!"
+msgstr "ขอบคุณสำหรับการสนับสนุน!"
+
+#: src/page/about/about.vue:33 src/page/about/about.vue:34
+#: src/page/about/about.vue:18
+msgid "That's why PhotoPrism was built from the ground up to run wherever you need it, without compromising freedom, privacy, or functionality."
+msgstr "นั่นเป็นเหตุผลที่ PhotoPrism ถูกสร้างขึ้นใหม่ทั้งหมดเพื่อให้ทำงานได้ทุกที่ที่คุณต้องการ โดยไม่กระทบต่อเสรีภาพ ความเป็นส่วนตัว หรือฟังก์ชันการทำงาน"
+
+#: src/page/library/index.vue:72
+msgid "The index currently contains %{n} hidden files."
+msgstr "ขณะนี้ดัชนีมีไฟล์ที่ซ่อนอยู่ %{n} ไฟล์"
+
+#: src/component/cluster/node/users.vue:265
+msgid "The instance rejected the cluster credentials."
+msgstr "อินสแตนซ์ปฏิเสธข้อมูลประจำตัวคลัสเตอร์"
+
+#: src/component/cluster/node/users.vue:268
+msgid "The instance returned an unexpected redirect."
+msgstr "อินสแตนซ์ส่งคืนการเปลี่ยนเส้นทางที่ไม่คาดคิด"
+
+#: src/locales.js:468
+msgid "The wakeup interval is %s, but must be 1h or less"
+msgstr "ช่วงเวลาการปลุกคือ %s แต่ต้องเป็น 1 ชั่วโมงหรือน้อยกว่า"
+
+#: src/page/library/index.vue:73
+msgid "Their format may not be supported, they haven't been converted to JPEG yet or there are duplicates."
+msgstr "รูปแบบของไฟล์อาจไม่ได้รับการสนับสนุน ยังไม่ได้แปลงเป็น JPEG หรือมีรูปแบบที่ซ้ำกัน"
+
+#: src/component/cluster/node/overview.vue:33 src/locales.js:375
+#: src/page/settings/general.vue:18
+msgid "Theme"
+msgstr "ธีม"
+
+#: src/component/cluster/instance-access.vue:134
+msgid "This account is missing an ID and can't be edited."
+msgstr "บัญชีนี้ไม่มีรหัสผู้ใช้และไม่สามารถแก้ไขได้"
+
+#: src/page/auth/consent.vue:15
+msgid "This authorization request has expired or is invalid. Please return to the app and try again."
+msgstr "คำขอการอนุญาตนี้หมดอายุแล้วหรือไม่มีผลบังคับใช้ โปรดกลับไปยังแอปและลองอีกครั้ง"
+
+#: src/common/form.js:249 src/common/form.js:258 src/common/form.js:267
+#: src/common/form.js:276 src/common/form.js:285 src/common/form.js:309
+#: src/common/form.js:360 src/common/form.js:370 src/common/form.js:382
+#: src/common/form.js:391 src/common/form.js:408
+msgid "This field is required"
+msgstr "ฟิลด์นี้จำเป็นต้องกรอก"
+
+#: src/page/auth/instances.vue:220
+msgid "This instance has no site URL configured."
+msgstr "ไม่มี URL ของเว็บไซต์ที่กำหนดค่าไว้สำหรับกรณีนี้"
+
+#: src/component/settings/webdav.vue:58 src/page/services.vue:94
+msgid "This mounts the originals folder as a network drive and allows you to open, edit, and delete files from your computer or smartphone as if they were local."
+msgstr "การดำเนินการนี้จะต่อเชื่อมโฟลเดอร์ต้นฉบับเป็นไดรฟ์เครือข่าย และช่วยให้คุณสามารถเปิด แก้ไข และลบไฟล์จากคอมพิวเตอร์หรือสมาร์ทโฟนได้เสมือนอยู่ในเครื่อง"
+
+#: src/page/cluster/activity.vue:126 src/page/admin/activity.vue:125
+#: src/locales.js:400
+msgid "Time"
+msgstr "เวลา"
+
+#: src/component/meta/datetime/dialog.vue:107
+#: src/component/photo/batch-edit.vue:255
+#: src/component/photo/edit/details.vue:127 src/page/settings/general.vue:47
+msgid "Time Zone"
+msgstr "เขตเวลา"
+
+#: src/component/service/edit.vue:227
+msgid "Timeout"
+msgstr "หมดเวลา"
+
+#: src/common/sort.js:7 src/common/util.js:1005
+#: src/component/photo/view/list.vue:34
+msgid "Title"
+msgstr "ชื่อ"
+
+#: src/component/user/edit/dialog.vue:42 src/component/user/edit/dialog.vue:43
+#: src/component/cluster/node/user-edit.vue:33
+#: src/component/cluster/node/user-edit.vue:34
+#: src/component/user/edit/dialog.vue:49 src/component/user/edit/dialog.vue:50
+#: src/page/settings/account.vue:32 src/page/settings/account.vue:34
+#: src/page/settings/account.vue:20 src/page/settings/account.vue:22
+msgctxt "Account"
+msgid "Title"
+msgstr "ชื่อ"
+
+#: src/component/lightbox/sidebar.vue:796
+#: src/component/photo/batch-edit.vue:158
+#: src/component/photo/batch-edit.vue:159
+#: src/component/photo/edit/details.vue:17
+#: src/component/photo/edit/details.vue:18 src/component/photo/edit/info.vue:79
+msgctxt "Photo"
+msgid "Title"
+msgstr "ชื่อ"
+
+#: src/page/settings/account.vue:304 src/page/settings/account.vue:306
+msgid "Title / Position"
+msgstr "ชื่อเรื่องยาวเกินไป"
+
+#: src/component/settings/passcode.vue:141
+msgid "To avoid being locked out of your account, please download, print or copy this recovery code now and keep it in a safe place."
+msgstr "เพื่อหลีกเลี่ยงการถูกล็อคออกจากบัญชีของคุณ โปรดดาวน์โหลด พิมพ์ หรือคัดลอกรหัสกู้คืนนี้ทันทีและเก็บไว้ในที่ปลอดภัย"
+
+#: src/component/settings/apps.vue:107
+msgid "To generate a new app-specific password, please enter the name and authorization scope of the application and select an expiration date:"
+msgstr "หากต้องการสร้างรหัสผ่านเฉพาะแอปใหม่ โปรดป้อนชื่อและขอบเขตการอนุญาตของแอปพลิเคชัน และเลือกวันหมดอายุ:"
+
+#: src/component/settings/passcode.vue:170
+msgid "To switch to a new authenticator app or device, first deactivate two-factor authentication and then reactivate it:"
+msgstr "หากต้องการสลับไปใช้แอพหรืออุปกรณ์ตรวจสอบความถูกต้องใหม่ ให้ปิดการใช้งานการตรวจสอบสิทธิ์แบบสองปัจจัยก่อนแล้วจึงเปิดใช้งานอีกครั้ง:"
+
+#: src/page/connect.vue:104 src/page/connect.vue:114
+msgid "To upgrade, you can either enter an activation code or click \"Register\" to sign up on our website:"
+msgstr "หากต้องการอัปเกรด คุณสามารถป้อนรหัสเปิดใช้งานหรือคลิก \"ลงทะเบียน\" เพื่อลงทะเบียนบนเว็บไซต์ของเรา:"
+
+#: src/locales.js:314
+msgid "Today"
+msgstr "วันนี้"
+
+#: src/locales.js:301
+msgid "Today, {0}"
+msgstr "วันนี้, {0}"
+
+#: src/common/map.js:144
+msgid "Toggle Attribution"
+msgstr "สลับการแสดงที่มา"
+
+#: src/component/pdf-viewer.vue:55 src/component/pdf-viewer.vue:56
+msgid "Toggle Thumbnails"
+msgstr "เปิด/ปิดรูปย่อ"
+
+#: src/component/album/toolbar.vue:23 src/component/photo/toolbar.vue:67
+#: src/component/photo/toolbar.vue:68 src/component/photo/toolbar.vue:96
+msgid "Toggle View"
+msgstr "สลับมุมมอง"
+
+#: src/component/share/dialog.vue:76
+msgid "Token"
+msgstr "โทเค็น"
+
+#: src/component/client/add/dialog.vue:117
+#: src/component/client/edit/dialog.vue:129
+msgid "Token Limit"
+msgstr "ขีดจำกัดโทเคน"
+
+#: src/component/upload/dialog.vue:406
+msgid "Too many files selected"
+msgstr "เลือกไฟล์มากเกินไป"
+
+#: src/common/api.js:172 src/locales.js:470
+msgid "Too many requests"
+msgstr "คำขอมากเกินไป"
+
+#: src/component/photo/toolbar.vue:509 src/page/library/errors.vue:204
+msgid "Troubleshooting"
+msgstr "การแก้ไขปัญหา"
+
+#: src/component/photo/view/cards.vue:12 src/component/photo/view/list.vue:12
+#: src/component/photo/view/list.vue:191 src/component/photo/view/mosaic.vue:12
+#: src/page/albums.vue:137 src/page/labels.vue:57
+#: src/page/people/recognized.vue:58
+msgid "Try again using other filters or keywords."
+msgstr "ลองอีกครั้งโดยใช้ตัวกรองหรือคำหลักอื่น"
+
+#: src/component/settings/passcode.vue:163
+msgid "Two-factor authentication has been enabled for your account."
+msgstr "เปิดใช้งานการรับรองความถูกต้องด้วยสองปัจจัยสำหรับบัญชีของคุณแล้ว"
+
+#: src/component/photo/batch-edit.vue:357
+#: src/component/photo/edit/files.vue:166
+#: src/component/photo/edit/files.vue:443 src/component/photo/edit/info.vue:21
+#: src/component/photo/toolbar.vue:141 src/component/service/edit.vue:213
+msgid "Type"
+msgstr "พิมพ์"
+
+#: src/page/cluster/nodes.vue:158
+msgid "URL"
+msgstr "URL"
+
+#: src/component/album/toolbar.vue:240
+msgid "Unable to delete"
+msgstr "ไม่สามารถลบได้"
+
+#: src/locales.js:422
+msgid "Unable to do that"
+msgstr "ไม่สามารถทำได้"
+
+#: src/component/lightbox/sidebar.vue:267
+msgid "Unassign"
+msgstr "ยกเลิกการกำหนด"
+
+#: src/options/auth.js:18
+msgid "Unauthorized"
+msgstr "ไม่ได้รับอนุญาต"
+
+#: src/component/lightbox/sidebar/toolbar.vue:11
+#: src/component/meta/location/input.vue:40
+#: src/component/meta/location/input.vue:58
+#: src/component/photo/batch-edit.vue:1195
+#: src/component/photo/edit/people.vue:43
+msgid "Undo"
+msgstr "เลิกทำ"
+
+#: src/page/settings/content.vue:88
+msgid "Unique ID"
+msgstr "ID ไม่ซ้ำกัน"
+
+#: src/model/cluster-node.js:47 src/page/settings/account.vue:234
+#: src/page/settings/account.vue:254 src/page/settings/account.vue:274
+#: src/common/util.js:718 src/component/lightbox/sidebar.vue:120
+#: src/component/lightbox/sidebar.vue:279
+#: src/component/lightbox/sidebar.vue:702
+#: src/component/lightbox/sidebar.vue:714
+#: src/component/lightbox/sidebar.vue:994
+#: src/component/lightbox/sidebar.vue:1747
+#: src/component/meta/datetime/dialog.vue:31
+#: src/component/meta/datetime/dialog.vue:51
+#: src/component/meta/datetime/dialog.vue:71
+#: src/component/photo/edit/details.vue:46
+#: src/component/photo/edit/details.vue:68
+#: src/component/photo/edit/details.vue:89
+#: src/component/photo/edit/details.vue:438 src/component/photo/toolbar.vue:427
+#: src/model/album.js:178 src/model/photo.js:413 src/model/photo.js:963
+#: src/model/photo.js:988 src/model/photo.js:1011 src/model/photo.js:1018
+#: src/model/photo.js:1090 src/model/photo.js:1098 src/model/photo.js:1180
+#: src/model/photo.js:1202 src/model/photo.js:1239 src/model/photo.js:1269
+#: src/model/user.js:138 src/options/options.js:61 src/options/options.js:107
+#: src/options/options.js:125 src/options/options.js:142
+#: src/options/options.js:156 src/options/options.js:168
+#: src/page/library/errors.vue:370 src/page/library/errors.vue:377
+#: src/page/settings/account.vue:218 src/page/settings/account.vue:238
+#: src/page/settings/account.vue:258
+msgid "Unknown"
+msgstr "ไม่รู้จัก"
+
+#: src/page/auth/consent.vue:129
+msgid "Unknown App"
+msgstr "แอปที่ไม่รู้จัก"
+
+#: src/page/photos.vue:436
+msgid "Unknown location"
+msgstr "สถานที่ไม่ทราบ"
+
+#: src/component/navigation.vue:567 src/page/settings/account.vue:487
+#: src/page/settings/account.vue:495 src/component/navigation.vue:876
+#: src/page/settings/account.vue:395 src/page/settings/account.vue:403
+msgid "Unregistered"
+msgstr "ไม่ได้ลงทะเบียน"
+
+#: src/app/routes.js:385 src/component/navigation.vue:212
+msgid "Unsorted"
+msgstr "ไม่เรียงลำดับ"
+
+#: src/component/photo/edit/files.vue:91
+msgid "Unstack"
+msgstr "แกะ"
+
+#: src/locales.js:429
+msgid "Unsupported"
+msgstr "ไม่รองรับ"
+
+#: src/locales.js:431
+msgid "Unsupported format"
+msgstr "รูปแบบไม่รองรับ"
+
+#: src/locales.js:430
+msgid "Unsupported type"
+msgstr "ประเภทที่ไม่รองรับ"
+
+#: src/component/cluster/node/overview.vue:57 src/page/cluster/nodes.vue:170
+#: src/component/photo/edit/files.vue:355 src/component/photo/edit/info.vue:279
+msgid "Updated"
+msgstr "อัปเดต"
+
+#: src/page/library/index.vue:250
+msgid "Updating faces"
+msgstr "กำลังอัปเดตใบหน้า"
+
+#: src/page/library/index.vue:256
+msgid "Updating index"
+msgstr "กำลังอัปเดตดัชนี"
+
+#: src/page/library/index.vue:248
+msgid "Updating moments"
+msgstr "กำลังอัปเดตช่วงเวลา"
+
+#: src/component/user/edit/dialog.vue:545
+#: src/component/user/edit/dialog.vue:629
+msgid "Updating picture…"
+msgstr "กำลังอัปเดตตัวอย่าง"
+
+#: src/page/library/index.vue:252
+msgid "Updating previews"
+msgstr "กำลังอัปเดตตัวอย่าง"
+
+#: src/page/library/index.vue:246
+msgid "Updating stacks"
+msgstr "กำลังอัปเดตกอง"
+
+#: src/component/navigation.vue:334 src/page/connect.vue:20
+#: src/component/navigation.vue:589 src/component/navigation.vue:617
+#: src/component/navigation.vue:777 src/page/connect.vue:17
+msgid "Upgrade"
+msgstr "อัปเกรด"
+
+#: src/page/about/about.vue:60 src/page/about/about.vue:53
+#: src/page/connect.vue:95 src/page/about/about.vue:54 src/page/connect.vue:105
+#: src/component/confirm/sponsor.vue:44 src/page/about/about.vue:43
+#: src/page/connect.vue:87
+msgid "Upgrade Now"
+msgstr "อัพเกรดเดี๋ยวนี้"
+
+#: src/component/album/toolbar.vue:175 src/component/navigation.vue:714
+#: src/component/photo/toolbar.vue:491 src/component/service/upload.vue:63
+#: src/component/upload/dialog.vue:133 src/component/upload/dialog.vue:197
+#: src/page/albums.vue:482 src/page/labels.vue:306
+#: src/page/library/import.vue:71 src/page/services.vue:180
+#: src/page/settings/general.vue:215
+msgid "Upload"
+msgstr "ที่อัพโหลด"
+
+#: src/component/user/edit/dialog.vue:252
+#: src/component/user/edit/dialog.vue:253
+#: src/component/cluster/node/user-edit.vue:201
+#: src/component/cluster/node/user-edit.vue:202
+#: src/component/user/edit/dialog.vue:275
+#: src/component/user/edit/dialog.vue:276
+#: src/component/user/edit/dialog.vue:268
+#: src/component/user/edit/dialog.vue:269
+msgid "Upload Path"
+msgstr "อัปโหลดเส้นทาง"
+
+#: src/component/service/edit.vue:81
+msgid "Upload YAML sidecar files"
+msgstr "อัปโหลดไฟล์ YAML sidecar"
+
+#: src/component/upload/dialog.vue:517
+msgid "Upload complete"
+msgstr "อัพโหลดเสร็จแล้ว"
+
+#: src/component/upload/dialog.vue:31
+msgid "Upload complete. Indexing…"
+msgstr "อัพโหลดเสร็จแล้ว กำลังจัดทำดัชนี…"
+
+#: src/component/upload/dialog.vue:27 src/component/upload/dialog.vue:487
+#: src/component/upload/dialog.vue:534 src/locales.js:450
+msgid "Upload failed"
+msgstr "การอัพโหลดล้มเหลว"
+
+#: src/locales.js:511
+msgid "Upload has been processed"
+msgstr "การอัปโหลดได้รับการประมวลผลแล้ว"
+
+#: src/component/service/edit.vue:138
+msgid "Upload local files"
+msgstr "อัปโหลดไฟล์ในเครื่อง"
+
+#: src/locales.js:449
+msgid "Upload might be offensive"
+msgstr "การอัปโหลดอาจไม่เหมาะสม"
+
+#: src/component/service/upload.vue:175
+msgid "Upload started"
+msgstr "เริ่มการอัปโหลดแล้ว"
+
+#: src/locales.js:451
+msgid "Upload to %s failed"
+msgstr "การอัปโหลดไปยัง %s ล้มเหลว"
+
+#: src/component/upload/dialog.vue:29
+msgid "Uploading %{n} of %{t}…"
+msgstr "กำลังอัปโหลด %{n} จาก %{t}…"
+
+#: src/component/upload/dialog.vue:283 src/component/upload/dialog.vue:291
+#: src/component/upload/dialog.vue:439
+msgid "Uploading photos…"
+msgstr "กำลังอัปโหลดรูปภาพ…"
+
+#: src/page/settings/account.vue:580 src/page/settings/account.vue:488
+msgid "Uploading…"
+msgstr "กำลังโหลดซ้ำ…"
+
+#: src/component/upload/dialog.vue:109
+msgid "Uploads that may contain such images will be rejected automatically."
+msgstr "การอัปโหลดที่อาจมีภาพดังกล่าวจะถูกปฏิเสธโดยอัตโนมัติ"
+
+#: src/page/auth/consent.vue:168
+msgid "Use PhotoPrism tools in this app"
+msgstr "ใช้เครื่องมือ PhotoPrism ในแอปนี้"
+
+#: src/page/settings/advanced.vue:372
+msgid "Use Presets"
+msgstr "ใช้พรีเซ็ต"
+
+#: src/component/settings/passcode.vue:120
+msgid "Use the following recovery code to access your account when you are unable to generate a valid verification code with your authenticator app:"
+msgstr "ใช้รหัสกู้คืนต่อไปนี้เพื่อเข้าถึงบัญชีของคุณเมื่อคุณไม่สามารถสร้างรหัสยืนยันที่ถูกต้องด้วยแอปตรวจสอบสิทธิ์ของคุณได้:"
+
+#: src/page/auth/login.vue:174
+msgid "Use your recovery code or contact an administrator for help."
+msgstr "ใช้รหัสกู้คืนของคุณหรือติดต่อผู้ดูแลระบบเพื่อขอความช่วยเหลือ"
+
+#: src/page/admin/sessions.vue:100 src/page/admin/sessions.vue:223
+#: src/component/cluster/node/overview.vue:77 src/model/cluster-instance.js:32
+#: src/page/admin/sessions.vue:140 src/page/admin/sessions.vue:296
+#: src/component/client/edit/dialog.vue:135 src/page/admin/sessions.vue:294
+#: src/locales.js:380 src/model/user.js:546 src/options/auth.js:9
+msgid "User"
+msgstr "ผู้ใช้"
+
+#: src/component/navigation.vue:770
+msgid "User Guide"
+msgstr "คู่มือผู้ใช้"
+
+#: src/page/settings/general.vue:6
+msgid "User Interface"
+msgstr "หน้าจอผู้ใช้"
+
+#: src/locales.js:436
+msgid "User not found"
+msgstr "ไม่พบผู้ใช้"
+
+#: src/component/user/add/dialog.vue:32 src/page/admin/sessions.vue:93
+#: src/page/admin/users.vue:192 src/component/cluster/node/users.vue:152
+#: src/component/user/add/dialog.vue:38 src/page/admin/sessions.vue:133
+#: src/page/admin/users.vue:299 src/component/client/edit/dialog.vue:302
+#: src/page/admin/users.vue:286 src/common/form.js:293
+#: src/component/service/add.vue:38 src/component/service/edit.vue:179
+#: src/locales.js:371
+msgid "Username"
+msgstr "ชื่อผู้ใช้"
+
+#: src/common/form.js:293
+msgid "Username may only contain ASCII characters"
+msgstr "ชื่อผู้ใช้สามารถประกอบด้วยตัวอักษร ASCII เท่านั้น"
+
+#: src/component/navigation.vue:555 src/locales.js:381
+msgid "Users"
+msgstr "ผู้ใช้"
+
+#: src/common/util.js:957 src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:114
+#: src/component/photo/view/cards.vue:240
+#: src/component/photo/view/mosaic.vue:69 src/options/options.js:385
+msgid "Vector"
+msgstr "เวกเตอร์"
+
+#: src/component/navigation.vue:143
+msgid "Vectors"
+msgstr "เวกเตอร์"
+
+#: src/component/settings/passcode.vue:98 src/page/auth/login.vue:62
+msgid "Verification Code"
+msgstr "รหัสยืนยัน"
+
+#: src/component/people/edit/dialog.vue:58
+msgid "Verified"
+msgstr "ตรวจสอบแล้ว"
+
+#: src/locales.js:474
+msgid "Verified email required"
+msgstr "ต้องยืนยันอีเมล"
+
+#: src/component/cluster/node/overview.vue:29 src/locales.js:373
+msgid "Version"
+msgstr "เวอร์ชัน"
+
+#: src/common/util.js:951 src/component/photo/batch-edit.vue:69
+#: src/component/photo/batch-edit.vue:128
+#: src/component/photo/export/dialog.vue:273
+#: src/component/photo/view/cards.vue:122
+#: src/component/photo/view/cards.vue:221 src/component/photo/view/list.vue:83
+#: src/component/photo/view/mosaic.vue:77 src/model/file.js:208
+#: src/model/photo.js:1114 src/model/photo.js:1132 src/options/options.js:373
+msgid "Video"
+msgstr "วีดีโอ"
+
+#: src/common/sort.js:10
+msgid "Video Duration"
+msgstr "ระยะเวลา"
+
+#: src/component/photo/export/dialog.vue:299
+msgid "Video Part"
+msgstr "ส่วนวิดีโอ"
+
+#: src/app/routes.js:413 src/component/navigation.vue:240
+msgid "Videos"
+msgstr "วิดีโอ"
+
+#: src/component/photo/toolbar.vue:76 src/component/photo/toolbar.vue:200
+#: src/component/photo/view/cards.vue:117
+#: src/component/photo/view/mosaic.vue:72
+msgid "View"
+msgstr "ดู"
+
+#: src/page/auth/consent.vue:176
+msgid "View people"
+msgstr "ดูรายชื่อผู้ใช้"
+
+#: src/page/settings/content.vue:128
+msgid "View search results as a list."
+msgstr "ดูผลลัพธ์การค้นหาเป็นรายการ"
+
+#: src/page/auth/consent.vue:170
+msgid "View your albums"
+msgstr "ดูอัลบั้มของคุณ"
+
+#: src/page/auth/consent.vue:172
+msgid "View your calendar"
+msgstr "ดูปฏิทินของคุณ"
+
+#: src/page/auth/consent.vue:173
+msgid "View your folders"
+msgstr "ดูโฟลเดอร์ของคุณ"
+
+#: src/page/auth/consent.vue:175
+msgid "View your labels"
+msgstr "ดูป้ายของคุณ"
+
+#: src/page/auth/consent.vue:171
+msgid "View your moments"
+msgstr "ดูช่วงเวลาของคุณ"
+
+#: src/page/auth/consent.vue:174
+msgid "View your place albums and exact coordinates"
+msgstr "ดูอัลบั้มสถานที่ของคุณและพิกัดที่แม่นยำ"
+
+#: src/model/cluster-instance.js:36 src/options/auth.js:10
+msgid "Viewer"
+msgstr "ผู้ดู"
+
+#: src/common/util.js:1013
+msgid "Vision"
+msgstr "วิสัยทัศน์"
+
+#: src/page/admin/sessions.vue:110 src/model/cluster-instance.js:40
+#: src/page/admin/sessions.vue:150 src/options/auth.js:17
+msgid "Visitor"
+msgstr "ผู้เข้าชม"
+
+#: src/common/sort.js:18
+msgid "Visual Similarity"
+msgstr "จัดกลุ่มตามความเหมือน"
+
+#: src/page/library/errors.vue:363
+msgid "Warning"
+msgstr "คำเตือน"
+
+#: src/component/user/add/dialog.vue:140 src/component/user/edit/dialog.vue:273
+#: src/page/admin/users.vue:201 src/component/cluster/node/user-edit.vue:223
+#: src/component/cluster/node/users.vue:155
+#: src/component/user/add/dialog.vue:146 src/component/user/edit/dialog.vue:296
+#: src/page/admin/users.vue:311 src/component/user/edit/dialog.vue:289
+#: src/page/admin/users.vue:295 src/locales.js:385
+msgid "Web Login"
+msgstr "เข้าสู่ระบบเว็บ"
+
+#: src/component/user/add/dialog.vue:149 src/component/user/edit/dialog.vue:283
+#: src/page/admin/users.vue:203 src/component/cluster/node/user-edit.vue:233
+#: src/component/user/add/dialog.vue:155 src/component/user/edit/dialog.vue:306
+#: src/page/admin/users.vue:313 src/component/user/edit/dialog.vue:299
+#: src/page/admin/users.vue:297 src/options/auth.js:90 src/options/auth.js:103
+#: src/options/options.js:517
+msgid "WebDAV"
+msgstr "เว็บDAV"
+
+#: src/component/service/upload.vue:16 src/component/share/dialog.vue:113
+msgid "WebDAV Upload"
+msgstr "อัพโหลด WebDAV"
+
+#: src/component/settings/webdav.vue:19
+msgid "WebDAV clients can connect to PhotoPrism using the following URL:"
+msgstr "ไคลเอ็นต์ WebDAV สามารถเชื่อมต่อกับ PhotoPrism โดยใช้ URL ต่อไปนี้:"
+
+#: src/page/services.vue:92
+msgid "WebDAV clients, like Microsoft’s Windows Explorer or Apple's Finder, can connect directly to PhotoPrism."
+msgstr "ไคลเอนต์ WebDAV เช่น Windows Explorer ของ Microsoft หรือ Finder ของ Apple สามารถเชื่อมต่อโดยตรงกับ PhotoPrism"
+
+#: src/page/settings/account.vue:348 src/page/settings/account.vue:404
+#: src/page/settings/account.vue:321
+msgid "Website"
+msgstr "เว็บไซต์"
+
+#: src/options/options.js:475
+msgid "White"
+msgstr "สีขาว"
+
+#: src/page/settings/account.vue:292
+msgid "Work Details"
+msgstr "รายละเอียด"
+
+#: src/page/settings/account.vue:273 src/component/meta/datetime/dialog.vue:70
+#: src/component/photo/batch-edit.vue:236
+#: src/component/photo/edit/details.vue:88 src/component/photo/toolbar.vue:219
+#: src/page/albums.vue:70 src/page/settings/account.vue:257
+msgid "Year"
+msgstr "ปี"
+
+#: src/options/options.js:468
+msgid "Yellow"
+msgstr "สีเหลือง"
+
+#: src/component/confirm/dialog.vue:26 src/component/people/merge/dialog.vue:22
+#: src/component/photo/archive/dialog.vue:22
+#: src/component/photo/batch-edit.vue:1139
+#: src/component/photo/clipboard.vue:156 src/component/photo/edit/files.vue:197
+#: src/component/photo/edit/files.vue:229
+#: src/component/photo/edit/files.vue:237
+#: src/component/photo/edit/files.vue:245
+#: src/component/photo/edit/files.vue:340 src/component/photo/edit/info.vue:152
+#: src/component/photo/edit/info.vue:166 src/component/photo/edit/info.vue:180
+#: src/component/photo/edit/info.vue:194 src/component/photo/edit/info.vue:208
+#: src/component/photo/toolbar.vue:316
+msgid "Yes"
+msgstr "ใช่"
+
+#: src/page/about/about.vue:92 src/component/confirm/sponsor.vue:26
+#: src/page/about/about.vue:69 src/page/connect.vue:154
+msgid "You are welcome to contact us at membership@photoprism.app for questions regarding your membership."
+msgstr "คุณสามารถติดต่อเราได้ที่ membership@photoprism.app สำหรับคำถามเกี่ยวกับการเป็นสมาชิกของคุณ"
+
+#: src/component/album/clipboard.vue:199 src/component/people/clipboard.vue:121
+msgid "You can only download one album"
+msgstr "ดาวน์โหลดได้เพียงอัลบั้มเดียว"
+
+#: src/component/label/clipboard.vue:140
+msgid "You can only download one label"
+msgstr "คุณสามารถดาวน์โหลดป้ายกำกับได้เพียงป้ายเดียว"
+
+#: src/component/meta/location/dialog.vue:91
+msgid "You can search for a location or move the marker on the map to change the position:"
+msgstr "คุณสามารถค้นหาตำแหน่งหรือย้ายเครื่องหมายบนแผนที่เพื่อเปลี่ยนตำแหน่ง:"
+
+#: src/component/upload/dialog.vue:104
+msgid "You can upload up to %{n} files for test purposes."
+msgstr "คุณสามารถอัปโหลดไฟล์ได้มากถึง %{n} ไฟล์เพื่อการทดสอบ"
+
+#: src/component/user/edit/dialog.vue:166
+#: src/component/user/edit/dialog.vue:175
+#: src/component/user/edit/dialog.vue:168
+msgid "You cannot change your own role."
+msgstr "คุณไม่สามารถเปลี่ยนบทบาทของตัวเองได้"
+
+#: src/page/auth/instances.vue:34
+msgid "You do not have access to any instances."
+msgstr "คุณไม่มีสิทธิ์เข้าถึงอินสแตนซ์ใดๆ"
+
+#: src/component/album/clipboard.vue:139 src/component/album/clipboard.vue:150
+msgid "You may only select one item"
+msgstr "เลือกได้เพียงรายการเดียวเท่านั้น"
+
+#: src/component/photo/edit/people.vue:9 src/page/people/new.vue:26
+#: src/page/people/recognized.vue:59
+msgid "You may rescan your library to find additional faces."
+msgstr "คุณสามารถสแกนคลังของคุณเพื่อค้นหาใบหน้าเพิ่มเติม"
+
+#: src/locales.js:469
+msgid "Your account could not be connected"
+msgstr "ไม่สามารถเชื่อมต่อบัญชีของคุณได้"
+
+#: src/page/auth/consent.vue:33
+msgid "Your account does not have the permissions this app requires."
+msgstr "บัญชีของคุณไม่มีสิทธิ์ที่แอปนี้ต้องการ"
+
+#: src/page/connect.vue:55 src/page/connect.vue:63 src/page/connect.vue:45
+msgid "Your account has been successfully connected."
+msgstr "บัญชีของคุณเชื่อมต่อสำเร็จแล้ว"
+
+#: src/component/photo/export/dialog.vue:84
+msgid "Your browser may ask you to allow multiple downloads."
+msgstr "เบราว์เซอร์ของคุณอาจขอให้คุณอนุญาตการดาวน์โหลดหลายไฟล์"
+
+#: src/page/about/about.vue:48 src/page/about/about.vue:86
+#: src/component/confirm/sponsor.vue:18 src/page/about/about.vue:33
+#: src/page/about/about.vue:67 src/page/connect.vue:96
+msgid "Your continued support helps us provide regular updates and remain independent, so we can fulfill our mission and protect your privacy."
+msgstr "การสนับสนุนอย่างต่อเนื่องของคุณช่วยให้เราอัปเดตและบริการต่างๆ เป็นประจำ เช่น แผนที่โลก"
+
+#: src/page/albums.vue:142
+msgid "Your library is continuously analyzed to automatically create albums of special moments, trips, and places."
+msgstr "คลังของคุณได้รับการวิเคราะห์อย่างต่อเนื่องเพื่อสร้างอัลบั้มของช่วงเวลา การเดินทาง และสถานที่พิเศษโดยอัตโนมัติ"
+
+#: src/locales.js:517
+msgid "Zip created in %d s"
+msgstr "สร้างซิปเสร็จใน %d วินาที"
+
+#: src/common/map.js:154 src/component/pdf-viewer.vue:106
+#: src/component/pdf-viewer.vue:107
+msgid "Zoom In"
+msgstr "ซูมเข้า"
+
+#: src/common/map.js:155 src/component/pdf-viewer.vue:97
+#: src/component/pdf-viewer.vue:98
+msgid "Zoom Out"
+msgstr "ซูมออก"
+
+#: src/component/lightbox.vue:581
+msgid "Zoom in/out"
+msgstr "ซูมเข้า/ออก"
+
+#: src/options/options.js:13 src/options/options.js:16
+msgid "deleted"
+msgstr "ถูกลบ"
+
+#: src/component/photo/edit/files.vue:349
+#: src/component/photo/edit/files.vue:359
+msgid "in"
+msgstr "ใน"
+
+#: src/options/options.js:24 src/options/options.js:27
+msgid "mixed"
+msgstr "ผสม"
+
+#: src/page/auth/consent.vue:181
+msgid "not available"
+msgstr "ไม่มีให้บริการ"
+
+#: src/component/service/add.vue:39 src/component/service/add.vue:53
+msgid "optional"
+msgstr "ไม่จำเป็น"
+
+#: src/locales.js:328
+msgid "or"
+msgstr "หรือ"
+
+#: src/component/photo/clipboard.vue:367
+msgid "remove failed: unknown album"
+msgstr "การลบล้มเหลว: อัลบั้มที่ไม่รู้จัก"
+
+#: src/locales.js:280
+msgid "to"
+msgstr "ถึง"
+
+#: src/locales.js:319
+msgid "{0} appended action"
+msgstr "{0} การดำเนินการผนวก"
+
+#: src/locales.js:323
+msgid "{0} files"
+msgstr "{0} ไฟล์"
+
+#: src/locales.js:324
+msgid "{0} files ({1} in total)"
+msgstr "{0} ไฟล์ (รวมทั้งหมด {1} ไฟล์)"
+
+#: src/locales.js:313
+msgid "{0} more"
+msgstr "{0} เพิ่มเติม"
+
+#: src/locales.js:318
+msgid "{0} prepended action"
+msgstr "{0} การดำเนินการที่เพิ่มมา"
+
+#: src/locales.js:283
+msgid "{0} selected"
+msgstr "{0} เลือกแล้ว"
+
+#: src/locales.js:277
+msgid "{0}-{1} of {2}"
+msgstr "{0}-{1} จาก {2}"
+
+#~ msgid "Allow users to create and share links, and enable sharing with connected services."
+#~ msgstr "อนุญาตให้ผู้ใช้สร้างและแชร์ลิงก์ และเปิดใช้งานการแชร์กับบริการที่เชื่อมต่อ"
+
+#~ msgid "Most Relevant"
+#~ msgstr "ที่เกี่ยวข้องมากที่สุด"
+
+#~ msgid "Newest First"
+#~ msgstr "ใหม่ล่าสุดก่อน"
+
+#~ msgid "Oldest First"
+#~ msgstr "เก่าสุดก่อน"
+
+#~ msgid "Picture Title"
+#~ msgstr "ชื่อภาพ"
+
+#~ msgid "Allow configuration and use of connected apps and services for remote uploads and sync."
+#~ msgstr "อนุญาตการตั้งค่าและการใช้งานแอปและบริการที่เชื่อมต่อสำหรับการอัปโหลดและซิงค์ระยะไกล"
+
+#~ msgid "Allow editing of metadata such as title, description, date, and location."
+#~ msgstr "อนุญาตให้แก้ไขข้อมูลเมตา เช่น ชื่อ คำอธิบาย วันที่ และสถานที่"
+
+#~ msgid "Enable face recognition and the People view to easily find people you know."
+#~ msgstr "เปิดใช้งานการจดจำใบหน้าและมุมมองบุคคลเพื่อค้นหาคนที่คุณรู้จักได้อย่างง่ายดาย"
+
+#~ msgid "Show logs in the web interface to monitor activity and troubleshoot problems."
+#~ msgstr "แสดงบันทึกการทำงานในอินเทอร์เฟซเว็บเพื่อตรวจสอบกิจกรรมและแก้ไขปัญหา"
+
+#~ msgid "Show smart albums that group pictures by occasion, trip, or location."
+#~ msgstr "แสดงอัลบั้มอัจฉริยะที่จัดกลุ่มรูปภาพตามโอกาส, ทริป, หรือสถานที่"
+
+#~ msgid "Show the Albums section to manually browse and organize pictures."
+#~ msgstr "แสดงส่วน \"อัลบั้ม\" เพื่อดูและจัดเรียงรูปภาพด้วยตนเอง"
+
+#~ msgid "Show the Calendar view to browse the library by year and month."
+#~ msgstr "แสดงมุมมองปฏิทินเพื่อเรียกดูไลบรารีตามปีและเดือน"
+
+#~ msgid "Show the Favorites section to quickly access your starred pictures."
+#~ msgstr "แสดงส่วน \"ภาพโปรด\" เพื่อเข้าถึงภาพที่คุณได้ทำเครื่องหมายดาวไว้ได้อย่างรวดเร็ว"
+
+#~ msgid "Show the Folders section to browse pictures by directory structure."
+#~ msgstr "แสดงส่วน \"โฟลเดอร์\" เพื่อดูรูปภาพตามโครงสร้างโฟลเดอร์"
+
+#~ msgid "Show the Labels section to view and manage AI-generated labels."
+#~ msgstr "แสดงส่วนป้ายกำกับเพื่อดูและจัดการป้ายกำกับที่สร้างโดย AI"
+
+#~ msgid "Show the Library section to index, manage, and monitor the media library."
+#~ msgstr "แสดงส่วนห้องสมุดเพื่อจัดทำดัชนี จัดการ และตรวจสอบห้องสมุดสื่อ"
+
+#~ msgid "Show the Media section to browse videos, live photos, and animations."
+#~ msgstr "แสดงส่วน \"สื่อ\" เพื่อดูวิดีโอ ภาพเคลื่อนไหว และภาพเคลื่อนไหว"
+
+#~ msgid "Show the Places view with interactive maps so you can browse photos by location."
+#~ msgstr "แสดงมุมมองสถานที่พร้อมแผนที่แบบโต้ตอบเพื่อให้คุณสามารถเรียกดูรูปภาพตามตำแหน่งที่ตั้งได้"
+
+#~ msgid "Search and view your photos"
+#~ msgstr "ค้นหาและดูรูปภาพของคุณ"
+
+#~ msgid "Search and view your videos"
+#~ msgstr "ค้นหาและดูวิดีโอของคุณ"
+
+#~ msgid "View cameras"
+#~ msgstr "กล้องถ่ายภาพแบบวิว"
+
+#~ msgid "View lenses"
+#~ msgstr "ดูเลนส์"
+
+#~ msgid "View your favorites"
+#~ msgstr "ดูรายการโปรดของคุณ"
+
+#~ msgid "View your files"
+#~ msgstr "ดูไฟล์ของคุณ"
+
+#~ msgid "View your places"
+#~ msgstr "ดูสถานที่ของคุณ"
+
+#~ msgid "Sort by Name (A–Z)"
+#~ msgstr "เรียงตามชื่อ (A–Z)"
+
+#~ msgid "Sort by Photo Count"
+#~ msgstr "เรียงตามจำนวนภาพ"
+
+#~ msgid "Sort by Relevance"
+#~ msgstr "จัดเรียงตามความเกี่ยวข้อง"
+
+#~ msgid "Time UTC"
+#~ msgstr "เวลาUTC"
+
+#~ msgid "A unique still preview could not be found."
+#~ msgstr "ไม่สามารถหาภาพตัวอย่างแบบนิ่งที่ไม่ซ้ำใครได้"
+
+#~ msgid "Connect App"
+#~ msgstr "แอป Connect"
+
+#~ msgid "No Access"
+#~ msgstr "ห้ามเข้า"
+
+#~ msgid "Advertise URL"
+#~ msgstr "Advertise URL"
+
+#~ msgid "UUID"
+#~ msgstr "UUID"
+
+#~ msgid "Please enter OTP character {0}"
+#~ msgstr "กรุณากรอกรหัส OTP {0}"
+
+#~ msgid "WebGL support is disabled in your browser"
+#~ msgstr "การรองรับ WebGL ถูกปิดใช้งานในเบราว์เซอร์ของคุณ"
+
+#~ msgid "Your browser does not support WebGL"
+#~ msgstr "เบราว์เซอร์ของคุณไม่รองรับ WebGL"
+
+#~ msgid "Create"
+#~ msgstr "สร้างเมื่อ"
+
+#~ msgid "Create a new person named %{name}?"
+#~ msgstr "สร้างบุคคลใหม่ชื่อ %{name}?"
+
+#~ msgid "%{n} files uploaded"
+#~ msgstr "อัปโหลดแล้ว %{n} ไฟล์"
+
+#~ msgid "One file uploaded"
+#~ msgstr "อัปโหลดแล้วหนึ่งไฟล์"
+
+#~ msgid "Go to page"
+#~ msgstr "ไปที่หน้า"
+
+#~ msgid "Go to page %{n}"
+#~ msgstr "ไปที่หน้า %{n}"
+
+#~ msgid "Toggle thumbnails"
+#~ msgstr "สลับการแสดงภาพขนาดย่อ"
+
+#~ msgid "Zoom in"
+#~ msgstr "ซูมเข้า"
+
+#~ msgid "Zoom out"
+#~ msgstr "ซูมออก"
+
+#~ msgid "Client Credentials"
+#~ msgstr "ข้อมูลรับรองลูกค้า"
+
+#~ msgid "Client ID"
+#~ msgstr "รหัสลูกค้า"
+
+#~ msgid "Logout"
+#~ msgstr "ออกจากระบบ"
+
+#~ msgid "OIDC"
+#~ msgstr "คปภ"
+
+#~ msgid "Text too long"
+#~ msgstr "ข้อความยาวเกินไป"
+
+#~ msgid "Remove Face"
+#~ msgstr "ลบใบหน้า"
+
+#~ msgid "Add face"
+#~ msgstr "เพิ่มใบหน้า"
+
+#~ msgid "Remove Name"
+#~ msgstr "ลบชื่อ"
+
+#~ msgid "Title too long"
+#~ msgstr "ชื่อเรื่องยาวเกินไป"
+
+#~ msgid "Add label"
+#~ msgstr "เพิ่มป้ายกำกับ"
+
+#~ msgid "Coordinates"
+#~ msgstr "พิกัด"
+
+#~ msgid "Edit Camera Details"
+#~ msgstr "แก้ไขรายละเอียดกล้อง"
+
+#~ msgid "Edit Date & Time"
+#~ msgstr "แก้ไขวันที่และเวลา"
+
+#~ msgid "Blackman: Lanczos Modification, Less Ringing Artifacts"
+#~ msgstr "Blackman: Lanczos Modification, Less Ringing Artifacts"
+
+#~ msgid "Cubic: Moderate Quality, Good Performance"
+#~ msgstr "ลูกบาศก์: คุณภาพปานกลาง ประสิทธิภาพที่ดี"
+
+#~ msgid "Downscaling Filter"
+#~ msgstr "ตัวกรองการลดขนาด"
+
+#~ msgid "Lanczos: Detail Preservation, Minimal Artifacts"
+#~ msgstr "Lanczos: การเก็บรายละเอียด สิ่งประดิษฐ์น้อยที่สุด"
+
+#~ msgid "Linear: Very Smooth, Best Performance"
+#~ msgstr "เชิงเส้น: ราบรื่นมาก ประสิทธิภาพดีที่สุด"
+
+#~ msgid "Drop files here"
+#~ msgstr "วางไฟล์ที่นี่"
+
+#~ msgid "All fields are required"
+#~ msgstr "ต้องกรอกให้ครบทุกช่อง"
+
+#~ msgid "Due to the high volume of emails we receive, our team may be unable to get back to you immediately."
+#~ msgstr "เนื่องจากเราได้รับอีเมลเป็นจำนวนมาก ทีมงานของเราจึงอาจไม่สามารถติดต่อกลับได้ทันที"
+
+#~ msgid "E-Mail"
+#~ msgstr "อีเมล"
+
+#~ msgid "Feedback"
+#~ msgstr "ข้อเสนอแนะ"
+
+#~ msgid "How can we help?"
+#~ msgstr "เราจะช่วยได้อย่างไร?"
+
+#~ msgid "Message sent"
+#~ msgstr "ส่งข้อความ"
+
+#~ msgid "Submit"
+#~ msgstr "ส่ง"
+
+#~ msgid "We appreciate your feedback!"
+#~ msgstr "ขอขอบคุณสำหรับความคิดเห็นของคุณ!"
+
+#~ msgid "We do our best to respond within five business days or less."
+#~ msgstr "เราพยายามอย่างเต็มที่ที่จะตอบกลับภายในห้าวันทำการหรือน้อยกว่านั้น"
+
+#~ msgid "Add files to your library via Web Upload."
+#~ msgstr "เพิ่มไฟล์ไปยังคลังผ่านการอัปโหลดเว็บ"
+
+#~ msgid "Browse and edit image classification labels."
+#~ msgstr "เรียกดูและแก้ไขป้ายกำกับการจัดประเภทรูปภาพ"
+
+#~ msgid "Browse and share your pictures organized into monthly albums."
+#~ msgstr "เรียกดูและแบ่งปันภาพถ่ายของคุณที่จัดอยู่ในอัลบั้มรายเดือน"
+
+#~ msgid "Browse indexed files and folders in Library."
+#~ msgstr "เรียกดูไฟล์และโฟลเดอร์ที่จัดทำดัชนีในไลบรารี"
+
+#~ msgid "Change personal profile and security settings."
+#~ msgstr "เปลี่ยนโปรไฟล์ส่วนบุคคลและการตั้งค่าความปลอดภัย"
+
+#~ msgid "Change photo titles, locations, and other metadata."
+#~ msgstr "เปลี่ยนชื่อรูปภาพ สถานที่ และข้อมูลเมตาอื่นๆ"
+
+#~ msgid "Download single files and zip archives."
+#~ msgstr "ดาวน์โหลดไฟล์เดี่ยวและไฟล์ zip"
+
+#~ msgid "Edit the metadata, labels, and albums of multiple pictures at once."
+#~ msgstr "แก้ไขข้อมูลเมตา, ป้ายกำกับ, และอัลบั้มของรูปภาพหลายรูปพร้อมกัน"
+
+#~ msgid "Exclude content marked as private from search results, shared albums, labels, and places."
+#~ msgstr "ยกเว้นเนื้อหาที่ทำเครื่องหมายว่าเป็นส่วนตัวจากผลการค้นหา อัลบั้มที่แชร์ ป้ายกำกับ และสถานที่"
+
+#~ msgid "Generate albums of special moments, journeys, and places."
+#~ msgstr "สร้างอัลบั้มของช่วงเวลาพิเศษ การเดินทาง และสถานที่ต่าง ๆ โดยอัตโนมัติ"
+
+#~ msgid "Hide photos that have been moved to archive."
+#~ msgstr "ซ่อนรูปภาพที่ถูกย้ายไปเก็บถาวร"
+
+#~ msgid "Imported files will be sorted by date and given a unique name."
+#~ msgstr "ไฟล์ที่นำเข้าจะถูกจัดเรียงตามวันที่และกำหนดชื่อเฉพาะ"
+
+#~ msgid "Index and import files through the user interface."
+#~ msgstr "จัดทำดัชนีและนำเข้าไฟล์ผ่านอินเทอร์เฟซผู้ใช้"
+
+#~ msgid "Permanently remove files to free up storage."
+#~ msgstr "ลบไฟล์อย่างถาวรเพื่อเพิ่มพื้นที่จัดเก็บ"
+
+#~ msgid "Recognize faces so people can be assigned and found."
+#~ msgstr "จดจำใบหน้าเพื่อให้สามารถค้นหาบุคคลที่เฉพาะเจาะจงได้"
+
+#~ msgid "Search and display photos on a map."
+#~ msgstr "ค้นหาและแสดงภาพถ่ายบนแผนที่"
+
+#~ msgid "Share your pictures with other apps and services."
+#~ msgstr "แบ่งปันรูปภาพของคุณกับแอพและบริการอื่นๆ"
+
+#~ msgid "Show server logs in Library."
+#~ msgstr "แสดงบันทึกเซิร์ฟเวอร์ในไลบรารี"
+
+#~ msgid "Upload to WebDAV and share links with friends."
+#~ msgstr "อัปโหลดไปยัง WebDAV และแชร์ลิงก์กับเพื่อน"
+
+#~ msgid "Disable TensorFlow"
+#~ msgstr "ปิดการใช้งาน TensorFlow"
+
+#~ msgid "TensorFlow is required for image classification, facial recognition, and detecting unsafe content."
+#~ msgstr "ต้องใช้ TensorFlow สำหรับการจัดหมวดหมู่รูปภาพ การจดจำใบหน้า และการตรวจจับเนื้อหาที่ไม่ปลอดภัย"
+
+#~ msgid "Build"
+#~ msgstr "สร้าง"
+
+#~ msgid "Client Secret"
+#~ msgstr "ความลับของลูกค้า"
+
+#~ msgid "Continue with %{provider}"
+#~ msgstr "ดำเนินการต่อด้วย %{provider}"
+
+#~ msgid "r"
+#~ msgstr "ร"
+
+#~ msgid "Some albums could not be cloned"
+#~ msgstr "บางอัลบั้มไม่สามารถโคลนได้"
+
+#~ msgid "Select or create an album"
+#~ msgstr "เลือกหรือสร้างอัลบั้ม"
+
+#~ msgid "Apply"
+#~ msgstr "ปรับใช้"
+
+#~ msgid "Show less"
+#~ msgstr "แสดงน้อยลง"
+
+#~ msgid "Show more"
+#~ msgstr "แสดงมากขึ้น"
+
+#~ msgid "Archive"
+#~ msgstr "คลังเก็บเอกสารสำคัญ"
+
+#~ msgid "Start/Stop Slideshow"
+#~ msgstr "เริ่ม/หยุดสไลด์โชว์"
+
+#~ msgid "Info"
+#~ msgstr "ข้อมูล"
+
+#~ msgid "Show/Hide Sidebar"
+#~ msgstr "แสดง/ซ่อนแถบด้านข้าง"
+
+#~ msgid "Add a caption"
+#~ msgstr "เพิ่มคำอธิบายภาพ"
+
+#~ msgid "Add a title"
+#~ msgstr "เพิ่มชื่อเรื่อง"
+
+#~ msgid "Topographic"
+#~ msgstr "ภูมิประเทศ"
+
+#~ msgid "Low Resolution"
+#~ msgstr "ความละเอียดต่ำ"
+
+#~ msgid "Captions"
+#~ msgstr "คำบรรยาย"
+
+#~ msgid "Show picture captions in search results."
+#~ msgstr "แสดงคำบรรยายภาพในผลการค้นหา"
+
+#~ msgid "Show picture titles in search results."
+#~ msgstr "แสดงชื่อรูปภาพในผลการค้นหา"
+
+#~ msgid "Titles"
+#~ msgstr "ชื่อเรื่อง"
+
+#~ msgid "Customer Support"
+#~ msgstr "สนับสนุนลูกค้า"
+
+#~ msgid "Donations"
+#~ msgstr "บริจาค"
+
+#~ msgid "Required"
+#~ msgstr "ที่จำเป็น"
+
+#~ msgid "Send"
+#~ msgstr "ส่ง"
+
+#~ msgid "Show caption metadata in search results."
+#~ msgstr "แสดงข้อมูลเมตาคำบรรยายในผลการค้นหา"
+
+#~ msgid "Show title metadata in search results."
+#~ msgstr "แสดงข้อมูลเมตาของชื่อเรื่องในผลการค้นหา"
+
+#~ msgid "Are you sure you want to delete all archived pictures?"
+#~ msgstr "คุณแน่ใจหรือไม่ว่าต้องการลบรูปภาพที่เก็บถาวรทั้งหมด"
+
+#~ msgid "Expand Search"
+#~ msgstr "ขยายการค้นหา"
+
+#~ msgid "Troubleshooting Checklists"
+#~ msgstr "รายการตรวจสอบการแก้ไขปัญหา"
+
+#~ msgid "No new files can be added to your library."
+#~ msgstr "ไม่สามารถเพิ่มไฟล์ใหม่ลงในไลบรารีของคุณได้"
+
+#~ msgid "Your storage is full."
+#~ msgstr "พื้นที่เก็บข้อมูลของคุณเต็มแล้ว"
+
+#~ msgid "Open Folder"
+#~ msgstr "เปิดโฟลเดอร์"
+
+#~ msgid "Sound"
+#~ msgstr "เสียง"
+
+#~ msgid "Enable new features currently under development."
+#~ msgstr "เปิดใช้งานคุณสมบัติใหม่ที่กำลังอยู่ระหว่างการพัฒนา"
+
+#~ msgid "Base Folder"
+#~ msgstr "โฟลเดอร์ฐาน"
+
+#~ msgid "Upload Folder"
+#~ msgstr "อัปโหลดโฟลเดอร์"
+
+#~ msgid "Too long"
+#~ msgstr "นานเกินไป"
+
+#~ msgid "close"
+#~ msgstr "ปิด"
+
+#~ msgid "Stacks group files with a similar frame of reference, but differences of quality, format, size or color."
+#~ msgstr "สแต็คไฟล์กลุ่มที่มีกรอบอ้างอิงคล้ายกัน แต่มีความแตกต่างด้านคุณภาพ รูปแบบ ขนาด หรือสี"
+
+#~ msgid "Select a folder to scan for changes…"
+#~ msgstr "เลือกโฟลเดอร์ที่จะสแกนหาการเปลี่ยนแปลง…"
+
+#~ msgid "Select a source folder to import files from…"
+#~ msgstr "เลือกโฟลเดอร์ต้นทางที่จะนำเข้าไฟล์จาก…"
+
+#~ msgid "Choose an album or create a new one"
+#~ msgstr "เลือกอัลบั้มหรือสร้างใหม่"
+
+#~ msgid "Press \"Browse\" to select the files to upload…"
+#~ msgstr "กด \"Browse\" เพื่อเลือกไฟล์ที่จะอัพโหลด…"
+
+#~ msgid "Failed copying to clipboard"
+#~ msgstr "คัดลอกไปยังคลิปบอร์ดไม่สำเร็จ"
+
+#~ msgid "Press button to start importing…"
+#~ msgstr "กดปุ่มเพื่อเริ่มนำเข้า…"
+
+#~ msgid "Press button to start indexing…"
+#~ msgstr "กดปุ่มเพื่อเริ่มสร้างดัชนี…"
+
+#~ msgid "Select albums or create a new one"
+#~ msgstr "เลือกอัลบั้มหรือสร้างใหม่"
+
+#~ msgid "States"
+#~ msgstr "รัฐ"
+
+#~ msgid "image"
+#~ msgstr "ภาพ"
+
+#~ msgid "location"
+#~ msgstr "ที่ตั้ง"
+
+#~ msgid "manual"
+#~ msgstr "คู่มือ"
+
+#~ msgid "Activating Your License"
+#~ msgstr "การเปิดใช้งานใบอนุญาตของคุณ"
+
+#~ msgid "Enter the verification code generated by your authenticator app:"
+#~ msgstr "ป้อนรหัสยืนยันที่สร้างโดยแอปตรวจสอบความถูกต้องของคุณ:"
+
+#~ msgid "No video selected"
+#~ msgstr "ไม่ได้เลือกวิดีโอ"
+
+#~ msgid "Automatically generate thumbnails for files that cannot otherwise be indexed or viewed."
+#~ msgstr "สร้างภาพขนาดย่อสำหรับไฟล์ที่ไม่สามารถจัดทำดัชนีหรือดูได้โดยอัตโนมัติ"
+
+#~ msgid "Estimate the approximate location of pictures without coordinates."
+#~ msgstr "ประมาณการตำแหน่งโดยประมาณของรูปภาพโดยไม่มีพิกัด"
+
+#~ msgid "Estimates"
+#~ msgstr "ประมาณการ"
+
+#~ msgid "PhotoPrism has been updated…"
+#~ msgstr "PhotoPrism ได้รับการอัพเดต…"
+
+#~ msgid "Album Name"
+#~ msgstr "ชื่ออัลบั้ม"
+
+#~ msgid "Expand"
+#~ msgstr "ขยาย"
+
+#~ msgid "Feed"
+#~ msgstr "ข้อเสนอแนะ"
+
+#~ msgid "Gender"
+#~ msgstr "ลาเวนเดอร์"
+
+#~ msgid "Phone"
+#~ msgstr "โทรศัพท์"
+
+#~ msgid "Recently Deleted"
+#~ msgstr "ลบออกเมื่อเร็วๆ นี้"
+
+#~ msgid "Sign In with %{provider}"
+#~ msgstr "ลงชื่อเข้าใช้ด้วย %{ผู้ให้บริการ}"
+
+#~ msgid "Grant Type"
+#~ msgstr "ประเภททุน"
+
+#~ msgid "Allow NSFW Uploads"
+#~ msgstr "อัพโหลด NSFW"
+
+#~ msgid "Pictures that might be offensive will otherwise be rejected when using the web upload."
+#~ msgstr "อนุญาตการอัปโหลดที่อาจไม่เหมาะสม การตรวจจับเนื้อหาที่ไม่ปลอดภัยต้องใช้ TensorFlow"
+
+#~ msgid "File Format Support"
+#~ msgstr "รองรับรูปแบบไฟล์"
+
+#~ msgid "Disable built-in WebDAV server. Requires a restart."
+#~ msgstr "ปิดใช้งานเซิร์ฟเวอร์ WebDAV ในตัว ต้องรีสตาร์ท"
+
+#~ msgid "Disables reverse geocoding and maps."
+#~ msgstr "ปิดใช้งานการระบุพิกัดทางภูมิศาสตร์และแผนที่แบบย้อนกลับ"
+
+#~ msgid "Don't create ExifTool JSON files for improved metadata extraction."
+#~ msgstr "อย่าสร้างไฟล์ ExifTool JSON เพื่อการดึงข้อมูลเมตาที่ได้รับการปรับปรุง"
+
+#~ msgid "Don't modify originals folder. Disables import, upload, and delete."
+#~ msgstr "อย่าแก้ไขโฟลเดอร์ต้นฉบับ ปิดใช้งานการนำเข้า อัปโหลด และลบ"
+
+#~ msgid "Don't use TensorFlow for image classification."
+#~ msgstr "อย่าใช้ TensorFlow สำหรับการจัดประเภทรูปภาพ"
+
+#~ msgid "Dynamic rendering requires a powerful server. It is not recommended for NAS devices."
+#~ msgstr "การเรนเดอร์แบบไดนามิกต้องการเซิร์ฟเวอร์ที่ทรงพลัง ไม่แนะนำสำหรับอุปกรณ์ NAS"
+
+#~ msgid "Shows more detailed log messages. Requires a restart."
+#~ msgstr "แสดงข้อความบันทึกโดยละเอียดเพิ่มเติม ต้องรีสตาร์ท"
+
+#~ msgid "Thumbnail Generation"
+#~ msgstr "การสร้างภาพขนาดย่อ"
+
+#~ msgid "Can't access your authenticator app or device? Enter your recovery code or ask for assistance."
+#~ msgstr "ไม่สามารถเข้าถึงแอปหรืออุปกรณ์ยืนยันตัวตนของคุณได้ใช่ไหม ป้อนรหัสกู้คืนของคุณหรือขอความช่วยเหลือ"
+
+#~ msgid "Don't backup photo and album metadata to YAML files."
+#~ msgstr "อย่าสำรองข้อมูลเมตาดาต้าของรูปภาพและอัลบั้มไปยังไฟล์ YAML"
+
+#~ msgid "providerName"
+#~ msgstr "ชื่อผู้ให้บริการ"
+
+#~ msgid ""
+#~ "This mounts the originals folder as a network drive and allows you to open, edit, and delete files\n"
+#~ "          from your computer or smartphone as if they were local."
+#~ msgstr "การดำเนินการนี้จะต่อเชื่อมโฟลเดอร์ต้นฉบับเป็นไดรฟ์เครือข่าย และช่วยให้คุณสามารถเปิด แก้ไข และลบไฟล์จากคอมพิวเตอร์หรือสมาร์ทโฟนได้เสมือนอยู่ในเครื่อง"
+
+#~ msgid ""
+#~ "WebDAV clients, like Microsoft’s Windows Explorer or Apple's Finder, can connect directly to\n"
+#~ "          PhotoPrism."
+#~ msgstr "ไคลเอ็นต์ WebDAV เช่น Windows Explorer ของ Microsoft หรือ Finder ของ Apple สามารถเชื่อมต่อกับ PhotoPrism ได้โดยตรง"
+
+#~ msgid "Basic"
+#~ msgstr "ขั้นพื้นฐาน"
+
+#~ msgid "Automatically create JPEGs for other file types so that they can be displayed in a browser."
+#~ msgstr "สร้างไฟล์ JPEG สำหรับไฟล์ประเภทอื่น ๆ โดยอัตโนมัติเพื่อให้สามารถแสดงผลในเบราว์เซอร์"
+
+#~ msgid "Convert to JPEG"
+#~ msgstr "แปลงเป็น JPEG"
+
+#~ msgid "We reserve the right to delete these automatically."
+#~ msgstr "เราขอสงวนสิทธิ์ในการลบสิ่งเหล่านี้โดยอัตโนมัติ"
+
+#~ msgid "Please be careful not to upload any private or offensive content."
+#~ msgstr "โปรดระวังอย่าอัปโหลดเนื้อหาส่วนตัวหรือเนื้อหาที่ไม่เหมาะสม"
+
+#~ msgid "You are welcome to upload files to this public demo for which you own the copyright."
+#~ msgstr "คุณสามารถอัปโหลดไฟล์ไปยังการสาธิตสาธารณะที่คุณเป็นเจ้าของลิขสิทธิ์ได้"
+
+#~ msgid "You may not upload more than %{n} files"
+#~ msgstr "คุณไม่สามารถอัปโหลดมากกว่า %{n} ไฟล์"
+
+#~ msgid "Clear Location"
+#~ msgstr "ล้างตำแหน่ง"
+
+#~ msgid "More than 20 albums found"
+#~ msgstr "พบมากกว่า 20 อัลบั้ม"
+
+#~ msgid "More than 20 labels found"
+#~ msgstr "พบมากกว่า 20 ป้าย"
+
+#~ msgid "More than 20 people found"
+#~ msgstr "พบกว่า 20 คน"
+
+#~ msgid "More than %{n} pictures found"
+#~ msgstr "พบรูปภาพมากกว่า %{n} รูป"
+
+#~ msgid "Delete orphaned index entries, cache files and thumbnails."
+#~ msgstr "ลบรายการดัชนีที่ถูกละเลย ไฟล์แคช และภาพขนาดย่อ"
+
+#~ msgid "Not Found"
+#~ msgstr "ไม่พบ"
+
+#~ msgid "As this helps us provide more features to the public, we encourage all users to support our mission."
+#~ msgstr "เนื่องจากสิ่งนี้ช่วยให้เรานำเสนอคุณสมบัติเพิ่มเติมแก่สาธารณะ เราจึงสนับสนุนให้ผู้ใช้ทุกคนสนับสนุนภารกิจของเรา"
+
+#~ msgid "Frequently Asked Questions"
+#~ msgstr "คำถามที่พบบ่อย"
+
+#~ msgid "Our team decides this on an ongoing basis depending on the support effort required, server and licensing costs, and whether the features are generally needed by everyone or mainly requested by organizations and advanced users."
+#~ msgstr "ทีมงานของเราจะตัดสินใจเรื่องนี้อย่างต่อเนื่องโดยขึ้นอยู่กับความพยายามในการสนับสนุนที่จำเป็น เซิร์ฟเวอร์และค่าสิทธิ์การใช้งาน และดูว่าคุณสมบัตินั้นจำเป็นสำหรับทุกคนหรือส่วนใหญ่ร้องขอโดยองค์กรและผู้ใช้ขั้นสูง"
+
+#~ msgid "What functionality is generally available?"
+#~ msgstr "โดยทั่วไปมีฟังก์ชันอะไรบ้าง?"
+
+#~ msgid "It is your decision whether you want to sign up to enjoy additional benefits."
+#~ msgstr "เป็นการตัดสินใจของคุณว่าคุณต้องการสมัครเพื่อรับสิทธิประโยชน์เพิ่มเติมหรือไม่"
+
+#~ msgid "Voluntary donations do not cover the cost of a team working full time to provide you with updates, documentation, and support."
+#~ msgstr "การบริจาคโดยสมัครใจไม่ครอบคลุมค่าใช้จ่ายของทีมที่ทำงานเต็มเวลาเพื่อแจ้งข้อมูลอัปเดต เอกสาร และการสนับสนุนแก่คุณ"
+
+#~ msgid "Why are some features only available to sponsors?"
+#~ msgstr "เหตุใดฟีเจอร์บางอย่างจึงมีให้เฉพาะผู้สนับสนุนเท่านั้น"
+
+#~ msgid "Proceed"
+#~ msgstr "ดำเนินการ"
+
+#~ msgid "To upgrade, you may either enter an activation code or click on \"Proceed\" to sign up on our website:"
+#~ msgstr "หากต้องการอัปเกรด คุณอาจป้อนรหัสเปิดใช้งานหรือคลิก \"ดำเนินการต่อ\" เพื่อลงทะเบียนบนเว็บไซต์ของเรา:"
+
+#~ msgid "Something went wrong, are you offline?"
+#~ msgstr "เกิดข้อผิดพลาด คุณออฟไลน์อยู่หรือไม่"
+
+#~ msgid "At PhotoPrism, we believe that every moment captured through a photograph is precious, and our mission is to enable people to cherish those moments for generations to come."
+#~ msgstr "ที่ PhotoPrism เราเชื่อว่าทุกช่วงเวลาที่บันทึกผ่านภาพถ่ายนั้นมีค่า และพันธกิจของเราคือการช่วยให้ผู้คนสามารถรักษาช่วงเวลาเหล่านั้นไว้ชั่วลูกชั่วหลาน"
+
+#~ msgid "Become a member today to enjoy additional features and support our mission!"
+#~ msgstr "สมัครเป็นสมาชิกวันนี้เพื่อรับคุณสมบัติเพิ่มเติมและสนับสนุนภารกิจของเรา!"
+
+#~ msgid "Feel free to contact us at hello@photoprism.app if you have any questions."
+#~ msgstr "โปรดติดต่อเราที่ hello@photoprism.app หากคุณมีคำถามใด ๆ"
+
+#~ msgid "Feel free to contact us at membership@photoprism.app for questions regarding your membership."
+#~ msgstr "อย่าลังเลที่จะติดต่อเราที่ membership@photoprism.app สำหรับคำถามเกี่ยวกับการเป็นสมาชิกของคุณ"
+
+#~ msgid "An error occurred - are you offline?"
+#~ msgstr "เกิดข้อผิดพลาด คุณออฟไลน์อยู่หรือเปล่า?"
+
+#~ msgid "Before submitting a support request, please use our Troubleshooting Checklists to determine the cause of your problem."
+#~ msgstr "ก่อนส่งคำขอรับการสนับสนุน โปรดใช้รายการตรวจสอบการแก้ไขปัญหาของเราเพื่อระบุสาเหตุของปัญหา"
+
+#~ msgid "Browse the Knowledge Base for detailed information on specific product features, services, and related resources."
+#~ msgstr "เรียกดูฐานข้อมูลสำหรับข้อมูลโดยละเอียดเกี่ยวกับคุณลักษณะเฉพาะของผลิตภัณฑ์ บริการ และทรัพยากรที่เกี่ยวข้อง"
+
+#~ msgid "Common issues can be quickly diagnosed and solved using the troubleshooting checklists we provide."
+#~ msgstr "ปัญหาทั่วไปสามารถวินิจฉัยและแก้ไขได้อย่างรวดเร็วโดยใช้รายการตรวจสอบการแก้ไขปัญหาที่เรามีให้"
+
+#~ msgid "Getting Support"
+#~ msgstr "การขอช่วยเหลือ"
+
+#~ msgid "If this doesn't help, or you have other questions:"
+#~ msgstr "หากวิธีนี้ใช้ไม่ได้ผล หรือคุณมีคำถามอื่นๆ ให้ทำดังนี้"
+
+#~ msgid "In addition, sponsors receive direct technical support via email."
+#~ msgstr "นอกจากนี้ ผู้สนับสนุนยังได้รับการสนับสนุนด้านเทคนิคโดยตรงผ่านอีเมล"
+
+#~ msgid "Knowledge Base"
+#~ msgstr "ฐานความรู้"
+
+#~ msgid "Manage account"
+#~ msgstr "จัดการบัญชี"
+
+#~ msgid "or ask in our Community Chat"
+#~ msgstr "หรือถามในแชทชุมชนของเรา"
+
+#~ msgid "Our User Guide also covers many advanced topics, such as migrating from Google Photos and thumbnail quality settings."
+#~ msgstr "คู่มือผู้ใช้ของเรายังครอบคลุมหัวข้อขั้นสูงมากมาย เช่น การย้ายข้อมูลจาก Google Photos และการตั้งค่าคุณภาพของภาพขนาดย่อ"
+
+#~ msgid "post your question in GitHub Discussions"
+#~ msgstr "โพสต์คำถามของคุณใน GitHub Discussions"
+
+#~ msgid "Read the Docs"
+#~ msgstr "อ่านเอกสาร"
+
+#~ msgid "Visit docs.photoprism.app/user-guide to learn how to sync, organize, and share your pictures."
+#~ msgstr "ไปที่ docs.photoprism.app/user-guide เพื่อเรียนรู้วิธีซิงค์ จัดระเบียบ และแบ่งปันรูปภาพของคุณ"
+
+#~ msgid "We'll do our best to answer all your questions. In return, we ask you to back us on Patreon or GitHub Sponsors."
+#~ msgstr "เราจะพยายามอย่างเต็มที่เพื่อตอบคำถามของคุณ ในทางกลับกัน เราขอให้คุณสนับสนุนเราใน Patreon หรือผู้สนับสนุน GitHub"
+
+#~ msgid "you are welcome to join us on Reddit"
+#~ msgstr "คุณสามารถเข้าร่วมกับเราใน Reddit"
+
+#~ msgid "Abyss"
+#~ msgstr "เหว"
+
+#~ msgid "Carbon"
+#~ msgstr "Carbon"
+
+#~ msgid "Cyano"
+#~ msgstr "ไซยาโน"
+
+#~ msgid "Gemstone"
+#~ msgstr "พลอย"
+
+#~ msgid "Grayscale"
+#~ msgstr "ระดับสีเทา"
+
+#~ msgid "Lavender"
+#~ msgstr "ลาเวนเดอร์"
+
+#~ msgid "Neon"
+#~ msgstr "นีออน"
+
+#~ msgid "Onyx"
+#~ msgstr "โอนิกซ์"
+
+#~ msgid "Raspberry"
+#~ msgstr "ราสเบอร์รี่"
+
+#~ msgid "Shadow"
+#~ msgstr "เงา"
+
+#~ msgid "Snow"
+#~ msgstr "หิมะ"
+
+#~ msgid "Vanta"
+#~ msgstr "วันทา"
+
+#~ msgid "Yellowstone"
+#~ msgstr "เยลโลว์สโตน"
+
+#~ msgid "{{ getMembership() }}"
+#~ msgstr "{{ getMembership() }}"
+
+#~ msgid "Activation Failed"
+#~ msgstr "การเปิดใช้งานล้มเหลว"
+
+#~ msgid "Connect Customer Account"
+#~ msgstr "เชื่อมต่อบัญชีลูกค้า"
+
+#~ msgid "It makes use of the latest technologies to tag and find pictures automatically without getting in your way."
+#~ msgstr "ใช้เทคโนโลยีล่าสุดในการแท็กและค้นหารูปภาพโดยอัตโนมัติโดยไม่รบกวนคุณ"
+
+#~ msgid "PhotoPrism® is an AI-Powered Photos App for the Decentralized Web."
+#~ msgstr "PhotoPrism® คือแอปรูปภาพที่ขับเคลื่อนโดย AI สำหรับเว็บแบบกระจายอำนาจ"
+
+#~ msgid "Uploader"
+#~ msgstr "ผู้อัปโหลด"
+
+#~ msgid "You can run it at home, on a private server, or in the cloud."
+#~ msgstr "คุณสามารถเรียกใช้ที่บ้าน บนเซิร์ฟเวอร์ส่วนตัว หรือในระบบคลาวด์"
+
+#~ msgid "Downloads"
+#~ msgstr "ดาวน์โหลด"
+
+#~ msgid "Download only original media files, without any automatically generated sidecar files."
+#~ msgstr "ดาวน์โหลดเฉพาะไฟล์มีเดียต้นฉบับ โดยไม่มีไฟล์ sidecar ที่สร้างขึ้นโดยอัตโนมัติ"
+
+#~ msgid "Web Login "
+#~ msgstr "เข้าสู่ระบบเว็บ "
+
+#~ msgid "Options"
+#~ msgstr "ตัวเลือก"
+
+#~ msgid "Don't use ImageMagick to convert or modify images."
+#~ msgstr "อย่าใช้ ImageMagick เพื่อแปลงหรือแก้ไขรูปภาพ"
+
+#~ msgid "Don't transcode videos with FFmpeg."
+#~ msgstr "อย่าแปลงวิดีโอด้วย FFmpeg"
+
+#~ msgid "Images"
+#~ msgstr "รูปภาพ"
+
+#~ msgid "RAW Conversion"
+#~ msgstr "การแปลงไฟล์ RAW"
+
+#~ msgid "Become a sponsor today, support our mission and enjoy our member benefits!"
+#~ msgstr "ร่วมเป็นผู้สนับสนุนวันนี้ สนับสนุนพันธกิจของเรา และเพลิดเพลินไปกับสิทธิประโยชน์สำหรับสมาชิกของเรา!"
+
+#~ msgid "Our team decides this on an ongoing basis depending on the support effort required, server and licensing costs, and whether the features are generally needed by everyone or mainly requested by organizations and advanced users. As this allows us to make more features available to the public, we encourage all users to support our mission."
+#~ msgstr "ทีมงานของเราประเมินสิ่งนี้อย่างต่อเนื่อง โดยขึ้นอยู่กับความพยายามในการสนับสนุนที่ฟีเจอร์ต้องการ ค่าใช้จ่ายสำหรับเรา และไม่ว่าโดยทั่วไปแล้วทุกคนต้องการหรือต้องการโดยองค์กรและผู้ใช้ขั้นสูงเป็นหลัก เนื่องจากสิ่งนี้ช่วยให้เราสามารถให้บริการคุณลักษณะต่างๆ แก่สาธารณะได้มากขึ้น เราจึงสนับสนุนให้ผู้ใช้ทุกคนสนับสนุนภารกิจของเรา"
+
+#~ msgid "PhotoPrism is 100% self-funded. Voluntary donations do not cover the cost of a team working full time to provide you with updates, documentation, and support. It is your decision whether you want to sign up to enjoy additional benefits."
+#~ msgstr "PhotoPrism ใช้เงินตัวเอง 100% การบริจาคโดยสมัครใจไม่ครอบคลุมค่าใช้จ่ายของทีมที่ทำงานเต็มเวลาเพื่อแจ้งข้อมูลอัปเดต เอกสาร และการสนับสนุนแก่คุณ เป็นการตัดสินใจของคุณว่าคุณต้องการสมัครเพื่อรับสิทธิประโยชน์เพิ่มเติมหรือไม่"
+
+#~ msgid "Shouldn't free software be free of costs?"
+#~ msgstr "ซอฟต์แวร์ฟรีไม่ควรมีค่าใช้จ่ายใช่หรือไม่"
+
+#~ msgid "Think of “free software” as in “free speech,” not as in “free beer.” The Free Software Foundation sometimes calls it “libre software,” borrowing the French or Spanish word for “free” as in freedom, to show they do not mean the software is gratis."
+#~ msgstr "คิดว่า \"ซอฟต์แวร์ฟรี\" เป็น \"คำพูดฟรี\" ไม่ใช่ใน \"เบียร์ฟรี\" บางครั้ง Free Software Foundation เรียกมันว่า \"ซอฟต์แวร์เสรี\" โดยยืมคำภาษาฝรั่งเศสหรือภาษาสเปนที่แปลว่า \"ฟรี\" ในคำว่า อิสระ เพื่อแสดงให้เห็นว่าซอฟต์แวร์เหล่านี้ไม่ได้หมายความว่าเป็นซอฟต์แวร์ฟรี"
+
+#~ msgid "Moonlight"
+#~ msgstr "แสงจันทร์"
+
+#~ msgid "Upgrade now and enjoy our member benefits!"
+#~ msgstr "อัปเกรดทันทีและเพลิดเพลินไปกับสิทธิประโยชน์สำหรับสมาชิกของเรา!"
+
+#~ msgid "Sign Up"
+#~ msgstr "ลงชื่อ"
+
+#~ msgid "To upgrade, you may either enter an activation code or click on \"Sign Up\" to upgrade on our website:"
+#~ msgstr "หากต้องการอัปเกรด คุณอาจป้อนรหัสเปิดใช้งานหรือคลิก \"สมัคร\" เพื่ออัปเกรดบนเว็บไซต์ของเรา:"
+
+#~ msgid "To upgrade, you may either enter an activation code or click on \"Upgrade Now\" to sign up on our website:"
+#~ msgstr "หากต้องการอัปเกรด คุณอาจป้อนรหัสเปิดใช้งานหรือคลิก \"สมัคร\" เพื่ออัปเกรดบนเว็บไซต์ของเรา:"
+
+#~ msgid "Sign up"
+#~ msgstr "ลงชื่อ"
+
+#~ msgid "Compare Features"
+#~ msgstr "เปรียบเทียบคุณสมบัติ"
+
+#~ msgid "Our team evaluates this on an ongoing basis, depending on the support effort features and config options cause or have caused in the past, and whether they are generally needed by everyone or mainly requested by organizations and advanced users. As this allows us to make more features available to the public, we encourage all users to support our mission."
+#~ msgstr "ทีมงานของเราประเมินสิ่งนี้อย่างต่อเนื่อง โดยขึ้นอยู่กับคุณลักษณะความพยายามในการสนับสนุนและตัวเลือกการกำหนดค่าที่เป็นต้นเหตุหรือเกิดขึ้นในอดีต และขึ้นอยู่กับว่าโดยทั่วไปแล้วทุกคนต้องการหรือได้รับการร้องขอจากองค์กรและผู้ใช้ขั้นสูงเป็นหลัก เนื่องจากสิ่งนี้ช่วยให้เราสามารถเผยแพร่คุณลักษณะต่างๆ ได้มากขึ้น เราจึงสนับสนุนให้ผู้ใช้ทุกคนสนับสนุนภารกิจของเรา"
+
+#~ msgid "Also, please leave a star on GitHub if you like this project. It provides additional motivation to keep going."
+#~ msgstr "นอกจากนี้ โปรดให้ดาวบน GitHub หากคุณชอบโครงการนี้ มันให้แรงจูงใจเพิ่มเติมเพื่อไปต่อ"
+
+#~ msgid "Become a sponsor"
+#~ msgstr "มาเป็นผู้สนับสนุน"
+
+#~ msgid "I'm a sponsor"
+#~ msgstr "ฉันเป็นสปอนเซอร์"
+
+#~ msgid "Sponsors get access to additional features, receive direct technical support via email, and can join our private chat room on matrix.org."
+#~ msgstr "ผู้สนับสนุนสามารถเข้าถึงคุณสมบัติเพิ่มเติม รับการสนับสนุนทางเทคนิคโดยตรงผ่านอีเมล และสามารถเข้าร่วมห้องสนทนาส่วนตัวของเราบน matrix.org"
+
+#~ msgid "This currently is a sponsor feature to thank everyone who supports the development of this application."
+#~ msgstr "ปัจจุบันนี้เป็นคุณลักษณะของสปอนเซอร์เพื่อขอบคุณทุกคนที่สนับสนุนการพัฒนาแอปพลิเคชันนี้"
+
+#~ msgid "We'll let you know how to enable it when you sign up on Patreon or GitHub Sponsors."
+#~ msgstr "เราจะแจ้งให้คุณทราบวิธีเปิดใช้งานเมื่อคุณสมัครใช้งาน Patreon หรือผู้สนับสนุน GitHub"
+
+#~ msgid "Your continued support helps us provide regular updates and services like world maps."
+#~ msgstr "การสนับสนุนอย่างต่อเนื่องของคุณช่วยให้เราอัปเดตและบริการต่างๆ เป็นประจำ เช่น แผนที่โลก"
+
+#~ msgctxt "Account|"
+#~ msgid "Title"
+#~ msgstr "ชื่อ"
+
+#~ msgctxt "Photo|"
+#~ msgid "Title"
+#~ msgstr "ชื่อ"
+
+#~ msgid "Seaweed"
+#~ msgstr "สาหร่าย"
+
+#~ msgid "AI-Powered Digital Asset Management"
+#~ msgstr "การจัดการสินทรัพย์ดิจิทัลที่ขับเคลื่อนด้วย AI"
+
+#~ msgid "API Documentation"
+#~ msgstr "บริจาค"
+
+#~ msgid "Developer Guide"
+#~ msgstr "คู่มือนักพัฒนา"
+
+#~ msgid "Group by similarity"
+#~ msgstr "จัดกลุ่มตามความเหมือน"
+
+#~ msgid "Most relevant"
+#~ msgstr "ที่เกี่ยวข้องมากที่สุด"
+
+#~ msgid "Newest first"
+#~ msgstr "ใหม่ล่าสุดก่อน"
+
+#~ msgid "Oldest first"
+#~ msgstr "เก่าสุดก่อน"
+
+#~ msgid "Recently added"
+#~ msgstr "เพิ่มมาเร็ว ๆ นี้"
+
+#~ msgid "Recently edited"
+#~ msgstr "แก้ไขล่าสุด"
+
+#~ msgid "Sort by file name"
+#~ msgstr "เรียงตามชื่อไฟล์"
+
+#~ msgid "Terms &amp; Privacy"
+#~ msgstr "ข้อกำหนด &amp; ความเป็นส่วนตัว"
+
+#~ msgid "Style"
+#~ msgstr "สไตล์"
+
+#~ msgid "Add Server"
+#~ msgstr "เพิ่มเซิร์ฟเวอร์"
+
+#~ msgid "Change"
+#~ msgstr "เปลี่ยน"
+
+#~ msgid "Failure while importing uploaded files"
+#~ msgstr "ล้มเหลวขณะนำเข้าไฟล์ที่อัปโหลด"
+
+#~ msgid "Note: Updating the password will not revoke access from already authenticated users."
+#~ msgstr "หมายเหตุ: การอัปเดตรหัสผ่านจะไม่เพิกถอนการเข้าถึงจากผู้ใช้ที่ตรวจสอบสิทธิ์แล้ว"
+
+#~ msgid "Server"
+#~ msgstr "เซิร์ฟเวอร์"
+
+#~ msgid "Shared with you."
+#~ msgstr "ร่วมกับคุณ"
+
+#~ msgid "Show Library in navigation menu."
+#~ msgstr "แสดงไลบรารีในเมนูการนำทาง"
+
+#~ msgid "The roadmap shows what tasks are in progress, what needs testing, and which feature requests are going to be implemented next."
+#~ msgstr "แผนงานแสดงให้เห็นว่างานใดที่กำลังดำเนินการอยู่ สิ่งที่ต้องทดสอบ และคำขอคุณลักษณะใดที่จะดำเนินการต่อไป"
+
+#~ msgid "Your message has been sent"
+#~ msgstr "ข้อความของคุณถูกส่งแล้ว"
+
+#~ msgid "t"
+#~ msgstr "t"
+
+#~ msgid ""
+#~ "Their format may not be supported, they haven't been converted to JPEG yet or there are\n"
+#~ "            duplicates."
+#~ msgstr ""
+#~ "รูปแบบอาจไม่รองรับ ยังไม่ได้แปลงเป็น JPEG หรือมีอยู่แล้ว\n"
+#~ "            ซ้ำกัน"
