@@ -1,0 +1,54 @@
+name: BrandPrism release downloads
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Existing draft release tag
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  packages: read
+
+jobs:
+  archive:
+    if: github.repository == 'codebase/BrandPrism' && github.ref == 'refs/heads/main'
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    env:
+      ARCH: ${{ matrix.arch }}
+      RELEASE: ${{ inputs.release }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Export the pinned platform from the verified image
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [[ "$RELEASE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-preview\.[0-9]+)?$ ]]
+          test "$(gh release view "$RELEASE" --json isDraft -q .isDraft)" = true
+          image=$(cat docker/brandprism/image.txt)
+          [[ "$image" =~ ^ghcr.io/codebase/brandprism@sha256:[0-9a-f]{64}$ ]]
+          tag="brandprism-local:${image##*:}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker pull "$image"
+          docker logout ghcr.io
+          docker tag "$image" "$tag"
+          test "$(docker image inspect --format '{{.Architecture}}' "$tag")" = "$ARCH"
+          file="brandprism-linux-$ARCH.tar.gz"
+          docker save "$tag" | gzip -1n > "$file"
+          sha256sum "$file" > "$file.sha256"
+          cat "$file.sha256"
+          docker image inspect --format '{{.Id}}' "$tag" > "$file.id"
+          gh release upload "$RELEASE" "$file" "$file.sha256" "$file.id"
