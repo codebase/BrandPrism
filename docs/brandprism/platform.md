@@ -6,7 +6,7 @@ This checklist covers sections 25–38 of the BrandPrism roadmap. A checked item
 
 ### Playback & Editing
 
-- [x] Play and seek the H.264 demo clip in the [browser test](../../website/demo/test-browser.mjs).
+- [x] Play an H.264 clip and seek to another frame in the [campaign video demo](https://brandprism.app/library#videos).
 - [ ] Transcode uploaded videos automatically for playback.
 - [ ] Adapt streaming quality to the viewer’s connection.
 - [ ] Choose a frame as the thumbnail.

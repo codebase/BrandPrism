@@ -1,27 +1,17 @@
-# BrandPrism Design Archive
+# BrandPrism artwork
 
-## Spectrum logo studies
+![BrandPrism wordmark above translucent spectrum panels](spectrum-github.jpg)
 
-**E · Rails** is the selected logo. The app, homepage, downloadable artwork and social cards use [the shared SVG](../assets/static/icons/logo.svg). [Compare all six options](marks/index.html) at app icon and wordmark sizes. Select any design and use the left and right arrows to see it on light and dark backgrounds.
+The **Rails** logo uses evenly spaced vertical bars. Use the [shared SVG](../assets/static/icons/logo.svg) for the app icon. The [logo library](https://brandprism.app/library/brand/logos) includes downloadable variations.
 
-[![Six Spectrum logo options](marks/compare.png)](marks/index.html)
+| Asset | Use |
+| --- | --- |
+| [GitHub banner](spectrum-github.jpg) | Repository introduction, 1280 × 640 |
+| [Open Graph image](spectrum-og.jpg) | Link previews, 1200 × 630 |
+| [Spectrum artwork](spectrum.png) | Original glass panels without the wordmark |
 
-## Website concepts
+## Library screenshots
 
-The homepage, Open Graph and GitHub banners use [Glass panels](spectrum.png). The [rounded bars](spectrum-rounded.png) are an alternate GPT Image study. On desktop and in both banners, the center of the copy sits above the green valley, 35.7% of the way across the artwork.
+[Desktop](browse.jpg) · [Mobile](browse-mobile.jpg) · [Campaign variations](variations.jpg) · [Library overview](library.jpg)
 
-Open [the interactive mockup](index.html) locally to see **Spectrum**, the selected design for BrandPrism. Use the switcher to compare all six directions, or scroll down to see the working library. The campaign artwork is AI-generated.
-
-| A · Glass | B · Layers | C · Studio |
-| --- | --- | --- |
-| [![Glass website](glass-web.jpg)](glass-web.jpg) | [![Layers website](layers-web.jpg)](layers-web.jpg) | [![Studio website](studio-web.jpg)](studio-web.jpg) |
-| [Mobile](glass-mobile.jpg) · [GitHub](glass-github.jpg) · [Social](glass-og.jpg) | [Mobile](layers-mobile.jpg) · [GitHub](layers-github.jpg) · [Social](layers-og.jpg) | [Mobile](studio-mobile.jpg) · [GitHub](studio-github.jpg) · [Social](studio-og.jpg) |
-
-| D · Drift | E · Spectrum | F · Index |
-| --- | --- | --- |
-| [![Drift website](drift-web.jpg)](drift-web.jpg) | [![Spectrum website](spectrum-web.jpg)](spectrum-web.jpg) | [![Index website](index-web.jpg)](index-web.jpg) |
-| [Mobile](drift-mobile.jpg) · [GitHub](drift-github.jpg) · [Social](drift-og.jpg) | [Mobile](spectrum-mobile.jpg) · [GitHub](spectrum-github.jpg) · [Social](spectrum-og.jpg) | [Mobile](index-mobile.jpg) · [GitHub](index-github.jpg) · [Social](index-og.jpg) |
-
-[Compare A–C](comparison.jpg) · [Compare D–F](comparison-def.jpg)
-
-[Selected Spectrum website](../website/README.md)
+[![Campaign variations in the BrandPrism gallery](variations.jpg)](https://brandprism.app/library/browse?view=cards)

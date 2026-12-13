@@ -123,6 +123,7 @@ Dockerfile.local*
 scripts/dist/.env
 scripts/dist/.init-lock
 
-# Local Cloudflare Worker state and secrets
-/website/.wrangler/
-/website/.dev.vars*
+# Keep deployment sources, state and credentials out of this checkout.
+/website/
+.wrangler/
+.dev.vars*

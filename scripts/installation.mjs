@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
@@ -24,7 +25,27 @@ export function composeFile(image, delivery) {
   return compose;
 }
 
-// Publish the same bytes on the website and the corresponding GitHub release.
+// The published skill ZIP includes a DOS timestamp and Unix file mode.
+// Normalize a temporary copy so different checkouts reproduce the release.
+function skillArchive(bytes) {
+  const cwd = mkdtempSync(resolve(tmpdir(), "brandprism-skill-"));
+  try {
+    const entry = "brandprism/SKILL.md";
+    const file = resolve(cwd, entry);
+    mkdirSync(resolve(cwd, "brandprism"));
+    writeFileSync(file, bytes);
+    chmodSync(file, 0o644);
+    const stamp = new Date("2026-12-13T14:49:10Z");
+    utimesSync(file, stamp, stamp);
+    return execFileSync("zip", ["-q", "-X", "-", entry], {
+      cwd, env: { ...process.env, TZ: "UTC", COPYFILE_DISABLE: "1", ZIPOPT: "" }
+    });
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+// Publish the same bytes with the installers and the corresponding GitHub release.
 export function installationFiles(output) {
   const image = read("docker/brandprism/image.txt").trim();
   const release = JSON.parse(read("docker/brandprism/release.json"));
@@ -58,11 +79,9 @@ export function installationFiles(output) {
     assert.doesNotMatch(script, /__[A-Z0-9_]+__/);
     files.set("install." + ext, script);
   }
-  files.set("llms.txt", read("website/llms.txt"));
-  files.set("SKILL.md", readFileSync(resolve(root, "skills/brandprism/SKILL.md")));
-  files.set("brandprism-skill.zip", execFileSync("zip", ["-q", "-X", "-", "brandprism/SKILL.md"], {
-    cwd: resolve(root, "skills"), env: { ...process.env, COPYFILE_DISABLE: "1" }
-  }));
+  files.set("llms.txt", read("scripts/llms.txt"));
+  files.set("SKILL.md", Buffer.from(read("skills/brandprism/SKILL.md")));
+  files.set("brandprism-skill.zip", skillArchive(files.get("SKILL.md")));
   for (const [file, bytes] of files) checksums.push(sha256(bytes) + "  " + file);
   files.set("SHA256SUMS", checksums.join("\n") + "\n");
   for (const [file, bytes] of files) writeFileSync(resolve(output, file), bytes);

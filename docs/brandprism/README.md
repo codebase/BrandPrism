@@ -1,6 +1,6 @@
 # BrandPrism Feature Roadmap
 
-[Library and AI](library.md) · [Brand and workflow](workflows.md) · [Platform and integrations](platform.md) · [Run the searchable roadmap](../../website/README.md)
+[Library and AI](library.md) · [Brand and workflow](workflows.md) · [Platform and integrations](platform.md) · [Setup guide](setup.md)
 
 The 38 areas below capture the product scope, including long-term ideas. **Checked** means the linked source or test demonstrates that specific behavior in the developer preview. **Open** means proposed or awaiting verification. Some open capabilities may already exist in PhotoPrism. The checklist tracks evidence for BrandPrism, so its totals do not measure release progress.
 
@@ -70,4 +70,4 @@ These stages are planning priorities. Every stage needs access checks, data prot
 
 ## Updating the Checklist
 
-Keep section numbers stable. Use one task per observable outcome. A proposal for a new provider is independent of support for any other provider. Link a test or example from the checked line when a capability is verified, then rebuild the website with `node website/build.mjs`. The build checks the numbering and local evidence links. Only checked lines appear under **Verified** in the website filter.
+Keep section numbers stable. Use one task per observable outcome. Track each provider separately. When you verify a capability, link the checked item to a test or a reproducible example.

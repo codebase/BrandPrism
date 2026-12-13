@@ -35,7 +35,7 @@ git diff --binary "$base" "$next" -- . \
 git status
 ```
 
-Resolve conflicts and review the staged diff. Pay special attention to authentication, database hooks, migrations, navigation and the differences in project documentation. Retain upstream attributions, license notices and third-party notices. Run the [application tests](../../README.md#focused-tests) and [website tests](../../website/README.md#browser-tests), plus tests for the upstream changes. After verifying the import, record the revision in the same commit.
+Resolve conflicts and review the staged diff. Pay special attention to authentication, database hooks, migrations, navigation and the differences in project documentation. Retain upstream attributions, license notices and third-party notices. Run the [application and installer tests](../../README.md#focused-tests), plus tests for the upstream changes. After verifying the import, record the revision in the same commit.
 
 ```sh
 printf '%s\n' "$next" > docs/brandprism/upstream-revision

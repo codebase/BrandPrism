@@ -6,8 +6,8 @@ Start with the [developer preview](README.md#run-locally) and [feature inventory
 
 1. Pick a single observable workflow. Check for an existing item in the [BrandPrism issue tracker](https://github.com/codebase/BrandPrism/issues).
 2. Create a branch from an up-to-date `main`. Use fixtures or generated samples to reproduce the problem.
-3. Add a regression test or document the manual check. Run the [focused application tests](README.md#focused-tests) or [website checks](website/README.md#browser-tests) for your change.
-4. Update the relevant feature checklist. For a newly verified behavior, link its evidence and rebuild the site.
+3. Add a regression test or document the manual check. Run the [focused tests](README.md#focused-tests) for your change. For installer updates, [verify the release files](docs/brandprism/setup.md#verify-installer-files).
+4. Update the relevant feature checklist. Link a test or a reproducible example for each newly verified behavior.
 5. Open a pull request into BrandPrism’s `main`. Describe what changed, attach relevant screenshots and state what you tested. Call out permission changes and migrations.
 
 For PhotoPrism updates, follow the [source import guide](docs/brandprism/upstream.md). For sensitive reports, see [security reporting](SECURITY.md).

@@ -24,7 +24,8 @@ jobs:
           persist-credentials: false
       - name: Verify the public installer against the checked-out source
         run: |
-          node --input-type=module -e 'import { installationFiles } from "./website/installation.mjs"; installationFiles(process.env.RUNNER_TEMP)'
+          node --test scripts/installation.test.mjs
+          node --input-type=module -e 'import { installationFiles } from "./scripts/installation.mjs"; installationFiles(process.env.RUNNER_TEMP)'
           curl -fsS "https://brandprism.app/$SCRIPT" -o "$RUNNER_TEMP/live-$SCRIPT"
           cmp "$RUNNER_TEMP/$SCRIPT" "$RUNNER_TEMP/live-$SCRIPT"
       - name: Install twice on a clean Linux Docker host without registry credentials

@@ -2,17 +2,22 @@
 
 # BrandPrism
 
-**Your brand, in one place.** BrandPrism is a self-hosted digital asset library for creative teams. Keep logos, photos, videos and templates together. Find a file by color, media type or keyword even if you’ve forgotten its name.
+**Your brand, in one place.** BrandPrism is a free, self-hosted digital asset library for creative teams. Keep logos, photos, videos and templates together. Find a file by color, media type or keyword, compare versions and share the approved one.
 
 [Open the live demo](https://brandprism.app/library) · [Install BrandPrism](https://brandprism.app/install) · [Connect an agent](#connect-an-agent) · [Website](https://brandprism.app/) · [Feature roadmap](docs/brandprism/README.md) · [Contribute](CONTRIBUTING.md)
 
-> **Developer preview.** BrandPrism is an independent project built on [PhotoPrism](https://github.com/photoprism/photoprism). Use sample data in an isolated environment. The private preview supports managed files and review. Brand names are filters only. Use one trusted team per installation while workspace isolation and production hosting are in development.
+> **Developer preview.** BrandPrism is an independent project built on [PhotoPrism](https://github.com/photoprism/photoprism). Use sample data on a private network with one trusted team per installation. Brand filters help you organize files. They do not restrict access.
 
 ## Explore the Library
 
 Looking for a coastal campaign photo? Open **All Assets**, choose **Image**, then select the cyan swatch. Add a keyword to narrow the results. Switch to **Cards** to see file dimensions, or choose **Mosaic** to compare more shots. Tap the swatch again to clear the color and keep the rest of the search.
 
-[![Masonry view with campaign photos, color filters and downloadable brand files](website/media/browse.jpg)](https://brandprism.app/library/browse?view=masonry)
+<a href="https://brandprism.app/library/browse?view=masonry">
+  <picture>
+    <source media="(max-width: 600px)" srcset="design/browse-mobile.jpg">
+    <img src="design/browse.jpg" alt="Masonry view with campaign photos, color filters and downloadable brand files">
+  </picture>
+</a>
 
 | Available in the preview | Scope |
 | --- | --- |
@@ -25,7 +30,7 @@ Looking for a coastal campaign photo? Open **All Assets**, choose **Image**, the
 
 ### Try a real approval
 
-Sign in to the [private preview](docs/brandprism/setup.md). Open **All Assets → Managed Files** to upload a file, or use the information button on an indexed photo and choose **Manage Versions** to make a separate managed copy. Under **Review**, submit the draft and approve it as an administrator. Create a link, then upload a replacement under **History**. The replacement starts as a draft and the previous link stops working.
+Sign in to [your local library](docs/brandprism/setup.md). Open **All Assets → Managed Files** to upload a file, or use the information button on an indexed photo and choose **Manage Versions** to make a separate managed copy. Under **Review**, submit the draft and approve it as an administrator. Create a link, then upload a replacement under **History**. The replacement starts as a draft and the previous link stops working.
 
 **Version history is on by default.** Administrators can change it under **Settings → Content → Managed Files** and see the space used by current files, previous versions and archives. See [storage and retention](docs/brandprism/setup.md#versions-and-storage) before turning it off.
 
@@ -35,21 +40,15 @@ Open [Logos](https://brandprism.app/library/brand/logos) to compare the four ver
 
 In a self-hosted library with label search enabled, tag an asset with `logo`, `palette`, `typography`, `template`, `guidelines`, `brand-kit` or `press-kit`. The corresponding section shows up to six matches under **Your Library**. Use **View All** to open the filtered library. Only the bundled BrandPrism artwork and copy go into the downloadable kits.
 
-## Try the Website
+## Try the Demo
 
 Try the [live workspace](https://brandprism.app/library). Watch [campaign videos](https://brandprism.app/library#videos), look inside [documents and ZIP files](https://brandprism.app/library#files) or [export a photo under a file size limit](https://brandprism.app/library#download). Any files you add and changes you make stay in the current tab until you reload.
 
-The [live gallery](https://brandprism.app/library/browse?view=cards) runs the BrandPrism web app on a read-only collection of 148 campaign images in 37 sets and 15 brand files. Search for **headphones**, open **Tangerine** and choose one of four images. Use the arrows or swipe to compare. Close the viewer to return to all four choices.
+The [live gallery](https://brandprism.app/library/browse?view=cards) runs the BrandPrism web app on a read-only collection of campaign images and brand files. Search for **headphones**, open **Tangerine** and choose one of four images. Use the arrows or swipe to compare. Close the viewer to return to all four choices.
 
-The [website guide](website/README.md) covers the public Worker and the internal site with its searchable roadmap and setup guide. To build the internal site with Node.js 22 or later, run this command and open `build/brandprism-site/index.html`.
+[![Compare four variations of the Tangerine campaign in the live gallery](design/variations.jpg)](https://brandprism.app/library/browse?view=cards)
 
-```sh
-node website/build.mjs
-```
-
-[![Compare four variations of the Tangerine campaign in the live gallery](website/demo.jpg)](https://brandprism.app/library/browse?view=cards)
-
-[Desktop preview](website/desktop.jpg) · [Mobile preview](website/mobile.jpg) · [Design archive](design/README.md)
+[Desktop preview](design/browse.jpg) · [Mobile preview](design/browse-mobile.jpg) · [Brand artwork](design/README.md)
 
 ## Roadmap
 
@@ -105,11 +104,11 @@ Once the library is running, [register your MCP client and approve access](docs/
 
 ### Focused Tests
 
-Run these from the source root inside the development environment.
+Run these from the source root inside the development environment. The [installer checks](docs/brandprism/setup.md#verify-installer-files) use local fixtures, Info-ZIP and PowerShell.
 
 ```sh
 mkdir -p storage
-node --test scripts/test/brandprism-local.test.mjs website/demo/worker.test.mjs
+node --test scripts/test/brandprism-local.test.mjs scripts/test/brandprism-install.test.mjs scripts/installation.test.mjs
 go test ./internal/mcp ./internal/auth/oauth -count=1
 go test ./internal/api ./internal/server -run '^(TestServeMCP.*|TestGetLibraryBackup.*|TestWriteLibraryBackup.*|TestManagedAsset.*|TestSaveSettings|TestLogger)$' -count=1
 go test ./internal/entity -run '^TestBrandPrismAssetLifecycle$' -count=1
@@ -122,7 +121,7 @@ go test ./internal/entity -run '^TestBrandPrismAssetLifecycle$' -count=1
 - [Asset model](internal/entity/asset.go), [versions](internal/entity/asset_version.go) and [renditions](internal/entity/asset_rendition.go)
 - [Asset API](internal/api/assets.go) and [download handlers](internal/api/assets_download.go)
 - [Brand model](internal/entity/brand.go) and [brand kit handlers](internal/api/public_brandkit.go)
-- [Website code](website/src) and [roadmap builder](website/build.mjs)
+- [Installer packaging](scripts/installation.mjs) and [release checks](scripts/installation.test.mjs)
 
 ## Upstream and License
 

@@ -28,7 +28,7 @@ Sections 1–12 cover how teams bring files into BrandPrism, find them and keep 
 - [ ] Set custom thumbnails.
 - [x] Browse a [grid of media cards](../../design/library.jpg).
 - [x] Switch to list or mosaic view with the [view selector](../../frontend/tests/vitest/component/photo/toolbar.test.js).
-- [x] Browse a dedicated [Masonry gallery](../../website/demo/test-browser.mjs).
+- [x] Browse the [Masonry gallery](https://brandprism.app/library/browse?view=masonry) with [variable image layouts](../../frontend/tests/vitest/common/masonry.test.js).
 - [ ] Adjust thumbnail size.
 - [ ] Preview assets full screen.
 - [ ] Compare selected assets side by side.

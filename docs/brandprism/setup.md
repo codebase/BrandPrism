@@ -73,6 +73,18 @@ Stop the server with `docker compose -f compose.brandprism.yaml down`. Keep the 
 
 If the port is in use, set `BRANDPRISM_PORT` before starting the app. In PowerShell use `$env:BRANDPRISM_PORT = "24500"`. On macOS or Linux use `export BRANDPRISM_PORT=24500`. Visit [127.0.0.1:24500](http://127.0.0.1:24500/) in this example.
 
+### Verify installer files
+
+To reproduce the installer files from source, use Node.js 24.15+ and Info-ZIP (`zip` and `unzip`) on macOS or Linux. The installer tests use a local Docker fixture. Install PowerShell 7 (`pwsh`) to exercise the Windows installer as well.
+
+```sh
+node --test scripts/installation.test.mjs scripts/test/brandprism-install.test.mjs scripts/test/brandprism-local.test.mjs
+mkdir -p build/brandprism-install
+node --input-type=module -e 'import { installationFiles } from "./scripts/installation.mjs"; installationFiles("build/brandprism-install")'
+```
+
+Compare `build/brandprism-install/SHA256SUMS` with the file attached to the [GitHub release](https://github.com/codebase/BrandPrism/releases) named in [release.json](../../docker/brandprism/release.json). The package includes the Compose file, both installers, agent instructions and a portable skill. The checksums for the two Linux image archives come from the release manifest. Download and verify those archives separately for a [manual install](#manual-install).
+
 ## Native Development
 
 On macOS or Linux, install Node.js 24.15+ LTS or 26+, npm 9+, Go 1.27 or a Go installation with automatic toolchain downloads, a C compiler, pkg-config, libvips and the TensorFlow C development library. Install FFmpeg and ExifTool for video indexing and metadata. On macOS with Xcode Command Line Tools and Homebrew, use `brew install go pkg-config vips libtensorflow ffmpeg exiftool` for the native dependencies. The launcher recognizes Intel and Apple Silicon Homebrew prefixes. For Windows use Compose or a Linux filesystem in WSL.
