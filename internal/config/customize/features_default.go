@@ -37,6 +37,10 @@ func initDefaultFeatures() FeatureSettings {
 
 	for i := 0; i < typ.NumField(); i++ {
 		field := typ.Field(i)
+		// Opt-out flags must stay false for new and upgraded installations.
+		if field.Tag.Get("default") == "false" {
+			continue
+		}
 
 		if len(disabled) > 0 {
 			candidates := []string{

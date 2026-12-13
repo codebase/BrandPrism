@@ -36,6 +36,30 @@ func TestGetSettings(t *testing.T) {
 }
 
 func TestSaveSettings(t *testing.T) {
+	t.Run("ManagedFileVersioning", func(t *testing.T) {
+		app, router, conf := NewApiTest()
+		SaveSettings(router)
+		const endpoint = "/api/v1/settings"
+		original := conf.Settings().Features.DisableAssetVersioning
+		t.Cleanup(func() {
+			r := PerformRequestWithBody(app, "POST", endpoint, fmt.Sprintf(`{"features":{"disableAssetVersioning":%t}}`, original))
+			assert.Equal(t, http.StatusOK, r.Code)
+		})
+		require.False(t, customize.NewDefaultSettings().Features.DisableAssetVersioning)
+		for _, disabled := range []bool{true, false} {
+			r := PerformRequestWithBody(app, "POST", endpoint, fmt.Sprintf(`{"features":{"disableAssetVersioning":%t}}`, disabled))
+			require.Equal(t, http.StatusOK, r.Code)
+			field := gjson.Get(r.Body.String(), "features.disableAssetVersioning")
+			require.True(t, field.Exists())
+			require.Equal(t, disabled, field.Bool())
+			reloaded := customize.NewDefaultSettings()
+			require.NoError(t, reloaded.Load(conf.SettingsYaml()))
+			require.Equal(t, disabled, reloaded.Features.DisableAssetVersioning)
+		}
+		r := PerformRequestWithBody(app, "POST", endpoint, `{"features":{"disableAssetVersioning":true,"upload":"bad"}}`)
+		require.Equal(t, http.StatusBadRequest, r.Code)
+		assert.False(t, conf.Settings().Features.DisableAssetVersioning)
+	})
 	t.Run("Success", func(t *testing.T) {
 		app, router, _ := NewApiTest()
 

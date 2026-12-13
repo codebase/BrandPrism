@@ -69,6 +69,8 @@ var Entities = Tables{
 	UserShare{}.TableName():         &UserShare{},
 	// DAM entities
 	Asset{}.TableName():          &Asset{},
+	AssetEvent{}.TableName():     &AssetEvent{},
+	AssetLink{}.TableName():      &AssetLink{},
 	AssetVersion{}.TableName():   &AssetVersion{},
 	AssetRendition{}.TableName(): &AssetRendition{},
 	Brand{}.TableName():          &Brand{},

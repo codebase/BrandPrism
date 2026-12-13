@@ -26,16 +26,15 @@
         <span>{{ $gettext("Format") }}</span>
         <span>{{ $gettext("Variations") }}</span>
       </div>
-      <button
+      <div
         v-for="(m, index) in photos"
         :key="m.UID"
-        type="button"
         class="demo-row result"
         :data-index="index"
         :data-uid="m.UID"
         :data-id="m.ID"
-        @click.stop="openPhoto(index)"
       >
+        <button class="row-preview" type="button" :aria-label="m.Title || m.FileName" @click.stop="openPhoto(index)"></button>
         <img class="demo-thumb" :src="m.thumbnailUrl('tile_224')" alt="" loading="lazy" />
         <span class="demo-info">
           <bdi class="meta-title">{{ $util.balanceBidi(m.Title || m.FileName || m.getOriginalName()) }}</bdi>
@@ -50,8 +49,8 @@
           <span aria-hidden="true">{{ m.Variants.length }}</span>
           <span class="visually-hidden">{{ $gettext("View %{count} Variations", { count: m.Variants.length }) }}</span>
         </span>
-        <i class="mdi mdi-chevron-right demo-arrow" aria-hidden="true"></i>
-      </button>
+        <asset-inspect-button v-if="inspectPhoto" :title="m.Title || m.FileName" @inspect="inspectPhoto(index)" />
+      </div>
     </div>
     <div v-else class="search-results photo-results list-view" :class="{ 'asset-list': isAssetLibrary }">
       <div
@@ -80,6 +79,7 @@
                 <th v-if="showPlace" class="col-lg text-start hidden-md-and-down">
                   {{ showName ? $gettext("Name") : $gettext("Location") }}
                 </th>
+                <th v-if="inspectPhoto" class="col-xs"><span class="visually-hidden">{{ $gettext("Details") }}</span></th>
                 <th v-if="!isSharedView && featFavorites" class="col-xs text-center"></th>
               </tr>
             </thead>
@@ -169,6 +169,9 @@
                     {{ m.locationInfo() }}
                   </span>
                 </td>
+                <td v-if="inspectPhoto" class="col-xs">
+                  <asset-inspect-button :title="m.Title || m.getOriginalName()" @inspect="inspectPhoto(index)" />
+                </td>
                 <td v-if="!isSharedView && featFavorites" class="text-center col-xs">
                   <div class="table-actions">
                     <template v-if="index < firstVisibleElementIndex || index > lastVisibleElementIndex">
@@ -208,14 +211,17 @@ import $notify from "common/notify";
 import { virtualizationTools } from "common/virtualization-tools";
 import IconLivePhoto from "component/icon/live-photo.vue";
 import { PhotoClipboard } from "common/clipboard";
+import AssetInspectButton from "component/asset/inspect-button.vue";
 import * as contexts from "options/contexts";
 
 export default {
   name: "PPhotoViewList",
   components: {
+    AssetInspectButton,
     IconLivePhoto,
   },
   props: {
+    inspectPhoto: { type: Function, default: null },
     photos: {
       type: Array,
       default: () => [],
@@ -555,7 +561,7 @@ export default {
 }
 .demo-row {
   display: grid;
-  grid-template-columns: 68px minmax(0, 1fr) 148px 90px 100px 18px;
+  grid-template-columns: 68px minmax(0, 1fr) 148px 90px 100px 32px;
   gap: 16px;
   align-items: center;
   width: 100%;
@@ -577,12 +583,13 @@ export default {
 }
 .demo-row.result {
   cursor: pointer;
+  position: relative;
 }
 .demo-row.result:is(:hover, :focus-visible) {
   background: rgba(var(--v-theme-on-background), 0.045);
   border-radius: 12px;
 }
-.demo-row.result:focus-visible {
+.demo-row.result:has(.row-preview:focus-visible) {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
@@ -627,10 +634,15 @@ export default {
 .demo-count i {
   font-size: 16px;
 }
-.demo-arrow {
+.row-preview {
+  position: absolute;
+  inset: 0 47px 0 0;
+  z-index: 1;
+  border-radius: 12px;
+}
+.demo-row .asset-inspect {
   grid-column: -2;
-  font-size: 18px;
-  opacity: 0.5;
+  opacity: 0.76;
 }
 .visually-hidden {
   position: absolute;
@@ -644,7 +656,7 @@ export default {
     display: none;
   }
   .demo-row {
-    grid-template-columns: clamp(50px, 15cqw, 68px) minmax(0, 1fr) auto;
+    grid-template-columns: clamp(50px, 15cqw, 68px) minmax(0, 1fr) auto 32px;
     padding: 13px 0;
     gap: 3px 10px;
   }
@@ -668,8 +680,8 @@ export default {
   .demo-info .meta-caption {
     font-size: 13px;
   }
-  .demo-arrow {
-    display: none;
+  .demo-row .asset-inspect {
+    grid-row: 1 / span 2;
   }
 }
 </style>

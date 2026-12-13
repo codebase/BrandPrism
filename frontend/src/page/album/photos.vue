@@ -20,7 +20,9 @@
       <p-photo-clipboard :refresh="refresh" :album="model" :context="contexts.Album"></p-photo-clipboard>
 
       <p-photo-view-mosaic
-        v-if="settings.view === 'mosaic'"
+        v-if="settings.view === 'mosaic' || settings.view === 'masonry'"
+        :key="settings.view"
+        :masonry="settings.view === 'masonry'"
         :context="contexts.Album"
         :photos="results"
         :select-mode="selectMode"
@@ -506,6 +508,9 @@ export default {
     },
     refresh(props) {
       this.updateSettings(props);
+      if (props?.view) {
+        return this.$router.replace({ query: { ...this.$route.query, view: this.settings.view } });
+      }
 
       // Do not refresh results if the view is already loading
       // or should not be listening for events.

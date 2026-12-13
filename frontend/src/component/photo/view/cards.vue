@@ -96,6 +96,7 @@
           >
             <div class="preview__overlay"></div>
             <p-variant-badge v-if="$staticDemo && m.Variants?.length > 1" :count="m.Variants.length" @open="openPhoto(index)" />
+            <asset-inspect-button v-if="inspectPhoto && !selectMode" :title="m.Title || m.getOriginalName()" @inspect="inspectPhoto(index)" />
             <div v-if="m.Type === 'live' || m.Type === 'animated'" class="live-player">
               <video :id="'live-player-' + m.ID" width="500" height="500" preload="none" loop muted playsinline>
                 <source :type="m.videoContentType()" :src="m.videoUrl()" />
@@ -281,6 +282,7 @@ import { Input, InputInvalid, ClickShort, ClickLong } from "common/input";
 import { virtualizationTools } from "common/virtualization-tools";
 import * as contexts from "options/contexts";
 import PVariantBadge from "component/asset/variant-badge.vue";
+import AssetInspectButton from "component/asset/inspect-button.vue";
 import IconLivePhoto from "component/icon/live-photo.vue";
 
 export default {
@@ -288,8 +290,10 @@ export default {
   components: {
     IconLivePhoto,
     PVariantBadge,
+    AssetInspectButton,
   },
   props: {
+    inspectPhoto: { type: Function, default: null },
     photos: {
       type: Array,
       default: () => [],

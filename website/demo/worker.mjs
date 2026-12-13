@@ -1,5 +1,5 @@
 // The public gallery serves a fixed, sanitized export. It never contacts a private library.
-const previews = /^\/api\/v1\/t\/([a-f0-9]{40})\/public\/(tile_224|tile_500|fit_720|fit_1280|fit_1920)$/;
+const previews = /^\/api\/v1\/t\/([a-f0-9]{40})\/public\/(tile_224|tile_500|fit_720|fit_1280|fit_1920|width_400)$/;
 const details = /^\/api\/v1\/photos\/(p[a-z0-9]{15})$/;
 const brandPage = /^\/library\/brand\/(logos|colors|fonts|templates|guidelines|kits|press)\/?$/;
 const noIndex = { "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff" };
@@ -18,8 +18,10 @@ export function search({ photos, details }, params) {
   const words = (params.get("q") || "").slice(0, 256).trim().toLowerCase().split(/\s+/);
   const color = params.get("color");
   const type = params.get("type");
+  const collection = params.get("collection");
   const groups = new Map();
   for (const photo of photos) {
+    if (collection && photo.Collection !== collection) continue;
     const key = photo.Group || photo.UID;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(photo);
@@ -29,7 +31,7 @@ export function search({ photos, details }, params) {
     const cover = variants.find(p => {
       const mainColor = p.Files[0].MainColor;
       if ((type && type !== p.Type) || (color && color !== mainColor)) return false;
-      const text = [p.Title, p.Caption, p.FileName, mainColor, details[p.UID]?.Details?.Keywords].join(" ").toLowerCase();
+      const text = [p.Title, p.Caption, p.FileName, p.Collection, mainColor, details[p.UID]?.Details?.Keywords].join(" ").toLowerCase();
       return words.every(word => text.includes(word));
     });
     if (!cover) continue;
@@ -76,10 +78,11 @@ async function serve(url, assets) {
   if (path === "/api/v1/session") return Response.json({}, { headers: noIndex });
   const thumb = previews.exec(path);
   if (thumb) {
-    const response = await asset("/thumbs/" + thumb[1] + "/" + thumb[2] + ".jpg");
+    const webp = thumb[2] === "width_400";
+    const response = await asset("/thumbs/" + thumb[1] + "/" + thumb[2] + (webp ? ".webp" : ".jpg"));
     if (!response.ok) return notFound();
     return new Response(response.body, { headers: {
-      ...noIndex, "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400"
+      ...noIndex, "Content-Type": webp ? "image/webp" : "image/jpeg", "Cache-Control": "public, max-age=86400"
     } });
   }
   const photo = details.exec(path);
@@ -106,7 +109,10 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     }
-    const response = await serve(new URL(request.url), env.ASSETS);
+    const url = new URL(request.url);
+    // Preserve byte ranges for native video playback and seeking.
+    if (url.pathname === "/media/rails-motion.mp4") return env.ASSETS.fetch(request);
+    const response = await serve(url, env.ASSETS);
     return request.method === "HEAD" ? new Response(null, response) : response;
   }
 };

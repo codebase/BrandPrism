@@ -27,8 +27,13 @@ func TestRoleStrings_Attr(t *testing.T) {
 		// Expect deterministic, sorted output.
 		expected := list.Attr{
 			&list.KeyValue{Key: "admin", Value: RoleAdmin.String()},
+			&list.KeyValue{Key: "asset_admin", Value: RoleAssetAdmin.String()},
+			&list.KeyValue{Key: "brand_manager", Value: RoleBrandManager.String()},
+			&list.KeyValue{Key: "contributor", Value: RoleContributor.String()},
+			&list.KeyValue{Key: "external_vendor", Value: RoleExternalVendor.String()},
 			&list.KeyValue{Key: "guest", Value: RoleGuest.String()},
 			&list.KeyValue{Key: "none", Value: RoleNone.String()},
+			&list.KeyValue{Key: "reviewer", Value: RoleReviewer.String()},
 			&list.KeyValue{Key: "visitor", Value: RoleVisitor.String()},
 		}
 		assert.Equal(t, expected, got)
@@ -171,7 +176,7 @@ func TestRoleStrings_GlobalMaps_AliasNoneAndUsage(t *testing.T) {
 	})
 	t.Run("UserRolesStringsExcludeAliasNoneEmptyAndVisitor", func(t *testing.T) {
 		got := UserRoles.Strings()
-		assert.ElementsMatch(t, []string{"admin", "guest"}, got)
+		assert.ElementsMatch(t, []string{"admin", "asset_admin", "brand_manager", "contributor", "external_vendor", "guest", "reviewer"}, got)
 		assert.NotContains(t, got, "none")
 		assert.NotContains(t, got, "visitor")
 		for _, s := range got {
@@ -189,12 +194,12 @@ func TestRoleStrings_GlobalMaps_AliasNoneAndUsage(t *testing.T) {
 	})
 	t.Run("UserRolesCliUsageStringExcludesNoneVisitorAndOrBeforeLast", func(t *testing.T) {
 		u := UserRoles.CliUsageString()
-		for _, s := range []string{"admin", "guest"} {
+		for _, s := range []string{"admin", "asset_admin", "brand_manager", "contributor", "external_vendor", "guest", "reviewer"} {
 			assert.Contains(t, u, s)
 		}
 		assert.NotContains(t, u, "none")
 		assert.NotContains(t, u, "visitor")
-		assert.Regexp(t, ` or guest$`, u)
+		assert.Regexp(t, `, or reviewer$`, u)
 	})
 	t.Run("AliasNoneMapsToRoleNone", func(t *testing.T) {
 		assert.Equal(t, RoleNone, ClientRoles[RoleAliasNone])

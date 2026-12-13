@@ -29,7 +29,7 @@
           autocorrect="off"
           autocapitalize="none"
           autocomplete="off"
-          :placeholder="$staticDemo ? $gettext('Search assets') : $gettext('Search')"
+          :placeholder="$staticDemo ? (filter.kind === 'files' ? $gettext('Search brand files') : $gettext('Search assets')) : $gettext('Search')"
           class="input-search background-inherit elevation-0"
           :class="{ 'input-search--expanded': expanded }"
           @update:model-value="onSearch"
@@ -54,17 +54,17 @@
           </template>
           <template #append-inner>
             <p-input-action v-if="filter.latlng" icon="mdi-map-marker-off" :label="$gettext('Remove Location')" @click.stop="clearLocation"></p-input-action>
-            <p-sort-menu :options="sortOptions" :model-value="filter.order" :disabled="loading || paginating" @update:model-value="(order) => onUpdate({ order })"></p-sort-menu>
+            <p-sort-menu v-if="filter.kind !== 'files'" :options="sortOptions" :model-value="filter.order" :disabled="loading || paginating" @update:model-value="(order) => onUpdate({ order })"></p-sort-menu>
           </template>
         </v-text-field>
 
-        <v-menu v-if="$vuetify.display.smAndDown" :open-on-hover="openOnHover" class="action-menu">
+        <v-menu v-if="$vuetify.display.smAndDown && filter.kind !== 'files'" :open-on-hover="openOnHover" class="action-menu">
           <template #activator="{ props }">
             <v-btn
               v-bind="props"
               :title="$gettext('Toggle View')"
               :aria-label="$gettext('Toggle View')"
-              :icon="settings.view === 'cards' ? 'mdi-view-grid-outline' : settings.view === 'list' ? 'mdi-view-list-outline' : 'mdi-dots-grid'"
+              :icon="viewOptions.find(item => item.value === settings.view)?.icon || 'mdi-view-grid-outline'"
               variant="plain"
               rounded="pill"
               border
@@ -89,7 +89,7 @@
         </v-menu>
 
         <v-btn-toggle
-          v-else
+          v-else-if="filter.kind !== 'files'"
           :model-value="settings.view"
           :title="$gettext('Toggle View')"
           :density="$vuetify.display.smAndDown ? 'comfortable' : 'default'"
@@ -101,9 +101,16 @@
           group
           class="ms-1 view-switch"
         >
-          <v-btn value="cards" :aria-label="$gettext('Cards')" icon="mdi-view-grid-outline" class="ps-1 action-view-cards" @click="setView('cards')"></v-btn>
-          <v-btn v-if="listView" value="list" :aria-label="$gettext('List')" icon="mdi-view-list-outline" class="action-view-list" @click="setView('list')"></v-btn>
-          <v-btn value="mosaic" :aria-label="$gettext('Mosaic')" icon="mdi-dots-grid" class="pe-1 action-view-mosaic" @click="setView('mosaic')"></v-btn>
+          <v-btn
+            v-for="item in viewOptions"
+            :key="item.value"
+            :value="item.value"
+            :title="item.text"
+            :aria-label="item.text"
+            :icon="item.icon"
+            :class="'action-view-' + item.value"
+            @click="setView(item.value)"
+          ></v-btn>
         </v-btn-toggle>
 
         <demo-links v-if="$staticDemo && $vuetify.display.mdAndUp" />
@@ -438,11 +445,12 @@ export default {
     },
     // viewOptions returns the enabled display modes and their icons.
     viewOptions() {
-      const views = [{ value: "cards", text: this.$gettext("Cards"), icon: "mdi-view-column" }];
+      const views = [{ value: "cards", text: this.$gettext("Cards"), icon: "mdi-view-grid-outline" }];
       if (this.$config.getSettings()?.search?.listView) {
-        views.push({ value: "list", text: this.$gettext("List"), icon: "mdi-view-list" });
+        views.push({ value: "list", text: this.$gettext("List"), icon: "mdi-view-list-outline" });
       }
-      views.push({ value: "mosaic", text: this.$gettext("Mosaic"), icon: "mdi-view-comfy" });
+      views.push({ value: "mosaic", text: this.$gettext("Mosaic"), icon: "mdi-dots-grid" });
+      views.push({ value: "masonry", text: this.$gettext("Masonry"), icon: "mdi-view-quilt-outline" });
       return views;
     },
     // fixedMediaType identifies the media type enforced by the current page.

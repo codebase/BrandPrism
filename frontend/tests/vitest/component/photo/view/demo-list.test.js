@@ -27,8 +27,9 @@ describe("photo list in the read-only demo", () => {
       Variants: [{}, {}, {}, {}],
     });
     await wrapper.setProps({ photos: [createPhotoStub(), cover] });
-    const rows = wrapper.findAll('button[type="button"]');
+    const rows = wrapper.findAll(".demo-row.result");
     expect(rows).toHaveLength(2);
+    expect(rows[1].get("button.row-preview").attributes("aria-label")).toBe(cover.Title);
     expect(rows[1].get(".meta-title").text()).toBe(cover.Title);
     expect(rows[1].get(".meta-caption").text()).toBe(cover.Caption);
     expect(rows[1].get(".demo-details").text()).toContain("1536 × 1024 px");
@@ -36,7 +37,7 @@ describe("photo list in the read-only demo", () => {
     expect(rows[1].get(".demo-count").text()).toContain("View 4 Variations");
     expect(rows[1].get("img").attributes("src")).toBe("/thumb.jpg");
     expect(wrapper.find(".col-select, .input-favorite, .meta-date").exists()).toBe(false);
-    await rows[1].get(".demo-count").trigger("click");
+    await rows[1].get("button.row-preview").trigger("click");
     expect(wrapper.props("openPhoto")).toHaveBeenCalledExactlyOnceWith(1);
     expect(wrapper.props("editPhoto")).not.toHaveBeenCalled();
     wrapper.unmount();

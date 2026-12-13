@@ -1,0 +1,114 @@
+import { strict as assert } from "node:assert";
+import { spawnSync } from "node:child_process";
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { localPaths, prepare, serverEnv, status } from "../brandprism-local.mjs";
+
+const native = { skip: !["darwin", "linux"].includes(process.platform) };
+
+function sandbox(t) {
+  const root = mkdtempSync(join(tmpdir(), "brandprism-test-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  return { root, paths: localPaths(root, "2342") };
+}
+
+test("creates isolated state once and passes only a password file to the app", native, t => {
+  const { root, paths } = sandbox(t);
+  prepare(paths);
+  const original = readFileSync(paths.password, "utf8");
+  assert.match(original, /^[A-Za-z0-9_-]{32}\n$/);
+  assert.equal(lstatSync(paths.password).mode & 0o777, 0o600);
+  assert.equal(lstatSync(paths.home).mode & 0o777, 0o700);
+  writeFileSync(join(paths.storage, "index.db"), "existing library");
+  prepare(paths);
+  assert.equal(readFileSync(paths.password, "utf8"), original);
+  assert.equal(readFileSync(join(paths.storage, "index.db"), "utf8"), "existing library");
+  const env = serverEnv(paths);
+  assert.equal(env.PHOTOPRISM_ADMIN_PASSWORD_FILE, paths.password);
+  assert.equal(env.PHOTOPRISM_AUTH_MODE, "password");
+  assert.equal(env.PHOTOPRISM_PUBLIC, "false");
+  assert.equal(env.PHOTOPRISM_DISABLE_WEBDAV, "true");
+  assert.equal(env.PHOTOPRISM_PREVIEW_ACCESS, "session");
+  assert.equal(env.PHOTOPRISM_SESSION_COOKIE, "true");
+  assert.equal(env.PHOTOPRISM_DATABASE_DRIVER, "sqlite3");
+  assert.equal(env.PHOTOPRISM_HTTP_HOST, "127.0.0.1");
+  assert.equal(env.PHOTOPRISM_SITE_URL, "http://127.0.0.1:2342/");
+  assert.equal(env.PHOTOPRISM_ADMIN_PASSWORD, undefined);
+  assert.equal(env.PHOTOPRISM_ORIGINALS_PATH, join(root, ".local", "brandprism", "originals"));
+  assert.ok(!JSON.stringify(env).includes(original.trim()));
+});
+
+test("refuses unrelated state, unprotected credentials and configuration overrides", native, t => {
+  const { paths } = sandbox(t);
+  mkdirSync(paths.home, { recursive: true, mode: 0o700 });
+  writeFileSync(join(paths.home, "existing"), "unrelated");
+  assert.throws(() => prepare(paths), /non-empty/);
+  assert.equal(existsSync(paths.password), false);
+
+  const other = sandbox(t).paths;
+  prepare(other);
+  chmodSync(other.password, 0o644);
+  assert.throws(() => prepare(other), /0600/);
+  chmodSync(other.password, 0o600);
+  writeFileSync(join(other.config, "options.yaml"), "Public: true");
+  assert.throws(() => prepare(other), /overrides/);
+});
+
+test("does not follow directory, binary, database or credential symlinks", native, t => {
+  for (const name of [".local", ".local/brandprism"]) {
+    const { root, paths } = sandbox(t);
+    if (name.includes("/")) mkdirSync(join(root, ".local"), { mode: 0o700 });
+    symlinkSync(root, join(root, name));
+    assert.throws(() => prepare(paths), /directory/);
+  }
+  for (const name of ["photoprism", "storage/index.db", "admin-password"]) {
+    const { paths } = sandbox(t);
+    prepare(paths);
+    if (name === "admin-password") rmSync(paths.password);
+    symlinkSync(join(paths.home, "missing"), join(paths.home, name));
+    assert.throws(() => prepare(paths), /unsafe|private/);
+  }
+});
+
+test("accepts a port override only as an integer and returns JSON on CLI error", () => {
+  assert.equal(localPaths(".", "4900").url, "http://127.0.0.1:4900/");
+  for (const port of ["0", "65536", "-1", "1.5", "2342/other", ""]) {
+    assert.throws(() => localPaths(".", port), /BRANDPRISM_PORT/);
+  }
+  const cli = spawnSync(process.execPath, [join(import.meta.dirname, "..", "brandprism-local.mjs"), "status"], {
+    encoding: "utf8", env: { BRANDPRISM_PORT: "bad" },
+  });
+  assert.equal(cli.status, 1);
+  assert.equal(JSON.parse(cli.stdout).ok, false);
+});
+
+test("status requires password auth, a private instance and rejected anonymous photo access", async () => {
+  const paths = localPaths(".", "2342");
+  const locked = { public: false, authMode: "password" };
+  for (const [config, code, ok, health = "operational", assetCode = code] of [
+    [locked, 401, true], [locked, 403, true], [locked, 200, false], [locked, 404, false],
+    [locked, 401, false, "unavailable"],
+    [locked, 401, false, "operational", 200],
+    [{ ...locked, public: true }, 401, false], [{ ...locked, authMode: "public" }, 401, false],
+    [{ ...locked, staticDemo: true }, 401, false],
+  ]) {
+    const calls = [];
+    const result = await status(paths, async (url, options) => {
+      assert.equal(options.redirect, "error");
+      calls.push(url);
+      if (url.endsWith("/status")) return Response.json({ status: health });
+      if (url.endsWith("/assets?count=1")) return new Response(null, { status: assetCode });
+      return url.endsWith("/config") ? Response.json(config) : new Response(null, { status: code });
+    });
+    assert.deepEqual(calls, [paths.url + "api/v1/status", paths.url + "api/v1/config", paths.url + "api/v1/photos?count=1", paths.url + "api/v1/assets?count=1"]);
+    assert.equal(result.ok, ok);
+    assert.equal(result.anonymousPhotosStatus, code);
+    assert.equal(result.anonymousAssetsStatus, assetCode);
+  }
+  const offline = await status(paths, async () => { throw new Error("offline"); });
+  assert.equal(offline.ok, false);
+  assert.equal(offline.reachable, false);
+  assert.match(offline.fix, /start/);
+});

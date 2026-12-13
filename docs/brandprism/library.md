@@ -28,7 +28,7 @@ Sections 1–12 cover how teams bring files into BrandPrism, find them and keep 
 - [ ] Set custom thumbnails.
 - [x] Browse a [grid of media cards](../../design/library.jpg).
 - [x] Switch to list or mosaic view with the [view selector](../../frontend/tests/vitest/component/photo/toolbar.test.js).
-- [ ] Browse a dedicated gallery view.
+- [x] Browse a dedicated [Masonry gallery](../../website/demo/test-browser.mjs).
 - [ ] Adjust thumbnail size.
 - [ ] Preview assets full screen.
 - [ ] Compare selected assets side by side.
@@ -427,11 +427,11 @@ Example tasks include assembling a press kit from approved assets, grouping last
 
 ## 11. Version Control
 
-The [asset lifecycle test](../../internal/entity/asset_test.go) exercises version lookup and soft deletion in the database. User-facing workflows below require separate verification.
+The [asset lifecycle test](../../internal/entity/asset_test.go) exercises version lookup and soft deletion in the database. The [managed workflow tests](../../internal/api/assets_test.go) cover uploads, approval, replacement, restore and explicit overwrite.
 
 - [ ] Retain full version history without an application-defined revision limit.
-- [ ] Upload a new version of an existing asset.
-- [ ] Restore a previous version.
+- [x] [Upload a new version](../../internal/api/assets_test.go) of an existing asset.
+- [x] [Restore a previous version](../../internal/api/assets_test.go) as a new draft.
 - [ ] Distinguish major and minor revisions.
 - [ ] Attach comments to a specific version.
 - [ ] Compare two versions.
@@ -440,7 +440,7 @@ The [asset lifecycle test](../../internal/entity/asset_test.go) exercises versio
 - [ ] Track approval status per revision.
 - [ ] Set version-specific permissions.
 - [ ] Assign version-specific metadata.
-- [ ] Download a selected revision.
+- [x] [Download a selected revision](../../internal/api/assets_download.go) with history permission.
 - [ ] Lock a version against changes.
 - [ ] Check files out for editing and back in on return.
 - [ ] Designate a master asset.
@@ -448,7 +448,7 @@ The [asset lifecycle test](../../internal/entity/asset_test.go) exercises versio
 - [ ] Track parent and child versions.
 - [ ] Trace derived assets back to their sources.
 - [ ] Branch creative variations.
-- [ ] Number versions automatically.
+- [x] [Number versions automatically](../../internal/api/assets_test.go).
 - [ ] Roll back the active version.
 - [ ] Pin a published version.
 - [ ] Send automatic notifications when versions change.

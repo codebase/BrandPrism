@@ -1,0 +1,411 @@
+<template>
+  <dialog ref="dialog" class="managed-inspector" aria-labelledby="managed-title" @keydown.stop @cancel.prevent="dismiss" @click.self="dismiss">
+    <div class="panel">
+      <header>
+        <div class="heading">
+          <div class="eyebrow">v{{ asset.Version }} · {{ states[asset.ApprovalState] }}</div>
+          <h2 id="managed-title"><bdi>{{ asset.Title || asset.FileName }}</bdi></h2>
+        </div>
+        <button type="button" class="icon" :aria-label="$gettext('Close')" @click="dismiss"><i class="mdi mdi-close" aria-hidden="true"></i></button>
+      </header>
+      <div class="file-summary">
+        <span>
+          <bdi>{{ asset.FileName }}</bdi>
+          <small>{{ size(asset.FileSize) }} · {{ asset.MimeType || asset.Type }}</small>
+        </span>
+        <button v-if="canDownload" type="button" class="action-filled download" :disabled="busy" @click="download()">
+          <i class="mdi mdi-tray-arrow-down" aria-hidden="true"></i>{{ $gettext("Download") }}
+        </button>
+      </div>
+      <p v-if="hasExpired" class="notice" role="status">{{ $gettext("Usage rights expired on %{date}. Downloads are disabled.", { date: asset.ExpiresAt }) }}</p>
+      <button v-if="canPreview && !preview" type="button" class="action-muted" :disabled="busy" @click="showPreview">{{ $gettext("Preview File") }}</button>
+      <img v-if="preview && asset.MimeType.startsWith('image/')" :src="preview" :alt="asset.Title" />
+      <video v-else-if="preview" :src="preview" controls playsinline></video>
+      <managed-links v-if="asset.CanShare" :key="asset.VersionUID" :asset="asset" />
+      <div class="tabs" role="group" :aria-label="$gettext('File information')">
+        <button v-for="item in tabs" :key="item.id" type="button" :data-tab="item.id" :aria-pressed="section === item.id" @click="section = item.id">{{ item.label }}</button>
+      </div>
+      <p v-if="error" role="alert" class="notice">{{ error }}</p>
+      <p v-else-if="busy || notice" role="status" class="notice">{{ busy ? $gettext("Working…") : notice }}</p>
+      <div v-if="discard" class="notice actions">
+        <span>{{ $gettext("Discard unsaved changes?") }}</span>
+        <button type="button" class="action-muted" @click="discard = false">{{ $gettext("Keep Editing") }}</button>
+        <button type="button" class="action-filled" @click="$emit('close')">{{ $gettext("Discard") }}</button>
+      </div>
+      <form v-if="section === 'details'" @submit.prevent="save">
+        <fieldset :disabled="busy || !editable">
+          <label>{{ $gettext("Title") }}<input v-model="form.Title" name="Title" maxlength="255" /></label>
+          <label>{{ $gettext("Description") }}<textarea v-model="form.Caption" name="Caption" rows="2" maxlength="8192"></textarea></label>
+          <label>{{ $gettext("Tags") }}<input v-model="form.Keywords" name="Keywords" maxlength="4096" :placeholder="$gettext('Separate tags with commas')" /></label>
+          <div class="group">
+            <label>{{ $gettext("Brand") }}<input v-model="form.BrandID" name="BrandID" maxlength="42" /></label>
+            <label>{{ $gettext("Campaign") }}<input v-model="form.CampaignID" name="CampaignID" maxlength="42" /></label>
+          </div>
+          <label>{{ $gettext("Usage Rights") }}<textarea v-model="form.License" name="License" maxlength="4096" rows="2"></textarea></label>
+          <label>{{ $gettext("Valid Through (UTC)") }}<input v-model="form.ExpiresAt" name="ExpiresAt" type="date" /></label>
+          <template v-if="editable">
+            <p v-if="asset.ApprovalState !== 'draft' && dirty">{{ $gettext("Saving these edits returns the file to Draft.") }}</p>
+            <button class="action-filled save" type="submit" :disabled="!dirty">{{ $gettext("Save Changes") }}</button>
+          </template>
+        </fieldset>
+        <dl>
+          <dt>{{ $gettext("Owner") }}</dt><dd>{{ asset.CreatedBy }}</dd>
+          <dt>{{ $gettext("Updated") }}</dt><dd>{{ date(asset.UpdatedAt) }}</dd>
+          <dt>{{ $gettext("Asset ID") }}</dt><dd>{{ asset.UID }}</dd>
+          <template v-if="asset.PhotoUID"><dt>{{ $gettext("Source Photo") }}</dt><dd>{{ asset.PhotoUID }}</dd></template>
+        </dl>
+      </form>
+      <template v-else-if="section === 'review'">
+        <p v-if="dirty">{{ $gettext("Save your edits in Details before changing the review status.") }}</p>
+        <fieldset :disabled="busy || dirty">
+          <label>{{ $gettext("Review Note") }}
+            <textarea v-model="reviewNote" name="ReviewNote" rows="4" maxlength="4096" :placeholder="$gettext('Add feedback for this version')"></textarea>
+          </label>
+          <div class="actions">
+            <button v-if="editable && ['draft','rejected'].includes(asset.ApprovalState)" type="button" class="action-muted submit-review" :disabled="hasExpired" @click="decide('in_review')">
+              {{ $gettext("Submit for Review") }}
+            </button>
+            <button v-if="editable && asset.ApprovalState !== 'draft'" type="button" class="action-muted" @click="decide('draft')">{{ $gettext("Return to Draft") }}</button>
+            <template v-if="asset.CanApprove && !hasExpired">
+              <button type="button" class="action-muted reject" @click="decide('rejected')">{{ $gettext("Reject") }}</button>
+              <button type="button" class="action-filled approve" @click="decide('approved')">{{ $gettext("Approve") }}</button>
+            </template>
+          </div>
+        </fieldset>
+      </template>
+      <template v-else>
+        <form v-if="asset.CanRestore && $config.feature?.('upload') !== false" class="new-version" @submit.prevent="replace">
+          <fieldset :disabled="busy || dirty">
+            <label>{{ versioningOff ? $gettext("Replacement File") : $gettext("New Version") }}<input type="file" name="NewVersion" required @change="selectReplacement" /></label>
+            <label>{{ $gettext("Change Note") }}<input v-model="changeNote" name="ChangeNote" maxlength="4096" /></label>
+            <p v-if="dirty">{{ $gettext("Save your edits in Details first.") }}</p>
+            <template v-else-if="versioningOff">
+              <p class="overwrite-warning">{{ overwriteWarning }}</p>
+              <label v-if="replacement" class="confirm-overwrite">
+                <input v-model="confirmed" type="checkbox" name="ConfirmOverwrite" required />
+                {{ $gettext("Permanently replace v%{n} with the selected file.", { n: asset.Version }) }}
+              </label>
+            </template>
+            <p v-else>{{ $gettext("New versions start as drafts. Previous versions stay in history.") }}</p>
+            <button type="submit" class="action-filled" :disabled="!replacement || (versioningOff && !confirmed)">
+              {{ versioningOff ? $gettext("Replace File") : $gettext("Upload Version") }}
+            </button>
+          </fieldset>
+        </form>
+        <h3>{{ $gettext("Versions") }}</h3>
+        <article v-for="version in asset.Versions" :key="version.UID">
+          <strong>v{{ version.VersionNumber }} · <bdi>{{ version.FileName }}</bdi></strong>
+          <small>{{ size(version.FileSize) }} · {{ date(version.CreatedAt) }}</small>
+          <p v-if="version.ChangeNote">{{ version.ChangeNote }}</p>
+          <div v-if="version.UID !== asset.VersionUID && (canDownloadHistory || asset.CanRestore)" class="actions">
+            <button v-if="canDownloadHistory" type="button" class="action-muted download-history" :disabled="busy" @click="download(version)">{{ $gettext("Download") }}</button>
+            <button v-if="asset.CanRestore" type="button" class="action-muted restore" :disabled="busy || dirty" @click="restore = version">{{ $gettext("Restore") }}</button>
+          </div>
+          <div v-if="restore === version" class="actions">
+            <p v-if="versioningOff" class="overwrite-warning" role="alert">{{ overwriteWarning }}</p>
+            <p v-else>{{ $gettext("Restore this version as a new draft?") }}</p>
+            <button type="button" class="action-muted" @click="restore = null">{{ $gettext("Cancel") }}</button>
+            <button type="button" class="action-filled confirm-restore" :disabled="busy || dirty" @click="restoreVersion">
+              {{ versioningOff ? $gettext("Replace with v%{n}", { n: version.VersionNumber }) : $gettext("Restore as Draft") }}
+            </button>
+          </div>
+        </article>
+        <h3 v-if="asset.History?.length">{{ $gettext("Activity") }}</h3>
+        <article v-for="(event, index) of asset.History" :key="index">
+          <strong>{{ actions[event.Action] || event.Action }} · v{{ event.Version }}</strong>
+          <small>{{ date(event.CreatedAt) }} · {{ event.CreatedBy }}</small>
+          <p v-if="event.Note">{{ event.Note }}</p>
+        </article>
+      </template>
+    </div>
+  </dialog>
+</template>
+
+<script>
+import saveAs from "file-saver";
+import ManagedLinks from "./managed-links.vue";
+import $util from "common/util";
+import { assetBlob, assetError, assetStates, expired, fileName, restoreAsset, updateAsset, uploadAsset, versioningDisabled } from "common/managed-assets";
+
+function metadata(asset) {
+  const fields = ["Title", "Caption", "BrandID", "CampaignID", "Keywords", "License", "ExpiresAt"];
+  return Object.fromEntries(fields.map((name) => [name, asset[name] || ""]));
+}
+
+export default {
+  name: "ManagedInspector",
+  components: { ManagedLinks },
+  props: {
+    asset: { type: Object, required: true },
+  },
+  emits: ["change", "close"],
+  data() {
+    return {
+      form: metadata(this.asset), section: "details", states: assetStates(),
+      restore: null, replacement: null, confirmed: false, changeNote: "", reviewNote: "",
+      preview: "", error: "", notice: "", busy: false, discard: false,
+    };
+  },
+  computed: {
+    versioningOff() {
+      return versioningDisabled(this.$config);
+    },
+    overwriteWarning() {
+      return this.$gettext("Versioning is off. You cannot recover v%{n} after replacing it. The file returns to Draft and existing share links stop working.", { n: this.asset.Version });
+    },
+    editable() {
+      return !!this.asset.CanEdit && !this.$config.values.readonly;
+    },
+    hasExpired() {
+      return expired(this.asset);
+    },
+    canDownload() {
+      return this.asset.CanDownload && !this.hasExpired;
+    },
+    canDownloadHistory() {
+      return this.canDownload && this.asset.CanDownloadHistory;
+    },
+    canPreview() {
+      return this.canDownload && this.asset.FileSize <= 32 * 1024 * 1024 && ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm"].includes(this.asset.MimeType);
+    },
+    tabs() {
+      const items = [{ id: "details", label: this.$gettext("Details") }];
+      if (this.editable || this.asset.CanApprove) {
+        items.push({ id: "review", label: this.$gettext("Review") });
+      }
+      if (this.asset.Versions?.length || this.asset.History?.length) {
+        items.push({ id: "history", label: this.$gettext("History") });
+      }
+      return items;
+    },
+    dirty() {
+      return Object.keys(this.changes).length > 0;
+    },
+    changes() {
+      const initial = metadata(this.asset);
+      return Object.fromEntries(Object.entries(this.form).filter(([key, value]) => value !== initial[key]));
+    },
+    actions() {
+      return {
+        ...this.states,
+        updated: this.$gettext("Edited"),
+        uploaded: this.$gettext("Uploaded"),
+        linked: this.$gettext("Linked"),
+        restored: this.$gettext("Restored"),
+        replaced: this.$gettext("Replaced"),
+        downloaded: this.$gettext("Downloaded"),
+      };
+    },
+  },
+  watch: {
+    asset(value) {
+      this.form = metadata(value);
+      this.clearPreview();
+      this.discard = false;
+      this.changeNote = "";
+      this.reviewNote = "";
+      this.replacement = null;
+      this.confirmed = false;
+      this.restore = null;
+      this.section = "details";
+      this.$refs.dialog.scrollTop = 0;
+    },
+    section() {
+      this.restore = null;
+      this.replacement = null;
+      this.confirmed = false;
+    },
+    versioningOff() {
+      this.confirmed = false;
+      this.restore = null;
+    },
+  },
+  mounted() {
+    this.controller = new AbortController();
+    this.$refs.dialog.showModal();
+  },
+  beforeUnmount() {
+    this.controller.abort();
+    this.$refs.dialog.close();
+    this.clearPreview();
+  },
+  methods: {
+    size: $util.formatBytes,
+    date(value) {
+      return value ? new Date(value).toLocaleString() : "—";
+    },
+    dismiss() {
+      if (this.busy) {
+        return;
+      }
+      if (this.dirty || this.changeNote || this.reviewNote || this.replacement) {
+        this.discard = true;
+        this.$refs.dialog.scrollTop = 0;
+      } else {
+        this.$emit("close");
+      }
+    },
+    async run(action) {
+      if (this.busy) {
+        return;
+      }
+      this.busy = true;
+      this.error = "";
+      this.notice = "";
+      try {
+        const result = await action(this.controller.signal);
+        if (result && !this.controller.signal.aborted) {
+          this.$emit("change", result.status === 204 ? null : result);
+          this.notice = this.$gettext("Changes saved.");
+        }
+      } catch (error) {
+        this.error = assetError(error);
+      } finally {
+        this.busy = false;
+      }
+    },
+    save() {
+      if (this.editable && this.dirty) {
+        this.run((signal) => updateAsset(this.asset, this.changes, signal));
+      }
+    },
+    decide(state) {
+      this.run((signal) => updateAsset(this.asset, { ApprovalState: state, ChangeNote: this.reviewNote }, signal));
+    },
+    selectReplacement(event) {
+      this.replacement = event.target.files[0];
+      this.confirmed = false;
+      this.restore = null;
+    },
+    replace() {
+      if (this.asset.CanRestore && !this.dirty && this.replacement && (!this.versioningOff || this.confirmed)) {
+        this.run((signal) => uploadAsset(this.replacement, { signal, asset: this.asset, note: this.changeNote, replaceCurrent: this.versioningOff }));
+      }
+    },
+    restoreVersion() {
+      if (this.asset.CanRestore && !this.dirty && this.restore) {
+        this.run((signal) => restoreAsset(this.asset, this.restore, signal, this.versioningOff));
+      }
+    },
+    download(version = null) {
+      this.run(async (signal) => {
+        const blob = await assetBlob(this.asset, signal, version);
+        if (!signal.aborted) {
+          saveAs(blob, fileName((version || this.asset).FileName));
+        }
+      });
+    },
+    showPreview() {
+      if (!this.canPreview) {
+        return;
+      }
+      this.run(async (signal) => {
+        const blob = await assetBlob(this.asset, signal);
+        if (!signal.aborted) {
+          this.preview = URL.createObjectURL(blob.slice(0, blob.size, this.asset.MimeType));
+        }
+      });
+    },
+    clearPreview() {
+      if (this.preview) {
+        URL.revokeObjectURL(this.preview);
+      }
+      this.preview = "";
+    },
+  },
+};
+</script>
+<style scoped>
+:global(html:has(.managed-inspector[open])) { overflow: hidden; }
+.managed-inspector {
+  --fill: rgba(var(--v-theme-on-surface), 0.065);
+  --divider: rgba(var(--v-theme-on-surface), 0.1);
+  margin: 0;
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  width: min(460px,100vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+  font: 400 15px/1.45 var(--library-font);
+  letter-spacing: -0.012em;
+  box-shadow: 0 0 54px #0002;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  user-select: text;
+}
+.managed-inspector::backdrop { background: rgba(12, 15, 18, .24); }
+.panel { padding: 26px clamp(18px,3vw,28px) max(40px,env(safe-area-inset-bottom)); }
+header, .file-summary, .tabs, .actions, button { display: flex; gap: 10px; align-items: center; }
+header, .file-summary { justify-content: space-between; margin-block-end: 20px; }
+.heading { min-width: 0; }
+h2 { margin: 4px 0; font: 630 24px/1.15 var(--library-font); letter-spacing: -0.04em; }
+h3 { margin-top: 24px; font-size: 17px; font-weight: 600; letter-spacing: -0.03em; }
+.eyebrow, p, small, dt, .notice { font-size: 13px; opacity: 0.73; }
+.file-summary { font-size: 14px; }
+.file-summary span { flex: 1; min-width: 0; }
+small { display: block; margin-top: 2px; }
+img, video { width: 100%; max-height: 30vh; object-fit: contain; border-radius: 12px; background: var(--fill); }
+button {
+  min-height: 39px;
+  padding: 0 14px;
+  font: 560 14px/1.25 var(--library-font);
+  gap: 6px;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--fill);
+}
+.icon { border-radius: 50%; padding: 0; width: 39px; flex: none; }
+.mdi { font-size: 18px; }
+button.action-filled { color: rgb(var(--v-theme-surface)); background: rgb(var(--v-theme-on-surface)); }
+button:disabled { opacity: 0.54; cursor: default; }
+button:enabled:hover { opacity: 0.82; }
+:is(input, textarea, button):focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.tabs { padding: 4px; background: var(--fill); border-radius: 13px; margin-block: 20px; gap: 2px; }
+.tabs button { background: transparent; min-height: 35px; flex: 1; font-size: 13px; padding: 0 5px; }
+.tabs button[aria-pressed="true"] { background: rgb(var(--v-theme-surface)); box-shadow: 0 1px 4px #0002; }
+.actions { flex-wrap: wrap; gap: 8px; }
+fieldset { display: grid; border: none; gap: 14px; min-width: 0; }
+label { display: grid; gap: 4px; font-size: 13px; font-weight: 550; min-width: 0; }
+input, textarea {
+  font-size: 15px;
+  font-weight: 400;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  color: inherit;
+  background-color: var(--fill);
+  border-radius: 10px;
+}
+textarea { resize: vertical; }
+.group { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 9px 14px; font-size: 13px; margin-top: 22px; }
+dd { text-align: end; }
+.notice { margin-bottom: 14px; padding: 12px; border-radius: 12px; background: var(--fill); }
+.overwrite-warning {
+  padding: 12px;
+  border-radius: 12px;
+  border-inline-start: 3px solid rgb(var(--v-theme-error));
+  background: rgba(var(--v-theme-error), 0.08);
+  opacity: 1;
+}
+.confirm-overwrite { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.confirm-overwrite input { appearance: auto; width: 17px; height: 17px; min-height: 0; flex: none; }
+article { padding: 13px 0; border-bottom: 1px solid var(--divider); }
+article .actions, article p { margin-top: 8px; }
+@media (pointer: coarse) {
+  input, textarea { font-size: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .managed-inspector[open] { animation: show-panel 180ms ease-out; }
+  @keyframes show-panel {
+    from { opacity: 0.6; transform: translateX(20px); }
+  }
+}
+</style>

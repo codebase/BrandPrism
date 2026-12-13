@@ -1,0 +1,343 @@
+package api
+
+import (
+	"bytes"
+	"crypto/sha1"
+	"encoding/hex"
+	"encoding/json"
+	"image/jpeg"
+	"mime/multipart"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"gorm.io/gorm/clause"
+
+	"github.com/photoprism/photoprism/internal/auth/acl"
+	"github.com/photoprism/photoprism/internal/entity"
+	"github.com/photoprism/photoprism/pkg/authn"
+	"github.com/photoprism/photoprism/pkg/http/header"
+	"github.com/photoprism/photoprism/pkg/rnd"
+)
+
+func TestManagedAssetLifecycle(t *testing.T) {
+	app, router, conf := NewApiTest()
+	prepareConfigOptionsSuccessTest(t, conf)
+	opts := conf.Options()
+	opts.ReadOnly = false
+	opts.UploadAllow = ""
+	opts.UploadLimit = 1
+	opts.StoragePath = t.TempDir()
+	opts.OriginalsPath = t.TempDir()
+	opts.ImportPath = t.TempDir()
+	st := conf.Settings()
+	features, download := st.Features, st.Download
+	t.Cleanup(func() { st.Features, st.Download = features, download })
+	st.Features.Edit = true
+	st.Features.Archive = true
+	st.Features.Upload = true
+	st.Features.DisableAssetVersioning = false
+	st.Features.Download = true
+	st.Download.Disabled = false
+	st.Download.Originals = true
+	CreateAsset(router)
+	GetAsset(router)
+	SearchAssets(router)
+	DownloadAsset(router)
+	UpdateAsset(router)
+	DeleteAsset(router)
+	GetPublicAsset(router)
+	CreateAssetRendition(router)
+	GetAssetRenditions(router)
+	token := AuthenticateAdmin(app, router)
+	require.NotEmpty(t, token)
+	deleteSessionOnCleanup(t, token)
+	const root = "/api/v1/assets"
+	do := func(method, route, data, content string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, route, strings.NewReader(data))
+		r.Header.Set("Content-Type", content)
+		header.SetAuthorization(r, token)
+		w := httptest.NewRecorder()
+		app.ServeHTTP(w, r)
+		return w
+	}
+	send := func(method, route, data string) *httptest.ResponseRecorder {
+		return do(method, route, data, "application/json")
+	}
+	upload := func(route, name, content string, fields map[string]string) *httptest.ResponseRecorder {
+		var body bytes.Buffer
+		m := multipart.NewWriter(&body)
+		part, err := m.CreateFormFile("file", name)
+		require.NoError(t, err)
+		_, err = part.Write([]byte(content))
+		require.NoError(t, err)
+		for k, v := range fields {
+			require.NoError(t, m.WriteField(k, v))
+		}
+		require.NoError(t, m.Close())
+		return do("POST", route, body.String(), m.FormDataContentType())
+	}
+	read := func(r *httptest.ResponseRecorder) assetResponse {
+		t.Helper()
+		require.Equal(t, 200, r.Code, r.Body.String())
+		require.NotContains(t, r.Body.String(), "StoragePath")
+		require.NotContains(t, r.Body.String(), "FilePath")
+		var a assetResponse
+		require.NoError(t, json.Unmarshal(r.Body.Bytes(), &a))
+		return a
+	}
+	cleanup := func(uid string) {
+		t.Cleanup(func() {
+			db := entity.UnscopedDb()
+			for _, model := range []any{&entity.AssetRendition{}, &entity.AssetVersion{}, &entity.AssetEvent{}} {
+				db.Where("asset_id = ?", uid).Delete(model)
+			}
+			db.Where("asset_uid = ?", uid).Delete(&entity.Asset{})
+		})
+	}
+	assert.Equal(t, 401, PerformRequest(app, "GET", root).Code)
+	for _, payload := range []string{`{"FilePath":"../","FileName":"config"}`, `{"ApprovalState":"approved"}`, `{"PhotoUID":"../"}`} {
+		assert.Equal(t, 400, send("POST", root, payload).Code)
+	}
+	assert.Equal(t, 400, upload(root, "bad.pdf", "x", map[string]string{"StoragePath": "../../config"}).Code)
+	assert.Equal(t, 400, upload(root, "bad.pdf", "x", map[string]string{"ExpiresAt": "2026-02-30"}).Code)
+	assert.Equal(t, 413, upload(root, "huge.mov", strings.Repeat("x", 1<<20+1), nil).Code)
+	entries, err := os.ReadDir(filepath.Join(opts.StoragePath, "managed-assets"))
+	require.NoError(t, err)
+	assert.Empty(t, entries)
+	a := read(upload(root, "Guide.pdf", "version-one", map[string]string{"BrandID": "Northwind", "CampaignID": "Spring", "Keywords": "launch brief"}))
+	uid := a.AssetUID
+	cleanup(uid)
+	path := root + "/" + uid
+	require.True(t, a.CanDownload)
+	require.True(t, a.CanEdit)
+	require.True(t, a.CanApprove)
+	assert.Equal(t, entity.AssetTypeDocument, a.AssetType)
+	assert.Equal(t, entity.ApprovalStateDraft, a.ApprovalState)
+	require.Len(t, a.Versions, 1)
+	require.Len(t, a.History, 1)
+	assert.Equal(t, "uploaded", a.History[0].Action)
+	assert.Equal(t, "Guide.pdf", a.AssetTitle)
+	assert.Equal(t, 1, a.Version)
+	first := a.VersionUID
+	assert.Equal(t, 404, PerformRequest(app, "GET", "/api/v1/public/assets/"+uid).Code)
+	r := send("GET", root+"?q=LAUNCH+guide&brand_id=Northwind&campaign_id=Spring", "")
+	require.Equal(t, 200, r.Code, r.Body.String())
+	assert.Contains(t, r.Body.String(), uid)
+	assert.NotContains(t, send("GET", root+"?q=literal%25", "").Body.String(), uid)
+	assert.Equal(t, 409, send("GET", path+"/download?approved=true", "").Code)
+	assert.Equal(t, 409, send("PUT", path, `{"ApprovalState":"approved","Version":2}`).Code)
+	assert.Equal(t, 400, send("PUT", path, `{"ApprovalState":"published"}`).Code)
+	a = read(send("PUT", path, `{"ApprovalState":"in_review","License":"Web only","ChangeNote":"Review please","Version":1}`))
+	assert.Equal(t, "Review please", a.History[0].Note)
+	assert.Equal(t, "Web only", a.License)
+	a = read(send("PUT", path, `{"ApprovalState":"approved","Version":1}`))
+	assert.Equal(t, entity.ApprovalStateApproved, a.ApprovalState)
+	r = send("GET", path+"/download?approved=true&version="+first, "")
+	assert.Equal(t, "version-one", r.Body.String())
+	assert.Equal(t, "application/octet-stream", r.Header().Get("Content-Type"))
+	assert.Contains(t, r.Header().Get("Content-Disposition"), "attachment")
+	st.Download.Originals = false
+	assert.Equal(t, 403, send("GET", path+"/download", "").Code)
+	st.Download.Originals = true
+	a = read(upload(path+"/versions", "second.pdf", "version-two", map[string]string{"Version": "1", "ChangeNote": "Revise"}))
+	require.Equal(t, 2, a.Version)
+	assert.Equal(t, entity.ApprovalStateDraft, a.ApprovalState)
+	assert.Equal(t, 409, upload(path+"/versions", "third.pdf", "third", map[string]string{"Version": "1"}).Code)
+	assert.Equal(t, "version-two", send("GET", path+"/download", "").Body.String())
+	assert.Equal(t, "version-one", send("GET", path+"/download?version="+first, "").Body.String())
+	assert.Equal(t, 409, send("POST", path+"/versions/"+first+"/restore", `{"Version":1}`).Code)
+	a = read(send("POST", path+"/versions/"+first+"/restore", `{"Version":2}`))
+	assert.Equal(t, 3, a.Version)
+	assert.Equal(t, first, a.Versions[0].SourceVersionID)
+	assert.Equal(t, "version-one", send("GET", path+"/download", "").Body.String())
+	a = read(send("PUT", path, `{"ExpiresAt":"2001-01-01"}`))
+	assert.False(t, a.CanDownload)
+	assert.Equal(t, 403, send("GET", path+"/download", "").Code)
+	assert.Equal(t, 403, send("PUT", path, `{"ApprovalState":"approved","Version":3}`).Code)
+	opts.ReadOnly = true
+	assert.Equal(t, 403, send("DELETE", path, "").Code)
+	opts.ReadOnly = false
+	assert.Equal(t, 204, send("DELETE", path, "").Code)
+	assert.Equal(t, 404, send("GET", path+"/download", "").Code)
+	assert.Equal(t, 404, send("GET", path, "").Code)
+
+	t.Run("IsolatedUsers", func(t *testing.T) {
+		admin := token
+		defer func() { token = admin }()
+		account := func(role acl.Role) string {
+			t.Helper()
+			u := entity.NewUser()
+			u.UserName = rnd.GenerateUID(entity.UserUID)
+			u.UserRole = role.String()
+			u.CanLogin = true
+			require.NoError(t, u.Create())
+			t.Cleanup(func() {
+				db := entity.UnscopedDb()
+				db.Delete(&entity.UserDetails{}, "user_uid = ?", u.UserUID)
+				db.Delete(&entity.UserSettings{}, "user_uid = ?", u.UserUID)
+				db.Delete(u)
+			})
+			s := entity.NewSession(3600, 0).SetUser(u).SetGrantType(authn.GrantPassword)
+			require.NoError(t, s.Create())
+			t.Cleanup(func() { _ = s.Delete() })
+			return s.AuthToken()
+		}
+		author := account(acl.RoleContributor)
+		peer := account(acl.RoleContributor)
+		reviewer := account(acl.RoleReviewer)
+		token = author
+		file := read(upload(root, "internal.key", "deck", nil))
+		cleanup(file.AssetUID)
+		route := root + "/" + file.AssetUID
+		assert.False(t, file.CanApprove)
+		assert.False(t, file.CanShare)
+		assert.Equal(t, 403, send("PUT", route, `{"ApprovalState":"approved","Version":1}`).Code)
+		for _, token = range []string{peer, reviewer} {
+			assert.Equal(t, 404, send("GET", route, "").Code)
+			assert.Equal(t, 404, send("GET", route+"/download", "").Code)
+			assert.NotContains(t, send("GET", root, "").Body.String(), file.AssetUID)
+		}
+		token = author
+		read(send("PUT", route, `{"ApprovalState":"in_review","Version":1}`))
+		token = reviewer
+		view := read(send("GET", route, ""))
+		assert.True(t, view.CanApprove)
+		assert.Empty(t, view.History)
+		assert.False(t, view.CanEdit)
+		assert.Equal(t, 204, send("PUT", route, `{"ApprovalState":"rejected","ChangeNote":"Please revise","Version":1}`).Code)
+		assert.Equal(t, 404, send("GET", route, "").Code)
+		token = author
+		assert.Equal(t, "Please revise", read(send("GET", route, "")).History[0].Note)
+		video := read(upload(route+"/versions", "presentation.MP4", "revised", nil))
+		assert.Equal(t, entity.AssetTypeVideo, video.AssetType)
+		assert.Equal(t, "video/mp4", video.MimeType)
+		read(send("PUT", route, `{"ApprovalState":"in_review","Version":2}`))
+		token = reviewer
+		read(send("PUT", route, `{"ApprovalState":"approved","Version":2}`))
+		for _, token = range []string{peer, reviewer, author} {
+			assert.Equal(t, "revised", send("GET", route+"/download?approved=true", "").Body.String())
+			assert.Equal(t, 403, send("GET", route+"/download?version="+file.VersionUID, "").Code)
+			assert.Equal(t, 403, send("PUT", route, `{"Title":"Modified"}`).Code)
+			assert.Equal(t, 403, send("DELETE", route, "").Code)
+		}
+		token = admin
+		assert.Equal(t, 409, send("GET", route+"/download?approved=true&version="+file.VersionUID, "").Code)
+		assert.Equal(t, "deck", send("GET", route+"/download?version="+file.VersionUID, "").Body.String())
+	})
+
+	t.Run("ExplicitOverwrite", func(t *testing.T) {
+		defer func() { st.Features.DisableAssetVersioning = false }()
+		file := read(upload(root, "draft.pdf", "initial", nil))
+		cleanup(file.AssetUID)
+		route := root + "/" + file.AssetUID
+		oldest := file.VersionUID
+		replace := func(data string, fields map[string]string) *httptest.ResponseRecorder {
+			return upload(route+"/versions", "draft.pdf", data, fields)
+		}
+		file = read(replace("revision 2", map[string]string{"Version": "1"}))
+		second := file.VersionUID
+		read(send("PUT", route, `{"Version":2,"ApprovalState":"approved"}`))
+		st.Features.DisableAssetVersioning = true
+		for _, fields := range []map[string]string{
+			{"Version": "2"},
+			{"ReplaceCurrent": "true"},
+			{"Version": "1", "ReplaceCurrent": "true"},
+		} {
+			assert.Equal(t, 409, replace("skipped", fields).Code)
+		}
+		assert.Equal(t, 409, replace("revision 2", map[string]string{"Version": "2", "ReplaceCurrent": "true"}).Code)
+		assert.Equal(t, "revision 2", send("GET", route+"/download?approved=true", "").Body.String())
+		file = read(replace("revision 3", map[string]string{"Version": "2", "ReplaceCurrent": "true"}))
+		assert.Equal(t, 3, file.Version)
+		assert.NotEqual(t, second, file.VersionUID)
+		assert.Equal(t, entity.ApprovalStateDraft, file.ApprovalState)
+		require.Len(t, file.Versions, 2)
+		assert.Equal(t, oldest, file.Versions[1].VersionUID)
+		assert.Equal(t, 404, send("GET", route+"/download?version="+second, "").Code)
+		assert.NoFileExists(t, filepath.Join(opts.StoragePath, "managed-assets", file.AssetUID, second))
+		assert.Equal(t, "revision 3", send("GET", route+"/download", "").Body.String())
+		restore := route + "/versions/" + oldest + "/restore"
+		assert.Equal(t, 409, send("POST", restore, `{"Version":3}`).Code)
+		file = read(send("POST", restore, `{"Version":3,"ReplaceCurrent":true}`))
+		require.Len(t, file.Versions, 2)
+		assert.Equal(t, 4, file.Version)
+		assert.Equal(t, "initial", send("GET", route+"/download", "").Body.String())
+		file = read(replace("revision 5", map[string]string{"Version": "4", "ReplaceCurrent": "true"}))
+		assert.Equal(t, "initial", send("GET", route+"/download?version="+oldest, "").Body.String())
+		assert.Equal(t, "replaced", file.History[0].Action)
+		assert.GreaterOrEqual(t, len(file.History), 5)
+		st.Features.DisableAssetVersioning = false
+		assert.Equal(t, 409, replace("skipped", map[string]string{"Version": "5", "ReplaceCurrent": "true"}).Code)
+		file = read(replace("revision 6", map[string]string{"Version": "5"}))
+		require.Len(t, file.Versions, 3)
+		assert.Equal(t, 6, file.Version)
+		assert.Equal(t, 5, file.Versions[1].VersionNumber)
+		assert.Equal(t, 1, file.Versions[2].VersionNumber)
+	})
+
+	t.Run("OriginalSnapshot", func(t *testing.T) {
+		db := entity.Db()
+		p := entity.NewPhoto(false)
+		p.PhotoUID = rnd.GenerateUID(entity.PhotoUID)
+		p.PhotoTitle = "Managed original"
+		require.NoError(t, db.Omit(clause.Associations).Create(&p).Error)
+		t.Cleanup(func() { entity.UnscopedDb().Delete(&p) })
+		data := NewTestJpeg(t, 600, 400)
+		hash := sha1.Sum(data) // Existing PhotoPrism index format.
+		f := entity.File{PhotoUID: p.PhotoUID, PhotoID: p.ID, FileUID: rnd.GenerateUID(entity.FileUID), FileName: "test.jpg", FileRoot: "/", FilePrimary: true, FileType: "jpg", FileHash: hex.EncodeToString(hash[:])}
+		require.NoError(t, db.Omit(clause.Associations).Create(&f).Error)
+		t.Cleanup(func() { entity.UnscopedDb().Delete(&f) })
+		filename := filepath.Join(opts.OriginalsPath, f.FileName)
+		require.NoError(t, os.WriteFile(filename, data, 0600))
+		body := `{"PhotoUID":"` + p.PhotoUID + `"}`
+		linked := read(send("POST", root, body))
+		cleanup(linked.AssetUID)
+		assert.Equal(t, p.PhotoTitle, linked.AssetTitle)
+		assert.Equal(t, 409, send("POST", root, body).Code)
+		require.NoError(t, os.WriteFile(filename, []byte("changed"), 0600))
+		route := root + "/" + linked.AssetUID
+		assert.Equal(t, data, send("GET", route+"/download", "").Body.Bytes())
+		r := send("GET", route+"/download?size=small", "")
+		require.Equal(t, 200, r.Code)
+		scaled, e := jpeg.DecodeConfig(r.Body)
+		require.NoError(t, e)
+		assert.Equal(t, 240, scaled.Width)
+		assert.Equal(t, 160, scaled.Height)
+		assert.Equal(t, 200, send("POST", route+"/renditions", `{"Preset":"small"}`).Code)
+		assert.Contains(t, send("GET", route+"/renditions", "").Body.String(), linked.VersionUID)
+		assert.Equal(t, 204, send("DELETE", route, "").Code)
+		assert.Equal(t, 409, send("POST", root, body).Code)
+		require.NoError(t, db.Model(&p).Update("photo_private", true).Error)
+		assert.Equal(t, 403, send("POST", root, body).Code)
+	})
+}
+
+func TestManagedAssetGrants(t *testing.T) {
+	for _, entry := range []struct {
+		role                           acl.Role
+		manager, view, create, approve bool
+	}{
+		{acl.RoleAdmin, true, true, true, true},
+		{acl.RoleAssetAdmin, true, true, true, true},
+		{acl.RoleReviewer, false, true, false, true},
+		{acl.RoleContributor, false, true, true, false},
+		{acl.RoleBrandManager, false, false, false, false},
+		{acl.RoleExternalVendor, false, false, false, false},
+		{acl.RoleGuest, false, false, false, false},
+	} {
+		t.Run(entry.role.String(), func(t *testing.T) {
+			u := entity.UserFixtures.Get("bob")
+			u.UserRole = entry.role.String()
+			sess := entity.NewSession(3600, 0).SetUser(&u)
+			assert.Equal(t, entry.manager, assetManager(sess))
+			assert.Equal(t, entry.view, assetGrant(sess, acl.ActionView))
+			assert.Equal(t, entry.create, assetGrant(sess, acl.ActionCreate))
+			assert.Equal(t, entry.approve, assetGrant(sess, acl.ActionApprove))
+		})
+	}
+}

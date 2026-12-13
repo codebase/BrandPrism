@@ -46,14 +46,19 @@ type Asset struct {
 	Keywords     string    `gorm:"type:TEXT;" json:"Keywords,omitempty" yaml:"Keywords,omitempty"`
 	MimeType     string    `gorm:"type:VARCHAR(100);" json:"MimeType" yaml:"MimeType"`
 	FileSize     int64     `json:"FileSize" yaml:"FileSize"`
-	FilePath     string    `gorm:"type:VARCHAR(1024);index;" json:"FilePath" yaml:"FilePath"`
+	FilePath     string    `gorm:"type:VARCHAR(1024);index;" json:"-" yaml:"FilePath"`
 	FileName     string    `gorm:"type:VARCHAR(255);" json:"FileName" yaml:"FileName"`
 	FileHash     string    `gorm:"type:bytes;size:128;index;" json:"FileHash" yaml:"FileHash"`
 
 	// Relationships
-	BrandID    string `gorm:"type:bytes;size:42;index;" json:"BrandID,omitempty" yaml:"BrandID,omitempty"`
-	ProjectID  string `gorm:"type:bytes;size:42;index;" json:"ProjectID,omitempty" yaml:"ProjectID,omitempty"`
-	CampaignID string `gorm:"type:bytes;size:42;index;" json:"CampaignID,omitempty" yaml:"CampaignID,omitempty"`
+	PhotoUID   *string `gorm:"column:photo_uid;type:bytes;size:42;uniqueIndex" json:"PhotoUID,omitempty"`
+	Version    int     `gorm:"default:0" json:"Version"`
+	VersionUID string  `gorm:"column:version_uid;type:bytes;size:42" json:"VersionUID"`
+	License    string  `gorm:"type:text" json:"License"`
+	ExpiresAt  string  `gorm:"type:varchar(10);index" json:"ExpiresAt"`
+	BrandID    string  `gorm:"type:bytes;size:42;index;" json:"BrandID,omitempty" yaml:"BrandID,omitempty"`
+	ProjectID  string  `gorm:"type:bytes;size:42;index;" json:"ProjectID,omitempty" yaml:"ProjectID,omitempty"`
+	CampaignID string  `gorm:"type:bytes;size:42;index;" json:"CampaignID,omitempty" yaml:"CampaignID,omitempty"`
 
 	// Approval workflow
 	ApprovalState ApprovalState `gorm:"type:VARCHAR(20);index;default:'draft'" json:"ApprovalState" yaml:"ApprovalState"`
@@ -67,8 +72,22 @@ type Asset struct {
 
 	// Associations
 	Versions    []AssetVersion `gorm:"foreignKey:AssetID;references:AssetUID" json:"Versions,omitempty" yaml:"-"`
+	History     []AssetEvent   `gorm:"foreignKey:AssetID;references:AssetUID" json:"History,omitempty" yaml:"-"`
 	Collections []Collection   `gorm:"many2many:asset_collections;" json:"Collections,omitempty" yaml:"-"`
 }
+
+// AssetEvent records who changed which revision. Events are append-only.
+type AssetEvent struct {
+	ID        uint   `gorm:"primaryKey" json:"-"`
+	AssetID   string `gorm:"column:asset_id;type:bytes;size:42;index" json:"-"`
+	Version   int
+	Action    string `gorm:"size:32"`
+	Note      string `gorm:"type:text"`
+	CreatedAt time.Time
+	CreatedBy string `gorm:"type:bytes;size:42"`
+}
+
+func (AssetEvent) TableName() string { return "asset_events" }
 
 // TableName returns the entity table name.
 func (Asset) TableName() string {

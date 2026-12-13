@@ -1,5 +1,5 @@
 <template>
-  <div class="p-photos p-photo-view-mosaic">
+  <div class="p-photos p-photo-view-mosaic" :class="{ 'p-photo-view-masonry': masonry }">
     <div v-if="photos.length === 0" class="pa-3">
       <v-alert color="surface-variant" :icon="isSharedView ? 'mdi-image-off' : 'mdi-lightbulb-outline'" class="no-results" variant="outlined">
         <div v-if="sortedByEdited" class="font-weight-bold">
@@ -19,15 +19,27 @@
         </div>
       </v-alert>
     </div>
-    <div v-else class="v-row search-results photo-results mosaic-view" :class="{ 'select-results': selectMode }">
-      <div v-for="(m, index) in photos" :key="m.ID" ref="items" class="v-col-4 v-col-sm-3 v-col-md-2 v-col-lg-1" :data-index="index">
+    <div
+      v-else
+      class="search-results photo-results mosaic-view"
+      :class="{ 'select-results': selectMode, 'v-row': !masonry, 'masonry-view': masonry }"
+      :style="masonry ? { height: layout.height + 'px' } : null"
+    >
+      <div
+        v-for="(m, index) in photos"
+        :key="masonry ? index : m.ID"
+        ref="items"
+        :class="masonry ? 'masonry-tile' : 'v-col-4 v-col-sm-3 v-col-md-2 v-col-lg-1'"
+        :data-index="index"
+        :style="masonry ? layout.tiles[index] : null"
+      >
         <!--
          The following div is the layout + size container. It makes the browser not
          re-layout all elements in the list when the children of one of them changes
         -->
         <div class="result-container">
           <div
-            v-if="index < firstVisibleElementIndex || index > lastVisibleElementIndex"
+            v-if="masonry ? !visibleElementIndices.has(index) : index < firstVisibleElementIndex || index > lastVisibleElementIndex"
             :data-id="m.ID"
             :data-uid="m.UID"
             class="media result preview placeholder"
@@ -37,7 +49,7 @@
             :data-id="m.ID"
             :data-uid="m.UID"
             :title="showTitles && m.Title ? m.Title : m.getOriginalName()"
-            :style="`background-image: url(${m.thumbnailUrl('tile_224')})`"
+            :style="{ backgroundImage: 'url(' + m.thumbnailUrl(thumbnailSize) + ')' }"
             :class="m.classes()"
             class="media result preview"
             @contextmenu.stop="onContextMenu($event, index)"
@@ -50,8 +62,9 @@
           >
             <div class="preview__overlay"></div>
             <p-variant-badge v-if="$staticDemo && m.Variants?.length > 1" :count="m.Variants.length" @open="openPhoto(index)" />
+            <asset-inspect-button v-if="inspectPhoto && !selectMode" :title="m.Title || m.getOriginalName()" @inspect="inspectPhoto(index)" />
             <div v-if="m.Type === 'live' || m.Type === 'animated'" class="live-player">
-              <video :id="'live-player-' + m.ID" width="224" height="224" preload="none" loop muted playsinline>
+              <video :id="'live-player-' + m.ID" :key="m.UID" width="224" height="224" preload="none" loop muted playsinline>
                 <source :type="m.videoContentType()" :src="m.videoUrl()" />
               </video>
             </div>
@@ -124,7 +137,9 @@
 import { orderKey } from "common/sort";
 import { Input, InputInvalid, ClickShort, ClickLong } from "common/input";
 import { virtualizationTools } from "common/virtualization-tools";
+import { masonryLayout } from "common/masonry";
 import PVariantBadge from "component/asset/variant-badge.vue";
+import AssetInspectButton from "component/asset/inspect-button.vue";
 import IconLivePhoto from "component/icon/live-photo.vue";
 
 export default {
@@ -132,8 +147,11 @@ export default {
   components: {
     IconLivePhoto,
     PVariantBadge,
+    AssetInspectButton,
   },
   props: {
+    inspectPhoto: { type: Function, default: null },
+    masonry: Boolean,
     photos: {
       type: Array,
       default: () => [],
@@ -183,9 +201,19 @@ export default {
       firstVisibleElementIndex: 0,
       lastVisibleElementIndex: 0,
       visibleElementIndices: new Set(),
+      gridWidth: 0,
     };
   },
   computed: {
+    layout() {
+      return masonryLayout(this.photos, this.gridWidth);
+    },
+    thumbnailSize() {
+      if (!this.masonry) {
+        return "tile_224";
+      }
+      return this.$staticDemo && this.$config.values.masonryPreview === "width_400" ? "width_400" : "fit_720";
+    },
     // sortedByEdited reports whether the pictures are sorted by their edit time.
     sortedByEdited() {
       return orderKey(this.filter?.order) === "edited";
@@ -201,17 +229,28 @@ export default {
       immediate: true,
     },
   },
-  beforeCreate() {
+  created() {
     this.intersectionObserver = new IntersectionObserver(
       (entries) => {
         this.visibilitiesChanged(entries);
       },
       {
-        rootMargin: "50% 0px",
+        rootMargin: this.masonry ? Math.min(1500, Math.round(window.innerHeight * 1.5)) + "px 0px" : "50% 0px",
       }
     );
   },
+  mounted() {
+    if (this.masonry) {
+      // The sidebar can resize the grid without changing the window size.
+      this.gridWidth = this.$el.clientWidth;
+      this.resizeObserver = new ResizeObserver(([entry]) => {
+        this.gridWidth = entry.contentRect.width;
+      });
+      this.resizeObserver.observe(this.$el);
+    }
+  },
   beforeUnmount() {
+    this.resizeObserver?.disconnect();
     this.intersectionObserver.disconnect();
   },
   methods: {
@@ -220,14 +259,10 @@ export default {
         return;
       }
 
-      /**
-       * observing only every 5th item reduces the amount of time
-       * spent computing intersection by 80%. me might render up to
-       * 8 items more than required, but the time saved computing
-       * intersections is far greater than the time lost rendering
-       * a couple more items
-       */
-      for (let i = 0; i < this.$refs.items.length; i += 5) {
+      // Uniform squares can sample every fifth tile. Tall images can span
+      // several rows, so Masonry tracks the individual intersecting tiles.
+      const step = this.masonry ? 1 : 5;
+      for (let i = 0; i < this.$refs.items.length; i += step) {
         this.intersectionObserver.observe(this.$refs.items[i]);
       }
     },
@@ -235,6 +270,17 @@ export default {
       return parseInt(entry.target.getAttribute("data-index"));
     },
     visibilitiesChanged(entries) {
+      if (this.masonry) {
+        for (const entry of entries) {
+          const index = this.elementIndexFromIntersectionObserverEntry(entry);
+          if (entry.isIntersecting) {
+            this.visibleElementIndices.add(index);
+          } else {
+            this.visibleElementIndices.delete(index);
+          }
+        }
+        return;
+      }
       const [smallestIndex, largestIndex] = virtualizationTools.updateVisibleElementIndices(
         this.visibleElementIndices,
         entries,
@@ -358,3 +404,25 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.p-photo-view-masonry {
+  margin-inline: var(--library-gutter, 10px);
+  padding-bottom: 56px;
+}
+.masonry-view {
+  position: relative;
+}
+.masonry-view .masonry-tile {
+  position: absolute;
+  padding: 0;
+}
+.masonry-view .result-container,
+.masonry-view .result.preview {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  background-size: contain;
+  border-radius: clamp(9px, 1vw, 15px);
+}
+</style>

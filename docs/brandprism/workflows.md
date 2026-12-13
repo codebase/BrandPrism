@@ -65,7 +65,7 @@ The [brand model](../../internal/entity/brand.go) stores identity, color, logo a
 - [ ] Provide reusable boilerplate copy.
 - [ ] Export design tokens for product teams.
 - [ ] Provide copyable implementation snippets.
-- [ ] Package approved assets into downloadable brand kits.
+- [x] Package approved assets into [downloadable brand kits](../../frontend/tests/vitest/component/asset/managed-library.test.js).
 - [ ] Export a brand book as a PDF.
 - [ ] Keep a version history of guideline changes.
 - [ ] Require approval for changes to published guidelines.
@@ -173,7 +173,7 @@ The [role registry](../../internal/auth/acl/roles.go) names several DAM roles. T
 - [ ] Mark an asset as In progress while a contributor edits it.
 - [ ] Submit a specific version for review.
 - [ ] Return a version with Changes requested and the required edits.
-- [ ] Mark an accepted version as Approved.
+- [x] Mark an accepted version as [Approved](../../internal/api/assets_test.go).
 - [ ] Mark a declined version as Rejected and retain the reason.
 - [ ] Schedule an approved version for future publication.
 - [ ] Mark the released version as Published.
@@ -349,7 +349,7 @@ These initial preset values are editable product targets. Dimensions are width Ã
 
 ## 22. Sharing & Distribution
 
-- [ ] Create a public share link.
+- [x] Create an [expiring share link](../../internal/api/asset_links_test.go) for one approved version.
 - [ ] Create a private share link for named recipients.
 - [ ] Protect a link with a password.
 - [ ] Expire a link at a selected date and time.
@@ -372,7 +372,7 @@ These initial preset values are editable product targets. Dimensions are width Ã
 - [ ] Send a share link by email.
 - [ ] Generate embed codes.
 - [ ] Issue a direct file URL.
-- [ ] Revoke an active link.
+- [x] [Revoke an active link](../../internal/api/asset_links_test.go).
 - [ ] Track opens and downloads per share.
 - [ ] Report recipient activity.
 - [ ] Apply automatic expiration rules to newly created links.

@@ -12,6 +12,22 @@ import (
 )
 
 func TestLogger(t *testing.T) {
+	t.Run("RedactsManagedDownloads", func(t *testing.T) {
+		hook := captureRecoveryLog(t, logrus.DebugLevel)
+		router := gin.New()
+		router.Use(Logger())
+		router.GET("/library/api/v1/public/asset-links/:token", func(c *gin.Context) {
+			c.Status(http.StatusNotFound)
+		})
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/library/api/v1/public/asset-links/sample-secret?q=discard", nil))
+
+		require.Len(t, hook.AllEntries(), 1)
+		entry := hook.LastEntry()
+		assert.Contains(t, entry.Message, "/library/api/v1/public/asset-links/")
+		assert.NotContains(t, entry.Message, "sample-secret")
+		assert.NotContains(t, entry.Message, "discard")
+	})
 	t.Run("LogsRequest", func(t *testing.T) {
 		hook := captureRecoveryLog(t, logrus.DebugLevel)
 

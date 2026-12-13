@@ -49,6 +49,7 @@ Features:
   Share: true
   Upload: true
   Videos: true
+  DisableAssetVersioning: false
 Import:
   Path: /
   Move: false

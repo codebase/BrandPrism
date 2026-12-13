@@ -22,6 +22,7 @@ const source = file => read(resolve(root, "website/src", file), "utf8");
 const asset = (src, dest) => copy(resolve(root, src), resolve(output, dest));
 const assets = {
   "media/spectrum.webp": "website/media/spectrum.webp",
+  "media/rails-motion.mp4": "website/media/rails-motion.mp4",
   "media/library.jpg": "website/media/browse.jpg",
   "media/library-mobile.jpg": "website/media/browse-mobile.jpg",
   "media/citrus-1.webp": "website/demo/art/citrus-1.webp",
@@ -43,8 +44,8 @@ const questions = [
   ["What does self-hosted mean?", "You run the application on your own server and choose where to store the original files. The live demo uses a separate sample collection."],
   ["How do I find an image by color?", "Open the gallery and choose a color swatch. Add a keyword to narrow your search. Select the same swatch again to clear the color filter."],
   ["What’s in the BrandPrism brand kit?", "The Spectrum kit includes four logos, three editable SVG templates, usage guidelines and CSS for our colors and typefaces. Open Brand Kits in the demo to download the ZIP."],
-  ["What can I try in the live demo?", "Browse 112 AI-generated images in 28 sets, explore seven brand sections and download our brand or press kit. The demo is read-only and uses sample files."],
-  ["Which features are planned?", "We’re planning AI search, version history, AI image generation, separate brand workspaces and approvals with expiring links. The Tangerine example illustrates these plans. The live demo doesn’t include them yet."]
+  ["What can I try in the live demo?", "Browse 148 AI-generated images in 37 sets across six collections. Search 15 brand files, play a motion logo or download a kit. The read-only demo uses sample files."],
+  ["How do I manage versions and approvals?", "Sign in to the self-hosted preview and open Managed Files. Version history is on by default. Administrators can change it in Settings under Content and see how much storage previous versions use. AI search, image generation and separate brand workspaces are planned."]
 ];
 const answers = questions.map(([question, answer], i) =>
   "<details" + (i === 0 ? " open" : "") + "><summary>" + html(question) + "</summary><p>" + html(answer) + "</p></details>"
@@ -62,8 +63,8 @@ function publicMetadata(description) {
         "@type": "SoftwareApplication", "@id": canonical+"#application", name: "BrandPrism",
         description: questions[0][1], url: canonical, applicationCategory: "MultimediaApplication",
         operatingSystem: "Web browser", softwareVersion: "Developer preview",
-        image: canonical+"media/spectrum-og.jpg?v=wave", screenshot: canonical+"media/library.jpg?v=rail",
-        featureList: ["Color filtering", "Keyword search", "Grouped image variations", "File metadata", "Media previews", "Logo downloads", "Brand guidelines", "Editable SVG templates", "Brand and press kits"]
+        image: canonical+"media/spectrum-og.jpg?v=wave", screenshot: canonical+"media/library.jpg?v=collections",
+        featureList: ["Color filtering", "Keyword search", "Masonry view", "Grouped image variations", "File metadata", "Video playback", "Logo downloads", "Brand guidelines", "Editable SVG templates", "Brand and press kits"]
       },
       {
         "@type": "FAQPage", "@id": canonical+"#faq", isPartOf: { "@id": canonical+"#website" },
@@ -124,7 +125,7 @@ function buildRoadmap() {
 }
 
 const pages = [
-  ["index","BrandPrism · Self-Hosted Digital Asset Management","Find campaign photos, compare variations and explore brand kits with BrandPrism, a self-hosted DAM. See what’s planned for AI search and approvals."]
+  ["index","BrandPrism · Self-Hosted Digital Asset Management","Find campaign photos, compare variations and explore brand kits in the demo. The self-hosted BrandPrism preview adds version history, approvals and expiring links."]
 ];
 let sections = "";
 if (publicBuild) {
@@ -150,6 +151,7 @@ for (const [name, title, description] of pages) {
     .replaceAll("{{HOME}}", publicBuild ? "/" : "index.html")
     .replace("{{CONTENT}}", () => content)
     .replaceAll("{{DEMO}}", demoHost + demo)
+    .replaceAll("{{MASONRY}}", demoHost + "/library/browse?view=masonry")
     .replaceAll("{{BRAND}}", demoHost + brand);
   assert(!page.includes("{{"), "Missing template variable");
   if (publicBuild) {

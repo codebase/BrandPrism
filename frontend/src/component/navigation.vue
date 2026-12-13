@@ -109,7 +109,7 @@
                   <v-icon>mdi-view-grid-outline</v-icon>
                   <p class="nav-item-title">{{ $gettext('All Assets') }}</p>
                 </v-list-item-title>
-                <span v-if="config.count.all > 0" class="nav-count-item">{{ config.count.all }}</span>
+                <span v-if="!$staticDemo && config.count.all > 0" class="nav-count-item">{{ config.count.all }}</span>
               </template>
             </v-list-item>
             <div v-else class="nav-group">

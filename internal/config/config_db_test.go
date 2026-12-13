@@ -757,6 +757,10 @@ func TestConfig_MigrateDbSchema(t *testing.T) {
 	require.NoError(t, c.MigrateDbSchema())
 
 	assert.True(t, c.Db().Migrator().HasTable(&entity.Photo{}))
+	assert.True(t, c.Db().Migrator().HasTable(&entity.AssetEvent{}))
+	assert.True(t, c.Db().Migrator().HasTable(&entity.AssetLink{}))
+	assert.True(t, c.Db().Migrator().HasColumn(&entity.Asset{}, "version_uid"))
+	assert.True(t, c.Db().Migrator().HasColumn(&entity.AssetVersion{}, "file_name"))
 
 	var versions int64
 	require.NoError(t, c.Db().Table("versions").Where("version = ? AND edition = ?", c.Version(), c.versionEdition()).Count(&versions).Error)

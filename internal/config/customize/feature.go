@@ -35,4 +35,7 @@ type FeatureSettings struct {
 	Share        bool `json:"share" yaml:"Share"`
 	Upload       bool `json:"upload" yaml:"Upload"`
 	Videos       bool `json:"videos" yaml:"Videos"`
+
+	// Opt out so existing installations keep prior revisions without a settings migration.
+	DisableAssetVersioning bool `json:"disableAssetVersioning" yaml:"DisableAssetVersioning" default:"false"`
 }

@@ -1,6 +1,7 @@
 <template>
   <div ref="page" tabindex="-1" class="p-page p-page-photos not-selectable" :class="[$config.aclClasses('photos'), { 'asset-library': isLibrary, 'demo-library': $staticDemo }]">
     <p-photo-toolbar
+      v-if="!managedOpen"
       ref="toolbar"
       :context="context"
       :filter="filter"
@@ -17,8 +18,20 @@
       class="p-page__navigation"
     />
 
-    <asset-library-header v-if="isLibrary" :filter="filter" :loading="loading" :result-count="results.length" @change="updateQuery" />
-    <div v-if="loading" class="p-page__loading">
+    <asset-library-header
+      v-if="isLibrary && !managedOpen"
+      :filter="filter"
+      :can-manage="canManage"
+      :loading="loading"
+      :result-count="results.length + matchingFiles.length"
+      :file-count="brandFiles.length"
+      @manage="openManaged()"
+      @change="updateQuery"
+    />
+    <div v-if="managedOpen" class="p-page__content">
+      <managed-library :photo="photoToManage" :query="managedQuery" @filter="filterManaged" @close="closeManaged" />
+    </div>
+    <div v-else-if="loading" class="p-page__loading">
       <p-loading></p-loading>
     </div>
     <div v-else class="p-page__content">
@@ -27,12 +40,29 @@
 
       <p-photo-clipboard v-if="!$staticDemo" :context="context" :refresh="refresh"></p-photo-clipboard>
 
-      <div v-if="$staticDemo && !results.length" class="empty-library no-results">
-        <h2>{{ $gettext("No matching assets") }}</h2>
-        <p>{{ $gettext("Try another keyword or color.") }}</p>
+      <section v-if="matchingFiles.length" class="file-results" aria-labelledby="files-heading">
+        <div class="results-heading">
+          <h2 id="files-heading">{{ $staticDemo ? $gettext("Brand files") : $gettext("BrandPrism Starter Kit") }} <span>{{ matchingFiles.length }}</span></h2>
+          <button v-if="compactFiles && matchingFiles.length > 4" type="button" class="all-files" @click="updateQuery({ kind: 'files' })">
+            {{ $gettext("View all") }} <i class="mdi mdi-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+        <library-files :items="matchingFiles" :compact="compactFiles" />
+      </section>
+      <div v-if="$staticDemo && matchingFiles.length && results.length" class="results-heading">
+        <h2>{{ $gettext("Image sets") }} <span>{{ results.length }}</span></h2>
       </div>
+      <template v-if="$staticDemo && !results.length">
+        <div v-if="!matchingFiles.length" class="empty-library no-results">
+          <h2>{{ $gettext("No matching assets") }}</h2>
+          <p>{{ $gettext("Try another keyword or clear the filters.") }}</p>
+        </div>
+      </template>
       <p-photo-view-mosaic
-        v-else-if="settings.view === 'mosaic'"
+        v-else-if="settings.view === 'mosaic' || settings.view === 'masonry'"
+        :key="settings.view"
+        :masonry="settings.view === 'masonry'"
+        :inspect-photo="isLibrary ? inspectPhoto : null"
         :context="context"
         :photos="results"
         :select-mode="selectMode"
@@ -43,6 +73,7 @@
       ></p-photo-view-mosaic>
       <p-photo-view-list
         v-else-if="settings.view === 'list'"
+        :inspect-photo="isLibrary ? inspectPhoto : null"
         :context="context"
         :photos="results"
         :select-mode="selectMode"
@@ -55,6 +86,7 @@
       ></p-photo-view-list>
       <p-photo-view-cards
         v-else
+        :inspect-photo="isLibrary ? inspectPhoto : null"
         :context="context"
         :photos="results"
         :select-mode="selectMode"
@@ -69,12 +101,29 @@
         BrandPrism · PhotoPrism® · <a href="/source.tar.gz" download>{{ $gettext("Download demo source") }}</a>
       </footer>
     </div>
+    <asset-inspector
+      v-if="isLibrary && !managedOpen && results[inspecting]"
+      :photos="results"
+      :index="inspecting"
+      :can-manage="canManage"
+      :can-edit="canEdit"
+      @close="inspecting = -1"
+      @change="inspectPhoto"
+      @preview="previewInspected"
+      @search="searchKeyword"
+      @edit="editInspected"
+      @manage="openManaged"
+    />
     <variant-picker v-if="batch" :title="batch.title" :items="batch.items" @dismiss="batch = null" />
   </div>
 </template>
 
 <script>
 import AssetLibraryHeader from "component/asset/library-header.vue";
+import LibraryFiles from "component/asset/library-files.vue";
+import AssetInspector from "component/asset/inspector.vue";
+import ManagedLibrary from "component/asset/managed-library.vue";
+import { libraryFiles, matchLibraryFiles } from "common/library-files";
 import VariantPicker from "component/asset/variant-picker.vue";
 import { Photo } from "model/photo";
 import { $gettext } from "common/gettext";
@@ -112,6 +161,9 @@ export default {
   name: "PPagePhotos",
   components: {
     AssetLibraryHeader,
+    AssetInspector,
+    ManagedLibrary,
+    LibraryFiles,
     VariantPicker,
     PPhotoToolbar,
     PPhotoClipboard,
@@ -165,6 +217,9 @@ export default {
       q: q,
     };
 
+    if (this.$staticDemo) {
+      Object.assign(filter, this.demoFilters(query));
+    }
     const settings = this.$config.getSettings();
     const features = settings.features;
 
@@ -204,6 +259,9 @@ export default {
       lastFilter: {},
       routeName: routeName,
       batch: null,
+      inspecting: -1,
+      photoToManage: null,
+      libraryScroll: 0,
       loading: true,
       lightbox: {
         results: [],
@@ -216,6 +274,30 @@ export default {
     };
   },
   computed: {
+    canManage() {
+      return this.isLibrary && !this.$staticDemo && !this.$config.values.public && this.$config.allow("assets", "search");
+    },
+    managedOpen() {
+      return this.canManage && this.$route.query.panel === "managed";
+    },
+    managedQuery() {
+      const query = this.$route.query;
+      const field = (name) => typeof query[name] === "string" ? query[name] : "";
+      return { q: field("files"), brand: field("brand"), campaign: field("campaign"), status: field("status") };
+    },
+    brandFiles() {
+      return this.isLibrary && (this.$staticDemo || this.filter.q) ? libraryFiles(this.$staticDemo) : [];
+    },
+    matchingFiles() {
+      const { kind, collection, q, color, type } = this.filter;
+      if (!this.isLibrary || kind === "images" || collection || color || type || (!this.$staticDemo && !q?.trim())) {
+        return [];
+      }
+      return matchLibraryFiles(this.brandFiles, q);
+    },
+    compactFiles() {
+      return this.$staticDemo && this.filter.kind !== "files" && this.results.length > 0;
+    },
     isLibrary() {
       return !this.embedded && this.$route.name === "browse";
     },
@@ -232,9 +314,21 @@ export default {
     },
   },
   watch: {
+    managedOpen(open) {
+      if (!open) {
+        this.photoToManage = null;
+        this.$nextTick(() => window.scrollTo(0, this.libraryScroll));
+      } else {
+        window.scrollTo(0, 0);
+      }
+    },
     // $route restores filters and searches when the active route changes.
     $route() {
       if (!this.$view.isActive(this)) {
+        return;
+      }
+      this.inspecting = -1;
+      if (this.managedOpen) {
         return;
       }
 
@@ -266,6 +360,9 @@ export default {
       this.filter.latlng = query["latlng"] ? query["latlng"] : "";
       Object.assign(this.filter, this.resolveSort());
       this.filter.type = this.mediaType(query);
+      if (this.$staticDemo) {
+        Object.assign(this.filter, this.demoFilters(query));
+      }
 
       this.settings.view = this.getViewType();
 
@@ -327,8 +424,52 @@ export default {
     this.$view.leave(this);
   },
   methods: {
+    inspectPhoto(index) {
+      this.inspecting = index;
+    },
+    async previewInspected(index, variation) {
+      this.inspecting = -1;
+      await this.$nextTick();
+      const variants = this.results[index]?.Variants;
+      if (this.$staticDemo && variants?.length) {
+        this.$lightbox.open({ models: Thumb.fromPhotos(variants.map((item) => new Photo(item))), index: variation, context: "variations" });
+      } else {
+        this.openPhoto(index);
+      }
+    },
+    async editInspected(index) {
+      this.inspecting = -1;
+      await this.$nextTick();
+      this.editPhoto(index);
+    },
+    searchKeyword(q) {
+      this.inspecting = -1;
+      this.updateQuery({ q });
+    },
+    openManaged(photo = null) {
+      if (!this.canManage) {
+        return;
+      }
+      this.libraryScroll = window.scrollY;
+      this.photoToManage = photo;
+      this.inspecting = -1;
+      this.$router.push({ query: { ...this.$route.query, panel: "managed" } });
+    },
+    filterManaged({ q, brand, campaign, status }) {
+      if (this.managedOpen) {
+        const query = { ...this.$route.query, files: q || undefined, brand: brand || undefined, campaign: campaign || undefined, status: status || undefined };
+        this.$router.replace({ query });
+      }
+    },
+    closeManaged() {
+      const query = { ...this.$route.query };
+      for (const key of ["panel", "files", "brand", "campaign", "status"]) {
+        delete query[key];
+      }
+      this.$router.replace({ query });
+    },
     onShortCut(ev) {
-      if (this.batch) {
+      if (this.batch || this.inspecting >= 0 || this.managedOpen) {
         return false;
       }
       switch (ev.code) {
@@ -370,6 +511,11 @@ export default {
     setOffset(offset) {
       this.offset = offset;
       appStorage.setItem("photos.offset", offset);
+    },
+    demoFilters(query) {
+      const kind = ["images", "files"].includes(query.kind) ? query.kind : "";
+      const collection = this.$config.values.collections?.includes(query.collection) ? query.collection : "";
+      return kind === "files" ? { kind, collection: "", color: "", type: "" } : { kind, collection };
     },
     getViewType() {
       if (this.embedded) {
@@ -686,7 +832,7 @@ export default {
       this.updateSettings(props);
 
       // Switching layouts reuses the same assets. Keep them clickable while the URL changes.
-      if (this.isLibrary && props?.view) {
+      if (props?.view) {
         return this.updateQuery();
       }
 
@@ -723,7 +869,18 @@ export default {
        * open lightbox, no search is required. There is no reason to do an
        * initial results load, if the results aren't currently visible
        */
-      if (this.lightbox.open) {
+      if (this.lightbox.open || this.managedOpen) {
+        return;
+      }
+
+      if (this.$staticDemo && this.filter.kind === "files") {
+        // File matches are local. Invalidate any photo request still in flight.
+        this.resultsRequest = null;
+        this.lastFilter = {};
+        this.scrollDisabled = true;
+        this.loading = false;
+        this.listen = true;
+        this.reset();
         return;
       }
 
@@ -776,7 +933,7 @@ export default {
 
           if (!this.complete) {
             loadNext = true;
-          } else if (!this.$staticDemo) {
+          } else if (!this.$staticDemo && !this.isLibrary) {
             if (!this.results.length) {
               this.$notify.warn(this.$gettext("No pictures found"));
             } else if (!this.embedded && this.results.length === 1) {

@@ -14,15 +14,18 @@ const (
 
 // AssetVersion represents a version of an Asset with lineage tracking.
 type AssetVersion struct {
-	ID              uint   `gorm:"primaryKey" yaml:"-"`
-	VersionUID      string `gorm:"type:bytes;size:42;uniqueIndex;" json:"UID" yaml:"UID"`
-	AssetID         string `gorm:"type:bytes;size:42;index;" json:"AssetID" yaml:"AssetID"`
-	VersionNumber   int    `gorm:"index;" json:"VersionNumber" yaml:"VersionNumber"`
-	SourceVersionID string `gorm:"type:bytes;size:42;index;" json:"SourceVersionID,omitempty" yaml:"SourceVersionID,omitempty"`
-	ChangeNote      string `gorm:"type:TEXT;" json:"ChangeNote,omitempty" yaml:"ChangeNote,omitempty"`
-	StoragePath     string `gorm:"type:VARCHAR(1024);" json:"StoragePath" yaml:"StoragePath"`
-	FileHash        string `gorm:"type:bytes;size:128;index;" json:"FileHash" yaml:"FileHash"`
-	FileSize        int64  `json:"FileSize" yaml:"FileSize"`
+	ID              uint      `gorm:"primaryKey" yaml:"-"`
+	VersionUID      string    `gorm:"type:bytes;size:42;uniqueIndex;" json:"UID" yaml:"UID"`
+	AssetID         string    `gorm:"type:bytes;size:42;index;" json:"AssetID" yaml:"AssetID"`
+	VersionNumber   int       `gorm:"index;" json:"VersionNumber" yaml:"VersionNumber"`
+	SourceVersionID string    `gorm:"type:bytes;size:42;index;" json:"SourceVersionID,omitempty" yaml:"SourceVersionID,omitempty"`
+	ChangeNote      string    `gorm:"type:TEXT;" json:"ChangeNote,omitempty" yaml:"ChangeNote,omitempty"`
+	StoragePath     string    `gorm:"type:VARCHAR(1024);" json:"-" yaml:"StoragePath"`
+	FileName        string    `gorm:"type:VARCHAR(255)" json:"FileName"`
+	MimeType        string    `gorm:"type:VARCHAR(100)" json:"MimeType"`
+	AssetType       AssetType `gorm:"type:VARCHAR(20)" json:"Type"`
+	FileHash        string    `gorm:"type:bytes;size:128;index;" json:"FileHash" yaml:"FileHash"`
+	FileSize        int64     `json:"FileSize" yaml:"FileSize"`
 
 	// AI generation tracking
 	AIGenerated bool   `json:"AIGenerated" yaml:"AIGenerated"`

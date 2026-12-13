@@ -1,221 +1,422 @@
 package api
 
 import (
+	"encoding/json"
+	"errors"
+	"io"
 	"net/http"
 	"strconv"
+	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"github.com/photoprism/photoprism/internal/auth/acl"
 	"github.com/photoprism/photoprism/internal/entity"
+	"github.com/photoprism/photoprism/internal/photoprism/get"
 	"github.com/photoprism/photoprism/pkg/clean"
 	"github.com/photoprism/photoprism/pkg/i18n"
+	"github.com/photoprism/photoprism/pkg/rnd"
 )
 
-// GetAsset returns asset details as JSON.
+// Managed assets live in one authenticated team's library. Approval makes
+// a revision available to that team only, never to the public kit endpoints.
+func assetSession(c *gin.Context, permission acl.Permission) *entity.Session {
+	c.Header("Cache-Control", "private, no-store")
+	s := Auth(c, acl.ResourceAssets, permission)
+	if s.Abort(c) {
+		return nil
+	}
+	conf := get.Config()
+	if conf.Public() || conf.Portal() || !s.IsRegistered() || !assetGrant(s, permission) || (c.Request.Method != http.MethodGet && conf.ReadOnly()) {
+		AbortForbidden(c)
+		return nil
+	}
+	return s
+}
+
+func assetGrant(s *entity.Session, p acl.Permission) bool {
+	return s.Grants(acl.ResourceAssets, p) && (s.NoScope() || s.ValidateScope(acl.ResourceAssets, acl.Permissions{p}))
+}
+
+func assetDate() string { return time.Now().UTC().Format(time.DateOnly) }
+
+func assetExpired(a *entity.Asset) bool { return a.ExpiresAt != "" && a.ExpiresAt < assetDate() }
+
+func assetManager(s *entity.Session) bool { return s.Grants(acl.ResourceAssets, acl.AccessAll) }
+
+// Apply the same row-level boundary to search, detail, version and download.
+func visibleAssets(db *gorm.DB, s *entity.Session) *gorm.DB {
+	q := db.Model(&entity.Asset{}).Where("version > 0")
+	if assetManager(s) {
+		return q
+	}
+	states := []entity.ApprovalState{entity.ApprovalStateApproved}
+	if assetGrant(s, acl.ActionApprove) {
+		states = append(states, entity.ApprovalStateReview)
+	}
+	visible := db.Where("approval_state IN ? AND (expires_at = '' OR expires_at >= ?)", states, assetDate())
+	if s.Grants(acl.ResourceAssets, acl.AccessOwn) {
+		visible = visible.Or("created_by = ?", s.UserUID)
+	}
+	return q.Where(visible)
+}
+
+type assetResponse struct {
+	entity.Asset
+	CanEdit            bool
+	CanDownload        bool
+	CanDownloadHistory bool
+	CanApprove         bool
+	CanDelete          bool
+	CanRestore         bool
+	CanShare           bool
+}
+
+func describeAsset(a entity.Asset, s *entity.Session) assetResponse {
+	conf := get.Config()
+	write := !conf.ReadOnly()
+	manager := assetManager(s)
+	own := a.CreatedBy == s.UserUID && s.Grants(acl.ResourceAssets, acl.AccessOwn)
+	edit := write && featureEdit.Enabled() && assetGrant(s, acl.ActionUpdate) && (manager || own && a.ApprovalState != entity.ApprovalStateApproved)
+	approve := write && featureEdit.Enabled() && assetGrant(s, acl.ActionApprove) && (a.ApprovalState == entity.ApprovalStateReview || manager && a.ApprovalState == entity.ApprovalStateDraft) && !assetExpired(&a)
+	download := conf.Settings().DownloadEnabled() && conf.Settings().Download.Originals && assetGrant(s, acl.ActionDownload)
+	return assetResponse{
+		Asset: a, CanEdit: edit, CanDownload: !assetExpired(&a) && download, CanApprove: approve,
+		CanDelete:          write && manager && featureArchive.Enabled() && assetGrant(s, acl.ActionDelete),
+		CanRestore:         edit && assetGrant(s, acl.ActionVersion),
+		CanShare:           write && manager && download && featureShare.Enabled() && assetGrant(s, acl.ActionShare),
+		CanDownloadHistory: manager && download && !assetExpired(&a),
+	}
+}
+
+func assetHistoryAllowed(s *entity.Session, a *entity.Asset) bool {
+	return assetManager(s) || s.Grants(acl.ResourceAssets, acl.AccessOwn) && a.CreatedBy == s.UserUID
+}
+
+func assetDetails(c *gin.Context, s *entity.Session, uid string) {
+	var a entity.Asset
+	db := entity.Db()
+	if err := visibleAssets(db, s).Where("asset_uid = ?", uid).First(&a).Error; err != nil {
+		assetError(c, err)
+		return
+	}
+	if assetHistoryAllowed(s, &a) {
+		if err := db.Where("asset_id = ?", uid).Order("version_number DESC").Find(&a.Versions).Error; err != nil {
+			assetError(c, err)
+			return
+		}
+		if err := db.Where("asset_id = ?", uid).Order("id DESC").Limit(100).Find(&a.History).Error; err != nil {
+			assetError(c, err)
+			return
+		}
+	}
+	c.JSON(http.StatusOK, describeAsset(a, s))
+}
+
+// GetAsset returns one visible asset, with history for its managers.
 //
-//	@Summary	returns asset details as JSON
-//	@Id			GetAsset
-//	@Tags		Assets
-//	@Produce	json
-//	@Success	200				{object}	entity.Asset
-//	@Failure	401,403,404,429	{object}	i18n.Response
-//	@Param		uid				path		string	true	"Asset UID"
-//	@Router		/api/v1/assets/{uid} [get]
+// @Summary Get a managed asset
+// @Tags Assets
+// @Param uid path string true "Asset UID"
+// @Success 200 {object} assetResponse
+// @Router /api/v1/assets/{uid} [get]
 func GetAsset(router *gin.RouterGroup) {
 	router.GET("/assets/:uid", func(c *gin.Context) {
-		s := Auth(c, acl.ResourceAssets, acl.ActionView)
-
-		if s.Abort(c) {
-			return
+		if s := assetSession(c, acl.ActionView); s != nil {
+			assetDetails(c, s, c.Param("uid"))
 		}
-
-		uid := clean.UID(c.Param("uid"))
-		var asset entity.Asset
-
-		if err := entity.Db().Where("asset_uid = ?", uid).Preload("Versions").Preload("Collections").First(&asset).Error; err != nil {
-			AbortEntityNotFound(c)
-			return
-		}
-
-		c.IndentedJSON(http.StatusOK, asset)
 	})
 }
 
-// CreateAsset creates a new asset and returns it as JSON.
+// SearchAssets searches managed assets, including files that have no photo.
 //
-//	@Summary	creates a new asset and returns it as JSON
-//	@Id			CreateAsset
-//	@Tags		Assets
-//	@Accept		json
-//	@Produce	json
-//	@Success	200						{object}	entity.Asset
-//	@Failure	400,401,403,429,500		{object}	i18n.Response
-//	@Param		asset					body		entity.Asset	true	"asset to create"
-//	@Router		/api/v1/assets [post]
-func CreateAsset(router *gin.RouterGroup) {
-	router.POST("/assets", func(c *gin.Context) {
-		s := Auth(c, acl.ResourceAssets, acl.ActionCreate)
-
-		if s.Abort(c) {
-			return
-		}
-
-		var asset entity.Asset
-
-		if err := c.BindJSON(&asset); err != nil {
-			Abort(c, http.StatusBadRequest, i18n.ErrBadRequest)
-			return
-		}
-
-		// Set created by from session
-		asset.CreatedBy = s.UserUID
-
-		if err := asset.Create(); err != nil {
-			Abort(c, http.StatusInternalServerError, i18n.ErrSaveFailed)
-			return
-		}
-
-		c.JSON(http.StatusOK, asset)
-	})
-}
-
-// UpdateAsset updates asset details and returns them as JSON.
-//
-//	@Summary	updates asset details and returns them as JSON
-//	@Id			UpdateAsset
-//	@Tags		Assets
-//	@Accept		json
-//	@Produce	json
-//	@Success	200						{object}	entity.Asset
-//	@Failure	400,401,403,404,429,500	{object}	i18n.Response
-//	@Param		uid						path		string			true	"Asset UID"
-//	@Param		asset					body		entity.Asset	true	"properties to be updated"
-//	@Router		/api/v1/assets/{uid} [put]
-func UpdateAsset(router *gin.RouterGroup) {
-	router.PUT("/assets/:uid", func(c *gin.Context) {
-		s := Auth(c, acl.ResourceAssets, acl.ActionUpdate)
-
-		if s.Abort(c) {
-			return
-		}
-
-		uid := clean.UID(c.Param("uid"))
-		var asset entity.Asset
-
-		if err := entity.Db().Where("asset_uid = ?", uid).First(&asset).Error; err != nil {
-			AbortEntityNotFound(c)
-			return
-		}
-
-		if err := c.BindJSON(&asset); err != nil {
-			Abort(c, http.StatusBadRequest, i18n.ErrBadRequest)
-			return
-		}
-
-		asset.UpdatedBy = s.UserUID
-
-		if err := asset.Save(); err != nil {
-			Abort(c, http.StatusInternalServerError, i18n.ErrSaveFailed)
-			return
-		}
-
-		c.JSON(http.StatusOK, asset)
-	})
-}
-
-// DeleteAsset soft-deletes an asset.
-//
-//	@Summary	soft-deletes an asset
-//	@Id			DeleteAsset
-//	@Tags		Assets
-//	@Produce	json
-//	@Success	200				{object}	i18n.Response
-//	@Failure	401,403,404,429	{object}	i18n.Response
-//	@Param		uid				path		string	true	"Asset UID"
-//	@Router		/api/v1/assets/{uid} [delete]
-func DeleteAsset(router *gin.RouterGroup) {
-	router.DELETE("/assets/:uid", func(c *gin.Context) {
-		s := Auth(c, acl.ResourceAssets, acl.ActionDelete)
-
-		if s.Abort(c) {
-			return
-		}
-
-		uid := clean.UID(c.Param("uid"))
-		var asset entity.Asset
-
-		if err := entity.Db().Where("asset_uid = ?", uid).First(&asset).Error; err != nil {
-			AbortEntityNotFound(c)
-			return
-		}
-
-		if err := asset.Delete(); err != nil {
-			Abort(c, http.StatusInternalServerError, i18n.ErrDeleteFailed)
-			return
-		}
-
-		c.JSON(http.StatusOK, i18n.NewResponse(http.StatusOK, i18n.MsgPermanentlyDeleted))
-	})
-}
-
-// SearchAssets searches assets and returns them as JSON.
-//
-//	@Summary	searches assets and returns them as JSON
-//	@Id			SearchAssets
-//	@Tags		Assets
-//	@Accept		json
-//	@Produce	json
-//	@Success	200		{array}		entity.Asset
-//	@Failure	400,429	{object}	i18n.Response
-//	@Router		/api/v1/assets [get]
+// @Summary Search managed assets
+// @Tags Assets
+// @Param q query string false "Title, filename, caption, brand, campaign or keywords"
+// @Param brand_id query string false "Brand"
+// @Param campaign_id query string false "Campaign"
+// @Param approval_state query string false "Approval status"
+// @Param photo_uid query string false "Linked photo"
+// @Param type query string false "File type"
+// @Param count query int false "Maximum results (1-1000)" default(100)
+// @Param offset query int false "Offset (>=0)" default(0)
+// @Success 200 {array} assetResponse
+// @Router /api/v1/assets [get]
 func SearchAssets(router *gin.RouterGroup) {
 	router.GET("/assets", func(c *gin.Context) {
-		s := Auth(c, acl.ResourceAssets, acl.ActionSearch)
-
-		if s.Abort(c) {
+		s := assetSession(c, acl.ActionSearch)
+		if s == nil {
 			return
 		}
-
+		count, e1 := strconv.Atoi(c.DefaultQuery("count", "100"))
+		offset, e2 := strconv.Atoi(c.DefaultQuery("offset", "0"))
+		if e1 != nil || e2 != nil || count < 1 || count > 1000 || offset < 0 || len(c.Query("q")) > 512 {
+			assetError(c, errAssetInput)
+			return
+		}
+		q := visibleAssets(entity.Db(), s)
+		for key, column := range map[string]string{"brand_id": "brand_id", "campaign_id": "campaign_id", "type": "asset_type", "approval_state": "approval_state", "photo_uid": "photo_uid"} {
+			if value := c.Query(key); value != "" {
+				q = q.Where(column+" = ?", value)
+			}
+		}
+		terms := strings.Fields(c.Query("q"))
+		if len(terms) > 24 {
+			assetError(c, errAssetInput)
+			return
+		}
+		if len(terms) > 0 {
+			text := clean.SqlLikeAny(entity.DbDialect(), false, "asset_title", "asset_caption", "keywords", "file_name")
+			ids := clean.SqlLikeAny(entity.DbDialect(), true, "brand_id", "campaign_id")
+			for _, term := range terms {
+				pattern := "%" + clean.SqlLike(term) + "%"
+				q = q.Where("("+text+" OR "+ids+")", pattern, pattern, pattern, pattern, pattern, pattern)
+			}
+		}
 		var assets []entity.Asset
-
-		// Basic search - can be extended with query parameters
-		query := entity.Db().Where("deleted_at IS NULL")
-
-		// Filter by brand if provided
-		if brandID := c.Query("brand_id"); brandID != "" {
-			query = query.Where("brand_id = ?", brandID)
-		}
-
-		// Filter by asset type if provided
-		if assetType := c.Query("type"); assetType != "" {
-			query = query.Where("asset_type = ?", assetType)
-		}
-
-		// Filter by approval state if provided
-		if state := c.Query("approval_state"); state != "" {
-			query = query.Where("approval_state = ?", state)
-		}
-
-		// Pagination
-		limit := 100
-		offset := 0
-		if countStr := c.Query("count"); countStr != "" {
-			if count, err := strconv.Atoi(countStr); err == nil {
-				limit = count
-			}
-		}
-		if offsetStr := c.Query("offset"); offsetStr != "" {
-			if off, err := strconv.Atoi(offsetStr); err == nil {
-				offset = off
-			}
-		}
-
-		if err := query.Limit(limit).Offset(offset).Order("created_at DESC").Find(&assets).Error; err != nil {
-			Abort(c, http.StatusInternalServerError, i18n.ErrUnexpected)
+		if err := q.Limit(count).Offset(offset).Order("updated_at DESC, id DESC").Find(&assets).Error; err != nil {
+			assetError(c, err)
 			return
 		}
+		result := make([]assetResponse, len(assets))
+		for i, a := range assets {
+			result[i] = describeAsset(a, s)
+		}
+		c.JSON(http.StatusOK, result)
+	})
+}
 
-		c.JSON(http.StatusOK, assets)
+var (
+	errAssetInput    = errors.New("invalid asset")
+	errAssetDenied   = errors.New("asset action denied")
+	errAssetConflict = errors.New("asset changed")
+	errAssetLarge    = errors.New("asset too large")
+)
+
+func assetError(c *gin.Context, err error) {
+	var limit *http.MaxBytesError
+	switch {
+	case errors.Is(err, gorm.ErrRecordNotFound):
+		AbortEntityNotFound(c)
+	case errors.Is(err, errAssetDenied):
+		AbortForbidden(c)
+	case errors.Is(err, errAssetConflict), errors.Is(err, gorm.ErrDuplicatedKey):
+		Abort(c, http.StatusConflict, i18n.ErrBusy)
+	case errors.Is(err, errAssetLarge), errors.As(err, &limit):
+		Abort(c, http.StatusRequestEntityTooLarge, i18n.ErrBadRequest)
+	case errors.Is(err, errAssetInput):
+		Abort(c, http.StatusBadRequest, i18n.ErrBadRequest)
+	default:
+		log.Errorf("assets: %v", err)
+		Abort(c, http.StatusInternalServerError, i18n.ErrUnexpected)
+	}
+}
+
+// Explicit input types prohibit assigning paths, owner IDs or nested associations.
+type assetFields struct {
+	Title      *string
+	Caption    *string
+	Keywords   *string
+	BrandID    *string
+	CampaignID *string
+	License    *string
+	ExpiresAt  *string
+}
+type assetEdit struct {
+	assetFields
+	ApprovalState entity.ApprovalState
+	ChangeNote    string
+	Version       int
+}
+
+func readAssetJSON(c *gin.Context, dst any) error {
+	dec := json.NewDecoder(http.MaxBytesReader(c.Writer, c.Request.Body, 64<<10))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(dst); err != nil || dec.Decode(new(any)) != io.EOF {
+		return errAssetInput
+	}
+	return nil
+}
+
+func (m assetFields) apply(a *entity.Asset) error {
+	for _, field := range []struct {
+		dst    *string
+		src    *string
+		maxLen int
+	}{
+		{&a.AssetTitle, m.Title, 255}, {&a.AssetCaption, m.Caption, 8192}, {&a.Keywords, m.Keywords, 4096},
+		{&a.BrandID, m.BrandID, 42}, {&a.CampaignID, m.CampaignID, 42}, {&a.License, m.License, 4096}, {&a.ExpiresAt, m.ExpiresAt, 10},
+	} {
+		if field.src == nil {
+			continue
+		}
+		val := strings.TrimSpace(*field.src)
+		if len(val) > field.maxLen || strings.ContainsRune(val, 0) {
+			return errAssetInput
+		}
+		*field.dst = val
+	}
+	if a.ExpiresAt != "" {
+		if _, err := time.Parse(time.DateOnly, a.ExpiresAt); err != nil {
+			return errAssetInput
+		}
+	}
+	if a.AssetTitle == "" {
+		a.AssetTitle = a.FileName
+	}
+	return nil
+}
+
+func assetEvent(tx *gorm.DB, s *entity.Session, a *entity.Asset, action, note string) error {
+	if len(note) > 4096 || strings.ContainsRune(note, 0) {
+		return errAssetInput
+	}
+	return tx.Create(&entity.AssetEvent{AssetID: a.AssetUID, CreatedBy: s.UserUID, Version: a.Version, Action: action, Note: strings.TrimSpace(note)}).Error
+}
+
+// Keep metadata, the current revision pointer and its activity event atomic.
+func mutateAsset(s *entity.Session, uid string, version int, fn func(*gorm.DB, *entity.Asset) error) error {
+	return entity.Db().Transaction(func(tx *gorm.DB) error {
+		var a entity.Asset
+		if err := visibleAssets(tx, s).Clauses(clause.Locking{Strength: "UPDATE"}).Where("asset_uid = ?", uid).First(&a).Error; err != nil {
+			return err
+		}
+		if version != 0 && version != a.Version {
+			return errAssetConflict
+		}
+		a.UpdatedBy = s.UserUID
+		if err := fn(tx, &a); err != nil {
+			return err
+		}
+		if a.ApprovalState != entity.ApprovalStateApproved {
+			if err := revokeAssetLinks(tx, a.AssetUID); err != nil {
+				return err
+			}
+		}
+		return tx.Omit(clause.Associations).Save(&a).Error
+	})
+}
+
+// UpdateAsset updates metadata or signs off on one exact revision.
+//
+// @Summary Update a managed asset
+// @Tags Assets
+// @Param uid path string true "Asset UID"
+// @Param asset body assetEdit true "Metadata or review decision"
+// @Success 200 {object} assetResponse
+// @Router /api/v1/assets/{uid} [put]
+func UpdateAsset(router *gin.RouterGroup) {
+	router.PUT("/assets/:uid", func(c *gin.Context) {
+		s := assetSession(c, acl.ActionView)
+		if s == nil || featureEdit.Disabled(c, s) {
+			return
+		}
+		var edit assetEdit
+		if readAssetJSON(c, &edit) != nil {
+			assetError(c, errAssetInput)
+			return
+		}
+		permission := acl.ActionUpdate
+		switch edit.ApprovalState {
+		case entity.ApprovalStateApproved:
+			permission = acl.ActionApprove
+		case entity.ApprovalStateRejected:
+			permission = acl.ActionReject
+		case "", entity.ApprovalStateDraft, entity.ApprovalStateReview:
+		default:
+			assetError(c, errAssetInput)
+			return
+		}
+		if !assetGrant(s, permission) {
+			AbortForbidden(c)
+			return
+		}
+		uid := c.Param("uid")
+		err := mutateAsset(s, uid, edit.Version, func(tx *gorm.DB, a *entity.Asset) error {
+			rights := describeAsset(*a, s)
+			if edit.assetFields != (assetFields{}) {
+				if !rights.CanEdit {
+					return errAssetDenied
+				}
+				if err := edit.apply(a); err != nil {
+					return err
+				}
+			}
+			action := "updated"
+			if permission != acl.ActionUpdate {
+				if edit.Version <= 0 {
+					return errAssetConflict
+				}
+				if !rights.CanApprove || assetExpired(a) {
+					return errAssetDenied
+				}
+			} else if !rights.CanEdit {
+				return errAssetDenied
+			}
+			if edit.ApprovalState != "" {
+				a.ApprovalState = edit.ApprovalState
+				action = string(edit.ApprovalState)
+			} else if edit.assetFields != (assetFields{}) && a.ApprovalState != entity.ApprovalStateDraft {
+				a.ApprovalState = entity.ApprovalStateDraft
+			}
+			return assetEvent(tx, s, a, action, edit.ChangeNote)
+		})
+		if err != nil {
+			assetError(c, err)
+			return
+		}
+		if edit.ApprovalState == entity.ApprovalStateRejected && !assetManager(s) {
+			c.Status(http.StatusNoContent)
+			return
+		}
+		assetDetails(c, s, uid)
+	})
+}
+
+// DeleteAsset removes the record from the library, preserving audit data.
+//
+// @Summary Archive an asset
+// @Tags Assets
+// @Param uid path string true "Asset UID"
+// @Success 204
+// @Router /api/v1/assets/{uid} [delete]
+func DeleteAsset(router *gin.RouterGroup) {
+	router.DELETE("/assets/:uid", func(c *gin.Context) {
+		s := assetSession(c, acl.ActionDelete)
+		if s == nil {
+			return
+		}
+		uid := c.Param("uid")
+		if !rnd.IsUID(uid, entity.AssetUID) {
+			AbortEntityNotFound(c)
+			return
+		}
+		err := entity.Db().Transaction(func(tx *gorm.DB) error {
+			var a entity.Asset
+			if err := visibleAssets(tx, s).Clauses(clause.Locking{Strength: "UPDATE"}).Where("asset_uid = ?", uid).First(&a).Error; err != nil {
+				return err
+			}
+			if !describeAsset(a, s).CanDelete {
+				return errAssetDenied
+			}
+			if err := assetEvent(tx, s, &a, "archived", ""); err != nil {
+				return err
+			}
+			if err := revokeAssetLinks(tx, a.AssetUID); err != nil {
+				return err
+			}
+			if err := tx.Model(&a).Update("photo_uid", nil).Error; err != nil {
+				return err
+			}
+			return tx.Delete(&a).Error
+		})
+		if err != nil {
+			assetError(c, err)
+			return
+		}
+		c.Status(http.StatusNoContent)
 	})
 }

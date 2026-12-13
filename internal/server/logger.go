@@ -1,6 +1,7 @@
 package server
 
 import (
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -27,7 +28,10 @@ func Logger() gin.HandlerFunc {
 		method := c.Request.Method
 		statusCode := c.Writer.Status()
 
-		if raw != "" {
+		// The URL itself grants access to one approved managed file.
+		if prefix, _, ok := strings.Cut(path, "/public/asset-links/"); ok {
+			path = prefix + "/public/asset-links/[redacted]"
+		} else if raw != "" {
 			path = path + "?" + raw
 		}
 

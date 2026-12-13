@@ -6,23 +6,28 @@
 
 [Open the live demo](https://brandprism.app/library/browse?view=cards) · [Run locally](#run-locally) · [Website](https://brandprism.app/) · [Feature roadmap](docs/brandprism/README.md) · [Contribute](CONTRIBUTING.md)
 
-> **Developer preview.** BrandPrism is an independent project built on [PhotoPrism](https://github.com/photoprism/photoprism). Use sample data in an isolated environment. Brand-level permissions, approval workflows and public asset delivery still need end-to-end validation.
+> **Developer preview.** BrandPrism is an independent project built on [PhotoPrism](https://github.com/photoprism/photoprism). Use sample data in an isolated environment. The private preview supports managed files and review. Brand names are filters only. Use one trusted team per installation while workspace isolation and production hosting are in development.
 
 ## Explore the Library
 
 Looking for a coastal campaign photo? Open **All Assets**, choose **Image**, then select the cyan swatch. Add a keyword to narrow the results. Switch to **Cards** to see file dimensions, or choose **Mosaic** to compare more shots. Tap the swatch again to clear the color and keep the rest of the search.
 
-![BrandPrism running locally with media filters, color swatches and campaign artwork](design/library.jpg)
+[![Masonry view with campaign photos, color filters and downloadable brand files](website/media/browse.jpg)](https://brandprism.app/library/browse?view=masonry)
 
 | Available in the preview | Scope |
 | --- | --- |
 | Search | Combine 16 color filters with media types and text. Copy the URL to return to the same search. |
-| Browse | Compare images in a stack, open any variation full size and move through the set. Switch between cards, mosaic and a responsive list with file details. |
+| Browse | Compare images in a stack, open any variation full size and move through the set. Switch between cards, mosaic, masonry and a responsive list. Open the details panel to see file information and search by keyword. |
 | Organize | Use PhotoPrism albums, favorites, labels and optional image classification. |
 | Brand | Preview logos, copy colors, try typefaces, edit SVG templates and download the BrandPrism brand or press kit. |
-| Developer tools | Test DAM version lookup, draft defaults and soft deletion. Version records include fields for an AI model and prompt. |
+| Managed Files | Upload documents, artwork and video. Edit tags, usage rights, brands and campaigns across selected files. |
+| Review | Submit drafts, approve or reject versions, revoke expiring links and download approved files as a ZIP. |
 
-The PhotoPrism media index and general-purpose DAM records are separate. Connecting them is the first milestone in the [delivery plan](docs/brandprism/README.md#delivery-sequence).
+### Try a real approval
+
+Sign in to the [private preview](docs/brandprism/setup.md). Open **All Assets → Managed Files** to upload a file, or use the information button on an indexed photo and choose **Manage Versions** to make a separate managed copy. Under **Review**, submit the draft and approve it as an administrator. Create a link, then upload a replacement under **History**. The replacement starts as a draft and the previous link stops working.
+
+**Version history is on by default.** Administrators can change it under **Settings → Content → Managed Files** and see the space used by current files, previous versions and archives. See [storage and retention](docs/brandprism/setup.md#versions-and-storage) before turning it off.
 
 ## Explore the Brand
 
@@ -32,7 +37,7 @@ In a self-hosted library with label search enabled, tag an asset with `logo`, `p
 
 ## Try the Website
 
-The [live gallery](https://brandprism.app/library/browse?view=cards) runs the BrandPrism web app on a read-only collection of 112 campaign images. Search for **headphones**, open **Tangerine** and choose one of four images. Use the arrows or swipe to compare. Close the viewer to return to all four choices.
+The [live gallery](https://brandprism.app/library/browse?view=cards) runs the BrandPrism web app on a read-only collection of 148 campaign images in 37 sets and 15 brand files. Search for **headphones**, open **Tangerine** and choose one of four images. Use the arrows or swipe to compare. Close the viewer to return to all four choices.
 
 The [website guide](website/README.md) covers the public Worker and the internal site with its searchable roadmap and setup guide. To build the internal site with Node.js 22 or later, run this command and open `build/brandprism-site/index.html`.
 
@@ -56,31 +61,24 @@ The [38-area feature inventory](docs/brandprism/README.md) separates verified be
 
 ## Run Locally
 
-Clone the repository and open its root directory. You’ll need Docker with Compose. The included Compose file is for local development and contains development credentials. Keep it on a trusted machine with the default loopback bindings.
+Use Git and Docker Compose v2 on macOS, Windows or Linux. The BrandPrism launcher builds the app, binds to loopback and generates a private admin password on first start.
 
 ```sh
 git clone https://github.com/codebase/BrandPrism.git
 cd BrandPrism
-docker compose up -d --build photoprism
-docker compose exec photoprism bash
+docker compose -f compose.brandprism.yaml up --build -d --wait
 ```
 
-Inside the development container, build both parts of the application and start the server.
-
-```sh
-make -C frontend install
-make build-js
-make build-go
-./photoprism start
-```
-
-Open [the local library](http://localhost:2342/library/browse). Use the development account configured in [compose.yaml](compose.yaml). To try the filters, upload a few images from [the campaign collection](website/demo/art/). Stop the server with Ctrl+C, exit the container shell and run `docker compose down` from the host.
+Open [your local library](http://127.0.0.1:2342/library/browse). Follow the [setup guide](docs/brandprism/setup.md) to retrieve the password privately, stop the app, build natively or run automated health checks. Use the explicit Compose file each time. Plain Compose selects the upstream development environment.
 
 ### Focused Tests
 
 Run these from the source root inside the development environment.
 
 ```sh
+mkdir -p storage
+node --test scripts/test/brandprism-local.test.mjs website/demo/worker.test.mjs
+go test ./internal/api ./internal/server -run '^(TestManagedAsset.*|TestSaveSettings|TestLogger)$' -count=1
 go test ./internal/entity -run '^TestBrandPrismAssetLifecycle$' -count=1
 (cd frontend && npm test -- tests/vitest/component/asset tests/vitest/component/photo/toolbar.test.js tests/vitest/component/navigation.test.js tests/vitest/page/photos.onupdate.test.js)
 ```

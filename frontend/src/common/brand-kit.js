@@ -53,17 +53,21 @@ export function kitFiles(section) {
   return files;
 }
 
-// Small, uncompressed ZIP for the fixed set of UTF-8 text and vector files in a kit.
-// Sizes and CRCs are known up front, so no extra data descriptors are necessary.
 export function kitArchive(section) {
+  return zipArchive(kitFiles(section));
+}
+
+// Small, uncompressed ZIP for a set of UTF-8 strings or Uint8Array previews.
+// Sizes and CRCs are known up front, so no extra data descriptors are necessary.
+export function zipArchive(files) {
   const encoder = new TextEncoder();
   const entries = [];
   const directory = [];
   let offset = 0;
   let directorySize = 0;
-  for (const [filename, content] of Object.entries(kitFiles(section))) {
+  for (const [filename, content] of Object.entries(files)) {
     const name = encoder.encode(filename);
-    const bytes = encoder.encode(content);
+    const bytes = typeof content === "string" ? encoder.encode(content) : content;
     let crc = 0xffffffff;
     for (const byte of bytes) {
       crc ^= byte;

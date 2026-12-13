@@ -85,7 +85,10 @@ func SaveSettings(router *gin.RouterGroup) {
 		// Only super admins without scope restrictions whose session may manage settings can change global defaults.
 		if user.IsSuperAdmin() && s.NoScope() && s.Grants(acl.ResourceSettings, acl.ActionManage) {
 			// Update global defaults and user preferences.
-			settings = conf.Settings()
+			// Only change live defaults (including file retention) after a valid, persisted request.
+			current := conf.Settings()
+			next := *current
+			settings = &next
 			timeZone := settings.UI.TimeZone
 
 			// Set values from request.
@@ -114,6 +117,7 @@ func SaveSettings(router *gin.RouterGroup) {
 				AbortSaveFailed(c)
 				return
 			}
+			*current = next
 
 			// Update user preferences.
 			if err := user.Settings().Apply(settings).Save(); err != nil {

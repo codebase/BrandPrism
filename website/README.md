@@ -2,7 +2,7 @@
 
 [Website](https://brandprism.app/) · [Read-only app](https://brandprism.app/library/browse?view=cards) · [Demo source](https://brandprism.app/source.tar.gz) · [Social preview](../design/spectrum-og.jpg)
 
-The public Cloudflare Worker serves the Spectrum website and the Vue application. Its gallery contains 28 groups of four AI-generated images. Search, filters and sorting return one cover per group. Opening a cover reveals all four variations. The viewer follows the group until you close it.
+The public Cloudflare Worker serves the Spectrum website and the Vue application. Its gallery contains 37 groups of four AI-generated images. Search, filters and sorting return one cover per group. Opening a cover reveals all four variations. The viewer follows the group until you close it.
 
 Search for [wave](https://brandprism.app/library/browse?view=cards&q=wave) to compare the four 2304 × 1024 Prism Wave and four 1536 × 768 Color Rhythm images generated with MOSS on Comfy Cloud. The homepage and social cards use the [overlapping glass panels](../design/spectrum.png) generated with GPT Image. The website serves a lossless WebP of the same artwork.
 
@@ -10,17 +10,17 @@ The demo has no accounts, uploads, paid generation or live library connection. I
 
 The [Brand section](https://brandprism.app/library/brand/logos) uses the same Rails logo and Spectrum palette as the app and site. Direct links under `/library/brand/` open `logos`, `colors`, `fonts`, `templates`, `guidelines`, `kits` or `press`. The browser renders transparent PNGs and builds ZIP files from the bundled BrandPrism resources. The self-hosted app also displays matching tagged assets in each section.
 
-The [library section](https://brandprism.app/#library) shows the demo in Cards view on desktop and Mosaic view on phones. The [What’s next section](https://brandprism.app/#next) illustrates planned features using the Tangerine campaign. Keep planned features out of the structured list of available software features until they ship. The public build never reads the project checklists.
+The [library section](https://brandprism.app/#library) shows the demo in Masonry view on desktop and phones. The [What’s next section](https://brandprism.app/#next) illustrates the self-hosted workflow and planned AI features using the Tangerine campaign. Keep planned features out of the structured list of available software features until they ship. The public build never reads the project checklists.
 
 ## Build the public site
 
-Use a clean output directory. From the repository root, build the Go executable as described in [the main README](../README.md). Install Node.js 24.15 or later, npm and Wrangler 4.
+Use a clean output directory. From the repository root, build the Go executable with the [native setup](../docs/brandprism/setup.md#native-development). Install Node.js 24.15 or later, npm and Wrangler 4.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build --workspace frontend
 node website/build.mjs --public
-BRANDPRISM_BIN=./photoprism node website/demo/build.mjs
+BRANDPRISM_BIN=./.local/brandprism/photoprism node website/demo/build.mjs
 node website/demo/source.mjs
 npx wrangler@4 dev --local --config website/wrangler.jsonc
 ```
@@ -50,8 +50,8 @@ Build both outputs and run the local Worker. The browser tests use Playwright an
 ```sh
 node website/test-browser.mjs
 node --test website/demo/worker.test.mjs
-EXPECTED_COUNT=28 node website/demo/test-browser.mjs
-BASE_URL=https://brandprism.app EXPECTED_COUNT=28 node website/demo/test-browser.mjs
+EXPECTED_COUNT=37 node website/demo/test-browser.mjs
+BASE_URL=https://brandprism.app EXPECTED_COUNT=37 node website/demo/test-browser.mjs
 ```
 
 The tests cover public metadata, internal navigation, all seven brand sections, artwork previews, type samples, gallery search, swatches, reset, list margins, mosaic thumbnails, choosing a variation, full-screen navigation and returning to the gallery.

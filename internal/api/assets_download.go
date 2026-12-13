@@ -1,9 +1,17 @@
 package api
 
 import (
-	"fmt"
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"image"
+	"image/jpeg"
+	"image/png"
+	"io"
+	"mime"
 	"net/http"
 	"path/filepath"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 
@@ -11,164 +19,212 @@ import (
 	"github.com/photoprism/photoprism/internal/entity"
 	"github.com/photoprism/photoprism/internal/photoprism/get"
 	"github.com/photoprism/photoprism/internal/thumb"
-	"github.com/photoprism/photoprism/pkg/clean"
-	"github.com/photoprism/photoprism/pkg/fs"
-	"github.com/photoprism/photoprism/pkg/i18n"
 )
 
-// DownloadAsset handles asset downloads with optional resizing.
+// Version IDs are always resolved within the selected asset. An approved
+// export must still refer to its current, approved revision at download time.
+func downloadableAsset(c *gin.Context, s *entity.Session) (*entity.Asset, *entity.AssetVersion, error) {
+	var a entity.Asset
+	db := entity.Db()
+	if err := visibleAssets(db, s).Where("asset_uid = ?", c.Param("uid")).First(&a).Error; err != nil {
+		return nil, nil, err
+	}
+	if !describeAsset(a, s).CanDownload {
+		return nil, nil, errAssetDenied
+	}
+	id := c.DefaultQuery("version", a.VersionUID)
+	if c.Query("approved") == "true" && (a.ApprovalState != entity.ApprovalStateApproved || id != a.VersionUID) {
+		return nil, nil, errAssetConflict
+	}
+	if id != a.VersionUID && !assetManager(s) {
+		return nil, nil, errAssetDenied
+	}
+	var v entity.AssetVersion
+	if err := db.Where("asset_id = ? AND version_uid = ?", a.AssetUID, id).First(&v).Error; err != nil {
+		return nil, nil, err
+	}
+	return &a, &v, nil
+}
+
+// Only decode known raster data, with bounded pixel and input sizes. Re-encode
+// on demand so a rendition can never silently fall back to the source file.
+func renderAsset(src io.ReadSeeker, v *entity.AssetVersion, preset entity.RenditionPreset) (*entity.AssetRendition, []byte, error) {
+	var width, height int
+	switch preset {
+	case entity.RenditionSmall:
+		width, height = 240, 240
+	case entity.RenditionMedium:
+		width, height = 800, 600
+	case entity.RenditionLarge:
+		width, height = 1920, 1080
+	default:
+		return nil, nil, errAssetInput
+	}
+	var config func(io.Reader) (image.Config, error)
+	var decode func(io.Reader) (image.Image, error)
+	switch strings.ToLower(filepath.Ext(v.FileName)) {
+	case ".jpg", ".jpeg":
+		config, decode = jpeg.DecodeConfig, jpeg.Decode
+	case ".png":
+		config, decode = png.DecodeConfig, png.Decode
+	default:
+		return nil, nil, errAssetInput
+	}
+	if v.FileSize > 64<<20 {
+		return nil, nil, errAssetLarge
+	}
+	info, err := config(src)
+	if err != nil || info.Width < 1 || info.Height < 1 || info.Width > 32768 || info.Height > 32768 || info.Width*info.Height > 32_000_000 {
+		return nil, nil, errAssetInput
+	}
+	if _, err = src.Seek(0, io.SeekStart); err != nil {
+		return nil, nil, err
+	}
+	img, err := decode(src)
+	if err != nil {
+		return nil, nil, errAssetInput
+	}
+	scaled := thumb.Resample(img, width, height, thumb.ResampleFit)
+	buf := new(bytes.Buffer)
+	if err = jpeg.Encode(buf, scaled, &jpeg.Options{Quality: 90}); err != nil {
+		return nil, nil, err
+	}
+	r := entity.NewAssetRendition(v.AssetID, preset)
+	r.VersionID = v.VersionUID
+	r.Width, r.Height = scaled.Bounds().Dx(), scaled.Bounds().Dy()
+	r.FileSize = int64(buf.Len())
+	r.MimeType = "image/jpeg"
+	hash := sha256.Sum256(buf.Bytes())
+	r.FileHash = hex.EncodeToString(hash[:])
+	return r, buf.Bytes(), nil
+}
+
+// DownloadAsset returns a controlled attachment, never arbitrary inline content.
 //
-//	@Summary	downloads an asset with optional size/format options
-//	@Id			DownloadAsset
-//	@Tags		Assets
-//	@Produce	application/octet-stream
-//	@Success	200					{file}	application/octet-stream
-//	@Failure	403,404,429			{object}	i18n.Response
-//	@Param		uid					path		string	true	"Asset UID"
-//	@Param		size				query		string	false	"Size: small (240x240), medium (800x600), large (1920x1080), full (default)"
-//	@Router		/api/v1/assets/{uid}/download [get]
+// @Summary Download a managed revision or JPEG rendition
+// @Tags Assets
+// @Produce application/octet-stream
+// @Param uid path string true "Asset UID"
+// @Param version query string false "Version UID, defaults to current"
+// @Param approved query bool false "Require current approval"
+// @Param size query string false "small, medium, large for JPEG/PNG, or full"
+// @Success 200 {file} application/octet-stream
+// @Router /api/v1/assets/{uid}/download [get]
 func DownloadAsset(router *gin.RouterGroup) {
 	router.GET("/assets/:uid/download", func(c *gin.Context) {
-		s := Auth(c, acl.ResourceAssets, acl.ActionDownload)
-
-		if s.Abort(c) {
+		s := assetSession(c, acl.ActionDownload)
+		if s == nil {
 			return
 		}
-
-		uid := clean.UID(c.Param("uid"))
-		var asset entity.Asset
-
-		if err := entity.Db().Where("asset_uid = ?", uid).First(&asset).Error; err != nil {
-			AbortEntityNotFound(c)
-			return
-		}
-
-		// Get requested size
-		size := c.Query("size")
-		if size == "" {
-			size = "full"
-		}
-
-		conf := get.Config()
-		filePath := filepath.Join(conf.OriginalsPath(), asset.FilePath, asset.FileName)
-
-		if !fs.FileExists(filePath) {
-			Abort(c, http.StatusNotFound, i18n.ErrFileNotFound)
-			return
-		}
-
-		// For full size, serve the original file
-		if size == "full" {
-			c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%s", clean.Log(asset.FileName)))
-			c.File(filePath)
-			return
-		}
-
-		// Map size to dimensions
-		var width, height int
-		switch size {
-		case "small":
-			width, height = 240, 240
-		case "medium":
-			width, height = 800, 600
-		case "large":
-			width, height = 1920, 1080
-		default:
-			width, height = 800, 600
-		}
-
-		// Generate thumbnail using existing thumb system
-		thumbPath, err := thumb.FromFile(filePath, asset.FileHash, conf.ThumbCachePath(), width, height, 0, thumb.ResampleFit)
+		a, v, err := downloadableAsset(c, s)
 		if err != nil {
-			log.Errorf("asset: failed to create thumb for %s (%s)", uid, err)
-			// Fall back to original
-			c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%s", clean.Log(asset.FileName)))
-			c.File(filePath)
+			assetError(c, err)
 			return
 		}
-
-		// Serve the thumbnail
-		ext := filepath.Ext(asset.FileName)
-		downloadName := fmt.Sprintf("%s_%s%s", asset.FileName[:len(asset.FileName)-len(ext)], size, ext)
-		c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%s", clean.Log(downloadName)))
-		c.File(thumbPath)
+		file, err := assetBlob(v)
+		if err != nil {
+			assetError(c, err)
+			return
+		}
+		defer file.Close()
+		name := v.FileName
+		var stream io.ReadSeeker = file
+		preset := entity.RenditionPreset(c.DefaultQuery("size", "full"))
+		if preset != entity.RenditionFull {
+			_, data, e := renderAsset(file, v, preset)
+			if e != nil {
+				assetError(c, e)
+				return
+			}
+			name = strings.TrimSuffix(name, filepath.Ext(name)) + "_" + string(preset) + ".jpg"
+			stream = bytes.NewReader(data)
+		}
+		if !get.Config().ReadOnly() {
+			a.Version = v.VersionNumber
+			if err = assetEvent(entity.Db(), s, a, "downloaded", string(preset)); err != nil {
+				assetError(c, err)
+				return
+			}
+		}
+		c.Header("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
+		c.Header("X-Content-Type-Options", "nosniff")
+		c.Header("Content-Security-Policy", "sandbox; default-src 'none'")
+		c.Header("Content-Type", "application/octet-stream")
+		http.ServeContent(c.Writer, c.Request, name, v.CreatedAt, stream)
 	})
 }
 
-// GetAssetRenditions returns available renditions for an asset.
+// GetAssetRenditions lists the generated presets of the current revision.
 //
-//	@Summary	returns available renditions for an asset
-//	@Id			GetAssetRenditions
-//	@Tags		Assets
-//	@Produce	json
-//	@Success	200					{array}		entity.AssetRendition
-//	@Failure	401,403,404,429		{object}	i18n.Response
-//	@Param		uid					path		string	true	"Asset UID"
-//	@Router		/api/v1/assets/{uid}/renditions [get]
+// @Summary List asset renditions
+// @Tags Assets
+// @Param uid path string true "Asset UID"
+// @Success 200 {array} entity.AssetRendition
+// @Router /api/v1/assets/{uid}/renditions [get]
 func GetAssetRenditions(router *gin.RouterGroup) {
 	router.GET("/assets/:uid/renditions", func(c *gin.Context) {
-		s := Auth(c, acl.ResourceAssets, acl.ActionView)
-
-		if s.Abort(c) {
+		s := assetSession(c, acl.ActionView)
+		if s == nil {
 			return
 		}
-
-		uid := clean.UID(c.Param("uid"))
-		var renditions []entity.AssetRendition
-
-		if err := entity.Db().Where("asset_id = ?", uid).Find(&renditions).Error; err != nil {
-			c.JSON(http.StatusOK, []entity.AssetRendition{})
+		_, v, err := downloadableAsset(c, s)
+		if err != nil {
+			assetError(c, err)
 			return
 		}
-
-		c.JSON(http.StatusOK, renditions)
+		var result []entity.AssetRendition
+		if err = entity.Db().Where("asset_id = ? AND version_id = ?", v.AssetID, v.VersionUID).Find(&result).Error; err != nil {
+			assetError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, result)
 	})
 }
 
-// CreateAssetRendition generates a new rendition for an asset.
+// CreateAssetRendition records a verified preset for subsequent on-demand downloads.
 //
-//	@Summary	generates a new rendition for an asset
-//	@Id			CreateAssetRendition
-//	@Tags		Assets
-//	@Accept		json
-//	@Produce	json
-//	@Success	200						{object}	entity.AssetRendition
-//	@Failure	400,401,403,404,429,500	{object}	i18n.Response
-//	@Param		uid						path		string						true	"Asset UID"
-//	@Param		preset					body		entity.RenditionPreset		true	"Rendition preset"
-//	@Router		/api/v1/assets/{uid}/renditions [post]
+// @Summary Generate a rendition
+// @Tags Assets
+// @Param uid path string true "Asset UID"
+// @Param preset body object true "Preset (small, medium, large)"
+// @Success 200 {object} entity.AssetRendition
+// @Router /api/v1/assets/{uid}/renditions [post]
 func CreateAssetRendition(router *gin.RouterGroup) {
 	router.POST("/assets/:uid/renditions", func(c *gin.Context) {
-		s := Auth(c, acl.ResourceAssets, acl.ActionCreate)
-
-		if s.Abort(c) {
+		s := assetSession(c, acl.ActionCreate)
+		if s == nil {
 			return
 		}
-
-		uid := clean.UID(c.Param("uid"))
-		var asset entity.Asset
-
-		if err := entity.Db().Where("asset_uid = ?", uid).First(&asset).Error; err != nil {
-			AbortEntityNotFound(c)
+		a, v, err := downloadableAsset(c, s)
+		if err != nil {
+			assetError(c, err)
 			return
 		}
-
-		var req struct {
-			Preset entity.RenditionPreset `json:"preset"`
-		}
-
-		if err := c.BindJSON(&req); err != nil {
-			Abort(c, http.StatusBadRequest, i18n.ErrBadRequest)
+		if !describeAsset(*a, s).CanEdit {
+			AbortForbidden(c)
 			return
 		}
-
-		rendition := entity.NewAssetRendition(uid, req.Preset)
-
-		if err := rendition.Create(); err != nil {
-			Abort(c, http.StatusInternalServerError, i18n.ErrSaveFailed)
+		var request struct{ Preset entity.RenditionPreset }
+		if readAssetJSON(c, &request) != nil {
+			assetError(c, errAssetInput)
 			return
 		}
-
-		c.JSON(http.StatusOK, rendition)
+		file, err := assetBlob(v)
+		if err != nil {
+			assetError(c, err)
+			return
+		}
+		defer file.Close()
+		generated, _, err := renderAsset(file, v, request.Preset)
+		if err != nil {
+			assetError(c, err)
+			return
+		}
+		var result entity.AssetRendition
+		if err = entity.Db().Where("asset_id = ? AND version_id = ? AND preset = ?", v.AssetID, v.VersionUID, request.Preset).Attrs(generated).FirstOrCreate(&result).Error; err != nil {
+			assetError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, result)
 	})
 }

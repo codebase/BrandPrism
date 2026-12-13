@@ -128,7 +128,7 @@ async function checkBrandPages(page, mobile, total) {
 // Each view virtualizes offscreen previews. Decode the actual CSS images without treating
 // an offscreen placeholder as a failed load. On a deployed site sample just the visible rows.
 async function checkThumbnails(page, mode, total, full) {
-  const preview = mode === "cards" ? ".cards-view .result:not(.placeholder) .preview" : ".mosaic-view .preview:not(.placeholder)";
+  const preview = mode === "cards" ? ".cards-view .result:not(.placeholder) .preview" : "." + mode + "-view .preview:not(.placeholder)";
   const checked = new Set();
   const rows = page.locator("." + mode + "-view [data-index]");
   for (let index = 0; index < (full ? total : 1); index++) {
@@ -176,6 +176,25 @@ async function checkPicker(page, asset) {
   return picker;
 }
 
+async function checkInspector(page, asset) {
+  const inspect = page.locator('.cards-view .result[data-uid="' + asset.UID + '"] .asset-inspect');
+  await inspect.press("Enter");
+  const dialog = page.locator("dialog.asset-inspector:modal");
+  await dialog.locator(".inspector-keywords button").first().waitFor();
+  assert.equal(await dialog.locator(".inspector-options button").count(), 4);
+  const variation = dialog.locator(".inspector-options button").nth(1);
+  await variation.click();
+  assert.equal(await variation.getAttribute("aria-pressed"), "true");
+  const jpeg = dialog.locator("a[download]");
+  assert.ok((await jpeg.getAttribute("href")).includes(asset.Variants[1].Hash));
+  await dialog.locator(".hero-preview img").evaluate(img => img.decode());
+  await dialog.getByRole("button", { name: "Next Asset" }).click();
+  assert.equal(await dialog.locator(".inspector-options button").first().getAttribute("aria-pressed"), "true");
+  await dialog.getByRole("button", { name: "Previous Asset" }).click();
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+}
+
 async function checkViewer(page, asset, mobile) {
   const card = page.locator('.cards-view .result[data-uid="' + asset.UID + '"]');
   await card.scrollIntoViewIfNeeded();
@@ -208,15 +227,72 @@ async function checkViewer(page, asset, mobile) {
   await page.keyboard.press("Escape");
   await viewer.waitFor({ state: "hidden" });
   await picker.waitFor();
+  await picker.locator('input[name="variant-preview"]').nth(3).waitFor({ state: "attached" });
+  assert.ok(await picker.locator('input[name="variant-preview"]').nth(3).isChecked());
+  assert.ok((await picker.locator(".variant-download").getAttribute("href")).includes(asset.Variants[3].Hash));
+  if (local && !mobile && asset.Group === "citrus") {
+    const download = page.waitForEvent("download");
+    await picker.locator(".variant-zip").click();
+    const archive = await download;
+    assert.ok(archive.suggestedFilename().endsWith(".zip"));
+    assert.equal(await archive.failure(), null);
+  }
   await page.keyboard.press("Escape");
   await picker.waitFor({ state: "hidden" });
   await card.waitFor();
 }
 
 async function switchView(page, mobile, mode) {
-  if (mobile) await page.locator(".action-view").click();
+  if (mobile) await page.locator(".action-view").tap();
   await page.locator(".action-view-" + mode + ":visible").click();
   await page.waitForURL(url => url.searchParams.get("view") === mode);
+  if (mobile) await page.locator(".action-menu__item:visible").first().waitFor({ state: "hidden" });
+}
+
+async function checkMasonry(page, assets, mobile) {
+  const order = await page.locator(".mosaic-view .result").evaluateAll(items => items.map(el => el.dataset.uid));
+  await switchView(page, mobile, "masonry");
+  const tiles = page.locator(".masonry-view .result");
+  await tiles.nth(assets.length - 1).waitFor({ state: "attached" });
+  await checkThumbnails(page, "masonry", assets.length, false);
+  const boxes = await tiles.evaluateAll(items => items.map(el => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { uid: el.dataset.uid, x, y, width, height };
+  }));
+  assert.deepEqual(boxes.map(tile => tile.uid), order, "Masonry should retain the current sort order");
+  if (boxes.length > 1) assert.ok(boxes.some(tile => Math.abs(tile.x - boxes[0].x) > 1), "Expected multiple masonry columns");
+  const byId = new Map(assets.map(asset => [asset.UID, asset]));
+  for (const [i, tile] of boxes.entries()) {
+    const asset = byId.get(tile.uid);
+    assert.ok(tile.width > 0 && Math.abs(tile.height - tile.width * asset.Height / asset.Width) < 1, "Cropped cover " + tile.uid);
+    for (let j = 0; j < i; j++) {
+      const other = boxes[j];
+      assert.ok(tile.x >= other.x + other.width || other.x >= tile.x + tile.width ||
+        tile.y >= other.y + other.height || other.y >= tile.y + tile.height, "Overlapping tiles " + tile.uid + " and " + other.uid);
+    }
+  }
+  await checkLayout(page);
+
+  // Scroll past the initial virtualized window and check the actual uncropped preview.
+  await tiles.last().scrollIntoViewIfNeeded();
+  const last = page.locator('.masonry-view .result[data-uid="' + order.at(-1) + '"]:not(.placeholder)');
+  const path = await last.evaluate(async el => {
+    const image = new Image();
+    image.src = getComputedStyle(el).backgroundImage.match(/^url\("(.+)"\)$/)[1];
+    await image.decode();
+    return new URL(image.src).pathname;
+  });
+  const size = await page.evaluate(() => window.__CONFIG__.masonryPreview || "fit_720");
+  assert.ok(path.endsWith("/" + byId.get(order.at(-1)).Hash + "/public/" + size), "Wrong final masonry cover");
+  const batch = order.map(uid => byId.get(uid)).findLast(asset => asset.Variants?.length > 1);
+  const cover = page.locator('.masonry-view .result[data-uid="' + batch.UID + '"]');
+  await cover.scrollIntoViewIfNeeded();
+  const badge = cover.locator(".variant-badge");
+  if (mobile) await badge.tap();
+  else await badge.click();
+  const picker = await checkPicker(page, batch);
+  await picker.locator(".variant-close").click();
+  await picker.waitFor({ state: "hidden" });
 }
 
 async function checkList(page, assets, mobile) {
@@ -238,7 +314,7 @@ async function checkList(page, assets, mobile) {
   assert.ok(gutters.every(px => px >= (mobile ? 16 : 32)), "List needs gutters on both sides, got " + gutters.join(", "));
   await checkLayout(page);
   if (mobile) await row.tap();
-  else await row.press("Enter");
+  else await row.locator(".row-preview").press("Enter");
   const picker = await checkPicker(page, asset);
   await picker.locator(".variant-close").click();
   await picker.waitFor({ state: "hidden" });
@@ -322,6 +398,45 @@ async function checkFilters(page, count, assets, mobile) {
   assert.equal(await button.getAttribute("aria-pressed"), "false");
 }
 
+async function checkCatalog(page, assets) {
+  const collection = page.locator(".collection-filter select");
+  const first = assets[0].Collection;
+  if (first) {
+    await collection.selectOption({ label: first });
+    await page.waitForURL(url => url.searchParams.get("collection") === first);
+    await page.waitForFunction(({ selector, n }) => document.querySelectorAll(selector).length === n, {
+      selector: cards, n: assets.filter(asset => asset.Collection === first).length,
+    });
+    await page.locator(".asset-reset").click();
+    await page.locator(cards).nth(assets.length - 1).waitFor({ state: "attached" });
+  }
+  await page.locator('[data-kind="files"]').click();
+  await page.waitForURL(url => url.searchParams.get("kind") === "files");
+  await page.locator('[data-file="motion"] .file-open').click();
+  const dialog = page.locator(".file-dialog:modal");
+  await dialog.locator("video").evaluate(async video => {
+    await video.play();
+    video.currentTime = 4;
+  });
+  await page.waitForFunction(() => document.querySelector(".file-dialog video")?.currentTime > 4.05);
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  const search = page.locator(".input-search input");
+  await search.fill("logos");
+  await page.waitForURL(url => url.searchParams.get("q") === "logos");
+  assert.equal(await page.locator(".library-file").count(), 4);
+  await page.locator('[data-file="wordmark"] .file-open').click();
+  await dialog.locator("footer a").click();
+  await page.waitForURL(url => url.pathname.endsWith("/brand/logos"));
+  await page.locator(".resource-toolbar > a, .back-results").first().click();
+  await page.waitForURL(url => url.searchParams.get("q") === "logos" && url.searchParams.get("kind") === "files");
+  await page.locator(".asset-reset").click();
+  await page.waitForURL(url => !url.searchParams.has("q"));
+  await page.locator('[data-kind=""]').click();
+  await page.locator(cards).nth(assets.length - 1).waitFor({ state: "attached" });
+  await checkLayout(page);
+}
+
 async function run(width) {
   const mobile = width < 960;
   const page = await browser.newPage({
@@ -371,6 +486,7 @@ async function run(width) {
     assert.equal(assets.length, total);
     const batch = assets.find(photo => photo.Variants?.length >= 4);
     assert.ok(batch, "The demo needs a group with four variations");
+    await checkInspector(page, batch);
     await checkViewer(page, batch, mobile);
     for (const artwork of assets.filter(photo => ["spectrumwave", "railswave"].includes(photo.Group) && photo !== batch)) {
       assert.equal(artwork.Variants.length, 4);
@@ -378,6 +494,7 @@ async function run(width) {
       await checkViewer(page, artwork, mobile);
     }
     await checkFilters(page, total, assets, mobile);
+    await checkCatalog(page, assets);
     await checkBrandPages(page, mobile, total);
     if (!mobile) {
       await page.locator(".action-sort").click();
@@ -390,6 +507,7 @@ async function run(width) {
     await page.locator(".mosaic-view .result").nth(total - 1).waitFor({ state: "attached" });
     await checkThumbnails(page, "mosaic", total, local && !mobile);
     await checkLayout(page);
+    await checkMasonry(page, assets, mobile);
     await exit.click();
     await page.waitForURL(url => url.pathname === "/");
     await page.locator(".hero").waitFor();

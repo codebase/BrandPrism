@@ -7,6 +7,27 @@ var RulesMutex = &sync.Mutex{}
 
 // Rules specifies granted permissions by Resource and Role.
 var Rules = ACL{
+	// Draft resources must not fall through to ResourceDefault. All active
+	// managed-file actions, including approvals and renditions, use ResourceAssets.
+	ResourceCollections: Roles{},
+	ResourceBrands:      Roles{},
+	ResourceCampaigns:   Roles{},
+	ResourceProjects:    Roles{},
+	ResourceApprovals:   Roles{},
+	ResourceRenditions:  Roles{},
+	ResourcePublic:      Roles{},
+	ResourceAssets: Roles{
+		RoleAdmin:      GrantFullAccess,
+		RoleAssetAdmin: GrantFullAccess,
+		RoleContributor: {
+			AccessOwn: true, ActionCreate: true, ActionUpdate: true, ActionVersion: true,
+			ActionSearch: true, ActionView: true, ActionDownload: true,
+		},
+		RoleReviewer: {
+			ActionSearch: true, ActionView: true, ActionDownload: true,
+			ActionApprove: true, ActionReject: true,
+		},
+	},
 	ResourceFiles: Roles{
 		RoleAdmin:   GrantFullAccess,
 		RoleGuest:   GrantViewShared,

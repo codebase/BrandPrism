@@ -58,7 +58,7 @@ async function checkLibrary(page, isPublic) {
   assert.ok(Math.abs(hero.buttonOffset) < 1, "Center the demo button under the headline");
   assert.equal(await page.locator(".hero a").count(), 1);
   assert.equal(await page.locator(".hero .button").getAttribute("href"),route);
-  assert.equal(await page.locator(".screenshot").getAttribute("href"),route);
+  assert.equal(await page.locator(".screenshot").getAttribute("href"),route.replace("view=cards","view=masonry"));
   assert.equal(await page.locator("#cards, #viewer, #swatches").count(),0);
   assert.equal(await page.locator("h1").textContent(),"Your brand, in one place.");
   assert.equal(await page.locator('header nav a[href$="#library"]').count(), 1);
@@ -103,7 +103,7 @@ async function checkLibrary(page, isPublic) {
   const byType=type=>graph.find(item=>item["@type"]===type);
   assert.equal(byType("WebSite").url,canonical);
   assert.equal(byType("SoftwareApplication").description,await faq.first().locator("p").textContent());
-  assert.equal(byType("SoftwareApplication").screenshot,canonical+"media/library.jpg?v=rail");
+  assert.equal(byType("SoftwareApplication").screenshot,canonical+"media/library.jpg?v=collections");
   assert.doesNotMatch(byType("SoftwareApplication").featureList.join(", "), /approvals|version history|AI search|AI image generation|brand workspaces/i);
   const visibleQuestions=await faq.evaluateAll(rows=>rows.map(row=>[row.querySelector("summary").textContent,row.querySelector("p").textContent]));
   assert.deepEqual(byType("FAQPage").mainEntity.map(item=>[item.name,item.acceptedAnswer.text]),visibleQuestions);

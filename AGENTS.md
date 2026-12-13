@@ -6,6 +6,10 @@
 
 Entry point for agents. Humans read [`README.md`](README.md).
 
+## BrandPrism local setup
+
+Use the [BrandPrism setup guide](docs/brandprism/setup.md) for a private development library. Run `docker compose -f compose.brandprism.yaml up --build -d --wait` and check `node scripts/brandprism-local.mjs status` when Node is available. For native development, run `node scripts/brandprism-local.mjs doctor` first. Keep credentials out of tool output and chat. The demo Worker serves read-only sample data.
+
 ## Sources of Truth
 
 - Makefile: https://github.com/photoprism/photoprism/blob/develop/Makefile

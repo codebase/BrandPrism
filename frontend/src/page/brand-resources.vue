@@ -1,26 +1,29 @@
 <template>
   <div ref="page" tabindex="-1" class="p-page asset-library brand-page" :class="{ 'demo-library': $staticDemo }">
-    <div v-if="$staticDemo && $vuetify.display.mdAndUp" class="p-page__navigation">
+    <div v-if="$vuetify.display.mdAndUp" class="p-page__navigation">
       <div class="resource-toolbar">
-        <router-link :to="{ name: 'browse' }"><i aria-hidden="true" class="mdi mdi-chevron-left"></i>{{ $gettext("All Assets") }}</router-link>
-        <demo-links />
+        <router-link :to="resultsRoute || { name: 'browse' }">
+          <i aria-hidden="true" class="mdi mdi-chevron-left"></i>{{ resultsRoute ? $gettext("Back to Results") : $gettext("All Assets") }}
+        </router-link>
+        <demo-links v-if="$staticDemo" />
       </div>
     </div>
     <div class="p-page__content">
-      <header class="resource-title">
-        <div>
-          <h1>{{ title }}</h1>
-          <p>{{ description }}</p>
+      <router-link v-if="resultsRoute && !$vuetify.display.mdAndUp" :to="resultsRoute" class="back-results">
+        <i aria-hidden="true" class="mdi mdi-chevron-left"></i>{{ $gettext("Back to Results") }}
+      </router-link>
+      <header v-if="showLibrary" class="resource-title"><h1>{{ title }}</h1></header>
+      <section v-if="canBrowseManaged" class="tagged managed-entry">
+        <div class="tagged-heading">
+          <div>
+            <h2>{{ $gettext("Approved Files") }}</h2>
+            <p>{{ $gettext("Choose approved files for your brand and download them as a kit.") }}</p>
+          </div>
+          <router-link :to="{ name: 'browse', query: { panel: 'managed', status: 'approved' } }">
+            {{ $gettext("Build a Kit") }} <i aria-hidden="true" class="mdi mdi-chevron-right"></i>
+          </router-link>
         </div>
-        <button v-if="art || isKit" type="button" class="download-kit" @click="downloadKit">
-          <i class="mdi mdi-tray-arrow-down" aria-hidden="true"></i>
-          {{ downloadLabel }}
-        </button>
-        <button v-else-if="section === 'guidelines'" type="button" class="download-kit" @click="print">
-          <i class="mdi mdi-printer-outline" aria-hidden="true"></i>
-          {{ $gettext("Print Guidelines") }}
-        </button>
-      </header>
+      </section>
       <section v-if="showLibrary" class="tagged">
         <div class="tagged-heading">
           <div>
@@ -32,13 +35,39 @@
         </div>
         <p v-if="failed" role="status">{{ $gettext("Could not load the tagged assets.") }}</p>
         <div v-if="tagged.length" class="tagged-files">
-          <button v-for="(photo, index) in tagged" :key="photo.UID" type="button" @click="open(index)">
-            <img :src="photo.thumbnailUrl('tile_224')" alt="" />
-            <bdi>{{ photo.Title || photo.getOriginalName() }}</bdi>
-          </button>
+          <article v-for="({ photo, file, info }, index) in taggedFiles" :key="photo.UID">
+            <button type="button" @click="open(index)">
+              <img :src="photo.thumbnailUrl('tile_224')" alt="" />
+              <bdi>{{ photo.Title || photo.getOriginalName() }}</bdi>
+            </button>
+            <small v-if="info" dir="ltr">{{ info }}</small>
+            <button
+              v-if="canDownload(file)"
+              type="button"
+              class="download-original"
+              :aria-label="$gettext('Download original %{name}', { name: photo.getOriginalName() })"
+              @click="downloadOriginal(photo, file)"
+            >
+              <i class="mdi mdi-tray-arrow-down" aria-hidden="true"></i> {{ $gettext("Download Original") }}
+            </button>
+          </article>
         </div>
       </section>
-      <h2 v-if="showLibrary" class="sample-heading">{{ $gettext("BrandPrism Starter Kit") }}</h2>
+      <header class="resource-title">
+        <div>
+          <h2 v-if="showLibrary" class="sample-heading">{{ $gettext("BrandPrism Starter Kit") }}</h2>
+          <h1 v-else>{{ title }}</h1>
+          <p>{{ description }}</p>
+        </div>
+        <button v-if="art || isKit" type="button" class="download-kit" @click="downloadKit">
+          <i class="mdi mdi-tray-arrow-down" aria-hidden="true"></i>
+          {{ downloadLabel }}
+        </button>
+        <button v-else-if="section === 'guidelines'" type="button" class="download-kit" @click="print">
+          <i class="mdi mdi-printer-outline" aria-hidden="true"></i>
+          {{ $gettext("Print Guidelines") }}
+        </button>
+      </header>
       <brand-artwork v-if="art" :key="section" :items="art" :templates="section === 'templates'" />
       <brand-colors v-else-if="section === 'colors'" />
       <brand-fonts v-else-if="section === 'fonts'" />
@@ -75,6 +104,9 @@
             <i :class="['mdi', entry.icon]" aria-hidden="true"></i>{{ entry.title }}<i class="mdi mdi-chevron-right" aria-hidden="true"></i>
           </router-link>
           <template v-if="$staticDemo && section === 'press'">
+            <a href="/media/rails-motion.mp4" download="BrandPrism-Rails.mp4">
+              <i class="mdi mdi-play-circle-outline" aria-hidden="true"></i>{{ $gettext("Motion Logo") }}<i class="mdi mdi-tray-arrow-down" aria-hidden="true"></i>
+            </a>
             <a href="/media/library.jpg" download="BrandPrism-Library.jpg">
               <i class="mdi mdi-monitor" aria-hidden="true"></i>{{ $gettext("Product Screenshot") }}<i class="mdi mdi-tray-arrow-down" aria-hidden="true"></i>
             </a>
@@ -93,6 +125,9 @@
 
 <script>
 import saveAs from "file-saver";
+import { parseQuery } from "vue-router";
+import download from "common/download";
+import * as media from "common/media";
 import { Photo } from "model/photo";
 import Thumb from "model/thumb";
 import { brandSections } from "options/brand";
@@ -104,6 +139,22 @@ import BrandColors from "component/asset/brand-colors.vue";
 import BrandFonts from "component/asset/brand-fonts.vue";
 import DemoLinks from "component/asset/demo-links.vue";
 
+// Vue Router stores history relative to its base. Restore only library filters,
+// never a navigation target supplied in a URL or a previous external page.
+function previousResults(back) {
+  if (typeof back !== "string" || !/^\/browse\/?\?/.test(back)) {
+    return null;
+  }
+  const params = parseQuery(back.split("#")[0].slice(back.indexOf("?")));
+  const query = {};
+  for (const key of ["q", "color", "type", "kind", "collection", "view", "order", "reverse", "label", "year", "month", "camera", "lens", "country", "latlng"]) {
+    if (typeof params[key] === "string" && params[key]) {
+      query[key] = params[key];
+    }
+  }
+  return Object.keys(query).length ? { name: "browse", query } : null;
+}
+
 export default {
   name: "PPageBrandResources",
   components: { BrandArtwork, BrandColors, BrandFonts, DemoLinks },
@@ -113,11 +164,22 @@ export default {
     title: { type: String, required: true },
   },
   data() {
-    return { tagged: [], failed: false, request: null, logos, colors: brandPalette.slice(0, 6), summary: brandSummary };
+    return {
+      resultsRoute: previousResults(this.$router?.options?.history?.state?.back),
+      tagged: [],
+      failed: false,
+      request: null,
+      logos,
+      colors: brandPalette.slice(0, 6),
+      summary: brandSummary,
+    };
   },
   computed: {
+    canBrowseManaged() {
+      return this.isKit && !this.$staticDemo && !this.$config.values?.public && this.$config.allow("assets", "search");
+    },
     downloadLabel() {
-      if (this.showLibrary) {
+      if (!this.$staticDemo) {
         return this.isKit ? this.$gettext("Download BrandPrism Kit") : this.$gettext("Download Samples");
       }
       return this.isKit ? this.$gettext("Download Kit") : this.$gettext("Download All");
@@ -148,6 +210,16 @@ export default {
     },
     showLibrary() {
       return !this.$staticDemo && this.$config.feature("labels") && this.$config.allow("labels", "search") && this.$config.allow("photos", "search");
+    },
+    taggedFiles() {
+      return this.tagged.map((photo) => {
+        const file = photo.originalFile?.();
+        const extension = (file?.Name || photo.FileName)?.match(/\.([a-z0-9]+)$/i)?.[1] || file?.FileType;
+        const width = file?.Width || photo.Width;
+        const height = file?.Height || photo.Height;
+        const info = [extension?.toUpperCase(), width && height ? width + " × " + height : ""].filter(Boolean).join(" · ");
+        return { photo, file, info };
+      });
     },
   },
   watch: {
@@ -196,6 +268,21 @@ export default {
     open(index) {
       this.$lightbox.openModels(Thumb.fromPhotos(this.tagged), index);
     },
+    canDownload(file) {
+      if (!this.showLibrary || !this.$config.allow("photos", "download") || !this.$config.feature("download")) {
+        return false;
+      }
+      const settings = this.$config.getSettings()?.download;
+      if (!settings || settings.disabled || !file?.Hash || file.Missing || file.Root !== "/" || file.Sidecar || file.MediaType === media.Sidecar) {
+        return false;
+      }
+      return settings.mediaRaw || (file.MediaType !== media.Raw && file.FileType !== media.Raw);
+    },
+    downloadOriginal(photo, file) {
+      if (this.canDownload(file)) {
+        download(Thumb.downloadUrl(file), photo.getOriginalName());
+      }
+    },
     downloadKit() {
       saveAs(kitArchive(this.section), "BrandPrism-" + this.section + ".zip");
     },
@@ -207,3 +294,39 @@ export default {
 </script>
 
 <style src="../css/brand-resources.css"></style>
+<style scoped>
+.back-results {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -12px 8px;
+  text-decoration: none;
+}
+.resource-title .sample-heading {
+  margin: 0;
+}
+.tagged-files article {
+  flex: 0 0 156px;
+}
+.tagged-files article button {
+  width: 100%;
+}
+.tagged-files small {
+  display: block;
+  color: rgba(var(--v-theme-on-background), 0.7);
+  font-size: 12px;
+}
+.download-original {
+  min-height: 40px;
+  font: 550 13px var(--library-font);
+}
+.download-original:hover,
+.back-results:hover {
+  text-decoration: underline;
+}
+@media print {
+  .back-results {
+    display: none;
+  }
+}
+</style>

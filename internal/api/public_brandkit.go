@@ -33,7 +33,7 @@ func GetPublicBrandKit(router *gin.RouterGroup) {
 
 		// Get published brand assets
 		var assets []entity.Asset
-		entity.Db().Where("brand_id = ? AND deleted_at IS NULL AND approval_state = ?",
+		entity.Db().Where("brand_id = ? AND version = 0 AND deleted_at IS NULL AND approval_state = ?",
 			brand.BrandUID, entity.ApprovalStatePublished).
 			Limit(50).
 			Find(&assets)
@@ -79,7 +79,7 @@ func GetPublicPressKit(router *gin.RouterGroup) {
 
 		// Get press assets
 		var assets []entity.Asset
-		entity.Db().Where("brand_id = ? AND deleted_at IS NULL AND approval_state = ?",
+		entity.Db().Where("brand_id = ? AND version = 0 AND deleted_at IS NULL AND approval_state = ?",
 			brand.BrandUID, entity.ApprovalStatePublished).
 			Limit(50).
 			Find(&assets)
@@ -137,7 +137,7 @@ func GetPublicAsset(router *gin.RouterGroup) {
 		uid := c.Param("uid")
 		asset := entity.FindAsset(uid)
 
-		if asset == nil || asset.ApprovalState != entity.ApprovalStatePublished {
+		if asset == nil || asset.Version != 0 || asset.ApprovalState != entity.ApprovalStatePublished {
 			c.JSON(http.StatusNotFound, gin.H{
 				"error": "Asset not found or not published",
 			})

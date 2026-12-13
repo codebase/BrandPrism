@@ -34,7 +34,7 @@ describe("read-only library demo", () => {
       props: { filter: {} },
       global: { mocks: { $staticDemo: true, $config: { values: { count: { all: 2, files: 8 } } } } },
     });
-    expect(wrapper.get(".asset-count").text()).toBe("2 concepts · 8 images");
+    expect(wrapper.get(".asset-count").text()).toBe("2 sets · 8 images");
     expect(wrapper.find(".asset-reset").exists()).toBe(false);
     wrapper.unmount();
   });

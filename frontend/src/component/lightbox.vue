@@ -300,6 +300,7 @@ export default {
       photo: new Photo(),
       models: [], // Slide models.
       index: 0, // Current slide index in models.
+      lastVariation: null,
       contextAllowsEdit: true,
       contextAllowsSelect: true,
       featPeople: this.$config.feature("people"),
@@ -468,6 +469,10 @@ export default {
     },
     // Hides the lightbox and restores the scrollbar state.
     hideDialog() {
+      // Remember the last demo variation in picker order before resetModels clears the slides.
+      if (this.$staticDemo && this.context === "variations") {
+        this.lastVariation = this.$isRtl ? this.models.length - 1 - this.index : this.index;
+      }
       // Reset component state.
       this.onReset();
       this.resetFaceMarkers();
@@ -493,12 +498,16 @@ export default {
     },
     // Triggered when the dialog has closed.
     afterLeave() {
-      // Publish enter event.
       this.visible = false;
       this.busy = false;
       this.closing = false;
       this.$view.leave(this);
-      this.$event.publish("lightbox.leave");
+      if (Number.isInteger(this.lastVariation)) {
+        this.$event.publish("lightbox.leave", { variation: this.lastVariation });
+        this.lastVariation = null;
+      } else {
+        this.$event.publish("lightbox.leave");
+      }
       this.$emit("leave");
     },
     // focusContent focuses the Lightbox when no export overlay owns keyboard input.

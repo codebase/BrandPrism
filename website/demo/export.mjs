@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addMasonryPreviews } from './masonry.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const output = resolve(root, 'build/brandprism-public');
@@ -88,6 +89,7 @@ const records = await (await sample('/api/v1/photos?count=1000&merged=true&q=qua
 const photos = [];
 const details = {};
 const groups = new Set();
+const collections = new Map();
 let standalone = 0;
 for (const name of order) {
   const path = files.get(name);
@@ -133,6 +135,13 @@ for (const name of order) {
   if (group !== undefined) {
     assert(typeof group === 'string' && group.trim(), 'Invalid group for ' + name);
     photo.Group = group;
+    const collection = metadata[name].collection;
+    if (collection) {
+      assert(typeof collection === 'string' && collection.trim() && collection.length <= 64);
+      assert(!collections.has(group) || collections.get(group) === collection, 'Mixed collection for ' + group);
+      collections.set(group, collection);
+      photo.Collection = collection;
+    }
     groups.add(group);
   } else {
     standalone++;
@@ -145,6 +154,7 @@ for (const name of order) {
 }
 config.count.all = config.count.photos = groups.size + standalone;
 config.count.files = photos.length;
+config.collections = [...new Set(collections.values())];
 
 // Keep the English gallery and its dependencies, excluding MapLibre, video, PDF and source maps.
 const staticFiles = ['js/browser-check.js', 'icons/logo.svg', 'img/404.jpg', 'img/avatar/tile_50.jpg'];
@@ -170,6 +180,8 @@ for (const { Hash } of photos) {
     write('thumbs/' + Hash + '/' + size + '.jpg', bytes);
   }
 }
+
+addMasonryPreviews(output, { config, photos, sizes });
 
 // Retain the Go application's splash, mount points and loader. Strip instance-specific metadata.
 const shell = page.match(/<div id="app">[\s\S]*?<\/body>/)[0]

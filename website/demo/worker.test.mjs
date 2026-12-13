@@ -29,6 +29,15 @@ test("search can reveal a matching variation without changing the original cover
   assert.deepEqual(await search(library, new URLSearchParams("color=red&q=water")).json(), []);
 });
 
+test("collection, query and swatch return only matching sets with every variation", async () => {
+  const sample = { ...library, photos: library.photos.map(p => ({ ...p, Collection: p.Group === "Pool" ? "Studio campaign" : "Outdoors" })) };
+  const hits = async query => search(sample, new URLSearchParams(query)).json();
+  assert.deepEqual((await hits("q=studio+water"))[0].Variants.map(v => v.UID), ["b2", "b1"]);
+  assert.deepEqual((await hits("collection=Studio+campaign&color=blue"))[0].Variants.map(v => v.UID), ["b1", "b2"]);
+  assert.deepEqual(await hits("collection=Outdoors&q=water"), []);
+  assert.deepEqual(await hits("collection=unknown"), []);
+});
+
 test("sorts keep the variations with the cover", async () => {
   for (const [query, order] of [["name", ["a1", "b1"]], ["name-desc", ["b1", "a1"]], ["size", ["b1", "a1"]], ["size-asc", ["a1", "b1"]]]) {
     const hits = await search(library, new URLSearchParams({ order: query })).json();
@@ -55,6 +64,38 @@ test("only the seven public brand sections open the demo shell, including direct
   for (const id of ["", "settings", "kits/private", "logos.json", "admin"]) {
     assert.equal((await worker.fetch(new Request(base + id), env)).status, 404);
   }
+});
+
+test("preserves the browser's byte range when seeking through the motion logo", async () => {
+  const url = "https://example.com/media/rails-motion.mp4";
+  const env = { ASSETS: { fetch(request) {
+    assert.equal(request.headers.get("range"), "bytes=30-200");
+    return new Response(null, { status: 206 });
+  } } };
+  assert.equal((await worker.fetch(new Request(url, { headers: { Range: "bytes=30-200" } }), env)).status, 206);
+});
+
+test("Masonry serves cached WebP previews and keeps the JPEG routes intact", async () => {
+  const hash = "a".repeat(40);
+  const base = "https://example.com/api/v1/t/" + hash + "/public/";
+  for (const size of ["width_400", "tile_224", "tile_500", "fit_720", "fit_1280", "fit_1920"]) {
+    const webp = size === "width_400";
+    const env = { ASSETS: { fetch(url) {
+      assert.equal(url.pathname, "/thumbs/" + hash + "/" + size + (webp ? ".webp" : ".jpg"));
+      return new Response("sample");
+    } } };
+    const response = await worker.fetch(new Request(base + size), env);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Content-Type"), webp ? "image/webp" : "image/jpeg");
+    assert.equal(response.headers.get("Cache-Control"), "public, max-age=86400");
+    assert.equal(await response.text(), "sample");
+    const head = await worker.fetch(new Request(base + size, { method: "HEAD" }), env);
+    assert.equal(head.body, null);
+    assert.equal(head.headers.get("Content-Type"), response.headers.get("Content-Type"));
+  }
+  assert.equal((await worker.fetch(new Request(base + "width_800"), {})).status, 404);
+  const missing = { ASSETS: { fetch: () => new Response(null, { status: 404 }) } };
+  assert.equal((await worker.fetch(new Request(base + "width_400"), missing)).status, 404);
 });
 
 test("demo does not expose the export files, local settings, or write operations", async () => {

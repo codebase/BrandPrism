@@ -17,7 +17,7 @@ The 38 areas below capture the product scope, including long-term ideas. **Check
 | 7. Distribution | Publish approved versions to channels, integrations and authorized agents. | Replace or withdraw an asset and check every delivery path. |
 | 8. Operations | Measure reuse, storage, AI costs and workflow delays. | Reconcile reports against a known set of events and exercise backup recovery. |
 
-These stages are planning priorities. Every stage needs access checks, data protection and a recovery path. Brand-level authorization and the link between indexed media and general DAM records are still incomplete. Use isolated sample data for now.
+These stages are planning priorities. Every stage needs access checks, data protection and a recovery path. Indexed files can now seed [managed versions](setup.md#versions-and-storage). Brand-level authorization and production recovery still need work. Use isolated sample data for now.
 
 ## All Feature Areas
 
