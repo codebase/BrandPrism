@@ -44,6 +44,7 @@ import About from "page/about/about.vue";
 import License from "page/about/license.vue";
 import Help from "page/help.vue";
 import Connect from "page/connect.vue";
+import BrandColors from "page/brand-colors.vue";
 import { $gettext, $pgettext } from "common/gettext";
 import { $config, $session } from "./session";
 
@@ -750,6 +751,12 @@ export default [
       background: "background",
     },
     props: { tab: "settings_account" },
+  },
+  {
+    name: "brand_colors",
+    path: "/brand/colors",
+    component: BrandColors,
+    meta: { title: $gettext("Brand Colors"), requiresAuth: true, background: "background" },
   },
   {
     name: "discover",

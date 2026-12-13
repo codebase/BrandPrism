@@ -1,0 +1,71 @@
+package entity
+
+import (
+	"time"
+
+	"gorm.io/gorm"
+
+	"github.com/photoprism/photoprism/pkg/rnd"
+)
+
+const (
+	AssetVersionUID = byte('v')
+)
+
+// AssetVersion represents a version of an Asset with lineage tracking.
+type AssetVersion struct {
+	ID              uint   `gorm:"primaryKey" yaml:"-"`
+	VersionUID      string `gorm:"type:bytes;size:42;uniqueIndex;" json:"UID" yaml:"UID"`
+	AssetID         string `gorm:"type:bytes;size:42;index;" json:"AssetID" yaml:"AssetID"`
+	VersionNumber   int    `gorm:"index;" json:"VersionNumber" yaml:"VersionNumber"`
+	SourceVersionID string `gorm:"type:bytes;size:42;index;" json:"SourceVersionID,omitempty" yaml:"SourceVersionID,omitempty"`
+	ChangeNote      string `gorm:"type:TEXT;" json:"ChangeNote,omitempty" yaml:"ChangeNote,omitempty"`
+	StoragePath     string `gorm:"type:VARCHAR(1024);" json:"StoragePath" yaml:"StoragePath"`
+	FileHash        string `gorm:"type:bytes;size:128;index;" json:"FileHash" yaml:"FileHash"`
+	FileSize        int64  `json:"FileSize" yaml:"FileSize"`
+
+	// AI generation tracking
+	AIGenerated bool   `json:"AIGenerated" yaml:"AIGenerated"`
+	AIModel     string `gorm:"type:VARCHAR(100);" json:"AIModel,omitempty" yaml:"AIModel,omitempty"`
+	AIPrompt    string `gorm:"type:TEXT;" json:"AIPrompt,omitempty" yaml:"AIPrompt,omitempty"`
+
+	// Audit
+	CreatedBy string    `gorm:"type:bytes;size:42;index" json:"CreatedBy,omitempty" yaml:"CreatedBy,omitempty"`
+	CreatedAt time.Time `json:"CreatedAt" yaml:"CreatedAt"`
+
+	// Associations
+	Renditions []AssetRendition `gorm:"foreignKey:VersionID;references:VersionUID" json:"Renditions,omitempty" yaml:"-"`
+}
+
+// TableName returns the entity table name.
+func (AssetVersion) TableName() string {
+	return "asset_versions"
+}
+
+// NewAssetVersion creates a new version for an asset.
+func NewAssetVersion(assetID string, versionNumber int) *AssetVersion {
+	return &AssetVersion{
+		VersionUID:    rnd.GenerateUID(AssetVersionUID),
+		AssetID:       assetID,
+		VersionNumber: versionNumber,
+		CreatedAt:     time.Now().UTC(),
+	}
+}
+
+// BeforeCreate hook to set defaults.
+func (m *AssetVersion) BeforeCreate(_ *gorm.DB) error {
+	if m.VersionUID == "" {
+		m.VersionUID = rnd.GenerateUID(AssetVersionUID)
+	}
+	return nil
+}
+
+// Create inserts the version into the database.
+func (m *AssetVersion) Create() error {
+	return Db().Create(m).Error
+}
+
+// Save updates the existing version.
+func (m *AssetVersion) Save() error {
+	return Db().Save(m).Error
+}

@@ -81,15 +81,16 @@
               <v-icon :icon="rtl ? 'mdi-chevron-left' : 'mdi-chevron-right'" class="ma-auto"></v-icon>
             </v-list-item>
 
-            <v-list-item v-if="isMini && $config.feature('search')" to="/browse" variant="text" class="nav-browse" :ripple="false" @click.stop="">
-              <v-icon class="ma-auto">mdi-magnify</v-icon>
+            <!-- ASSETS SECTION -->
+            <v-list-subheader v-if="!isMini" class="nav-section-header">ASSETS</v-list-subheader>
+
+            <v-list-item v-if="isMini" to="/browse" variant="text" class="nav-browse" :ripple="false" @click.stop="">
+              <v-icon class="ma-auto">mdi-folder-multiple-image</v-icon>
             </v-list-item>
-            <div v-else-if="!isMini && $config.feature('search')">
+            <div v-else-if="!isMini">
               <v-list-item to="/browse" variant="text" class="nav-browse activator" @click.stop="">
                 <v-list-item-title class="nav-menu-item">
-                  <p class="nav-item-title">
-                    {{ $gettext(`Search`) }}
-                  </p>
+                  <p class="nav-item-title">All Assets</p>
                   <span v-if="config.count.all > 0" class="nav-count-group">{{ config.count.all }}</span>
                 </v-list-item-title>
               </v-list-item>
@@ -97,412 +98,168 @@
               <v-list-group>
                 <template #activator="{ props }">
                   <v-list-item v-bind="props" variant="text" class="nav-browse activator-parent" @click.stop="">
-                    <v-icon>mdi-magnify</v-icon>
+                    <v-icon>mdi-folder-multiple-image</v-icon>
                   </v-list-item>
                 </template>
 
-                <v-list-item
-                  :to="{ name: 'browse', query: { q: 'mono:true quality:3 photo:true' } }"
-                  :exact="true"
-                  variant="text"
-                  class="nav-monochrome"
-                  @click.stop=""
-                >
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Monochrome`) }}
-                  </v-list-item-title>
+                <v-list-item :to="{ name: 'photos' }" variant="text" class="nav-photos" @click.stop="">
+                  <v-list-item-title :class="`nav-menu-item menu-item`">Images</v-list-item-title>
+                  <span v-show="config.count.photos > 0" class="nav-count-item">{{ config.count.photos }}</span>
                 </v-list-item>
 
-                <v-list-item :to="{ name: 'browse', query: { q: 'panoramas' } }" :exact="true" variant="text" class="nav-panoramas" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Panoramas`) }}
-                  </v-list-item-title>
-                </v-list-item>
-
-                <v-list-item :to="{ name: 'browse', query: { q: 'fisheye' } }" :exact="true" variant="text" class="nav-fisheye" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Fisheye`) }}
-                  </v-list-item-title>
-                </v-list-item>
-
-                <v-list-item :to="{ name: 'photos', query: { q: 'stacks' } }" :exact="true" variant="text" class="nav-stacks" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Stacks`) }}
-                  </v-list-item-title>
-                </v-list-item>
-
-                <v-list-item
-                  v-show="isSponsor"
-                  :to="{ name: 'browse', query: { q: 'vectors' } }"
-                  :exact="true"
-                  variant="text"
-                  class="nav-vectors"
-                  @click.stop=""
-                >
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Vectors`) }}
-                  </v-list-item-title>
-                </v-list-item>
-
-                <v-list-item :to="{ name: 'photos', query: { q: 'scans' } }" :exact="true" variant="text" class="nav-scans" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Scans`) }}
-                  </v-list-item-title>
-                </v-list-item>
-
-                <v-list-item
-                  v-show="config.count.documents > 0"
-                  :to="{ name: 'browse', query: { q: 'documents' } }"
-                  :exact="true"
-                  variant="text"
-                  class="nav-documents"
-                  @click.stop=""
-                >
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Documents`) }}
-                  </v-list-item-title>
-                  <span v-show="config.count.documents > 0" class="nav-count-item">{{ config.count.documents }}</span>
-                </v-list-item>
-
-                <v-list-item v-if="canManagePhotos" v-show="$config.feature('review')" to="/review" variant="text" class="nav-review" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Review`) }}
-                  </v-list-item-title>
-                  <span v-show="config.count.review > 0" class="nav-count-item">{{ config.count.review }}</span>
-                </v-list-item>
-
-                <v-list-item v-if="canAccessPrivate" v-show="$config.feature('private')" to="/private" variant="text" class="nav-private" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Private`) }}
-                  </v-list-item-title>
-                  <span v-show="config.count.private > 0" class="nav-count-item">{{ config.count.private }}</span>
-                </v-list-item>
-
-                <v-list-item v-show="$config.feature('archive')" to="/archive" variant="text" class="nav-archive" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $pgettext("Noun", "Archive") }}
-                  </v-list-item-title>
-                  <span v-show="config.count.archived > 0" class="nav-count-item">{{ config.count.archived }}</span>
-                </v-list-item>
-              </v-list-group>
-            </div>
-
-            <v-list-item v-if="isMini" v-show="$config.feature('albums')" to="/albums" variant="text" class="nav-albums" :ripple="false" @click.stop="">
-              <v-icon class="ma-auto">mdi-bookmark</v-icon>
-            </v-list-item>
-            <div v-else-if="!isMini" v-show="$config.feature('albums')">
-              <v-list-item to="/albums" variant="text" class="nav-albums activator" @click.stop="">
-                <v-list-item-title class="nav-menu-item">
-                  <p class="nav-item-title">
-                    {{ $gettext(`Albums`) }}
-                  </p>
-                  <span v-if="config.count.albums > 0" class="nav-count-group">{{ config.count.albums }}</span>
-                </v-list-item-title>
-              </v-list-item>
-
-              <v-list-group>
-                <template #activator="{ props }">
-                  <v-list-item v-bind="props" variant="text" class="nav-albums activator-parent" :ripple="false" @click.stop="">
-                    <v-icon>mdi-bookmark</v-icon>
-                  </v-list-item>
-                </template>
-
-                <v-list-item to="/unsorted" variant="text" class="nav-unsorted">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Unsorted`) }}
-                  </v-list-item-title>
-                </v-list-item>
-              </v-list-group>
-            </div>
-
-            <v-list-item v-if="isMini && $config.feature('videos')" to="/media" variant="text" class="nav-media" :ripple="false" @click.stop="">
-              <v-icon class="ma-auto">mdi-play-circle</v-icon>
-            </v-list-item>
-            <div v-else-if="!isMini && $config.feature('videos')">
-              <v-list-item to="/media" variant="text" class="nav-media activator" @click.stop="">
-                <v-list-item-title class="nav-menu-item">
-                  <p class="nav-item-title">
-                    {{ $gettext(`Media`) }}
-                  </p>
-                  <span v-show="config.count.media > 0" class="nav-count-group">{{ config.count.media }}</span>
-                </v-list-item-title>
-              </v-list-item>
-
-              <v-list-group>
-                <template #activator="{ props }">
-                  <v-list-item v-bind="props" variant="text" class="nav-video" @click.stop="">
-                    <v-icon>mdi-play-circle</v-icon>
-                  </v-list-item>
-                </template>
-
-                <v-list-item :to="{ name: 'videos' }" variant="text" class="nav-video nav-videos" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Videos`) }}
-                  </v-list-item-title>
+                <v-list-item :to="{ name: 'videos' }" variant="text" class="nav-videos" @click.stop="">
+                  <v-list-item-title :class="`nav-menu-item menu-item`">Videos</v-list-item-title>
                   <span v-show="config.count.videos > 0" class="nav-count-item">{{ config.count.videos }}</span>
                 </v-list-item>
 
-                <v-list-item :to="{ name: 'live' }" variant="text" class="nav-live" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Live Photos`) }}
-                  </v-list-item-title>
-                  <span v-show="config.count.live > 0" class="nav-count-item">{{ config.count.live }}</span>
+                <v-list-item :to="{ name: 'browse', query: { q: 'documents' } }" variant="text" class="nav-documents" @click.stop="">
+                  <v-list-item-title :class="`nav-menu-item menu-item`">Documents</v-list-item-title>
+                  <span v-show="config.count.documents > 0" class="nav-count-item">{{ config.count.documents }}</span>
+                </v-list-item>
+
+                <v-list-item :to="{ name: 'browse', query: { q: 'vectors' } }" variant="text" class="nav-vectors" @click.stop="">
+                  <v-list-item-title :class="`nav-menu-item menu-item`">Vectors</v-list-item-title>
                 </v-list-item>
 
                 <v-list-item v-show="config.count.audio > 0" :to="{ name: 'audio' }" variant="text" class="nav-audio" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Audio`) }}
-                  </v-list-item-title>
+                  <v-list-item-title :class="`nav-menu-item menu-item`">Audio</v-list-item-title>
                   <span class="nav-count-item">{{ config.count.audio }}</span>
-                </v-list-item>
-
-                <v-list-item v-show="config.count.animated > 0" :to="{ name: 'animated' }" variant="text" class="nav-animated nav-animations" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Animations`) }}
-                  </v-list-item-title>
-                  <span v-show="config.count.animated > 0" class="nav-count-item">{{ config.count.animated }}</span>
                 </v-list-item>
               </v-list-group>
             </div>
 
-            <v-list-item
-              v-if="isMini && $config.feature('people') && (canManagePeople || config.count.people > 0)"
-              :to="{ name: 'people' }"
-              variant="text"
-              class="nav-people"
-              :ripple="false"
-              @click.stop=""
-            >
-              <v-icon class="ma-auto">mdi-account</v-icon>
+            <!-- ORGANIZE SECTION -->
+            <v-list-subheader v-if="!isMini" class="nav-section-header mt-3">ORGANIZE</v-list-subheader>
+
+            <v-list-item v-if="isMini" to="/albums" variant="text" class="nav-albums" :ripple="false" @click.stop="">
+              <v-icon class="ma-auto">mdi-folder-star</v-icon>
             </v-list-item>
-            <v-list-item
-              v-else-if="!isMini && $config.feature('people') && (canManagePeople || config.count.people > 0)"
-              :to="{ name: 'people' }"
-              variant="text"
-              class="nav-people"
-              :ripple="false"
-              @click.stop=""
-            >
+            <v-list-item v-else-if="!isMini" to="/albums" variant="text" class="nav-albums" :ripple="false" @click.stop="">
               <v-list-item-title class="nav-menu-item">
-                <v-icon>mdi-account</v-icon>
-                <p class="nav-item-title">
-                  {{ $gettext(`People`) }}
-                </p>
+                <v-icon>mdi-folder-star</v-icon>
+                <p class="nav-item-title">Collections</p>
               </v-list-item-title>
-              <span v-show="config.count.people > 0" class="nav-count-item">{{ config.count.people }}</span>
+              <span v-show="config.count.albums > 0" class="nav-count-item">{{ config.count.albums }}</span>
             </v-list-item>
 
-            <v-list-item
-              v-if="isMini && $config.feature('favorites')"
-              :to="{ name: 'favorites' }"
-              variant="text"
-              class="nav-favorites"
-              :ripple="false"
-              @click.stop=""
-            >
-              <v-icon class="ma-auto">mdi-star</v-icon>
+            <v-list-item v-if="isMini" to="/labels" variant="text" class="nav-labels" :ripple="false" @click.stop="">
+              <v-icon class="ma-auto">mdi-tag-multiple</v-icon>
             </v-list-item>
-            <v-list-item
-              v-else-if="!isMini && $config.feature('favorites')"
-              :to="{ name: 'favorites' }"
-              variant="text"
-              class="nav-favorites"
-              :ripple="false"
-              @click.stop=""
-            >
+            <v-list-item v-else-if="!isMini" to="/labels" variant="text" class="nav-labels" :ripple="false" @click.stop="">
               <v-list-item-title class="nav-menu-item">
-                <v-icon>mdi-star</v-icon>
-                <p class="nav-item-title">
-                  {{ $gettext(`Favorites`) }}
-                </p>
-              </v-list-item-title>
-              <span v-show="config.count.favorites > 0" class="nav-count-item">{{ config.count.favorites }}</span>
-            </v-list-item>
-
-            <template v-if="isRestricted && $config.feature('places')">
-              <v-list-item v-if="isMini" :to="{ name: 'states' }" variant="text" class="nav-states nav-regions" :ripple="false" @click.stop="">
-                <v-icon class="ma-auto">mdi-near-me</v-icon>
-              </v-list-item>
-              <v-list-item v-else-if="!isMini" :to="{ name: 'states' }" variant="text" class="nav-states nav-regions" :ripple="false" @click.stop="">
-                <v-list-item-title class="nav-menu-item">
-                  <v-icon>mdi-near-me</v-icon>
-                  <p class="nav-item-title">
-                    {{ $gettext(`Regions`) }}
-                  </p>
-                </v-list-item-title>
-              </v-list-item>
-            </template>
-
-            <template v-if="canSearchPlaces">
-              <v-list-item
-                v-if="isMini"
-                v-show="canSearchPlaces && $config.feature('places')"
-                :to="{ name: 'places' }"
-                variant="text"
-                class="nav-places"
-                :ripple="false"
-                @click.stop=""
-              >
-                <v-icon class="ma-auto">mdi-map-marker</v-icon>
-              </v-list-item>
-              <div v-else v-show="canSearchPlaces && $config.feature('places')">
-                <v-list-item to="/places" variant="text" class="nav-places activator" @click.stop="">
-                  <v-list-item-title class="nav-menu-item">
-                    <p class="nav-item-title">
-                      {{ $gettext(`Places`) }}
-                    </p>
-                    <span v-show="config.count.places > 0" class="nav-count-group">{{ config.count.places }}</span>
-                  </v-list-item-title>
-                </v-list-item>
-
-                <v-list-group>
-                  <template #activator="{ props }">
-                    <v-list-item v-bind="props" variant="text" class="nav-places" @click.stop="">
-                      <v-icon>mdi-map-marker</v-icon>
-                    </v-list-item>
-                  </template>
-
-                  <v-list-item :to="{ name: 'states' }" variant="text" class="nav-states nav-regions" @click.stop="">
-                    <v-list-item-title :class="`nav-menu-item menu-item`">
-                      {{ $gettext(`Regions`) }}
-                    </v-list-item-title>
-                    <span v-show="config.count.states > 0" class="nav-count-item">{{ config.count.states }}</span>
-                  </v-list-item>
-                </v-list-group>
-              </div>
-            </template>
-
-            <v-list-item
-              v-if="isMini && $config.feature('calendar')"
-              :to="{ name: 'calendar' }"
-              variant="text"
-              class="nav-calendar"
-              :ripple="false"
-              @click.stop=""
-            >
-              <v-icon class="ma-auto">mdi-calendar</v-icon>
-            </v-list-item>
-            <v-list-item
-              v-else-if="!isMini && $config.feature('calendar')"
-              :to="{ name: 'calendar' }"
-              variant="text"
-              class="nav-calendar"
-              :ripple="false"
-              @click.stop=""
-            >
-              <v-list-item-title class="nav-menu-item">
-                <v-icon>mdi-calendar</v-icon>
-                <p class="nav-item-title">
-                  {{ $gettext(`Calendar`) }}
-                </p>
-              </v-list-item-title>
-              <span v-show="config.count.months > 0" class="nav-count-item">{{ config.count.months }}</span>
-            </v-list-item>
-
-            <v-list-item
-              v-if="isMini && $config.feature('moments')"
-              :to="{ name: 'moments' }"
-              variant="text"
-              class="nav-moments"
-              :ripple="false"
-              @click.stop=""
-            >
-              <v-icon class="ma-auto">mdi-filmstrip-box</v-icon>
-            </v-list-item>
-            <v-list-item
-              v-else-if="!isMini && $config.feature('moments')"
-              :to="{ name: 'moments' }"
-              variant="text"
-              class="nav-moments"
-              :ripple="false"
-              @click.stop=""
-            >
-              <v-list-item-title class="nav-menu-item">
-                <v-icon>mdi-filmstrip-box</v-icon>
-                <p class="nav-item-title">
-                  {{ $gettext(`Moments`) }}
-                </p>
-              </v-list-item-title>
-              <span v-show="config.count.moments > 0" class="nav-count-item">{{ config.count.moments }}</span>
-            </v-list-item>
-
-            <v-list-item v-if="isMini && $config.feature('labels')" to="/labels" variant="text" class="nav-labels" :ripple="false" @click.stop="">
-              <v-icon class="ma-auto">mdi-label</v-icon>
-            </v-list-item>
-            <v-list-item v-else-if="!isMini && $config.feature('labels')" to="/labels" variant="text" class="nav-labels" :ripple="false" @click.stop="">
-              <v-list-item-title class="nav-menu-item">
-                <v-icon>mdi-label</v-icon>
-                <p class="nav-item-title">
-                  {{ $gettext(`Labels`) }}
-                </p>
+                <v-icon>mdi-tag-multiple</v-icon>
+                <p class="nav-item-title">Tags</p>
               </v-list-item-title>
               <span v-show="config.count.labels > 0" class="nav-count-item">{{ config.count.labels }}</span>
             </v-list-item>
 
-            <v-list-item
-              v-if="isMini && $config.feature('folders')"
-              :to="{ name: 'folders' }"
-              variant="text"
-              class="nav-folders"
-              :ripple="false"
-              @click.stop=""
-            >
-              <v-icon class="ma-auto">mdi-folder</v-icon>
+            <v-list-item v-if="isMini" :to="{ name: 'folders' }" variant="text" class="nav-folders" :ripple="false" @click.stop="">
+              <v-icon class="ma-auto">mdi-folder-outline</v-icon>
             </v-list-item>
-            <v-list-item
-              v-else-if="!isMini && $config.feature('folders')"
-              :to="{ name: 'folders' }"
-              variant="text"
-              class="nav-folders"
-              :ripple="false"
-              @click.stop=""
-            >
+            <v-list-item v-else-if="!isMini" :to="{ name: 'folders' }" variant="text" class="nav-folders" :ripple="false" @click.stop="">
               <v-list-item-title class="nav-menu-item">
-                <v-icon>mdi-folder</v-icon>
-                <p class="nav-item-title">
-                  {{ $gettext(`Folders`) }}
-                </p>
+                <v-icon>mdi-folder-outline</v-icon>
+                <p class="nav-item-title">Folders</p>
               </v-list-item-title>
               <span v-show="config.count.folders > 0" class="nav-count-item">{{ config.count.folders }}</span>
             </v-list-item>
 
-            <v-list-item
-              v-if="isMini && $config.feature('library')"
-              :to="{ name: 'library_index' }"
-              variant="text"
-              class="nav-library"
-              :ripple="false"
-              @click.stop=""
-            >
-              <v-icon class="ma-auto">mdi-film</v-icon>
+            <!-- WORKFLOW SECTION -->
+            <v-list-subheader v-if="!isMini" class="nav-section-header mt-3">WORKFLOW</v-list-subheader>
+
+            <v-list-item v-if="isMini" to="/review" variant="text" class="nav-review" :ripple="false" @click.stop="">
+              <v-icon class="ma-auto">mdi-clock-outline</v-icon>
+            </v-list-item>
+            <v-list-item v-else-if="!isMini" to="/review" variant="text" class="nav-review" :ripple="false" @click.stop="">
+              <v-list-item-title class="nav-menu-item">
+                <v-icon>mdi-clock-outline</v-icon>
+                <p class="nav-item-title">In Review</p>
+              </v-list-item-title>
+              <span v-show="config.count.review > 0" class="nav-count-item">{{ config.count.review }}</span>
+            </v-list-item>
+
+            <v-list-item v-if="isMini" :to="{ name: 'favorites' }" variant="text" class="nav-favorites" :ripple="false" @click.stop="">
+              <v-icon class="ma-auto">mdi-check-circle</v-icon>
+            </v-list-item>
+            <v-list-item v-else-if="!isMini" :to="{ name: 'favorites' }" variant="text" class="nav-favorites" :ripple="false" @click.stop="">
+              <v-list-item-title class="nav-menu-item">
+                <v-icon>mdi-check-circle</v-icon>
+                <p class="nav-item-title">Approved</p>
+              </v-list-item-title>
+              <span v-show="config.count.favorites > 0" class="nav-count-item">{{ config.count.favorites }}</span>
+            </v-list-item>
+
+            <v-list-item v-if="isMini" to="/archive" variant="text" class="nav-archive" :ripple="false" @click.stop="">
+              <v-icon class="ma-auto">mdi-archive</v-icon>
+            </v-list-item>
+            <v-list-item v-else-if="!isMini" to="/archive" variant="text" class="nav-archive" :ripple="false" @click.stop="">
+              <v-list-item-title class="nav-menu-item">
+                <v-icon>mdi-archive</v-icon>
+                <p class="nav-item-title">Archived</p>
+              </v-list-item-title>
+              <span v-show="config.count.archived > 0" class="nav-count-item">{{ config.count.archived }}</span>
+            </v-list-item>
+
+            <!-- BRAND SECTION -->
+            <v-list-subheader v-if="!isMini" class="nav-section-header mt-3">BRAND</v-list-subheader>
+
+            <v-list-item v-if="isMini" to="/brand/colors" variant="text" class="nav-colors" :ripple="false" @click.stop="">
+              <v-icon class="ma-auto">mdi-palette-swatch</v-icon>
+            </v-list-item>
+            <v-list-item v-else-if="!isMini" to="/brand/colors" variant="text" class="nav-colors" :ripple="false" @click.stop="">
+              <v-list-item-title class="nav-menu-item">
+                <v-icon>mdi-palette-swatch</v-icon>
+                <p class="nav-item-title">Colors</p>
+              </v-list-item-title>
+            </v-list-item>
+
+            <v-list-item v-if="isMini" to="/browse" variant="text" class="nav-brandkit" :ripple="false" @click.stop="">
+              <v-icon class="ma-auto">mdi-palette</v-icon>
+            </v-list-item>
+            <v-list-item v-else-if="!isMini" to="/browse" variant="text" class="nav-brandkit" :ripple="false" @click.stop="">
+              <v-list-item-title class="nav-menu-item">
+                <v-icon>mdi-palette</v-icon>
+                <p class="nav-item-title">Brand Kits</p>
+              </v-list-item-title>
+            </v-list-item>
+
+            <v-list-item v-if="isMini" to="/browse" variant="text" class="nav-presskit" :ripple="false" @click.stop="">
+              <v-icon class="ma-auto">mdi-newspaper</v-icon>
+            </v-list-item>
+            <v-list-item v-else-if="!isMini" to="/browse" variant="text" class="nav-presskit" :ripple="false" @click.stop="">
+              <v-list-item-title class="nav-menu-item">
+                <v-icon>mdi-newspaper</v-icon>
+                <p class="nav-item-title">Press Kits</p>
+              </v-list-item-title>
+            </v-list-item>
+
+            <!-- LIBRARY SECTION -->
+            <v-list-subheader v-if="!isMini" class="nav-section-header mt-3">LIBRARY</v-list-subheader>
+
+            <v-list-item v-if="isMini && $config.feature('library')" :to="{ name: 'library_index' }" variant="text" class="nav-library" :ripple="false" @click.stop="">
+              <v-icon class="ma-auto">mdi-cloud-upload</v-icon>
             </v-list-item>
             <div v-else-if="!isMini && $config.feature('library')">
               <v-list-item :to="{ name: 'library_index' }" variant="text" class="nav-library activator" :ripple="false" @click.stop="">
                 <v-list-item-title class="nav-menu-item">
-                  <p class="nav-item-title">
-                    {{ $gettext(`Library`) }}
-                  </p>
+                  <p class="nav-item-title">Upload</p>
                 </v-list-item-title>
               </v-list-item>
 
               <v-list-group>
                 <template #activator="{ props }">
                   <v-list-item v-bind="props" variant="text" class="nav-library" @click.stop="">
-                    <v-icon>mdi-film</v-icon>
+                    <v-icon>mdi-cloud-upload</v-icon>
                   </v-list-item>
                 </template>
 
                 <v-list-item v-show="$config.feature('files')" to="/index/files" variant="text" class="nav-originals" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Originals`) }}
-                  </v-list-item-title>
+                  <v-list-item-title :class="`nav-menu-item menu-item`">Files</v-list-item-title>
                   <span v-show="config.count.files > 0 && canAccessPrivate" class="nav-count-item">{{ config.count.files }}</span>
                 </v-list-item>
 
                 <v-list-item :to="{ name: 'hidden' }" variant="text" class="nav-hidden" @click.stop="">
-                  <v-list-item-title :class="`nav-menu-item menu-item`">
-                    {{ $gettext(`Hidden`) }}
-                  </v-list-item-title>
+                  <v-list-item-title :class="`nav-menu-item menu-item`">Hidden</v-list-item-title>
                   <span v-show="config.count.hidden > 0" class="nav-count-item">{{ config.count.hidden }}</span>
                 </v-list-item>
 

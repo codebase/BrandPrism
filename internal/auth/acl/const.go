@@ -22,6 +22,11 @@ const (
 	RolePortal       Role = "portal"
 	RoleClient       Role = "client"
 	RoleNone         Role = ""
+	// DAM roles
+	RoleAssetAdmin     Role = "asset_admin"
+	RoleBrandManager   Role = "brand_manager"
+	RoleReviewer       Role = "reviewer"
+	RoleExternalVendor Role = "external_vendor"
 )
 
 // Permissions to use a Resource that can be granted to a Role.
@@ -49,6 +54,11 @@ const (
 	ActionAudit     Permission = "audit"
 	ActionManage    Permission = "manage"
 	ActionManageOwn Permission = "manage_own"
+	// DAM permissions
+	ActionApprove   Permission = "approve"
+	ActionReject    Permission = "reject"
+	ActionVersion   Permission = "version"
+	ActionWatermark Permission = "watermark"
 )
 
 // A Role can be given Permission to use a Resource.
@@ -85,6 +95,15 @@ const (
 	ResourceFeedback  Resource = "feedback"
 	ResourceMCP       Resource = "mcp"
 	ResourceDefault   Resource = "default"
+	// DAM resources
+	ResourceAssets      Resource = "assets"
+	ResourceCollections Resource = "collections"
+	ResourceBrands      Resource = "brands"
+	ResourceCampaigns   Resource = "campaigns"
+	ResourceProjects    Resource = "projects"
+	ResourceApprovals   Resource = "approvals"
+	ResourceRenditions  Resource = "renditions"
+	ResourcePublic      Resource = "public"
 )
 
 // Events for which a Role can be granted the ActionSubscribe Permission.

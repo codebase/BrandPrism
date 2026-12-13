@@ -1,5 +1,5 @@
 <template>
-  <div ref="page" tabindex="-1" class="p-page p-page-photos not-selectable" :class="$config.aclClasses('photos')">
+  <div ref="page" tabindex="-1" class="p-page p-page-photos not-selectable" :class="[$config.aclClasses('photos'), { 'asset-library': isLibrary }]">
     <p-photo-toolbar
       ref="toolbar"
       :context="context"
@@ -17,6 +17,7 @@
       class="p-page__navigation"
     />
 
+    <asset-library-header v-if="isLibrary" :filter="filter" :loading="loading" @change="updateQuery" />
     <div v-if="loading" class="p-page__loading">
       <p-loading></p-loading>
     </div>
@@ -65,6 +66,7 @@
 </template>
 
 <script>
+import AssetLibraryHeader from "component/asset/library-header.vue";
 import { Photo } from "model/photo";
 import { $gettext } from "common/gettext";
 import Thumb from "model/thumb";
@@ -100,6 +102,7 @@ const maxRefetchFilesPerPhoto = 8;
 export default {
   name: "PPagePhotos",
   components: {
+    AssetLibraryHeader,
     PPhotoToolbar,
     PPhotoClipboard,
     PPhotoViewCards,
@@ -202,6 +205,9 @@ export default {
     };
   },
   computed: {
+    isLibrary() {
+      return !this.embedded && this.$route.name === "browse";
+    },
     // sortOptions returns the entries available on this photo route.
     sortOptions() {
       return photoOptions(this.$route.name);
@@ -943,3 +949,32 @@ export default {
   },
 };
 </script>
+
+<style>
+.v-main > .asset-library.p-page .p-page__navigation {
+  box-shadow: none !important;
+  border-bottom: 1px solid rgb(var(--v-theme-on-background) / 9%);
+  background: rgb(var(--v-theme-background) / 88%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+.asset-library .p-page__navigation .page-toolbar {
+  background: transparent !important;
+  color: rgb(var(--v-theme-on-background)) !important;
+  padding-inline: clamp(8px, 1.5vw, 28px);
+}
+.asset-library .search-results:is(.cards-view, .mosaic-view) {
+  padding-inline: calc(clamp(16px, 2vw, 36px) - 5px);
+}
+.asset-library .search-results:is(.cards-view, .mosaic-view) > div {
+  padding: 5px;
+}
+.asset-library .mosaic-view .result-container,
+.asset-library .cards-view .result {
+  border-radius: 12px;
+  background: rgb(var(--v-theme-surface));
+}
+.asset-library .cards-view .result {
+  box-shadow: 0 1px 4px #0001, 0 0 0 1px rgb(var(--v-theme-on-background) / 7%) !important;
+}
+</style>

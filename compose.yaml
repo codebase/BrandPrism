@@ -96,11 +96,12 @@ services:
       PHOTOPRISM_DISABLE_TLS: "true"
       PHOTOPRISM_DEFAULT_TLS: "true"
       ## Site Information:
-      PHOTOPRISM_SITE_URL: "${PHOTOPRISM_SITE_URL:-https://app.localssl.dev/}" # "http(s)://domain.name(:port)/(path)"
+      PHOTOPRISM_SITE_URL: "${PHOTOPRISM_SITE_URL:-http://localhost:2342/}" # "http(s)://domain.name(:port)/(path)"
       PHOTOPRISM_SITE_NAME: "" # short name for identifying this instance within a cluster
-      PHOTOPRISM_SITE_CAPTION: "AI-Powered Photos App" # short caption or tagline shown alongside the title
-      PHOTOPRISM_SITE_DESCRIPTION: "Tags and finds pictures without getting in your way!" # longer description shown in SEO and social meta tags
-      PHOTOPRISM_SITE_AUTHOR: "@photoprism_app" # site owner shown in the author meta tag
+      PHOTOPRISM_SITE_CAPTION: "BrandPrism DAM"
+      PHOTOPRISM_SITE_DESCRIPTION: "Enterprise Digital Asset Management for Modern Brands"
+      PHOTOPRISM_SITE_AUTHOR: "BrandPrism"
+      PHOTOPRISM_APP_NAME: "BrandPrism"
       PHOTOPRISM_DEBUG: "true"
       PHOTOPRISM_READONLY: "false"
       PHOTOPRISM_EXPERIMENTAL: "true"
@@ -132,6 +133,7 @@ services:
       PHOTOPRISM_DISABLE_EXIFTOOL: "false"           # disables creating JSON metadata sidecar files with ExifTool
       PHOTOPRISM_DISABLE_TENSORFLOW: "false"         # disables all features depending on TensorFlow
       PHOTOPRISM_DISABLE_RAW: "false"                # disables indexing and conversion of RAW images
+      PHOTOPRISM_DISABLE_VECTORS: "false"            # enables vector graphics (SVG, AI, EPS) support for DAM
       PHOTOPRISM_RAW_PRESETS: "false"                # enables applying user presets when converting RAW images (reduces performance)
       PHOTOPRISM_DETECT_NSFW: "false"                # automatically flags photos as private that MAY be offensive
       PHOTOPRISM_UPLOAD_NSFW: "false"                # allows uploads that MAY be offensive

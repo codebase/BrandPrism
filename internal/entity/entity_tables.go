@@ -67,6 +67,12 @@ var Entities = Tables{
 	Marker{}.TableName():            &Marker{},
 	Reaction{}.TableName():          &Reaction{},
 	UserShare{}.TableName():         &UserShare{},
+	// DAM entities
+	Asset{}.TableName():          &Asset{},
+	AssetVersion{}.TableName():   &AssetVersion{},
+	AssetRendition{}.TableName(): &AssetRendition{},
+	Brand{}.TableName():          &Brand{},
+	Collection{}.TableName():     &Collection{},
 }
 
 // WaitForMigration waits for the database migration to be successful and returns an error otherwise.

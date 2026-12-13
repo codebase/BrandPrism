@@ -14,7 +14,105 @@ main .auth-login {
     overflow: auto;
 }
 
-/* Auth Form Colors */
+/* Auth Form Colors - BrandPrism Theme */
+
+main .auth-login .accent {
+    background-color: #a78bfa !important;
+}
+
+main .auth-login .accent--text {
+    caret-color: #a78bfa !important;
+    color: #a78bfa !important;
+}
+
+main .auth-login .primary {
+    background-color: #8b5cf6 !important;
+}
+
+main .auth-login .primary--text {
+    caret-color: #a78bfa !important;
+    color: #a78bfa !important;
+}
+
+main .auth-login .secondary {
+    background-color: #231c30 !important;
+}
+
+main .auth-login .secondary--text {
+    caret-color: #c4b5fd !important;
+    color: #c4b5fd !important;
+}
+
+main .auth-login .link {
+    background-color: #a78bfa !important;
+}
+
+main .auth-login .link--text {
+    caret-color: #a78bfa !important;
+    color: #a78bfa !important;
+}
+
+/* BrandPrism button styles */
+main .auth-login .v-btn.bg-highlight,
+main .auth-login .action-confirm {
+    background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 50%, #c4b5fd 100%) !important;
+    color: white !important;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    border-radius: 12px;
+    box-shadow:
+        0 4px 16px rgba(139, 92, 246, 0.35),
+        0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    text-transform: none;
+    font-size: 0.95rem;
+    padding: 12px 24px;
+    min-height: 48px;
+}
+
+main .auth-login .v-btn.bg-highlight:hover,
+main .auth-login .action-confirm:hover {
+    box-shadow:
+        0 8px 28px rgba(139, 92, 246, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+    transform: translateY(-2px);
+}
+
+main .auth-login .v-btn.bg-highlight:active,
+main .auth-login .action-confirm:active {
+    transform: translateY(0);
+    box-shadow:
+        0 2px 8px rgba(139, 92, 246, 0.3),
+        0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+}
+
+main .auth-login .v-btn--variant-outlined {
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+    border-radius: 10px;
+}
+
+/* Input field styling */
+main .auth-login .v-text-field .v-field {
+    border-radius: 12px;
+}
+
+main .auth-login .v-field--variant-solo {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: all 0.2s ease;
+}
+
+main .auth-login .v-field--variant-solo:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+main .auth-login .v-field--variant-solo.v-field--focused {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(129, 140, 248, 0.5);
+    box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.15);
+}
 
 main .auth-actions .auth-links {
     min-height: 24px;
@@ -35,16 +133,16 @@ main .auth-login .clickable {
     cursor: pointer;
 }
 
-/* Auth Form Logo */
+/* Auth Form Logo - BrandPrism */
 
 .auth-login .logo {
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
-    width: 190px;
-    height: 30vh;
-    max-height: 190px;
-    margin: 20px auto 32px auto;
+    width: 280px;
+    height: auto;
+    max-height: none;
+    margin: 0 auto 24px auto;
     position: relative;
     left: unset;
 }
@@ -87,9 +185,16 @@ main .auth-login .logo img {
 }
 
 main .auth-login .auth-login-form .v-card {
-    background: #ccc1 !important;
-    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.02) !important;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 24px;
     z-index: 1;
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+        0 32px 64px rgba(0, 0, 0, 0.5),
+        0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
 main .auth-login .auth-login-form .v-text-field input {

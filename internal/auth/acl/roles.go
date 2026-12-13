@@ -18,6 +18,12 @@ var UserRoles = RoleStrings{
 	string(RoleVisitor): RoleVisitor,
 	string(RoleNone):    RoleNone,
 	RoleAliasNone:       RoleNone,
+	// DAM roles
+	string(RoleAssetAdmin):     RoleAssetAdmin,
+	string(RoleBrandManager):   RoleBrandManager,
+	string(RoleContributor):    RoleContributor,
+	string(RoleReviewer):       RoleReviewer,
+	string(RoleExternalVendor): RoleExternalVendor,
 }
 
 // ClientRoles maps valid API client roles.

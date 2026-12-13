@@ -3,7 +3,7 @@
     <footer>
       <v-row class="pa-0 ma-0 align-start">
         <v-col xs="12" class="pa-0 text-subtitle-2 text-selectable text-start hidden-xs">
-          {{ about }}
+          <span class="footer-text">Powered by PhotoPrism® · AGPL-3.0</span>
         </v-col>
         <v-col v-if="loginInfo" xs="12" class="pa-0 text-subtitle-2 text-center text-sm-end">
           <a v-if="legalUrl" :href="legalUrl" target="_blank" rel="noopener" class="text-link">{{ loginInfo }}</a>
@@ -44,3 +44,12 @@ export default {
   methods: {},
 };
 </script>
+<style lang="scss" scoped>
+.auth-footer {
+  .footer-text {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.35);
+    letter-spacing: 0.02em;
+  }
+}
+</style>

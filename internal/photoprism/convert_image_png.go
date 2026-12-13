@@ -62,8 +62,27 @@ func (w *Convert) PngConvertCmds(f *MediaFile, pngName string) (result ConvertCm
 	}
 
 	// Use librsvg to convert SVG vector graphics to PNG if installed and enabled.
-	if w.conf.RsvgConvertEnabled() && f.IsSVG() {
-		args := []string{"-a", "-f", "png", "-o", pngName, f.FileName()}
+	// BrandPrism DAM: Use ImageMagick to composite SVG onto checkerboard pattern for transparency indication.
+	if w.conf.RsvgConvertEnabled() && f.IsSVG() && w.conf.ImageMagickEnabled() {
+		// Create checkerboard background and composite SVG on top (like Photoshop transparency grid)
+		// Use 1024px max to avoid memory issues, thumbnails will resize from this
+		args := []string{
+			"-size", "16x16",
+			"xc:#ffffff", "xc:#e0e0e0", "+append",
+			"(", "xc:#e0e0e0", "xc:#ffffff", "+append", ")",
+			"-append", "-write", "mpr:checker", "+delete",
+			"-size", "1024x1024", "tile:mpr:checker",
+			"(", f.FileName(), "-resize", "1000x1000", ")",
+			"-gravity", "center", "-composite",
+			pngName,
+		}
+		result = append(result, NewConvertCmd(
+			// #nosec G204 -- arguments are built from validated config and file paths.
+			exec.Command(w.conf.ImageMagickBin(), args...)),
+		)
+	} else if w.conf.RsvgConvertEnabled() && f.IsSVG() {
+		// Fallback: use rsvg-convert with white background if ImageMagick is not available
+		args := []string{"-a", "-f", "png", "--background-color=white", "-o", pngName, f.FileName()}
 		result = append(result, NewConvertCmd(
 			// #nosec G204 -- arguments are built from validated config and file paths.
 			exec.Command(w.conf.RsvgConvertBin(), args...)),

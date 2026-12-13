@@ -1,8 +1,18 @@
-/* App Navigation */
+/* App Navigation - BrandPrism DAM */
 
 #p-navigation {
     z-index: 10;
     user-select: none;
+}
+
+/* DAM Section Headers */
+#p-navigation .nav-section-header {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.4);
+    padding: 8px 16px 4px 16px;
+    min-height: 28px;
 }
 
 #p-navigation ::-webkit-scrollbar {

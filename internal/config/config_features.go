@@ -170,8 +170,9 @@ func (c *Config) DisableSips() bool {
 }
 
 // DisableVectors checks if vector graphics support is disabled.
+// BrandPrism DAM: Vector support enabled by default for enterprise asset management.
 func (c *Config) DisableVectors() bool {
-	if c.options.DisableVectors || !c.Sponsor() {
+	if c.options.DisableVectors {
 		return true
 	} else if c.RsvgConvertBin() == "" {
 		c.options.DisableVectors = true
@@ -181,8 +182,9 @@ func (c *Config) DisableVectors() bool {
 }
 
 // DisableRsvgConvert checks if rsvg-convert is disabled for SVG conversion.
+// BrandPrism DAM: SVG conversion enabled by default for enterprise asset management.
 func (c *Config) DisableRsvgConvert() bool {
-	if c.options.DisableVectors || !c.Sponsor() {
+	if c.options.DisableVectors {
 		return true
 	}
 

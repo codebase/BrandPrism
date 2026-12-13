@@ -889,23 +889,13 @@ export default class Config {
   }
 
   getName() {
-    const s = this.get("name");
-
-    if (!s) {
-      return "PhotoPrism";
-    }
-
-    return s;
+    // BrandPrism branding override
+    return "BrandPrism";
   }
 
   getAbout() {
-    const s = this.get("about");
-
-    if (!s) {
-      return "PhotoPrism®";
-    }
-
-    return s;
+    // BrandPrism branding override
+    return "BrandPrism DAM";
   }
 
   getEdition() {

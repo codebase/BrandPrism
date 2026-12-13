@@ -34,4 +34,13 @@ var ResourceNames = []Resource{
 	ResourceFeedback,
 	ResourceMCP,
 	ResourceDefault,
+	// DAM resources
+	ResourceAssets,
+	ResourceCollections,
+	ResourceBrands,
+	ResourceCampaigns,
+	ResourceProjects,
+	ResourceApprovals,
+	ResourceRenditions,
+	ResourcePublic,
 }

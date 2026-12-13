@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 268"><defs><linearGradient id="a" x1="45.04" y1="231.72" x2="231.72" y2="45.04" gradientUnits="userSpaceOnUse" gradientTransform="translate(-4.38 -4.38)"><stop offset="0" stop-color="#fff"/><stop offset="0" stop-color="#c2fde4"/><stop offset="1" stop-color="#cdc6e9"/></linearGradient></defs><circle cx="134" cy="134" r="132" style="fill:url(#a)"/><path d="m225.19 177.51-4 24.19M42.91 178.5l14.81 14m95.76-137.65L57.62 192.31a.09.09 0 0 0 .07.15l163.41 9.37a.09.09 0 0 0 .09-.13L153.62 54.87a.1.1 0 0 0-.14-.02zm-19.74-13.29L42.8 178.31a.13.13 0 0 0 .11.19l182.18-.8a.12.12 0 0 0 .1-.19L133.95 41.56a.12.12 0 0 0-.21 0zm.11-.16 19.77 13.32" style="fill:none;stroke:#1d1d1b;stroke-miterlimit:10;stroke-width:5px"/></svg>
+<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<rect width="256" height="256" rx="48" fill="#0f0a1a"/>
+<g transform="translate(28, 28) scale(0.78)">
+  <path fill="#a78bfa" d="M80.5,69l-47.2,59l47.2,59c26,32.5,47.4,59,47.7,58.9c0.2-0.1,21.6-26.7,47.5-59l47.1-58.9l-47.2-59c-25.9-32.5-47.3-59-47.6-59C127.9,10,106.4,36.6,80.5,69z M116.3,80.7c-6.4,25.7-11.7,46.9-11.7,47.1c0,0.2,10.7,0.3,23.7,0.3c18.8,0,23.7,0.2,23.5,0.7c-0.2,0.4-5.5,21.7-11.9,47.3c-6.4,25.7-11.7,46.7-11.9,46.7c-0.2,0-5.4-20.5-11.6-45.6c-6.2-25-11.6-46.3-11.9-47.3l-0.5-1.8L80.4,128l-23.7-0.2l35.4-47.2c19.5-26,35.6-47.2,35.7-47C128,33.7,122.8,54.9,116.3,80.7z"/>
+</g>
+</svg>

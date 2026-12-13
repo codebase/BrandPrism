@@ -1,4 +1,4 @@
-/* Background Wallpapers */
+/* Background Wallpapers - BrandPrism */
 
 .wallpaper {
     background-size: cover;
@@ -7,5 +7,37 @@
 }
 
 .background-welcome {
-    background-image: url(https://cdn.photoprism.app/wallpaper/welcome.jpg);
+    background: linear-gradient(160deg, #08080f 0%, #0d0d18 40%, #0a0a14 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.background-welcome::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+        radial-gradient(ellipse 100% 80% at 50% 120%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse 80% 60% at 20% 80%, rgba(167, 139, 250, 0.1) 0%, transparent 45%),
+        radial-gradient(ellipse 60% 50% at 85% 30%, rgba(196, 181, 253, 0.06) 0%, transparent 45%),
+        radial-gradient(ellipse 40% 30% at 50% 50%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.background-welcome::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.01) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.01) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    opacity: 0.5;
 }

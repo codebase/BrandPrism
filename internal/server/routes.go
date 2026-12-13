@@ -236,4 +236,20 @@ func registerRoutes(router *gin.Engine, conf *config.Config) {
 	api.GetMetrics(APIv1)
 	api.Options(APIv1)
 	api.Echo(APIv1)
+
+	// DAM: Assets.
+	api.SearchAssets(APIv1)
+	api.GetAsset(APIv1)
+	api.CreateAsset(APIv1)
+	api.UpdateAsset(APIv1)
+	api.DeleteAsset(APIv1)
+	api.DownloadAsset(APIv1)
+	api.GetAssetRenditions(APIv1)
+	api.CreateAssetRendition(APIv1)
+
+	// DAM: Public Site.
+	api.GetPublicBrandKit(APIv1)
+	api.GetPublicPressKit(APIv1)
+	api.GetPublicDeck(APIv1)
+	api.GetPublicAsset(APIv1)
 }
