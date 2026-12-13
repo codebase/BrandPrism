@@ -17,6 +17,8 @@ function mountNavigation({
   routeQuery = {},
   routeMeta = { hideNav: false },
   isPublic = false,
+  staticDemo = false,
+  renderMenu = false,
   isRestricted = false,
   sessionAuth = true,
   featureOverrides = {},
@@ -128,10 +130,12 @@ function mountNavigation({
 
   const wrapper = shallowMount(PNavigation, {
     global: {
+      renderStubDefaultSlot: renderMenu,
       mocks: {
+        $staticDemo: staticDemo,
         $config: configMock,
         $session: session,
-        $router: { push },
+        $router: { push, resolve: () => ({ href: "/library/browse" }) },
         $route: { name: routeName, meta: routeMeta, query: routeQuery },
         $vuetify: { display: { smAndDown: !!vuetifyDisplay.smAndDown } },
         $event: eventBus,
@@ -142,6 +146,10 @@ function mountNavigation({
       stubs: {
         "router-link": { template: "<a><slot /></a>" },
         "v-navigation-drawer": true,
+        "v-list-item": {
+          props: ["to", "active"],
+          template: '<div :data-route="to?.name || to" :data-active="active"><slot /></div>',
+        },
       },
     },
   });
@@ -164,6 +172,53 @@ describe("component/navigation", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  describe("brand navigation", () => {
+    const routes = ["logos", "colors", "fonts", "templates", "guidelines", "kits", "press"].map(id => "brand_" + id);
+
+    it("places the shared Brand section before Organize and keeps full library actions", () => {
+      const { wrapper } = mountNavigation({ routeName: "brand_colors", renderMenu: true });
+      const menu = wrapper.get(".nav-menu");
+      expect(menu.findAll(".nav-brand").map(link => link.attributes("data-route"))).toEqual(routes);
+      expect(menu.findAll(".nav-section-header").map(section => section.text()).slice(0, 3)).toEqual(["Assets", "Brand", "Organize"]);
+      expect(menu.get('.nav-brand[data-active="true"]').attributes("data-route")).toBe("brand_colors");
+      expect(menu.find(".nav-library").exists()).toBe(true);
+      expect(menu.find(".nav-settings").exists()).toBe(true);
+      expect(menu.find(".nav-brandkit, .nav-presskit").exists()).toBe(false);
+    });
+
+    it("renders only All Assets and labeled brand links in the public demo, including in rail mode", async () => {
+      const { wrapper, push } = mountNavigation({
+        staticDemo: true, isPublic: true, sessionAuth: false, renderMenu: true,
+        routeName: "browse", routeQuery: { q: "logos", color: "blue" },
+      });
+      const menu = wrapper.get(".nav-menu");
+      expect(menu.findAll("[data-route]").map(link => link.attributes("data-route"))).toEqual(["browse", ...routes]);
+      expect(wrapper.find("#mobile-menu, .nav-info, .nav-settings, .nav-library, .nav-albums, .nav-photos").exists()).toBe(false);
+      await wrapper.get(".navigation-home .nav-logo").trigger("click");
+      expect(push).toHaveBeenCalledWith({ name: "browse" });
+      await wrapper.get(".nav-minimize").trigger("click");
+      expect(menu.findAll(".nav-brand")).toHaveLength(routes.length);
+      expect(menu.findAll(".nav-brand").every(link => link.attributes("aria-label"))).toBe(true);
+      expect(menu.find(".nav-section-header").exists()).toBe(false);
+    });
+
+    it("offers one mobile demo exit and closes the drawer on Escape or a brand selection", async () => {
+      const { wrapper } = mountNavigation({ staticDemo: true, isPublic: true, renderMenu: true });
+      setDisplayWidth(wrapper, 375);
+      await wrapper.vm.$nextTick();
+      expect(wrapper.get(".nav-small .demo-home").attributes("href")).toBe("/");
+      expect(wrapper.get(".nav-demo-label").text()).toBe("Read-only demo");
+      expect(wrapper.find(".nav-mobile-menu-trigger, #mobile-menu").exists()).toBe(false);
+      await wrapper.get(".nav-small .nav-logo").trigger("click");
+      expect(wrapper.vm.drawer).toBe(true);
+      await wrapper.get(".nav-container").trigger("keydown", { key: "Escape" });
+      expect(wrapper.vm.drawer).toBe(false);
+      await wrapper.get(".nav-small .nav-logo").trigger("click");
+      await wrapper.get(".nav-brand-logos").trigger("click");
+      expect(wrapper.vm.drawer).toBe(false);
+    });
   });
 
   describe("routeName", () => {

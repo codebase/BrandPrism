@@ -36,7 +36,8 @@ const questions = [
   ["What is BrandPrism?", "BrandPrism is a self-hosted digital asset management (DAM) application built on PhotoPrism. It helps creative teams organize, search and preview photos, videos and artwork in one library."],
   ["What does self-hosted mean?", "You run the application on your own server and choose where to store the original files. The live demo uses a separate sample collection."],
   ["How do I find an image by color?", "Open the gallery and choose a color swatch. Add a keyword to narrow your search. Select the same swatch again to clear the color filter."],
-  ["What’s available in the developer preview?", "The preview supports keyword search, color filters, grouped images, file details and multiple library views. Brand approvals, brand kits and AI-assisted discovery are planned features."]
+  ["What’s in the BrandPrism brand kit?", "The Spectrum kit includes four logos, three editable SVG templates, usage guidelines and CSS for our colors and typefaces. Open Brand Kits in the demo to download the ZIP."],
+  ["What’s available in the developer preview?", "The preview supports keyword search, color filters, grouped images, file details and multiple library views. You can also explore the BrandPrism identity and download the brand and press kits. Custom kit publishing and brand approvals are planned features."]
 ];
 const answers = questions.map(([question, answer], i) =>
   "<details" + (i === 0 ? " open" : "") + "><summary>" + html(question) + "</summary><p>" + html(answer) + "</p></details>"
@@ -54,8 +55,8 @@ function publicMetadata(description) {
         "@type": "SoftwareApplication", "@id": canonical+"#application", name: "BrandPrism",
         description: questions[0][1], url: canonical, applicationCategory: "MultimediaApplication",
         operatingSystem: "Web browser", softwareVersion: "Developer preview",
-        image: canonical+"media/spectrum-og.jpg", screenshot: canonical+"media/library.jpg",
-        featureList: ["Color filtering", "Keyword search", "File metadata", "Media previews"]
+        image: canonical+"media/spectrum-og.jpg?v=rails", screenshot: canonical+"media/library.jpg?v=rails",
+        featureList: ["Color filtering", "Keyword search", "File metadata", "Media previews", "Logo downloads", "Brand guidelines", "Editable SVG templates", "Brand and press kits"]
       },
       {
         "@type": "FAQPage", "@id": canonical+"#faq", isPartOf: { "@id": canonical+"#website" },
@@ -151,7 +152,7 @@ for (const [name, title, description] of pages) {
 for (const [name] of pages) {
   for (const [,ref] of read(resolve(output, name+".html"),"utf8").matchAll(/(?:src|href)="([^"]+)"/g)) {
     const local = ref.split("#")[0].split("?")[0];
-    if (local && local !== "/" && local !== "/source.tar.gz" && local !== demo.split("?")[0] && !local.startsWith("http")) {
+    if (local && local !== "/" && local !== "/source.tar.gz" && local !== "/library/brand/logos" && local !== demo.split("?")[0] && !local.startsWith("http")) {
       assert(existsSync(resolve(output,local)), "Broken link "+ref);
     }
   }

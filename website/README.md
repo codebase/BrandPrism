@@ -6,6 +6,8 @@ The public Cloudflare Worker serves the Spectrum website and the Vue application
 
 The demo has no accounts, uploads, paid generation or live library connection. Its [Worker](demo/worker.mjs) only accepts GET and HEAD requests. It serves the approved previews and public metadata through a limited set of routes.
 
+The [Brand section](https://brandprism.app/library/brand/logos) uses the same Rails logo and Spectrum palette as the app and site. Direct links under `/library/brand/` open `logos`, `colors`, `fonts`, `templates`, `guidelines`, `kits` or `press`. The browser renders transparent PNGs and builds ZIP files from the bundled BrandPrism resources. The self-hosted app also displays matching tagged assets in each section.
+
 ## Build the public site
 
 Use a clean output directory. From the repository root, build the Go executable as described in [the main README](../README.md). Install Node.js 24.15 or later, npm and Wrangler 4.
@@ -48,4 +50,4 @@ EXPECTED_COUNT=26 node website/demo/test-browser.mjs
 BASE_URL=https://brandprism.app EXPECTED_COUNT=26 node website/demo/test-browser.mjs
 ```
 
-The tests cover public metadata, internal navigation, gallery search, swatches, reset, list margins, mosaic thumbnails, choosing a variation, full-screen navigation and returning to the gallery.
+The tests cover public metadata, internal navigation, all seven brand sections, artwork previews, type samples, gallery search, swatches, reset, list margins, mosaic thumbnails, choosing a variation, full-screen navigation and returning to the gallery.

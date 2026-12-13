@@ -222,8 +222,8 @@ a.logo-large {
     opacity: 0.48;
 }
 
-/* The same six overlapping panes serve the initial HTML and in-app searches.
-   Use percentage positions on the icon's 64-unit grid so both sizes align. */
+/* Rails uses the same 64-unit grid as icons/logo.svg. The light moves
+   across the six bars while their ends stay aligned. */
 .prism-panes {
     position: relative;
     display: inline-block;
@@ -242,71 +242,58 @@ a.logo-large {
 
 .prism-panes > span {
     position: absolute;
-    left: calc(3.125% + var(--pane) * 14.0625%);
-    width: 23.4375%;
-    height: 57%;
-    border-radius: 23% / 10%;
-    transform: skewY(-26deg);
-    opacity: 0.93;
-    background: linear-gradient(90deg, #ffffff80, #ffffff10 16%, transparent 76%, #00143c2e), linear-gradient(165deg, var(--top), var(--bottom));
+    left: calc(5.078125% + var(--pane) * 15.625%);
+    top: 15.625%;
+    width: 11.71875%;
+    height: 68.75%;
+    border-radius: 100vmax;
+    background: linear-gradient(176deg, var(--top), var(--bottom));
 }
 
 .prism-panes > :nth-child(1) {
     --pane: 0;
     --top: #ff335e;
     --bottom: #ff5523;
-    top: 15%;
 }
 
 .prism-panes > :nth-child(2) {
     --pane: 1;
     --top: #ff8b05;
     --bottom: #ffd605;
-    top: 23%;
 }
 
 .prism-panes > :nth-child(3) {
     --pane: 2;
     --top: #b7ed09;
     --bottom: #14dc72;
-    top: 29%;
 }
 
 .prism-panes > :nth-child(4) {
     --pane: 3;
     --top: #00e5c8;
     --bottom: #00b3dc;
-    top: 21%;
 }
 
 .prism-panes > :nth-child(5) {
     --pane: 4;
     --top: #00bbff;
     --bottom: #0081f0;
-    top: 13%;
 }
 
 .prism-panes > :nth-child(6) {
     --pane: 5;
     --top: #207cff;
     --bottom: #2048ed;
-    top: 21%;
 }
 
-@keyframes prism-lift {
+@keyframes prism-light {
     0%,
-    56%,
+    52%,
     100% {
-        translate: 0 0;
-        opacity: 0.93;
-    }
-    23% {
-        translate: 0 -19%;
         opacity: 1;
     }
-    43% {
-        translate: 0 3%;
-        opacity: 0.86;
+    22% {
+        opacity: 0.48;
     }
 }
 
@@ -350,7 +337,7 @@ a.logo-large {
     }
 
     html:not(.reduce-motion) .prism-panes > span {
-        animation: prism-lift 1.6s cubic-bezier(0.45, 0, 0.28, 1) calc(var(--pane) * 82ms - 140ms) infinite;
+        animation: prism-light 1.45s ease-in-out calc(var(--pane) * 100ms - 120ms) infinite;
     }
 
     #app[data-v-app] + .splash-loading .prism-panes > span {

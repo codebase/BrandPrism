@@ -37,6 +37,26 @@ test("sorts keep the variations with the cover", async () => {
   }
 });
 
+test("only the seven public brand sections open the demo shell, including direct visits", async () => {
+  const env = { ASSETS: { fetch(url) {
+    assert.equal(url.pathname, "/demo.html");
+    return new Response("BrandPrism");
+  } } };
+  const base = "https://example.com/library/brand/";
+  for (const id of ["logos", "colors", "fonts", "templates", "guidelines", "kits", "press"]) {
+    const response = await worker.fetch(new Request(base + id), env);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
+    assert.equal(await response.text(), "BrandPrism");
+    const head = await worker.fetch(new Request(base + id + "/", { method: "HEAD" }), env);
+    assert.equal(head.status, 200);
+    assert.equal(head.body, null);
+  }
+  for (const id of ["", "settings", "kits/private", "logos.json", "admin"]) {
+    assert.equal((await worker.fetch(new Request(base + id), env)).status, 404);
+  }
+});
+
 test("demo does not expose the export files, local settings, or write operations", async () => {
   for (const path of ["/demo.json", "/demo.html", "/api/v1/settings", "/api/v1/ws", "/api/v1/t/not-a-hash/public/tile_500", "/.env", "/roadmap.html"]) {
     const response = await worker.fetch(new Request("https://example.com" + path), {});

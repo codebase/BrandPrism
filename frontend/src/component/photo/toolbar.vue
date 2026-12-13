@@ -15,13 +15,6 @@
       color="secondary"
     >
       <template v-if="!embedded">
-        <nav v-if="$staticDemo" class="demo-nav" :aria-label="$gettext('Library')">
-          <router-link :to="{ name: 'browse' }" :aria-label="$gettext('All Assets')" class="demo-wordmark">
-            <img :src="$config.getIcon()" alt="" width="37" height="37" />
-            BrandPrism
-          </router-link>
-          <span>{{ $gettext("Read-only demo") }}</span>
-        </nav>
         <v-text-field
           :model-value="filter.q"
           :density="density"
@@ -113,9 +106,7 @@
           <v-btn value="mosaic" :aria-label="$gettext('Mosaic')" icon="mdi-dots-grid" class="pe-1 action-view-mosaic" @click="setView('mosaic')"></v-btn>
         </v-btn-toggle>
 
-        <a v-if="$staticDemo" href="/" class="demo-home" :aria-label="$gettext('Back to BrandPrism')">
-          {{ $gettext("Exit demo") }} <v-icon icon="mdi-arrow-top-right" size="16"></v-icon>
-        </a>
+        <demo-links v-if="$staticDemo && $vuetify.display.mdAndUp" />
 
         <v-btn
           v-if="canDelete && context === contexts.Archive && config.count.archived > 0"
@@ -331,6 +322,7 @@
   </v-form>
 </template>
 <script>
+import DemoLinks from "component/asset/demo-links.vue";
 import * as options from "options/options";
 import { fixedPhotoType, photoTypeOptions } from "common/photo-types";
 import $api from "common/api";
@@ -347,6 +339,7 @@ import PConfirmDialog from "component/confirm/dialog.vue";
 export default {
   name: "PPhotoToolbar",
   components: {
+    DemoLinks,
     PSortMenu,
     PActionMenu,
     PConfirmDialog,

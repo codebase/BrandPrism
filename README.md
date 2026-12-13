@@ -19,9 +19,16 @@ Looking for a coastal campaign photo? Open **All Assets**, choose **Image**, the
 | Search | Combine 16 color filters with media types and text. Copy the URL to return to the same search. |
 | Browse | Compare images in a stack, open any variation full size and move through the set. Switch between cards, mosaic and a responsive list with file details. |
 | Organize | Use PhotoPrism albums, favorites, labels and optional image classification. |
+| Brand | Preview logos, copy colors, try typefaces, edit SVG templates and download the BrandPrism brand or press kit. |
 | Developer tools | Test DAM version lookup, draft defaults and soft deletion. Version records include fields for an AI model and prompt. |
 
 The PhotoPrism media index and general-purpose DAM records are separate. Connecting them is the first milestone in the [delivery plan](docs/brandprism/README.md#delivery-sequence).
+
+## Explore the Brand
+
+Open [Logos](https://brandprism.app/library/brand/logos) to compare the four versions of the Rails logo and download a transparent SVG or PNG. Try your headline in **Fonts**, copy a swatch from **Colors** or open a layout from **Templates**. [Brand Kits](https://brandprism.app/library/brand/kits) packages the artwork, CSS and usage guidelines in one ZIP. The [press kit](https://brandprism.app/library/brand/press) includes logos, guidelines and a short product description.
+
+In a self-hosted library with label search enabled, tag an asset with `logo`, `palette`, `typography`, `template`, `guidelines`, `brand-kit` or `press-kit`. The corresponding section shows up to six matches under **Your Library**. Use **View All** to open the filtered library. Only the bundled BrandPrism artwork and copy go into the downloadable kits.
 
 ## Try the Website
 

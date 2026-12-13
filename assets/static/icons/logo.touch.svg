@@ -1,1 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 266 266"><defs><linearGradient id="a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="0" stop-color="#b8edff"/><stop offset="1" stop-color="#d4b8ff"/></linearGradient></defs><rect width="266" height="266" style="fill:url(#a)"/><path d="m224.19 176.51-4 24.19M41.91 177.5l14.81 14m95.76-137.65L56.62 191.31a.09.09 0 0 0 .07.15l163.41 9.37a.09.09 0 0 0 .09-.13L152.62 53.87a.1.1 0 0 0-.14-.02zm-19.74-13.29L41.8 177.31a.13.13 0 0 0 .11.19l182.18-.8a.12.12 0 0 0 .1-.19L132.95 40.56a.12.12 0 0 0-.21 0zm.11-.16 19.77 13.32" style="fill:none;stroke:#1d1d1b;stroke-miterlimit:10;stroke-width:6px"/></svg>
+<!-- Generated from logo.svg by scripts/render/brandprism-icons.sh -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" fill="white"/>
+  <svg x="10" y="10" width="80" height="80" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BrandPrism">
+    <defs>
+      <linearGradient id="red" x2=".32" y2="1"><stop stop-color="#ff335e"/><stop offset="1" stop-color="#ff5523"/></linearGradient>
+      <linearGradient id="amber" x2=".25" y2="1"><stop stop-color="#ff8b05"/><stop offset="1" stop-color="#ffd605"/></linearGradient>
+      <linearGradient id="green" x2=".32" y2="1"><stop stop-color="#b7ed09"/><stop offset="1" stop-color="#14dc72"/></linearGradient>
+      <linearGradient id="aqua" x2=".3" y2="1"><stop stop-color="#00e5c8"/><stop offset="1" stop-color="#00b3dc"/></linearGradient>
+      <linearGradient id="blue" x2=".22" y2="1"><stop stop-color="#00bbff"/><stop offset="1" stop-color="#0081f0"/></linearGradient>
+      <linearGradient id="cobalt" x2=".2" y2="1"><stop stop-color="#207cff"/><stop offset="1" stop-color="#2048ed"/></linearGradient>
+      <rect id="pane" width="7.5" height="44" rx="3.75"/>
+    </defs>
+    <use href="#pane" x="3.25" y="10" fill="url(#red)"/>
+    <use href="#pane" x="13.25" y="10" fill="url(#amber)"/>
+    <use href="#pane" x="23.25" y="10" fill="url(#green)"/>
+    <use href="#pane" x="33.25" y="10" fill="url(#aqua)"/>
+    <use href="#pane" x="43.25" y="10" fill="url(#blue)"/>
+    <use href="#pane" x="53.25" y="10" fill="url(#cobalt)"/>
+  </svg>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BrandPrism">
+  <defs>
+    <linearGradient id="red" x2=".32" y2="1"><stop stop-color="#ff335e"/><stop offset="1" stop-color="#ff5523"/></linearGradient>
+    <linearGradient id="amber" x2=".25" y2="1"><stop stop-color="#ff8b05"/><stop offset="1" stop-color="#ffd605"/></linearGradient>
+    <linearGradient id="green" x2=".32" y2="1"><stop stop-color="#b7ed09"/><stop offset="1" stop-color="#14dc72"/></linearGradient>
+    <linearGradient id="aqua" x2=".3" y2="1"><stop stop-color="#00e5c8"/><stop offset="1" stop-color="#00b3dc"/></linearGradient>
+    <linearGradient id="blue" x2=".22" y2="1"><stop stop-color="#00bbff"/><stop offset="1" stop-color="#0081f0"/></linearGradient>
+    <linearGradient id="cobalt" x2=".2" y2="1"><stop stop-color="#207cff"/><stop offset="1" stop-color="#2048ed"/></linearGradient>
+    <clipPath id="letter"><path clip-rule="evenodd" d="M11 10Q11 5 16 5H36C48 5 55 10.3 55 19.1C55 24.7 52.5 28.5 47.5 30.9C54 32.4 57.6 36.9 57.6 43.4C57.6 53.6 50 59 37 59H16Q11 59 11 54ZM24 15.8V26.8H35Q42 26.8 42 21.2Q42 15.8 35 15.8ZM24 36.5V48.2H36.6Q44.4 48.2 44.4 42.4Q44.4 36.5 36.6 36.5Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#letter)" transform="translate(-2)">
+    <rect x="10" y="5" width="8.3" height="54" fill="url(#red)"/>
+    <rect x="18" y="5" width="8.3" height="54" fill="url(#amber)"/>
+    <rect x="26" y="5" width="8.3" height="54" fill="url(#green)"/>
+    <rect x="34" y="5" width="8.3" height="54" fill="url(#aqua)"/>
+    <rect x="42" y="5" width="8.3" height="54" fill="url(#blue)"/>
+    <rect x="50" y="5" width="8.3" height="54" fill="url(#cobalt)"/>
+  </g>
+</svg>

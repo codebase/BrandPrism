@@ -1,5 +1,13 @@
 # BrandPrism Design Archive
 
+## Spectrum logo studies
+
+**E · Rails** is the selected logo. The app, homepage, downloadable artwork and social cards use [the shared SVG](../assets/static/icons/logo.svg). [Compare all six options](marks/index.html) at app icon and wordmark sizes. Select any design and use the left and right arrows to see it on light and dark backgrounds.
+
+[![Six Spectrum logo options](marks/compare.png)](marks/index.html)
+
+## Website concepts
+
 Open [the interactive mockup](index.html) locally to see **Spectrum**, the selected design for BrandPrism. Use the switcher to compare all six directions, or scroll down to see the working library. The campaign artwork is AI-generated.
 
 | A · Glass | B · Layers | C · Studio |

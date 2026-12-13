@@ -5,11 +5,111 @@ import { chromium } from "playwright";
 const base = new URL(process.env.BASE_URL || "http://127.0.0.1:8787");
 const local = ["127.0.0.1", "localhost", "[::1]"].includes(base.hostname);
 const cards = ".cards-view .result[data-uid]";
+const brandPages = {
+  logos: "Logos",
+  colors: "Colors",
+  fonts: "Fonts",
+  templates: "Templates",
+  guidelines: "Guidelines",
+  kits: "Brand Kits",
+  press: "Press Kits",
+};
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || "chrome" });
 
 async function checkLayout(page) {
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(extra <= 0, "Horizontal overflow of " + extra + "px at " + page.viewportSize().width + "px");
+}
+
+async function navigateLibrary(page, mobile, section = "browse") {
+  const origin = new URL(page.url());
+  const drawer = page.locator(".nav-sidebar");
+  const trigger = page.locator(".nav-small .nav-logo");
+  if (mobile) {
+    await trigger.tap();
+    await page.locator(".nav-sidebar.v-navigation-drawer--active").waitFor();
+    assert.match(await drawer.locator(".nav-demo-label").innerText(), /read.only demo/i);
+  }
+  const browse = section === "browse";
+  const link = drawer.locator(browse ? "a.nav-browse" : "a.nav-brand-" + section);
+  const pathname = browse ? "/library/browse" : "/library/brand/" + section;
+  assert.equal(await link.getAttribute("aria-label"), browse ? "All Assets" : brandPages[section]);
+  assert.equal(new URL(await link.getAttribute("href"), base).pathname, pathname);
+  if (mobile) await link.tap();
+  else await link.click();
+  try {
+    await page.waitForURL(url => url.pathname === pathname && !url.searchParams.has("color") && !url.searchParams.has("q"));
+  } catch (cause) {
+    const current = new URL(page.url());
+    throw new Error(
+      `Sidebar navigation failed at ${page.viewportSize().width}px: ${origin.pathname}${origin.search} → ${pathname}, landed on ${current.pathname}${current.search}`,
+      { cause }
+    );
+  }
+  if (mobile) {
+    await page.locator(".nav-sidebar.v-navigation-drawer--active").waitFor({ state: "detached" });
+    await page.locator(".v-navigation-drawer__scrim").waitFor({ state: "hidden" });
+  }
+  const active = drawer.locator("a.v-list-item--active");
+  await active.waitFor({ state: "attached" });
+  assert.equal(new URL(await active.getAttribute("href"), base).pathname, pathname);
+}
+
+async function checkBrandPages(page, mobile, total) {
+  for (const [id, title] of Object.entries(brandPages)) {
+    await navigateLibrary(page, mobile, id);
+    const heading = page.locator(".brand-page h1");
+    await heading.waitFor();
+    assert.equal((await heading.innerText()).trim(), title);
+    // Check every deep link on desktop and a direct page refresh on each touch viewport.
+    if (!mobile || id === "logos") {
+      const response = await page.reload();
+      assert.ok(response.ok(), "Could not reload " + id);
+      await heading.waitFor();
+      assert.equal(new URL(page.url()).pathname, "/library/brand/" + id);
+      assert.equal((await heading.innerText()).trim(), title);
+      assert.equal(await page.locator(".nav-brand-" + id + ".v-list-item--active").count(), 1);
+    }
+    assert.equal(await page.locator("a.demo-home:visible").count(), 1);
+    if (id === "logos" || id === "templates") {
+      const items = page.locator(".brand-art-item");
+      await items.first().waitFor();
+      assert.equal(await items.count(), id === "logos" ? 4 : 3);
+      const previews = items.locator(".art-preview img");
+      assert.equal(await previews.count(), await items.count());
+      await previews.evaluateAll(images => Promise.all(images.map(image => image.decode())));
+      await items.first().locator("button.art-preview").click();
+      const dialog = page.locator("dialog.art-dialog:modal");
+      await dialog.waitFor();
+      await dialog.locator("img").evaluate(image => image.decode());
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+    } else if (id === "colors") {
+      const swatches = page.locator(".swatches .swatch");
+      assert.equal(await swatches.count(), 12);
+      const codes = await swatches.locator("code").allTextContents();
+      assert.equal(new Set(codes).size, 12);
+      assert.ok(codes.every(code => /^#[0-9a-f]{6}$/i.test(code)));
+    } else if (id === "fonts") {
+      const text = "MOSS Studio";
+      await page.locator(".preview-text input").fill(text);
+      await page.locator(".weight select").selectOption("700");
+      const samples = await page.locator(".brand-fonts .sample").evaluateAll(nodes => nodes.map(node => ({
+        text: node.querySelector("bdi").textContent,
+        weight: getComputedStyle(node).fontWeight,
+      })));
+      assert.ok(samples.length > 0 && samples.every(sample => sample.text === text && sample.weight === "700"));
+    } else if (id === "kits" || id === "press") {
+      const download = page.locator("button.download-kit");
+      await download.waitFor();
+      assert.ok(await download.isEnabled(), title + " download should be available");
+    }
+    await checkLayout(page);
+  }
+  await navigateLibrary(page, mobile);
+  await page.locator(cards).nth(total - 1).waitFor({ state: "attached" });
+  assert.equal(await page.locator(".brand-page").count(), 0);
+  assert.equal(await page.locator(".input-search input").inputValue(), "");
 }
 
 // Each view virtualizes offscreen previews. Decode the actual CSS images without treating
@@ -136,7 +236,7 @@ async function waitForSubset(page, uid, count) {
   }, { selector: cards, uid, count });
 }
 
-async function checkFilters(page, count, assets) {
+async function checkFilters(page, count, assets, mobile) {
   const search = page.locator(".input-search input");
   const first = page.locator(cards).first();
   const uid = await first.getAttribute("data-uid");
@@ -163,8 +263,7 @@ async function checkFilters(page, count, assets) {
   await waitForSubset(page, sample.UID, count);
   assert.equal(await button.getAttribute("aria-pressed"), "true");
   assert.ok(await page.locator(cards).count() < count, "Color should narrow the results");
-  await page.locator(".demo-nav a[href*='/browse']").click();
-  await page.waitForURL(url => !url.searchParams.has("color"));
+  await navigateLibrary(page, mobile);
   await page.locator(cards).nth(count - 1).waitFor({ state: "attached" });
   assert.equal(await button.getAttribute("aria-pressed"), "false");
 }
@@ -194,10 +293,15 @@ async function run(width) {
     await checkLayout(page);
     await page.locator(".hero .button").click();
     await page.waitForURL(url => url.pathname === "/library/browse");
-    await page.locator(".demo-nav").waitFor();
+    await page.locator(".nav-sidebar .nav-menu").waitFor({ state: "attached" });
     await page.locator(".splash-loading").waitFor({ state: "hidden" });
     await page.locator(".demo-attribution a[download]").waitFor({ state: "attached" });
-    assert.match(await page.locator(".demo-nav").innerText(), /read.only demo/i);
+    const exit = page.locator("a.demo-home:visible");
+    assert.equal(await exit.getAttribute("href"), "/");
+    if (!mobile) assert.match(await page.locator(".demo-nav").innerText(), /read.only demo/i);
+    assert.equal(await page.locator("#mobile-menu, .nav-library, .nav-settings, .nav-info").count(), 0);
+    const labels = await page.locator(".nav-sidebar .nav-menu a").evaluateAll(links => links.map(link => link.getAttribute("aria-label")));
+    assert.deepEqual(labels, ["All Assets", ...Object.values(brandPages)]);
     const total = await page.evaluate(() => window.__CONFIG__.count.all);
     assert.ok(Number.isInteger(total) && total > 0);
     if (process.env.EXPECTED_COUNT) assert.equal(total, Number(process.env.EXPECTED_COUNT));
@@ -213,7 +317,8 @@ async function run(width) {
     const batch = assets.find(photo => photo.Variants?.length >= 4);
     assert.ok(batch, "The demo needs a group with four variations");
     await checkViewer(page, batch, mobile);
-    await checkFilters(page, total, assets);
+    await checkFilters(page, total, assets, mobile);
+    await checkBrandPages(page, mobile, total);
     if (!mobile) {
       await page.locator(".action-sort").click();
       await page.locator('[data-sort="name"][data-direction="default"]').click();
@@ -225,7 +330,7 @@ async function run(width) {
     await page.locator(".mosaic-view .result").nth(total - 1).waitFor({ state: "attached" });
     await checkThumbnails(page, "mosaic", total, local && !mobile);
     await checkLayout(page);
-    await page.locator(".demo-home").click();
+    await exit.click();
     await page.waitForURL(url => url.pathname === "/");
     await page.locator(".hero").waitFor();
     assert.deepEqual(errors, []);

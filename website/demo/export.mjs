@@ -180,7 +180,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BrandPrism · Campaign Gallery</title>
+<title>BrandPrism · Brand Library</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/static/icons/logo.svg">
 <link rel="stylesheet" href="${config.cssUri}">

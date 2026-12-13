@@ -2,7 +2,7 @@
 
 # Renders safe-zone-padded "maskable" PWA icons from the theme icon SVGs, so Android fills the
 # home-screen adaptive-icon mask shape instead of letterboxing the default icon. The logo is
-# rendered at 80% of the target size (10% safe-zone padding per side) and centered on an opaque
+# rendered at up to 80% of the target size and centered on an opaque
 # background. See https://web.dev/articles/maskable-icon for the safe-zone specification.
 
 if [[ -n $1 ]] && [[ $1 == "-h" || $1 == "--help" ]]; then
@@ -11,7 +11,7 @@ if [[ -n $1 ]] && [[ $1 == "-h" || $1 == "--help" ]]; then
   exit 1
 fi
 
-set -e
+set -eo pipefail
 
 sizes=(192 512)
 safe_zone=80   # percentage of the icon that holds the visible logo (the rest is mask-safe padding)
@@ -41,12 +41,16 @@ for svg in "${sources[@]}"; do
 
   echo "Creating maskable icons from ${svg}..."
 
+  scale=$safe_zone
+  # Keep the ends of the outer BrandPrism rails inside the 80%-diameter safe circle.
+  if [[ "$name" == logo ]]; then
+    scale=72
+  fi
+
   for size in "${sizes[@]}"; do
-    inner=$(( size * safe_zone / 100 ))
-    tmp="$(mktemp --suffix=.png)"
-    rsvg-convert -a -w "$inner" -h "$inner" "$svg" > "$tmp"
-    magick -size "${size}x${size}" "xc:${background}" "$tmp" -gravity center -composite -depth 8 -strip "$dest/$size.png"
-    rm -f "$tmp"
+    inner=$(( size * scale / 100 ))
+    rsvg-convert -a -w "$inner" -h "$inner" "$svg" |
+      magick -size "${size}x${size}" "xc:${background}" png:- -gravity center -composite -depth 8 -strip "$dest/$size.png"
     echo "$dest/$size.png"
   done
 done

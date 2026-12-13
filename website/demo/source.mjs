@@ -12,11 +12,13 @@ const output = "build/brandprism-public/";
 const read = file => readFileSync(resolve(root, file), "utf8");
 const code = execFileSync("git", ["ls-files", "-z", "--", "frontend/src"], { cwd: root, encoding: "utf8" })
   .split("\0").filter(name => /\.(?:vue|js|mjs|json|css|scss|po)$/.test(name));
-assert(code.includes("frontend/src/component/asset/variant-picker.vue"), "Stage all frontend source before packaging");
+for (const path of ["component/asset/variant-picker.vue", "page/brand-resources.vue", "common/brand-art.js", "common/brand-kit.js"]) {
+  assert(code.includes("frontend/src/" + path), "Stage " + path + " before packaging");
+}
 const files = [
   "LICENSE", "NOTICE", "package.json", "package-lock.json", "frontend/package.json", "frontend/NOTICE",
   "frontend/vite.config.mjs", "frontend/vite.plugins.mjs", "frontend/scripts/precompress.js",
-  "assets/templates/app.gohtml", "assets/templates/logo.gohtml",
+  "assets/templates/app.gohtml", "assets/templates/logo.gohtml", "assets/static/icons/logo.svg",
   "website/demo/worker.mjs", "website/demo/worker.test.mjs", "website/demo/test-browser.mjs",
   "website/demo/export.mjs", "website/demo/build.mjs", "website/demo/art.json", "website/demo/source.mjs",
   "website/demo/rebuild.mjs", "website/wrangler.jsonc", ...code

@@ -24,7 +24,7 @@ footer { margin-bottom: 75px; }
   .cta { flex-wrap:wrap; }
 }
 .drift .brand img { filter: brightness(0) invert(1); }
-.spectrum .brand img, .index .brand img { filter:brightness(0); }
+.index .brand img { filter:brightness(0); }
 
 /* D • Drift */
 .drift {
@@ -175,7 +175,12 @@ footer { margin-bottom: 75px; }
 }
 .spectrum .cta {justify-content:center; margin-top:24px; color:var(--accent);}
 .spectrum .cta .btn {background:#0065d0; color:white;}
-.spectrum.social .copy {padding-top:4.5vw;}
+/* The green valley in the centered 82vw artwork is at 37% of the canvas.
+   Move only the copy so both social crops retain the full wave. */
+.spectrum.social .copy {
+  padding-top:4.5vw;
+  transform:translate(-13vw, 4vw);
+}
 .spectrum.social h1 {font-size:9.4vw;}
 .spectrum.social .copy p {margin-top:.9vw; font-size:2.45vw;}
 .spectrum.social .hero .art {width:82vw;margin-top:-6.5vw;}

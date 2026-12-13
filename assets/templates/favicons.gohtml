@@ -13,7 +13,10 @@
   <link rel="apple-touch-icon" sizes="167x167" type="image/png" href="{{ .config.StaticUri }}/icons/{{ .config.AppTouchIcon }}/167.png">
   <link rel="apple-touch-icon" sizes="152x152" type="image/png" href="{{ .config.StaticUri }}/icons/{{ .config.AppTouchIcon }}/152.png">
   <link rel="apple-touch-icon" sizes="120x120" type="image/png" href="{{ .config.StaticUri }}/icons/{{ .config.AppTouchIcon }}/120.png">
-  <link rel="icon" type="image/png" href="{{ .config.StaticUri }}/icons/{{ .config.AppIcon }}/16.png">
+  <link rel="icon" sizes="16x16" type="image/png" href="{{ .config.StaticUri }}/icons/{{ .config.AppIcon }}/16.png">
+  {{if eq .config.AppIcon "logo"}}
+  <link rel="icon" sizes="any" type="image/svg+xml" href="{{ .config.StaticUri }}/icons/logo.svg">
+  {{end}}
 
   <meta name="msapplication-square72x72logo" content="{{ .config.StaticUri }}/icons/{{ .config.AppIcon }}/72.png">
   <meta name="msapplication-square160x160logo" content="{{ .config.StaticUri }}/icons/{{ .config.AppIcon }}/160.png">

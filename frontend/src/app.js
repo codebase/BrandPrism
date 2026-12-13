@@ -228,7 +228,7 @@ if (window.__PHOTOPRISM_SUPPORTS__ !== false) {
       if ($view.preventNavigation) {
         // Disable navigation when a fullscreen dialog or lightbox is open.
         return false;
-      } else if (staticDemo && to.name !== "browse") {
+      } else if (staticDemo && to.name !== "browse" && !to.meta.brandResource) {
         return { name: "browse" };
       } else if (to.matched.some((record) => record.meta.settings) && $config.values.disable.settings) {
         return { name: "home" };

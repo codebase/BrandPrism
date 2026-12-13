@@ -3,7 +3,7 @@
     <p-loading-bar height="4"></p-loading-bar>
 
     <v-app :class="appClass">
-      <p-navigation v-if="!$staticDemo"></p-navigation>
+      <p-navigation></p-navigation>
 
       <v-main>
         <router-view></router-view>

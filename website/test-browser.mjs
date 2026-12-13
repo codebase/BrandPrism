@@ -15,6 +15,10 @@ function checkCrawlers() {
   assert.ok(robots.includes("Sitemap: "+canonical+"sitemap.xml"));
   assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]),[canonical]);
   assert.deepEqual(readFileSync(new URL("media/library.jpg", landing)),readFileSync(new URL("./media/browse.jpg", import.meta.url)));
+  const mark = readFileSync(new URL("../assets/static/icons/logo.svg", import.meta.url));
+  assert.deepEqual(readFileSync(new URL("media/logo.svg", landing)),mark);
+  assert.deepEqual(readFileSync(new URL("static/icons/logo.svg", landing)),mark);
+  assert.deepEqual(readFileSync(new URL("media/spectrum-og.jpg", landing)),readFileSync(new URL("../design/spectrum-og.jpg", import.meta.url)));
 }
 
 async function checkMenu(page) {
@@ -37,23 +41,24 @@ async function checkLibrary(page, isPublic) {
   await page.locator('.hero a[href="#library"]').click();
   await page.locator(".screenshot img").evaluate(img => img.decode());
   const faq = page.locator(".answers details");
-  assert.equal(await faq.count(),4);
+  assert.equal(await faq.count(),5);
   await faq.last().locator("summary").click();
   assert.ok(await faq.last().locator("p").isVisible());
   if (!isPublic) {
     return;
   }
   assert.equal(await page.locator("header .button").getAttribute("href"),demo);
+  assert.equal(await page.getByRole("link", { name: "Brand assets", includeHidden: true }).getAttribute("href"),"/library/brand/logos");
   assert.doesNotMatch(await page.content(), /private repository|codebase\/BrandPrism|roadmap\.|start\.html|localhost/i);
   const meta = selector => page.locator("meta["+selector+"]").getAttribute("content");
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),canonical);
-  assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"),"media/logo.svg");
+  assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"),"media/logo.svg?v=rails");
   assert.equal(await meta('property="og:url"'),canonical);
   assert.equal(await meta('name="twitter:card"'),"summary_large_image");
   assert.equal(await meta('property="og:image:width"'),"1200");
   assert.equal(await meta('property="og:image:height"'),"630");
   for (const [attribute,tag] of [["name","twitter"],["property","og"]]) {
-    assert.equal(await meta(attribute+'="'+tag+':image"'),canonical+"media/spectrum-og.jpg");
+    assert.equal(await meta(attribute+'="'+tag+':image"'),canonical+"media/spectrum-og.jpg?v=rails");
     assert.ok(await meta(attribute+'="'+tag+':image:alt"'));
     assert.equal(await meta(attribute+'="'+tag+':title"'),await page.title());
     assert.equal(await meta(attribute+'="'+tag+':description"'),await meta('name="description"'));
@@ -62,7 +67,7 @@ async function checkLibrary(page, isPublic) {
   const byType=type=>graph.find(item=>item["@type"]===type);
   assert.equal(byType("WebSite").url,canonical);
   assert.equal(byType("SoftwareApplication").description,await faq.first().locator("p").textContent());
-  assert.equal(byType("SoftwareApplication").screenshot,canonical+"media/library.jpg");
+  assert.equal(byType("SoftwareApplication").screenshot,canonical+"media/library.jpg?v=rails");
   const visibleQuestions=await faq.evaluateAll(rows=>rows.map(row=>[row.querySelector("summary").textContent,row.querySelector("p").textContent]));
   assert.deepEqual(byType("FAQPage").mainEntity.map(item=>[item.name,item.acceptedAnswer.text]),visibleQuestions);
 }

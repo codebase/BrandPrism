@@ -44,7 +44,8 @@ import About from "page/about/about.vue";
 import License from "page/about/license.vue";
 import Help from "page/help.vue";
 import Connect from "page/connect.vue";
-import BrandColors from "page/brand-colors.vue";
+import BrandResources from "page/brand-resources.vue";
+import { brandSections } from "options/brand";
 import { $gettext, $pgettext } from "common/gettext";
 import { $config, $session } from "./session";
 
@@ -752,12 +753,14 @@ export default [
     },
     props: { tab: "settings_account" },
   },
-  {
-    name: "brand_colors",
-    path: "/brand/colors",
-    component: BrandColors,
-    meta: { title: $gettext("Brand Colors"), requiresAuth: true, background: "background" },
-  },
+  ...brandSections().map(({ id, title, tag }) => ({
+    name: "brand_" + id,
+    path: "/brand/" + id,
+    component: BrandResources,
+    props: { section: id, title, tag },
+    meta: { title, requiresAuth: true, background: "background", brandResource: true },
+    beforeEnter: () => ($config.deny("photos", "search") ? { name: "home" } : true),
+  })),
   {
     name: "discover",
     path: "/discover",

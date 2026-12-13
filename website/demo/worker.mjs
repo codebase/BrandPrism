@@ -1,6 +1,7 @@
 // The public gallery serves a fixed, sanitized export. It never contacts a private library.
 const previews = /^\/api\/v1\/t\/([a-f0-9]{40})\/public\/(tile_224|tile_500|fit_720|fit_1280|fit_1920)$/;
 const details = /^\/api\/v1\/photos\/(p[a-z0-9]{15})$/;
+const brandPage = /^\/library\/brand\/(logos|colors|fonts|templates|guidelines|kits|press)\/?$/;
 const noIndex = { "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff" };
 
 function notFound() {
@@ -66,7 +67,7 @@ async function serve(url, assets) {
     } });
   }
   if (path === "/library" || path === "/library/") return Response.redirect(new URL("/library/browse?view=cards", url), 302);
-  if (path === "/library/browse") {
+  if (path === "/library/browse" || brandPage.test(path)) {
     const response = await asset("/demo.html");
     return new Response(response.body, { status: response.status, headers: {
       ...noIndex, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"

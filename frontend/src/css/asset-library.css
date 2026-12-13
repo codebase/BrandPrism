@@ -39,49 +39,6 @@
     gap: clamp(12px, 2vw, 40px);
 }
 
-.asset-library .demo-nav {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex: 1 0 auto;
-}
-
-.asset-library .demo-nav .demo-wordmark,
-.asset-library a.demo-home {
-    display: inline-flex;
-    align-items: center;
-    color: rgb(var(--v-theme-on-background)) !important;
-    text-decoration: none;
-}
-
-.asset-library .demo-wordmark {
-    font: 670 23px/1 var(--library-font);
-    letter-spacing: -0.052em;
-    gap: 7px;
-}
-
-.asset-library .demo-nav span {
-    padding-inline-start: 14px;
-    font-size: 12px;
-    line-height: 1.5;
-    font-weight: 500;
-    border-inline-start: 1px solid rgba(var(--v-theme-on-background), 0.2);
-    color: rgba(var(--v-theme-on-background), 0.63);
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-}
-
-.asset-library a.demo-home {
-    font: 550 14px/1 var(--library-font);
-    letter-spacing: -0.02em;
-    gap: 4px;
-    white-space: nowrap;
-}
-
-.asset-library a.demo-home:hover {
-    text-decoration: underline;
-}
-
 .demo-library .demo-attribution {
     padding: 18px var(--library-gutter) 36px;
     color: rgba(var(--v-theme-on-background), 0.68);
@@ -273,65 +230,16 @@
 
 @media (max-width: 959px) {
     .asset-library .gallery-toolbar .v-toolbar__content {
-        display: grid;
-        grid-template-columns: 1fr 48px;
-        grid-template-rows: 55px 44px;
-        height: 120px !important;
-        gap: 2px 8px;
-        padding: 0 !important;
+        height: 60px !important;
+        gap: 8px;
     }
 
     .asset-library .gallery-toolbar .input-search {
-        grid-row: 2;
-        width: 100%;
-        max-width: none;
         min-width: 0;
-    }
-
-    .asset-library .gallery-toolbar .action-view {
-        grid-row: 2;
-        justify-self: end;
-    }
-
-    .asset-library a.demo-home {
-        grid-column: 2;
-        grid-row: 1;
-        min-width: max-content;
-        justify-self: end;
-        font-size: 13px;
-    }
-
-    .asset-library .demo-wordmark {
-        font-size: 21px;
-    }
-
-    .asset-library .demo-wordmark img {
-        width: 30px;
-        height: 30px;
+        max-width: none;
     }
 
     .asset-library .page-toolbar .input-search input {
         font-size: 16px;
-    }
-}
-
-@media (max-width: 520px) {
-    .asset-library .demo-nav {
-        gap: 8px;
-    }
-
-    .asset-library .demo-nav span {
-        padding-inline-start: 8px;
-        font-size: 11px;
-    }
-}
-
-@media (max-width: 369px) {
-    .asset-library .demo-nav span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
     }
 }
