@@ -546,7 +546,53 @@
 }
 
 .toolbar-expansion-panel > .v-card > .v-card-text.dense {
-    margin: -12px;
+    margin: -4px;
+}
+
+.toolbar-expansion-panel .v-select .v-field {
+    --v-field-padding-start: 12px;
+    --v-field-padding-end: 8px;
+    padding-inline-end: 10px;
+    border-radius: 11px;
+    box-shadow: inset 0 0 0 1px rgba(var(--v-theme-on-surface), 0.1);
+}
+
+.toolbar-expansion-panel .v-select .v-field--focused {
+    outline: 2px solid rgba(var(--v-theme-on-surface), 0.45);
+    outline-offset: 1px;
+}
+
+.toolbar-expansion-panel .v-select .v-field__append-inner {
+    align-items: center;
+    padding-block: 0;
+}
+
+.toolbar-expansion-panel .v-select .v-field .v-select__menu-icon.v-icon.v-icon--size-default {
+    font-size: 18px;
+    margin-inline-start: 0;
+}
+
+.toolbar-expansion-panel .v-select__selection {
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Vuetify renders the filter lists outside the toolbar. */
+.v-menu > .v-overlay__content.asset-filter-menu {
+    border-radius: 14px;
+}
+
+.asset-filter-menu > .v-sheet > .v-list {
+    padding: 5px;
+}
+
+.asset-filter-menu .v-list .v-list-item.v-list-item--one-line {
+    padding-inline: 12px;
+}
+
+.asset-filter-menu .v-list-item__overlay,
+.asset-filter-menu .v-list-item::after {
+    border-radius: 9px;
 }
 
 .p-photo-toolbar.embedded {

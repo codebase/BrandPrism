@@ -7,10 +7,11 @@
       </label>
       <label class="weight">
         <span>{{ $gettext("Weight") }}</span>
-        <select v-model="weight">
-          <option v-for="option in weights" :key="option.value" :value="option.value">{{ option.label }} · {{ option.value }}</option>
-        </select>
-        <i aria-hidden="true" class="mdi mdi-chevron-down"></i>
+        <span class="asset-picker">
+          <select v-model="weight">
+            <option v-for="option in weights" :key="option.value" :value="option.value">{{ option.label }} · {{ option.value }}</option>
+          </select>
+        </span>
       </label>
     </div>
     <div class="specimens">
@@ -102,20 +103,8 @@ export default {
   border: 1px solid rgba(var(--v-theme-on-background), 0.18);
   border-radius: 14px;
 }
-.weight {
-  position: relative;
-}
 .type-controls select {
-  cursor: pointer;
-  padding-inline-end: 46px;
-}
-.weight i {
-  position: absolute;
-  inset-inline-end: 15px;
-  bottom: 12px;
-  font-size: 18px;
-  line-height: 24px;
-  pointer-events: none;
+  padding-inline-end: 36px;
 }
 .specimens {
   display: grid;

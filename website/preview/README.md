@@ -1,0 +1,20 @@
+# BrandPrism library preview
+
+[Open preview](https://preview.brandprism.app/) · [Try library filters](https://preview.brandprism.app/#filters) · [Try image downloads](https://preview.brandprism.app/#download) · [Review queue](https://preview.brandprism.app/#review)
+
+The preview builds on the public demo catalog and the app’s brand resources, version eligibility and ZIP functions. It uses 400 px thumbnails for browsing. Only approved original files can be exported through the interface. All sample files are public. Sample approvals, dates, rights and ownership demonstrate the interface and confer no license.
+
+Uploads and changes live in memory for a single tab. Sharing previews have no public link or server. Reload to start over. Keep the production Worker and its data separate.
+
+## Build
+
+Use Node.js 24.15 or later and the zip command. In the full repository, generate the public demo as described in website/README.md. The standalone [source archive](https://preview.brandprism.app/brandprism-preview.zip) includes the corresponding public metadata and thumbnails. For the standalone build, unpack both [artwork part 1](https://preview.brandprism.app/art-1.zip) and [artwork part 2](https://preview.brandprism.app/art-2.zip) beside the source, preserving their directory structure.
+
+Run these commands from the project root.
+
+```sh
+node website/preview/build.mjs
+python3 -m http.server 4179 --bind 127.0.0.1 --directory build/brandprism-preview
+```
+
+Open [the local preview](http://127.0.0.1:4179/). The optional browser tests use Playwright and Chrome. In a repository with the JavaScript dependencies installed, run `BASE_URL=http://127.0.0.1:4179/ node website/preview/test-browser.mjs`. The preview Worker uses only the public build directory and the configuration in website/preview/wrangler.jsonc.

@@ -66,10 +66,11 @@
               <v-row density="compact">
                 <v-col cols="12" sm="6" class="p-year-select">
                   <v-select
+                    menu-icon="mdi-chevron-down"
                     :model-value="filter.year"
                     :label="$gettext('Year')"
                     :disabled="context === contexts.State"
-                    :menu-props="{ maxHeight: 346 }"
+                    :menu-props="{ maxHeight: 346, offset: 6, contentClass: 'asset-filter-menu' }"
                     single-line
                     hide-details
                     variant="solo-filled"
@@ -87,9 +88,10 @@
                 </v-col>
                 <v-col cols="12" sm="6" class="p-category-select">
                   <v-select
+                    menu-icon="mdi-chevron-down"
                     :model-value="filter.category"
                     :label="$gettext('Category')"
-                    :menu-props="{ maxHeight: 346 }"
+                    :menu-props="{ maxHeight: 346, offset: 6, contentClass: 'asset-filter-menu' }"
                     single-line
                     hide-details
                     variant="solo-filled"

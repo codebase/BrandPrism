@@ -1,0 +1,259 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
+
+const sample = "build/brandprism-public/";
+const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+
+// Load application modules as ESM with the same aliases and raw SVG as Vite.
+// The static preview reuses pure eligibility checks without any API client.
+async function resources(logo) {
+  const frontend = new URL("../../frontend/src/", import.meta.url);
+  const moduleURL = (code) => "data:text/javascript," + encodeURIComponent(code);
+  const hooks = registerHooks({
+    load(url, context, next) {
+      if (url.startsWith(frontend.href) && url.endsWith(".js")) {
+        return next(url, { ...context, format: "module" });
+      }
+      return next(url, context);
+    },
+    resolve(id, context, next) {
+      if (context.parentURL?.startsWith(frontend.href)) {
+        if (id === "common/api" || id === "common/util") {
+          return { shortCircuit: true, url: moduleURL("export default null;") };
+        }
+        if (id === "common/gettext") {
+          return { shortCircuit: true, url: moduleURL("export const $gettext = text => text;") };
+        }
+        if (id === "../../../assets/static/icons/logo.svg?raw") {
+          return { shortCircuit: true, url: moduleURL("export default " + JSON.stringify(logo)) };
+        }
+        if (/^(?:common|options)\/[a-z-]+$/.test(id)) {
+          return { shortCircuit: true, url: new URL(id + ".js", frontend).href };
+        }
+      }
+      return next(id, context);
+    },
+  });
+  try {
+    const { libraryFiles } = await import("../../frontend/src/common/library-files.js");
+    const { kitArchive, zipArchive, brandGuidelines } = await import("../../frontend/src/common/brand-kit.js");
+    const { brandPalette, brandFonts } = await import("../../frontend/src/options/brand-palette.js");
+    const { expired, eligibleForKit, archiveLimit, assetStates } =
+      await import("../../frontend/src/common/managed-assets.js");
+    const managedSource = [
+      "const $gettext = value => value;",
+      "const archiveLimit = " + archiveLimit + ";",
+      expired.toString(),
+      eligibleForKit.toString(),
+      assetStates.toString(),
+    ].join("\n");
+    return {
+      files: libraryFiles(true),
+      kitArchive,
+      zipArchive,
+      brandGuidelines,
+      brandPalette,
+      brandFonts,
+      managedSource,
+    };
+  } finally {
+    hooks.deregister();
+  }
+}
+
+// Keep the curated first screen, then include every other indexed campaign.
+const featured = [
+  "citrus",
+  "listening",
+  "stationery",
+  "unbox",
+  "wordmark",
+  "relay",
+  "dew",
+  "soundstage",
+  "social",
+  "signage",
+  "paperfold",
+  "launch",
+  "video",
+  "field",
+  "lanyard",
+  "haze",
+  "rails",
+  "presentation",
+  "switchback",
+  "beam",
+  "facets",
+  "ember",
+  "wordmark-inverse",
+  "foil",
+  "railswave",
+  "monochrome",
+];
+const reviews = new Set(["relay", "paperfold", "lanyard", "facets"]);
+const media = new Map([
+  ["/media/rails-motion.mp4", "website/media/rails-motion.mp4"],
+  ["/media/library.jpg", "website/media/browse.jpg"],
+  ["/media/spectrum-og.jpg", "design/spectrum-og.jpg"],
+]);
+const mimeTypes = {
+  webp: "image/webp",
+  jpg: "image/jpeg",
+  svg: "image/svg+xml",
+  mp4: "video/mp4",
+  zip: "application/zip",
+  txt: "text/plain",
+  css: "text/css",
+};
+
+// Retain indexed hues across a stack, adding nearby swatches from the shorter
+// preview palette and secondary colors identified in the campaign caption.
+function colors(photos, caption) {
+  const related = {
+    gold: "yellow",
+    lime: "green",
+    cyan: "teal",
+    magenta: "pink",
+    purple: "pink",
+    lavender: "pink",
+    turquoise: "teal",
+  };
+  const hues = new Set(photos.map((p) => p.Files[0].MainColor));
+  for (const word of caption
+    .toLowerCase()
+    .match(/\b(?:red|orange|yellow|green|teal|blue|pink|brown|white|grey|black|purple|lavender|turquoise)\b/g) || []) {
+    hues.add(word);
+  }
+  for (const hue of hues) if (related[hue]) hues.add(related[hue]);
+  return [...hues].join(" ");
+}
+
+export async function catalog(put) {
+  const logo = readFileSync("assets/static/icons/logo.svg", "utf8").trim();
+  const { files, kitArchive, zipArchive, brandGuidelines, brandPalette, brandFonts, managedSource } =
+    await resources(logo);
+  const { config, photos } = readJson(sample + "demo.json");
+  assert(config.staticDemo && config.readonly, "Only the public demo may be used for the preview");
+  const art = readJson("website/demo/art.json");
+  const records = new Map();
+
+  function file(name, bytes, w = 0, h = 0, thumb) {
+    const ext = name.split(".").pop().toLowerCase();
+    assert(Object.hasOwn(mimeTypes, ext) && bytes.length > 0, "Unexpected resource " + name);
+    const src = put(bytes, ext);
+    return { name, bytes: bytes.length, src, w, h, mime: mimeTypes[ext], thumb: thumb || src };
+  }
+
+  const groups = Map.groupBy(photos, (photo) => photo.Group);
+  for (const [id, stack] of groups) {
+    const info = art[stack[0].Name];
+    assert(/^[a-z0-9_-]+$/.test(id) && info.group === id);
+    const variations = stack.map((p) => {
+      assert(p.Private === false && /^[a-f0-9]{40}$/.test(p.Hash));
+      assert(/^[a-z0-9_-]+\.webp$/.test(p.FileName) && p.FileName === p.Name + ".webp" && art[p.Name].group === id);
+      const original = readFileSync("website/demo/art/" + p.FileName);
+      assert.equal(
+        createHash("sha1").update(original).digest("hex"),
+        p.Hash,
+        "Rebuild the public index for " + p.FileName,
+      );
+      const dir = sample + "thumbs/" + p.Hash + "/";
+      const thumb =
+        config.masonryPreview === "width_400"
+          ? put(readFileSync(dir + "width_400.webp"), "webp")
+          : put(readFileSync(dir + "fit_720.jpg"), "jpg");
+      return file(p.FileName, original, p.Width, p.Height, thumb);
+    });
+    records.set(id, {
+      id,
+      type: "Image",
+      title: info.title,
+      desc: info.caption,
+      collection: info.collection,
+      tags: info.keywords,
+      colors: colors(stack, info.caption),
+      files: variations,
+    });
+  }
+  assert.equal(photos.length, Object.keys(art).length, "The demo index and approved artwork are out of sync");
+
+  for (const resource of files) {
+    const {
+      title,
+      section,
+      sectionTitle,
+      filename,
+      width,
+      height,
+      svg,
+      text,
+      contents,
+      video,
+      preview,
+      background,
+      keywords,
+    } = resource;
+    const id = resource.id === "motion" ? "video" : resource.id;
+    assert(!records.has(id), "Duplicate public asset " + id);
+    let data, type;
+    if (svg) {
+      data = Buffer.from(svg);
+      type = section === "logos" ? "Logo" : "Template";
+    } else if (contents) {
+      data = Buffer.from(await kitArchive(section).arrayBuffer());
+      type = "Archive";
+    } else if (text) {
+      data = Buffer.from(text);
+      type = "Document";
+    } else {
+      assert(media.has(video || preview), "Unrecognized public media path");
+      data = readFileSync(media.get(video || preview));
+      type = video ? "Video" : "Image";
+    }
+    const accents = {
+      social: "blue",
+      launch: "blue white",
+      presentation: "black",
+      video: "white blue",
+      spectrum: "blue white",
+      library: "white grey",
+    };
+    records.set(id, {
+      id,
+      type,
+      title,
+      section,
+      collection: "Brand kit",
+      desc: keywords.replace(/^vector editable /, ""),
+      tags: [sectionTitle, "BrandPrism", section === "logos" ? "identity logo transparent" : "", keywords]
+        .filter(Boolean)
+        .join(", "),
+      colors: accents[id] || (svg ? "white black" : ""),
+      bg: background,
+      text,
+      contents,
+      files: [file(filename, data, width, height)],
+    });
+  }
+
+  const ids = new Set([...featured.filter((id) => records.has(id)), ...records.keys()]);
+  const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+  const assets = Array.from(ids, (id, i) => ({
+    ...records.get(id),
+    version: 1,
+    status: reviews.has(id) ? "In review" : "Approved",
+    expires: id === "beam" ? "2026-12-01" : "",
+    date: date.format(Date.parse(photos[0].CreatedAt) - Math.floor(i / 3) * 86400000),
+  }));
+  return {
+    assets,
+    logo,
+    palette: brandPalette,
+    fonts: brandFonts,
+    guidelines: brandGuidelines(),
+    zipSource: zipArchive.toString(),
+    managedSource,
+  };
+}
