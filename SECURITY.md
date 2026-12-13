@@ -1,3 +1,9 @@
+# BrandPrism Security Reporting
+
+For an issue involving this private fork, contact a codebase organization administrator through a private channel. Include the affected commit and minimal reproduction steps using sample data. Omit credentials, access links, customer content and personal information. Keep development deployments on loopback while authorization and asset delivery are being validated.
+
+The following policy belongs to the upstream PhotoPrism project and applies to reports about PhotoPrism itself.
+
 # PhotoPrism® Security Policy
 
 If you discover a potential security issue, please email us at [security@photoprism.app](mailto:security@photoprism.app). You may also use GitHub's [private reporting system](https://github.com/photoprism/photoprism/security/advisories/new) for vulnerabilities in this repository. We kindly ask that you not submit the same report through multiple channels and that you write your report in English or German so that we can review it accurately.

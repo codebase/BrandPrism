@@ -72,7 +72,8 @@ frontend/coverage/
 /assets/*net
 /assets/vision/
 /specs/
-/docs/
+/docs/*
+!/docs/brandprism/
 /bin/
 *.override.md
 /AGENTS_*

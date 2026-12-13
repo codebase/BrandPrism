@@ -1,3 +1,20 @@
+# Contributing to BrandPrism
+
+Start with the [developer preview](README.md#run-locally) and [feature inventory](docs/brandprism/README.md). The default branch of [codebase/BrandPrism](https://github.com/codebase/BrandPrism) is `main`. Keep private source, customer assets and credentials out of upstream discussions and issue trackers.
+
+## Work on a Change
+
+1. Pick a single observable workflow. Check for an existing item in the [BrandPrism issue tracker](https://github.com/codebase/BrandPrism/issues).
+2. Create a branch from an up-to-date `main`. Use fixtures or generated samples to reproduce the problem.
+3. Add a regression test or document the manual check. Run the [focused application tests](README.md#focused-tests) or [website checks](website/README.md#browser-tests) for your change.
+4. Update the relevant feature checklist. For a newly verified behavior, link its evidence and rebuild the site.
+5. Open a pull request into BrandPrism’s `main`. Describe what changed, attach relevant screenshots and state what you tested. Call out permission changes and migrations.
+
+For PhotoPrism updates, follow the [source import guide](docs/brandprism/upstream.md). For sensitive reports, see [security reporting](SECURITY.md).
+
+<details>
+<summary>PhotoPrism’s original contribution guide for work submitted to its upstream project</summary>
+
 # Every Contribution Makes a Difference
 
 We welcome contributions of any kind, including blog posts, tutorials, testing, writing documentation, and pull requests. Our [Developer Guide](https://docs.photoprism.app/developer-guide/) contains all the information necessary for you to get started.
@@ -77,3 +94,5 @@ Because many of these apps and tools were originally developed for internal use 
 ----
 
 *PhotoPrism® is a [registered trademark](https://www.photoprism.app/trademark/). By using the software and services we provide, you agree to our [Terms of Service](https://www.photoprism.app/terms/), [Privacy Policy](https://www.photoprism.app/privacy/), and [Code of Conduct](https://www.photoprism.app/code-of-conduct/). Docs are [available](https://link.photoprism.app/github-docs) under the [CC BY-NC-SA 4.0 License](https://creativecommons.org/licenses/by-nc-sa/4.0/); [additional terms](https://github.com/photoprism/photoprism/blob/develop/assets/README.md) may apply.*
+
+</details>

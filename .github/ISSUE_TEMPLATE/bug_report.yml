@@ -1,87 +1,44 @@
-name: Bug Report 🐞
-description: Report a new and clearly identified bug that must be fixed directly in the application.
-title: "Bug: Edit the title before submitting"
+name: Bug Report
+description: Report a BrandPrism workflow that fails or produces the wrong result.
+title: "Bug: "
 type: Bug
-assignees: []
 body:
   - type: markdown
     attributes:
       value: |
-        Please proceed only if you are sure that this is not a technical support incident and/or a problem with some other software you are using:
-        1. Thoroughly review our [Getting Started](https://docs.photoprism.app/getting-started/) and [User Guides](https://docs.photoprism.app/user-guide/).
-        2. Work through the [Troubleshooting Checklists](https://docs.photoprism.app/getting-started/troubleshooting/) we provide.
-        3. Do not report [known issues](https://docs.photoprism.app/known-issues/) or [missing features](https://github.com/photoprism/photoprism/issues) as bugs.
-        4. Use [GitHub Discussions](https://github.com/photoprism/photoprism/discussions) for community help, and visit our [Support Guide](https://www.photoprism.app/kb/getting-support/) to learn more about support options.
+        Use a short imperative title such as `Bug: Preserve color filters when switching views`. Check the [roadmap](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/README.md) for work still in development.
+        Use sample assets and remove credentials, private links and client information.
   - type: textarea
-    id: documented-behavior
+    id: user-story
     attributes:
-      label: What is not working as documented?
-      description: Be specific and include links to the relevant documentation when possible.
-      placeholder: Describe the incorrect behavior and link to the related documentation on https://docs.photoprism.app/.
+      label: User Story
+      description: Describe the affected user and what they need to accomplish.
+      value: "**As a <role>, I want <goal>, so that <outcome>.**"
     validations:
       required: true
   - type: textarea
-    id: reproduction-steps
+    id: reproduction
     attributes:
-      label: How can we reproduce it?
-      description: Provide numbered steps so we can reproduce the behavior reliably.
+      label: Steps to Reproduce
+      description: Include the build, relevant browser or database version, and a minimal example.
       placeholder: |
-        1. Go to ...
-        2. Click ...
-        3. Scroll to ...
-        4. Expected vs. actual result
-    validations:
-      required: true
-  - type: checkboxes
-    id: prerequisites
-    attributes:
-      label: Have you verified that no similar reports exist?
-      description: Confirm that you read the relevant documentation, this is not a support request, and that no similar reports already exist.
-      options:
-        - label: This is a new bug that has not yet been reported or documented
-          required: true
-  - type: textarea
-    id: expected-behavior
-    attributes:
-      label: What behavior do you expect?
-      description: Share the correct outcome you expected to see.
+        1. Open All Assets and select the blue swatch.
+        2. Switch from Cards to List.
     validations:
       required: true
   - type: textarea
-    id: possible-cause
+    id: behavior
     attributes:
-      label: What could be the cause?
-      description: Summarize any investigation you have already completed and the potential root cause.
+      label: Expected & Actual Behavior
+      description: What should happen, what happened instead, and how does it affect your work?
+    validations:
+      required: true
   - type: textarea
-    id: software-versions
+    id: acceptance-criteria
     attributes:
-      label: Which software versions do you use?
-      description: Include all relevant software versions so we can reproduce the environment.
+      label: Acceptance Criteria
+      description: Give each observable outcome its own unchecked item using MUST, SHOULD or MAY.
       value: |
-        - PhotoPrism Edition & Version (Build):
-        - Database Type & Version(s):
-        - Operating System(s):
-        - Browser Type & Version(s):
-        - Ad Blockers, Antivirus, and Plugins:
+        - [ ] <component> MUST <expected behavior after the fix>.
     validations:
       required: true
-  - type: textarea
-    id: installation-device
-    attributes:
-      label: On what device is PhotoPrism installed?
-      description: Provide hardware details, especially for performance, import, or indexing issues.
-      value: |
-        - CPU/Device Type(s):
-        - Physical Memory & Swap in GB:
-        - Storage (HDD/SSD/RAID, USB, Network):
-  - type: textarea
-    id: networking-setup
-    attributes:
-      label: Do you use a reverse proxy, firewall, VPN, or CDN?
-      description: Describe your network setup. If applicable, include details about your NGINX or other reverse proxy configuration.
-      placeholder: Describe proxies, VPNs, CDNs, or firewall software involved. Include versions and configuration snippets when helpful.
-  - type: upload
-    id: supporting-material
-    attributes:
-      label: Logs, Sample Files, or Screenshots
-      description: Attach or link to files that help us reproduce the problem. Import and indexing issues require sample files and logs.
