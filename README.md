@@ -2,7 +2,7 @@
 
 # BrandPrism
 
-**Find it in color.** BrandPrism is a self-hosted digital asset library for creative teams. Use a color swatch, a media type and a few keywords to find an image even if you’ve forgotten its filename.
+**Your brand, in one place.** BrandPrism is a self-hosted digital asset library for creative teams. Keep logos, photos, videos and templates together. Find a file by color, media type or keyword even if you’ve forgotten its name.
 
 [Open the live demo](https://brandprism.app/library/browse?view=cards) · [Run locally](#run-locally) · [Website](https://brandprism.app/) · [Feature roadmap](docs/brandprism/README.md) · [Contribute](CONTRIBUTING.md)
 
@@ -32,7 +32,7 @@ In a self-hosted library with label search enabled, tag an asset with `logo`, `p
 
 ## Try the Website
 
-The [live gallery](https://brandprism.app/library/browse?view=cards) runs the BrandPrism web app on a read-only collection of 104 campaign images. Search for **headphones**, open **Tangerine** and choose one of four images. Use the arrows or swipe to compare. Close the viewer to return to all four choices.
+The [live gallery](https://brandprism.app/library/browse?view=cards) runs the BrandPrism web app on a read-only collection of 112 campaign images. Search for **headphones**, open **Tangerine** and choose one of four images. Use the arrows or swipe to compare. Close the viewer to return to all four choices.
 
 The [website guide](website/README.md) covers the public Worker and the internal site with its searchable roadmap and setup guide. To build the internal site with Node.js 22 or later, run this command and open `build/brandprism-site/index.html`.
 

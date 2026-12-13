@@ -26,6 +26,11 @@ async function navigateLibrary(page, mobile, section = "browse") {
   const drawer = page.locator(".nav-sidebar");
   const trigger = page.locator(".nav-small .nav-logo");
   if (mobile) {
+    assert.equal(await page.locator(".nav-small img").count(), 1);
+    assert.equal(await trigger.locator("img").getAttribute("src"), "/static/icons/logo.svg");
+    assert.equal(await trigger.getAttribute("aria-label"), "Menu");
+    const target = await trigger.boundingBox();
+    assert.ok(target.width >= 44 && target.height >= 44, "The Rails menu needs a full tap target");
     await trigger.tap();
     await page.locator(".nav-sidebar.v-navigation-drawer--active").waitFor();
     assert.match(await drawer.locator(".nav-demo-label").innerText(), /read.only demo/i);
@@ -167,6 +172,9 @@ async function checkViewer(page, asset, mobile) {
   const card = page.locator('.cards-view .result[data-uid="' + asset.UID + '"]');
   await card.scrollIntoViewIfNeeded();
   const preview = card.locator(".preview[style]");
+  if (asset.Height && asset.Width >= 2 * asset.Height) {
+    assert.equal(await preview.evaluate(tile => getComputedStyle(tile).backgroundSize), "contain");
+  }
   const cover = await preview.evaluate(tile => getComputedStyle(tile).backgroundImage.split("/t/")[1].split("/")[0]);
   assert.equal(cover, asset.Variants[0].Hash, "First variation should be the cover");
   const badge = card.locator(".variant-badge");
@@ -317,6 +325,11 @@ async function run(width) {
     const batch = assets.find(photo => photo.Variants?.length >= 4);
     assert.ok(batch, "The demo needs a group with four variations");
     await checkViewer(page, batch, mobile);
+    for (const artwork of assets.filter(photo => ["spectrumwave", "railswave"].includes(photo.Group) && photo !== batch)) {
+      assert.equal(artwork.Variants.length, 4);
+      assert.ok(artwork.Variants.every(item => item.Width >= item.Height * 2 && item.Height > 0));
+      await checkViewer(page, artwork, mobile);
+    }
     await checkFilters(page, total, assets, mobile);
     await checkBrandPages(page, mobile, total);
     if (!mobile) {

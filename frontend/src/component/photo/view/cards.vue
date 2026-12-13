@@ -85,7 +85,7 @@
         <div v-else :data-id="m.ID" :data-uid="m.UID" class="media result" :class="m.classes()" @contextmenu.stop="onContextMenu($event, index)">
           <div
             :title="showTitles && m.Title ? m.Title : m.getOriginalName()"
-            :style="`background-image: url(${m.thumbnailUrl('tile_500')})`"
+            :style="previewStyle(m)"
             class="preview"
             @touchstart.passive="input.touchStart($event, index)"
             @touchend.stop="onClick($event, index)"
@@ -388,6 +388,19 @@ export default {
     this.intersectionObserver.disconnect();
   },
   methods: {
+    previewStyle(photo) {
+      // Square crops hide the ends of banners, wordmarks and panoramic artwork.
+      if (photo.Height > 0 && photo.Width >= 2 * photo.Height) {
+        return {
+          backgroundImage: `url(${photo.thumbnailUrl("fit_720")})`,
+          backgroundSize: "contain",
+          backgroundRepeat: "no-repeat",
+          backgroundColor: "rgb(var(--v-theme-surface))",
+          boxShadow: "inset 0 0 0 1px rgba(var(--v-theme-on-surface), 0.08)",
+        };
+      }
+      return { backgroundImage: `url(${photo.thumbnailUrl("tile_500")})` };
+    },
     hiddenReason(photo) {
       if (!photo || typeof photo.getHiddenReason !== "function") {
         return "";

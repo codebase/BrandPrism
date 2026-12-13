@@ -9,18 +9,15 @@
             variant="text"
             class="bg-transparent nav-logo"
             :aria-label="$gettext('Menu')"
+            :title="$gettext('Menu')"
             aria-controls="library-navigation"
             :aria-expanded="!!drawer"
             @click.stop.prevent="toggleDrawer"
           >
-            <v-icon v-if="$staticDemo" icon="mdi-menu"></v-icon>
-            <img v-else :src="appIcon" :alt="appName" :class="{ 'animate-hue': indexing }" />
+            <img :src="appIcon" alt="" width="28" height="28" :class="{ 'animate-hue': indexing }" />
           </v-btn>
           <v-toolbar-title class="nav-toolbar-title">
-            <span v-if="$staticDemo" class="nav-mobile-brand">
-              <img :src="appIcon" alt="" width="24" height="24" />
-              {{ appName }}
-            </span>
+            <span v-if="$staticDemo" class="nav-mobile-brand">{{ appName }}</span>
             <span v-else :class="{ clickable: auth }" @click.stop.prevent.self="toggleDrawer">{{ mobileTitle }}</span>
           </v-toolbar-title>
           <a v-if="$staticDemo" href="/" class="demo-home" @click.stop>

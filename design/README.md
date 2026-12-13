@@ -8,6 +8,8 @@
 
 ## Website concepts
 
+The homepage, Open Graph and GitHub banners use [Glass panels](spectrum.png). The [rounded bars](spectrum-rounded.png) are an alternate GPT Image study. On desktop and in both banners, the center of the copy sits above the green valley, 35.7% of the way across the artwork.
+
 Open [the interactive mockup](index.html) locally to see **Spectrum**, the selected design for BrandPrism. Use the switcher to compare all six directions, or scroll down to see the working library. The campaign artwork is AI-generated.
 
 | A · Glass | B · Layers | C · Studio |

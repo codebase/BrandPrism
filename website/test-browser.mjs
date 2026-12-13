@@ -34,10 +34,30 @@ async function checkMenu(page) {
 
 async function checkLibrary(page, isPublic) {
   const route = isPublic ? demo : "http://127.0.0.1:8787"+demo;
+  assert.equal(await page.locator(".demo .note a").getAttribute("href"),route+"&q=wave");
+  const hero = await page.locator(".hero").evaluate(async root => {
+    const img = root.querySelector(".spectrum");
+    await img.decode();
+    const rect = img.getBoundingClientRect();
+    const title = root.querySelector("h1").getBoundingClientRect();
+    const links = [...root.querySelectorAll(".actions a")].map(a => a.getBoundingClientRect());
+    return {
+      original: [img.naturalWidth, img.naturalHeight],
+      width: rect.width, left: rect.left, right: rect.right,
+      center: (title.left + title.width / 2 - rect.left) / rect.width,
+      sameRow: Math.abs(links[0].top + links[0].height / 2 - links[1].top - links[1].height / 2) < 1
+    };
+  });
+  const width = page.viewportSize().width;
+  assert.deepEqual(hero.original, [1881, 836]);
+  assert.ok(hero.width <= 920 && hero.left > 0 && hero.right < width, "The complete wave needs visible margins");
+  if (width <= 720) assert.ok(hero.width <= width * 0.8 + 1, "Keep at least 10% on each side of the mobile wave");
+  assert.ok(Math.abs(hero.center - (width <= 720 ? 0.5 : 0.357)) < 0.005, "Align desktop copy above the green valley and center phone copy");
+  assert.ok(hero.sameRow, "Hero actions must fit on one line");
   assert.equal(await page.locator(".hero .button").getAttribute("href"),route);
   assert.equal(await page.locator(".screenshot").getAttribute("href"),route);
   assert.equal(await page.locator("#cards, #viewer, #swatches").count(),0);
-  assert.equal(await page.locator("h1").textContent(),"Find it in color.");
+  assert.equal(await page.locator("h1").textContent(),"Your brand, in one place.");
   await page.locator('.hero a[href="#library"]').click();
   await page.locator(".screenshot img").evaluate(img => img.decode());
   const faq = page.locator(".answers details");
@@ -58,7 +78,7 @@ async function checkLibrary(page, isPublic) {
   assert.equal(await meta('property="og:image:width"'),"1200");
   assert.equal(await meta('property="og:image:height"'),"630");
   for (const [attribute,tag] of [["name","twitter"],["property","og"]]) {
-    assert.equal(await meta(attribute+'="'+tag+':image"'),canonical+"media/spectrum-og.jpg?v=rails");
+    assert.equal(await meta(attribute+'="'+tag+':image"'),canonical+"media/spectrum-og.jpg?v=wave");
     assert.ok(await meta(attribute+'="'+tag+':image:alt"'));
     assert.equal(await meta(attribute+'="'+tag+':title"'),await page.title());
     assert.equal(await meta(attribute+'="'+tag+':description"'),await meta('name="description"'));
@@ -67,7 +87,7 @@ async function checkLibrary(page, isPublic) {
   const byType=type=>graph.find(item=>item["@type"]===type);
   assert.equal(byType("WebSite").url,canonical);
   assert.equal(byType("SoftwareApplication").description,await faq.first().locator("p").textContent());
-  assert.equal(byType("SoftwareApplication").screenshot,canonical+"media/library.jpg?v=rails");
+  assert.equal(byType("SoftwareApplication").screenshot,canonical+"media/library.jpg?v=wave");
   const visibleQuestions=await faq.evaluateAll(rows=>rows.map(row=>[row.querySelector("summary").textContent,row.querySelector("p").textContent]));
   assert.deepEqual(byType("FAQPage").mainEntity.map(item=>[item.name,item.acceptedAnswer.text]),visibleQuestions);
 }
@@ -101,7 +121,7 @@ async function checkRoadmap(page) {
 checkCrawlers();
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || "chrome" });
 try {
-  for (const width of [375, 1440]) {
+  for (const width of [320, 375, 721, 810, 1440, 2560]) {
     const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } });
     const errors = [];
     page.setDefaultTimeout(5000);
@@ -113,8 +133,14 @@ try {
       assert.ok(await page.locator("h1").first().isVisible(), label + " needs a visible heading");
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(overflow <= 0, label + " overflows by " + overflow + "px");
-      if (width === 375) {
+      if (width <= 720) {
         await checkMenu(page);
+      } else {
+        const gaps = await page.locator("header").evaluate(header => {
+          const bounds = selector => header.querySelector(selector).getBoundingClientRect();
+          return [bounds("nav").left - bounds(".brand").right, bounds(".button").left - bounds("nav").right];
+        });
+        assert.ok(gaps[0] > 0 && Math.abs(gaps[0] - gaps[1]) < 1, label + " needs equal gaps around the navigation, got " + gaps);
       }
       if (file === "index.html") {
         await checkLibrary(page, root === landing);

@@ -2,7 +2,9 @@
 
 [Website](https://brandprism.app/) · [Read-only app](https://brandprism.app/library/browse?view=cards) · [Demo source](https://brandprism.app/source.tar.gz) · [Social preview](../design/spectrum-og.jpg)
 
-The public Cloudflare Worker serves the Spectrum website and the Vue application. Its gallery contains 26 groups of four AI-generated images. Search, filters and sorting return one cover per group. Opening a cover reveals all four variations. The viewer follows the group until you close it.
+The public Cloudflare Worker serves the Spectrum website and the Vue application. Its gallery contains 28 groups of four AI-generated images. Search, filters and sorting return one cover per group. Opening a cover reveals all four variations. The viewer follows the group until you close it.
+
+Search for [wave](https://brandprism.app/library/browse?view=cards&q=wave) to compare the four 2304 × 1024 Prism Wave and four 1536 × 768 Color Rhythm images generated with MOSS on Comfy Cloud. The homepage and social cards use the [overlapping glass panels](../design/spectrum.png) generated with GPT Image. The website serves a lossless WebP of the same artwork.
 
 The demo has no accounts, uploads, paid generation or live library connection. Its [Worker](demo/worker.mjs) only accepts GET and HEAD requests. It serves the approved previews and public metadata through a limited set of routes.
 
@@ -46,8 +48,8 @@ Build both outputs and run the local Worker. The browser tests use Playwright an
 ```sh
 node website/test-browser.mjs
 node --test website/demo/worker.test.mjs
-EXPECTED_COUNT=26 node website/demo/test-browser.mjs
-BASE_URL=https://brandprism.app EXPECTED_COUNT=26 node website/demo/test-browser.mjs
+EXPECTED_COUNT=28 node website/demo/test-browser.mjs
+BASE_URL=https://brandprism.app EXPECTED_COUNT=28 node website/demo/test-browser.mjs
 ```
 
 The tests cover public metadata, internal navigation, all seven brand sections, artwork previews, type samples, gallery search, swatches, reset, list margins, mosaic thumbnails, choosing a variation, full-screen navigation and returning to the gallery.

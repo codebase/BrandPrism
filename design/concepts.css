@@ -152,10 +152,10 @@ footer { margin-bottom: 75px; }
 }
 .spectrum .hero .art {
   position:static;
-  width:min(83vw,1490px);
+  width:min(82vw,920px);
   height:auto;
-  margin: max(-6.7vw,-119px) auto 0;
-  mask-image:none;
+  margin: -1vw auto 0;
+  mask-image:linear-gradient(transparent,black 12%,black 88%,transparent);
   mix-blend-mode:multiply;
 }
 .spectrum .copy small {display:none}
@@ -175,20 +175,25 @@ footer { margin-bottom: 75px; }
 }
 .spectrum .cta {justify-content:center; margin-top:24px; color:var(--accent);}
 .spectrum .cta .btn {background:#0065d0; color:white;}
-/* The green valley in the centered 82vw artwork is at 37% of the canvas.
+.spectrum:not(.social) h1 {font-size:clamp(35px,4.75vw,60px);letter-spacing:-.06em;}
+.spectrum:not(.social) .copy p {max-width:24em;font-size:clamp(17px,1.55vw,21px);}
+@media (min-width:721px) {
+  .spectrum:not(.social) .copy {transform:translateX(max(-11.726vw,-131.56px));}
+}
+/* The green valley is 35.7% across the centered artwork, or 38.25% of the canvas.
    Move only the copy so both social crops retain the full wave. */
 .spectrum.social .copy {
   padding-top:4.5vw;
-  transform:translate(-13vw, 4vw);
+  transform:translate(-11.75vw, 3vw);
 }
-.spectrum.social h1 {font-size:9.4vw;}
+.spectrum.social h1 {font-size:9.4vw; text-indent:-.07em;}
 .spectrum.social .copy p {margin-top:.9vw; font-size:2.45vw;}
-.spectrum.social .hero .art {width:82vw;margin-top:-6.5vw;}
+.spectrum.social .hero .art {width:82vw;margin-top:-3.5vw;}
 @media (max-width:720px) {
   .spectrum .copy {padding:64px 0 20px;}
-  .spectrum h1 {font-size:12.6vw;}
-  .spectrum .copy p {max-width:18em; font-size:17px; margin-top:16px;}
-  .spectrum .hero .art {width:142%; margin: -3vw -21% 8vw;}
+  .spectrum:not(.social) h1 {font-size:min(9.5vw,44px);max-width:7em;margin:auto;}
+  .spectrum:not(.social) .copy p {max-width:18em; font-size:16px; margin-top:16px;}
+  .spectrum .hero .art {width:80%; margin: 0 auto 8vw;}
 }
 
 /* F • Index */

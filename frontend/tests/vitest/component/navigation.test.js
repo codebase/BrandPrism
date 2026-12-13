@@ -209,6 +209,9 @@ describe("component/navigation", () => {
       setDisplayWidth(wrapper, 375);
       await wrapper.vm.$nextTick();
       expect(wrapper.get(".nav-small .demo-home").attributes("href")).toBe("/");
+      expect(wrapper.findAll(".nav-small img")).toHaveLength(1);
+      expect(wrapper.get(".nav-small .nav-logo img").attributes("src")).toBe(wrapper.vm.appIcon);
+      expect(wrapper.get(".nav-small .nav-logo").attributes("aria-label")).toBe("Menu");
       expect(wrapper.get(".nav-demo-label").text()).toBe("Read-only demo");
       expect(wrapper.find(".nav-mobile-menu-trigger, #mobile-menu").exists()).toBe(false);
       await wrapper.get(".nav-small .nav-logo").trigger("click");

@@ -60,13 +60,18 @@
     border-block-end: 1px solid rgba(var(--v-theme-on-navigation), 0.1);
 }
 
+#p-navigation .nav-small .nav-logo {
+    min-width: 48px;
+    min-height: 48px;
+}
+
+#p-navigation.nav-demo .nav-small .nav-toolbar-title {
+    margin-inline-start: 0;
+}
+
 #p-navigation .nav-mobile-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
     font-weight: 700;
     letter-spacing: -0.04em;
-    vertical-align: middle;
 }
 
 #p-navigation .nav-small .demo-home {

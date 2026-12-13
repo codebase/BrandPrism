@@ -158,6 +158,14 @@ nav {
 .brand:hover {
   text-decoration: none;
 }
+@media (min-width: 721px) {
+  header .brand {
+    margin-right: 0;
+  }
+  header nav {
+    margin-inline: auto;
+  }
+}
 .button {
   display: inline-flex;
   align-items: center;
@@ -196,14 +204,21 @@ footer .bar {
 footer .bar div {
   margin-right: auto;
 }
-.hero {
+.hero.container {
+  width: min(82%, 920px);
   text-align: center;
-  padding-top: clamp(55px, 5vw, 90px);
+  padding-top: clamp(48px, 5vw, 80px);
+  padding-bottom: clamp(20px, 3vw, 48px);
   isolation: isolate;
 }
+/* The green valley is 35.7% of the way across the artwork. Both elements
+   share a containing block so the alignment survives the desktop width cap. */
+.hero-copy {
+  width: 71.4%;
+}
 .hero h1 {
-  font-size: clamp(56px, 7.6vw, 136px);
-  letter-spacing: -0.07em;
+  font-size: clamp(35px, 4.75vw, 60px);
+  letter-spacing: -0.06em;
 }
 .hero p,
 .lead {
@@ -213,7 +228,9 @@ footer .bar div {
   max-width: 27em;
 }
 .hero p {
-  margin: 20px auto 24px;
+  font-size: clamp(17px, 1.55vw, 21px);
+  max-width: 24em;
+  margin: 18px auto 23px;
   text-wrap: balance;
 }
 .actions {
@@ -225,8 +242,9 @@ footer .bar div {
 .spectrum {
   position: relative;
   z-index: -1;
-  width: 96%;
-  margin: -7.3% auto 0;
+  width: 100%;
+  margin: -1.5% auto 0;
+  mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
 }
 .demo,
 #faq,
@@ -509,20 +527,26 @@ pre button {
     gap: 14px;
     font-size: 13px;
   }
-  .hero {
-    padding-top: 65px;
+  .hero.container {
+    width: 88%;
+    padding-block: 44px 26px;
+  }
+  .hero-copy {
+    width: 100%;
   }
   .hero h1 {
-    font-size: 12.5vw;
+    font-size: min(9.5vw, 44px);
+    max-width: 7em;
+    margin-inline: auto;
   }
   .hero p {
-    font-size: 18px;
-    max-width: 20em;
+    font-size: clamp(15px, 4vw, 17px);
+    margin: 14px auto 18px;
+    max-width: min(20em, 92%);
   }
   .spectrum {
-    width: 145%;
-    max-width: none;
-    margin: -4% -22.5% 7%;
+    max-width: 80vw;
+    margin-top: 3%;
   }
   .actions {
     gap: 16px;
@@ -532,6 +556,21 @@ pre button {
   .button {
     padding: 13px 17px;
     font-size: 14px;
+  }
+  .hero .actions {
+    gap: 8px 12px;
+    font-size: 13px;
+  }
+  .hero .button {
+    gap: 5px;
+    padding: 12px 13px;
+    font-size: inherit;
+  }
+  .hero .actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    white-space: nowrap;
   }
   .roadmap .search {
     flex-basis: 100%;
@@ -558,6 +597,12 @@ pre button {
   }
 }
 @media (max-width: 380px) {
+  .hero .actions {
+    gap: 4px 8px;
+  }
+  .hero .button {
+    padding-inline: 10px;
+  }
   header .bar {
     gap: 8px;
   }
