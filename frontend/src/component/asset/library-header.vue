@@ -95,12 +95,13 @@ export default {
   cursor: default;
 }
 .asset-count {
+  line-height: 30px;
   font-size: 15px;
   letter-spacing: -0.015em;
   color: rgba(var(--v-theme-on-background), 0.64);
   font-variant-numeric: tabular-nums;
 }
-.asset-controls, .asset-types, .asset-colors {
+.asset-controls, .asset-types {
   display: flex;
   align-items: center;
 }
@@ -109,13 +110,11 @@ export default {
   flex-wrap: wrap;
   gap: 8px 24px;
 }
-.asset-types, .asset-colors {
+.asset-types {
   max-width: 100%;
   overflow-x: auto;
   padding: 4px;
   scrollbar-width: thin;
-}
-.asset-types {
   background: rgba(var(--v-theme-on-background), 0.06);
   border-radius: 14px;
 }
@@ -136,35 +135,53 @@ export default {
   color: rgb(var(--v-theme-on-surface));
   box-shadow: 0 1px 5px #0002, 0 0 0 1px #00000009;
 }
-.asset-colors button {
-  flex: 0 0 28px;
-  height: 36px;
+.asset-colors {
   display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: min(100%, 400px);
+  padding-inline: 8px;
+  isolation: isolate;
+}
+/* Let the circles overlap while keeping the actual button targets separate. */
+.asset-colors button {
+  height: 44px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 100%;
   place-items: center;
-  border-radius: 9px;
+  touch-action: manipulation;
 }
 .asset-colors button::before {
   content: "";
-  width: 18px;
-  height: 18px;
+  width: calc(100% + 5px);
+  aspect-ratio: 1;
+  pointer-events: none;
   border-radius: 50%;
+  border: 1.5px solid rgb(var(--v-theme-background));
   background: var(--swatch);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 1px #00000012, inset 0 2px 3px #ffffff38;
+}
+.asset-colors button:is([aria-pressed="true"], :focus-visible) {
+  z-index: 2;
 }
 .asset-colors button[aria-pressed="true"]::before {
   outline: 2px solid currentColor;
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 .asset-heading button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -1px;
+  border-radius: 9px;
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .asset-colors button::before { transition: transform 160ms ease; }
-  .asset-colors button:hover::before { transform: scale(1.1); }
+@media (hover: hover) {
+  .asset-colors button:enabled:hover { z-index: 1; }
+  .asset-colors button:enabled:hover::before { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .asset-colors button::before { transition: transform 150ms ease-out; }
 }
 @media (pointer: coarse) {
-  .asset-colors button { flex-basis: 36px; height: 44px; }
   .asset-types button { min-height: 44px; }
 }
 
@@ -173,9 +190,6 @@ export default {
 }
 .demo-controls {
   min-height: 42px;
-}
-.asset-colors button:nth-child(13) {
-  margin-inline-start: 10px;
 }
 @media (min-width: 820px) {
   .demo-heading {
@@ -193,22 +207,6 @@ export default {
   .demo-controls {
     margin-top: 3px;
   }
-  .asset-controls .asset-colors button {
-    margin: 0;
-    width: 100%;
-    height: 40px;
-  }
-  .asset-controls .asset-colors button::before {
-    width: min(4vw, 18px);
-    height: min(4vw, 18px);
-  }
-  .asset-controls .asset-colors {
-    width: 100%;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    padding: 0;
-  }
   .asset-types {
     flex-wrap: wrap;
     width: 100%;
@@ -216,9 +214,6 @@ export default {
   .asset-types button {
     flex: 1 0 auto;
     padding-inline: 10px;
-  }
-  .demo-controls .asset-count {
-    line-height: 24px;
   }
 }
 </style>

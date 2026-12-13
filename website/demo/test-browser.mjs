@@ -252,6 +252,35 @@ async function waitForSubset(page, uid, count) {
   }, { selector: cards, uid, count });
 }
 
+async function checkRail(page) {
+  const toggle = page.locator(".navigation-home .nav-rail-toggle");
+  assert.equal(await page.locator(".nav-sidebar .v-list-subheader").count(), 0);
+  const settle = () => page.locator(".nav-sidebar").evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  const positions = () => page.locator(".navigation-home img, .nav-menu a .v-icon").evaluateAll(items =>
+    items.map(item => {
+      const box = item.getBoundingClientRect();
+      return [box.x + box.width / 2, box.y + box.height / 2];
+    })
+  );
+  await settle();
+  const expanded = await positions();
+  await toggle.click();
+  await page.locator(".nav-sidebar.v-navigation-drawer--rail").waitFor();
+  await settle();
+  assert.equal(await toggle.getAttribute("aria-label"), "Expand");
+  const arrow = await toggle.boundingBox();
+  const collapsed = await positions();
+  assert.equal(collapsed.length, expanded.length);
+  assert.ok(arrow.x > collapsed[0][0] && Math.abs(arrow.y + arrow.height / 2 - collapsed[0][1]) < 1);
+  collapsed.forEach(([x, y], i) => {
+    assert.ok(Math.abs(x - expanded[i][0]) < 1 && Math.abs(y - expanded[i][1]) < 1, `Icon ${i} moved from ${expanded[i]} to ${x},${y}`);
+  });
+  await toggle.press("Enter");
+  await page.locator(".nav-sidebar.v-navigation-drawer--rail").waitFor({ state: "detached" });
+  await settle();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+}
+
 async function checkFilters(page, count, assets, mobile) {
   const search = page.locator(".input-search input");
   const first = page.locator(cards).first();
@@ -269,7 +298,16 @@ async function checkFilters(page, count, assets, mobile) {
   assert.equal(await search.inputValue(), "");
 
   // Pick a swatch that actually occurs in this export, including campaign-only releases.
-  const palette = await page.locator(".asset-colors button").evaluateAll(buttons => buttons.map(b => b.title.toLowerCase()));
+  const swatches = await page.locator(".asset-colors button").evaluateAll(buttons => buttons.map(button => {
+    const { x, width } = button.getBoundingClientRect();
+    return { name: button.title.toLowerCase(), x, width, diameter: parseFloat(getComputedStyle(button, "::before").width) };
+  }));
+  assert.equal(swatches.length, 16);
+  swatches.forEach(({ x, width, diameter }, i) => {
+    assert.ok(Math.abs(x - swatches[0].x - swatches[0].width * i) < 1, "Even color spacing, including neutrals");
+    assert.ok(diameter > width && diameter < width * 1.5, "Only the painted circles should overlap");
+  });
+  const palette = swatches.map(swatch => swatch.name);
   const swatch = assets.map(photo => photo.Files[0].MainColor).find(color => palette.includes(color));
   assert.ok(swatch, "No campaign color is available in the filter bar");
   const sample = assets.find(photo => photo.Files[0].MainColor === swatch);
@@ -323,6 +361,7 @@ async function run(width) {
     if (process.env.EXPECTED_COUNT) assert.equal(total, Number(process.env.EXPECTED_COUNT));
     await page.locator(cards).nth(total - 1).waitFor({ state: "attached" });
     assert.equal(await page.locator(cards).count(), total);
+    if (!mobile) await checkRail(page);
     await checkLayout(page);
     await checkThumbnails(page, "cards", total, false);
     assert.equal(await page.locator(".input-select, .input-favorite, .action-search-filters").count(), 0);

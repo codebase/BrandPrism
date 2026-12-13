@@ -18,9 +18,13 @@
     align-items: center;
     justify-content: space-between;
     flex: none;
-    min-height: 68px;
+    min-height: 64px;
     padding-inline: 18px 12px;
     color: rgb(var(--v-theme-on-navigation));
+}
+
+#p-navigation.nav-demo .navigation-home {
+    min-height: 76px;
 }
 
 #p-navigation .navigation-home .nav-logo {
@@ -165,13 +169,43 @@
     color: rgba(var(--v-theme-on-navigation), 0.7);
 }
 
-#p-navigation .nav-minimize {
+#p-navigation .nav-minimize,
+#p-navigation .nav-rail-toggle {
     color: rgba(var(--v-theme-on-navigation), 0.68);
 }
 
+#p-navigation .nav-rail-toggle {
+    flex: none;
+    width: 24px;
+    height: 36px;
+    border-radius: 9px;
+}
+
+#p-navigation .nav-rail-toggle[aria-expanded="false"] .v-icon {
+    transform: rotate(180deg);
+}
+
 #p-navigation .v-navigation-drawer--rail .navigation-home {
-    justify-content: center;
-    padding-inline: 0;
+    padding-inline-end: 0;
+}
+
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+    #p-navigation .nav-rail-toggle .v-icon {
+        transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #p-navigation .nav-sidebar .nav-toolbar-title,
+    #p-navigation .nav-sidebar .nav-item-title,
+    #p-navigation .nav-sidebar .nav-count-item {
+        animation: nav-label-in 180ms ease-out backwards;
+    }
+}
+
+@keyframes nav-label-in {
+    from {
+        opacity: 0;
+        transform: translateY(3px);
+    }
 }
 
 #p-navigation .nav-user-avatar {
@@ -220,6 +254,11 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+    /* Fixed highlights keep the drawer light without blurring the library as it moves. */
+    background:
+        radial-gradient(ellipse 240px 320px at 0 0, #4bc9ff1c, transparent), radial-gradient(ellipse 280px 420px at 100% 100%, #69b3ff1a, transparent),
+        linear-gradient(135deg, #ffffff0f, rgba(var(--v-theme-on-navigation), 0.028));
+    box-shadow: inset 0 0 0 1px #ffffff40;
 }
 
 #p-navigation .nav-menu {
@@ -244,27 +283,12 @@
     outline-offset: -2px;
 }
 
-#p-navigation .nav-section-header {
-    padding: 0 10px;
-    min-height: 28px;
-    margin-block-start: 14px;
-    font-size: 0.66rem;
-    font-weight: 650;
-    text-transform: uppercase;
-    letter-spacing: 0.085em;
-    color: rgba(var(--v-theme-on-navigation), 0.66);
-}
-
-#p-navigation .nav-section-header:first-child {
-    margin-block-start: 0;
-}
-
-#p-navigation .nav-brand-heading {
-    color: rgba(var(--v-theme-on-navigation), 0.78);
-}
-
-#p-navigation .v-navigation-drawer--rail .nav-brand-logos {
-    margin-block-start: 12px;
+#p-navigation .nav-divider {
+    /* Keep the preceding row's margin intact for both plain links and grid groups. */
+    height: 13px;
+    margin: 0 10px 12px;
+    border: 0;
+    border-block-end: 1px solid rgba(var(--v-theme-on-navigation), 0.13);
 }
 
 #p-navigation .nav-menu .v-list-item {
@@ -283,6 +307,9 @@
 
 #p-navigation .nav-menu .v-list-item--active {
     background-color: var(--nav-active-bg);
+    box-shadow:
+        inset 0 1px 1px #ffffff59,
+        0 1px 2px #1433500a;
 }
 
 #p-navigation .nav-menu .v-list-item--active:not(:hover, :focus-visible) .v-list-item__overlay {
@@ -373,12 +400,15 @@
 }
 
 #p-navigation .v-navigation-drawer--rail .nav-menu {
-    padding-inline: 8px;
+    padding-inline: 8px 13px;
 }
 
 #p-navigation .v-navigation-drawer--rail .nav-menu .v-list-item {
     padding-inline: 0;
-    min-height: 40px;
+}
+
+#p-navigation .v-navigation-drawer--rail .nav-menu .v-list-item__content {
+    width: 48px;
 }
 
 #p-navigation .v-navigation-drawer--mobile .nav-menu {
@@ -509,7 +539,6 @@
 .nav-sidebar .nav-container > .nav-info {
     position: relative;
 
-    background-color: rgb(var(--v-theme-navigation));
     color: rgb(var(--v-theme-on-navigation));
     flex: none;
     display: flex;

@@ -70,14 +70,16 @@
               </span>
             </a>
             <v-btn
-              v-if="!isMini && !$vuetify.display.smAndDown"
+              v-if="!$vuetify.display.smAndDown && !isRestricted"
               :icon="rtl ? 'mdi-chevron-right' : 'mdi-chevron-left'"
               variant="text"
               size="small"
-              class="nav-minimize"
+              class="nav-rail-toggle"
               :ripple="false"
-              :title="$gettext('Minimize')"
-              :aria-label="$gettext('Minimize')"
+              :title="railLabel"
+              :aria-label="railLabel"
+              :aria-expanded="!isMini"
+              aria-controls="library-links"
               @click.stop.prevent="toggleIsMini()"
             ></v-btn>
             <v-btn
@@ -90,19 +92,8 @@
             ></v-btn>
           </div>
 
-          <v-list nav class="nav-menu" bg-color="navigation" open-strategy="single" density="comfortable" :aria-label="$gettext('Library')">
-            <v-list-item
-              v-if="isMini && !isRestricted"
-              class="nav-expand"
-              :aria-label="$gettext('Expand')"
-              @click.stop="toggleIsMini()"
-            >
-              <v-icon :icon="rtl ? 'mdi-chevron-left' : 'mdi-chevron-right'" class="ma-auto"></v-icon>
-            </v-list-item>
-
+          <v-list id="library-links" nav class="nav-menu" bg-color="transparent" open-strategy="single" density="comfortable" :aria-label="$gettext('Library')">
             <!-- ASSETS SECTION -->
-            <v-list-subheader v-if="!isMini" class="nav-section-header">{{ $gettext('Assets') }}</v-list-subheader>
-
             <v-list-item
               v-if="isMini || $staticDemo"
               :to="{ name: 'browse' }"
@@ -167,7 +158,7 @@
               </v-list-group>
             </div>
 
-            <v-list-subheader v-if="!isMini" class="nav-section-header nav-brand-heading">{{ $gettext('Brand') }}</v-list-subheader>
+            <hr class="nav-divider">
             <v-list-item
               v-for="section in sections"
               :key="section.id"
@@ -188,7 +179,7 @@
 
             <template v-if="!$staticDemo">
               <!-- ORGANIZE SECTION -->
-              <v-list-subheader v-if="!isMini" class="nav-section-header">{{ $gettext('Organize') }}</v-list-subheader>
+              <hr class="nav-divider">
 
               <v-list-item to="/albums" variant="text" class="nav-albums" :aria-label="$gettext('Collections')" :ripple="false" @click.stop="">
                 <v-icon v-if="isMini" class="ma-auto">mdi-folder-star-outline</v-icon>
@@ -224,7 +215,7 @@
               </v-list-item>
 
               <!-- WORKFLOW SECTION -->
-              <v-list-subheader v-if="!isMini" class="nav-section-header">{{ $gettext('Workflow') }}</v-list-subheader>
+              <hr class="nav-divider">
 
               <v-list-item to="/review" variant="text" class="nav-review" :aria-label="$gettext('In Review')" :ripple="false" @click.stop="">
                 <v-icon v-if="isMini" class="ma-auto">mdi-clock-outline</v-icon>
@@ -260,12 +251,10 @@
               </v-list-item>
 
               <!-- LIBRARY SECTION -->
-              <v-list-subheader
-                v-if="!isMini && ($config.feature('library') || (!config.disable.settings && $config.feature('settings')) || featMembership)"
-                class="nav-section-header"
+              <hr
+                v-if="$config.feature('library') || (!config.disable.settings && $config.feature('settings')) || featMembership"
+                class="nav-divider"
               >
-                {{ $gettext('Library') }}
-              </v-list-subheader>
 
               <v-list-item v-if="isMini && $config.feature('library')" :to="{ name: 'library_index' }" variant="text" class="nav-library" :aria-label="$gettext('Upload')" :ripple="false" @click.stop="">
                 <v-icon class="ma-auto">mdi-cloud-upload-outline</v-icon>
@@ -662,6 +651,9 @@ export default {
     };
   },
   computed: {
+    railLabel() {
+      return this.isMini ? this.$gettext("Expand") : this.$gettext("Minimize");
+    },
     sections() {
       return brandSections();
     },

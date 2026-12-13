@@ -62,7 +62,7 @@ function publicMetadata(description) {
         "@type": "SoftwareApplication", "@id": canonical+"#application", name: "BrandPrism",
         description: questions[0][1], url: canonical, applicationCategory: "MultimediaApplication",
         operatingSystem: "Web browser", softwareVersion: "Developer preview",
-        image: canonical+"media/spectrum-og.jpg?v=wave", screenshot: canonical+"media/library.jpg?v=wave",
+        image: canonical+"media/spectrum-og.jpg?v=wave", screenshot: canonical+"media/library.jpg?v=rail",
         featureList: ["Color filtering", "Keyword search", "Grouped image variations", "File metadata", "Media previews", "Logo downloads", "Brand guidelines", "Editable SVG templates", "Brand and press kits"]
       },
       {

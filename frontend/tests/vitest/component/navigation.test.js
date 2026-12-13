@@ -181,7 +181,9 @@ describe("component/navigation", () => {
       const { wrapper } = mountNavigation({ routeName: "brand_colors", renderMenu: true });
       const menu = wrapper.get(".nav-menu");
       expect(menu.findAll(".nav-brand").map(link => link.attributes("data-route"))).toEqual(routes);
-      expect(menu.findAll(".nav-section-header").map(section => section.text()).slice(0, 3)).toEqual(["Assets", "Brand", "Organize"]);
+      expect(menu.find(".nav-section-header").exists()).toBe(false);
+      expect(menu.findAll(".nav-divider")).toHaveLength(4);
+      expect(menu.get(".nav-brand-press").element.compareDocumentPosition(menu.get(".nav-albums").element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
       expect(menu.get('.nav-brand[data-active="true"]').attributes("data-route")).toBe("brand_colors");
       expect(menu.find(".nav-library").exists()).toBe(true);
       expect(menu.find(".nav-settings").exists()).toBe(true);
@@ -198,10 +200,23 @@ describe("component/navigation", () => {
       expect(wrapper.find("#mobile-menu, .nav-info, .nav-settings, .nav-library, .nav-albums, .nav-photos").exists()).toBe(false);
       await wrapper.get(".navigation-home .nav-logo").trigger("click");
       expect(push).toHaveBeenCalledWith({ name: "browse" });
-      await wrapper.get(".nav-minimize").trigger("click");
+      const toggle = wrapper.get(".navigation-home .nav-rail-toggle");
+      expect(toggle.attributes("aria-expanded")).toBe("true");
+      await toggle.trigger("click");
+      expect(toggle.attributes("aria-expanded")).toBe("false");
+      expect(toggle.attributes("aria-label")).toBe("Expand");
       expect(menu.findAll(".nav-brand")).toHaveLength(routes.length);
       expect(menu.findAll(".nav-brand").every(link => link.attributes("aria-label"))).toBe(true);
+      expect(menu.findAll(".nav-divider")).toHaveLength(1);
+      await toggle.trigger("click");
+      expect(toggle.attributes("aria-label")).toBe("Minimize");
+      expect(menu.findAll(".nav-divider")).toHaveLength(1);
       expect(menu.find(".nav-section-header").exists()).toBe(false);
+    });
+
+    it("keeps the restricted rail collapsed without an expand button", () => {
+      const { wrapper } = mountNavigation({ isRestricted: true, renderMenu: true });
+      expect(wrapper.find(".nav-rail-toggle").exists()).toBe(false);
     });
 
     it("offers one mobile demo exit and closes the drawer on Escape or a brand selection", async () => {
