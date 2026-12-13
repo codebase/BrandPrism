@@ -1,0 +1,12 @@
+{
+  "name": "brandprism-preview",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [{ "pattern": "preview.brandprism.app", "custom_domain": true }],
+  "assets": {
+    "directory": "../../build/brandprism-preview",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
