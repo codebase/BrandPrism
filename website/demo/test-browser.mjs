@@ -29,10 +29,14 @@ async function navigateLibrary(page, mobile, section = "browse") {
     assert.equal(await page.locator(".nav-small img").count(), 1);
     assert.equal(await trigger.locator("img").getAttribute("src"), "/static/icons/logo.svg");
     assert.equal(await trigger.getAttribute("aria-label"), "Menu");
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    const chevron = trigger.locator(".mdi-chevron-down");
+    assert.ok(await chevron.isVisible(), "Show a menu affordance beside Rails");
     const target = await trigger.boundingBox();
     assert.ok(target.width >= 44 && target.height >= 44, "The Rails menu needs a full tap target");
-    await trigger.tap();
+    await (section === "logos" ? chevron : trigger).tap();
     await page.locator(".nav-sidebar.v-navigation-drawer--active").waitFor();
+    assert.equal(await trigger.getAttribute("aria-expanded"), "true");
     assert.match(await drawer.locator(".nav-demo-label").innerText(), /read.only demo/i);
   }
   const browse = section === "browse";

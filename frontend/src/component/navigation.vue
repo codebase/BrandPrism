@@ -7,14 +7,17 @@
             ref="menuTrigger"
             icon
             variant="text"
-            class="bg-transparent nav-logo"
+            class="bg-transparent nav-logo nav-menu-toggle"
             :aria-label="$gettext('Menu')"
             :title="$gettext('Menu')"
             aria-controls="library-navigation"
             :aria-expanded="!!drawer"
             @click.stop.prevent="toggleDrawer"
           >
-            <img :src="appIcon" alt="" width="28" height="28" :class="{ 'animate-hue': indexing }" />
+            <span class="nav-menu-face" aria-hidden="true">
+              <img :src="appIcon" alt="" width="26" height="26" :class="{ 'animate-hue': indexing }" />
+              <i class="mdi mdi-chevron-down"></i>
+            </span>
           </v-btn>
           <v-toolbar-title class="nav-toolbar-title">
             <span v-if="$staticDemo" class="nav-mobile-brand">{{ appName }}</span>
