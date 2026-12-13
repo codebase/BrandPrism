@@ -86,6 +86,10 @@ compose.*.yaml
 **/.idea
 **/.codex
 **/.claude
+**/.agents
+/.clabot
+/.github/copilot-instructions.md
+/.github/instructions/
 **/.config
 **/.local
 **/*~

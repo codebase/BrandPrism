@@ -29,7 +29,9 @@ Start from an up-to-date local `main` and work on a review branch. This imports 
 
 ```sh
 git switch -c "sync/photoprism-$(git rev-parse --short "$next")" main
-git diff --binary "$base" "$next" | git apply --3way --index
+git diff --binary "$base" "$next" -- . \
+  ':(exclude).claude' ':(exclude).agents' ':(exclude).clabot' \
+  ':(exclude).github/copilot-instructions.md' ':(exclude).github/instructions' | git apply --3way --index
 git status
 ```
 

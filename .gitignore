@@ -95,6 +95,14 @@ Thumbs.db
 .glide
 .idea
 .codex
+
+# Local assistant preferences and upstream-only contributor tooling
+/.claude/
+/.agents/
+/.clabot
+/.github/copilot-instructions.md
+/.github/instructions/
+
 .config
 .mcp.json
 Dockerfile.local*
