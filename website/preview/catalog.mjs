@@ -68,15 +68,20 @@ const featured = [
   "citrus",
   "listening",
   "stationery",
+  "tangerine-spot",
   "unbox",
   "wordmark",
   "relay",
   "dew",
   "soundstage",
   "social",
+  "facets-spot",
   "signage",
+  "selects",
+  "brief",
   "paperfold",
   "launch",
+  "poolside-spot",
   "video",
   "field",
   "lanyard",
@@ -93,6 +98,12 @@ const featured = [
   "monochrome",
 ];
 const reviews = new Set(["relay", "paperfold", "lanyard", "facets"]);
+// Keep source packaging and the public catalog on the same explicit allowlist.
+export const spots = {
+  tangerine: { group: "citrus", title: "Turn It Up" },
+  facets: { group: "facets", title: "Light, Bottled" },
+  poolside: { group: "tidal", title: "Cool Down" },
+};
 const media = new Map([
   ["/media/rails-motion.mp4", "website/media/rails-motion.mp4"],
   ["/media/library.jpg", "website/media/browse.jpg"],
@@ -105,6 +116,7 @@ const mimeTypes = {
   mp4: "video/mp4",
   zip: "application/zip",
   txt: "text/plain",
+  md: "text/plain",
   css: "text/css",
 };
 
@@ -142,7 +154,8 @@ export async function catalog(put) {
   function file(name, bytes, w = 0, h = 0, thumb) {
     const ext = name.split(".").pop().toLowerCase();
     assert(Object.hasOwn(mimeTypes, ext) && bytes.length > 0, "Unexpected resource " + name);
-    const src = put(bytes, ext);
+    // Serve Markdown as inert text and preserve the original filename on download.
+    const src = put(bytes, ext === "md" ? "txt" : ext);
     return { name, bytes: bytes.length, src, w, h, mime: mimeTypes[ext], thumb: thumb || src };
   }
 
@@ -178,6 +191,30 @@ export async function catalog(put) {
     });
   }
   assert.equal(photos.length, Object.keys(art).length, "The demo index and approved artwork are out of sync");
+
+  // Link spots to their campaigns without inheriting the stills' review status.
+  const metadata = readJson("website/preview/spots/metadata.json");
+  for (const [slug, { group, title }] of Object.entries(spots)) {
+    const id = slug + "-spot";
+    const still = records.get(group);
+    const { width, height, duration, audio = true } = metadata[slug];
+    assert(still && !records.has(id), "Unexpected campaign for " + slug);
+    assert([width, height].every((n) => Number.isInteger(n) && n > 0));
+    assert(Number.isFinite(duration) && duration > 0 && typeof audio === "boolean");
+    const path = "website/preview/spots/" + slug;
+    const poster = put(readFileSync(path + ".jpg"), "jpg");
+    const clip = file(slug + ".mp4", readFileSync(path + ".mp4"), width, height, poster);
+    records.set(id, {
+      id,
+      title,
+      type: "Video",
+      collection: still.collection,
+      desc: still.desc,
+      tags: `${still.title}, motion, spot, campaign, ${still.tags}`,
+      colors: still.colors,
+      files: [{ ...clip, duration, audio }],
+    });
+  }
 
   for (const resource of files) {
     const {
@@ -220,6 +257,12 @@ export async function catalog(put) {
       spectrum: "blue white",
       library: "white grey",
     };
+    const original = file(filename, data, width, height);
+    if (video) {
+      original.thumb = put(readFileSync("website/preview/spots/rails.jpg"), "jpg");
+      original.duration = 7.6;
+      original.audio = false;
+    }
     records.set(id, {
       id,
       type,
@@ -232,11 +275,73 @@ export async function catalog(put) {
         .join(", "),
       colors: accents[id] || (svg ? "white black" : ""),
       bg: background,
-      text,
-      contents,
-      files: [file(filename, data, width, height)],
+      files: [
+        {
+          ...original,
+          preview: text ? { text } : contents ? { contents, count: contents.length } : undefined,
+        },
+      ],
     });
   }
+
+  // The kit and press archives contain our own vetted SVGs. Reuse the exact
+  // published assets for thumbnails without parsing arbitrary uploaded SVG.
+  for (const id of ["kits", "press"]) {
+    const preview = records.get(id).files[0].preview;
+    const covers = id === "kits" ? ["social", "launch", "presentation"] : ["rails", "wordmark", "wordmark-inverse"];
+    preview.images = covers.map((key) => {
+      const art = records.get(key);
+      const { name, src } = art.files[0];
+      assert(preview.contents.includes(name));
+      return { name, src, bg: art.bg, vector: true };
+    });
+  }
+
+  // Use the same original photographs for the campaign handoff and its covers.
+  const text = `# Tangerine Audio
+
+Launch brief · Studio collection
+
+Lead with the orange headphones on a soft peach background. Let the color carry the campaign.
+
+## Shot list
+
+- Hero shot with both ear cups in view
+- Listening room with natural light
+- Retail packaging with the wordmark visible
+
+## Delivery
+
+Keep the originals in the press kit. Export a square crop for social and a smaller image under **500 KB** for email.
+`;
+  const brief = file("Tangerine-launch.md", Buffer.from(text));
+  brief.preview = { text };
+  const entries = {};
+  const images = ["citrus", "listening", "unbox"].map((id) => {
+    const photo = records.get(id).files[0];
+    entries[photo.name] = readFileSync("website/demo/art/" + photo.name);
+    return { name: photo.name, src: photo.thumb };
+  });
+  entries[brief.name] = text;
+  const selects = file("Tangerine-selects.zip", Buffer.from(await zipArchive(entries).arrayBuffer()));
+  selects.preview = { contents: Object.keys(entries), count: Object.keys(entries).length, images };
+  const campaign = { collection: "Tangerine Audio", colors: "", tags: "Tangerine Audio, campaign, launch" };
+  records.set("selects", {
+    ...campaign,
+    id: "selects",
+    title: "Campaign selects",
+    type: "Archive",
+    desc: "Three product photos and the launch brief.",
+    files: [selects],
+  });
+  records.set("brief", {
+    ...campaign,
+    id: "brief",
+    title: "Launch brief",
+    type: "Document",
+    desc: "Creative direction, shot list and delivery notes.",
+    files: [brief],
+  });
 
   const ids = new Set([...featured.filter((id) => records.has(id)), ...records.keys()]);
   const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
