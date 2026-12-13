@@ -20,6 +20,7 @@ services:
       PHOTOPRISM_ADMIN_PASSWORD_FILE: /data/admin-password
       PHOTOPRISM_SESSION_COOKIE: "true"
       PHOTOPRISM_PREVIEW_ACCESS: session
+      PHOTOPRISM_TRUSTED_PROXY: "127.0.0.1/32"
       PHOTOPRISM_DISABLE_TLS: "true"
       PHOTOPRISM_DISABLE_WEBDAV: "true"
       PHOTOPRISM_DISABLE_TENSORFLOW: "true"
@@ -41,6 +42,7 @@ services:
         - CMD-SHELL
         - >-
           curl -fsS --max-time 4 http://127.0.0.1:2342/api/v1/status | grep -q operational &&
+          curl -fsS --max-time 4 http://127.0.0.1:2342/library/browse | grep -q '<script type="module" src="/static/build/' &&
           curl -s --max-time 4 -o /dev/null -w '%{http_code}' 'http://127.0.0.1:2342/api/v1/photos?count=1' | grep -Eq '^40[13]$' &&
           curl -s --max-time 4 -o /dev/null -w '%{http_code}' 'http://127.0.0.1:2342/api/v1/assets?count=1' | grep -Eq '^40[13]$'
       interval: 10s

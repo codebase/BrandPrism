@@ -722,6 +722,18 @@ export default [
     props: { tab: "settings_advanced" },
   },
   {
+    name: "settings_backup",
+    path: "/settings/backup",
+    component: Settings,
+    meta: {
+      title: $gettext("Settings"),
+      requiresAuth: true,
+      settings: true,
+      background: "background",
+    },
+    props: { tab: "settings_backup" },
+  },
+  {
     name: "settings_services",
     path: "/settings/services",
     component: Services,

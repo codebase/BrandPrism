@@ -56,6 +56,17 @@ test("refuses unrelated state, unprotected credentials and configuration overrid
   assert.throws(() => prepare(other), /overrides/);
 });
 
+test("restarts with the generated node ID but refuses additional overrides", native, t => {
+  const { paths } = sandbox(t);
+  prepare(paths);
+  const file = join(paths.config, "options.yml");
+  const generated = "NodeUUID: 0e88ef55-5125-42bb-8893-d5579a17bfd0\n";
+  writeFileSync(file, generated);
+  prepare(paths);
+  writeFileSync(file, generated + "Public: true\n");
+  assert.throws(() => prepare(paths), /overrides/);
+});
+
 test("does not follow directory, binary, database or credential symlinks", native, t => {
   for (const name of [".local", ".local/brandprism"]) {
     const { root, paths } = sandbox(t);

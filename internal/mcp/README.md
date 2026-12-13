@@ -31,6 +31,16 @@
   - `get_collection`
   - `list_people`
   - `list_labels`
+  - `list_brands` and `get_brand_kit` for managed brand names and palette values
+  - `search_assets`, `get_asset` and `list_asset_versions` for approved or published asset records, rendition metadata and version history
+
+### BrandPrism Access
+
+Use the [BrandPrism skill](../../skills/brandprism/SKILL.md) with an authorized OAuth app. Grant `mcp brands` for names and colors, `mcp assets` for asset metadata, or both for the same-brand logo association. The brand tools use database records. They never substitute the demo kit. Managed Files accepts free-text brand and campaign identifiers. Pass the exact values as `brand_id` or `campaign_id`. Only saved Brand records provide palettes. Unbranded assets remain searchable. Expired, archived and unversioned records are excluded. Deleting a brand hides its associated records from these tools. Approval is for the current revision only. It cannot establish usage rights.
+
+These tools require an unrestricted admin account with MCP enabled. Standalone clients, shared links and accounts limited to a base path cannot use them. The scopes cover the entire managed catalog. Per-brand isolation is still pending. Prompts, file paths, change notes, download URLs and account identifiers are omitted. These permissions are separate from the broader media index. Keep `photos`, `places` and `people` out of a DAM-only grant.
+
+OAuth apps with a DAM grant discover only the tools their grant permits. Existing media clients can still discover media tools for scope upgrades. Calls are authorized independently of discovery. See the [search and scope tests](tool_assets_test.go) and [version tests](tool_asset_details_test.go).
 
 ### Package layout
 

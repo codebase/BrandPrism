@@ -38,7 +38,7 @@ func TestMediaDetailScopes(t *testing.T) {
 
 func TestScopeUsed(t *testing.T) {
 	t.Run("Used", func(t *testing.T) {
-		for _, scope := range []string{"mcp", "photos", "albums", "folders", "moments", "calendar", "places", "people", "labels"} {
+		for _, scope := range []string{"mcp", "photos", "albums", "folders", "moments", "calendar", "places", "people", "labels", "assets", "brands"} {
 			assert.True(t, ScopeUsed(scope), scope)
 		}
 	})
@@ -64,7 +64,7 @@ func TestLibraryScopes(t *testing.T) {
 	// The consent page has a label for each of these scopes (scopeLabel in frontend/src/page/auth/consent.vue, pinned
 	// by frontend/tests/vitest/page/auth/consent.test.js), so change both lists together.
 	expected := map[string]struct{}{}
-	for _, scope := range []string{"mcp", "photos", "albums", "folders", "moments", "calendar", "places", "people", "labels"} {
+	for _, scope := range []string{"mcp", "photos", "albums", "folders", "moments", "calendar", "places", "people", "labels", "assets", "brands"} {
 		expected[scope] = struct{}{}
 	}
 

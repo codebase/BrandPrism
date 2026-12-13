@@ -6,7 +6,7 @@ This checklist covers sections 25–38 of the BrandPrism roadmap. A checked item
 
 ### Playback & Editing
 
-- [ ] Play videos in the browser.
+- [x] Play and seek the H.264 demo clip in the [browser test](../../website/demo/test-browser.mjs).
 - [ ] Transcode uploaded videos automatically for playback.
 - [ ] Adapt streaming quality to the viewer’s connection.
 - [ ] Choose a frame as the thumbnail.
@@ -241,7 +241,7 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 
 - [ ] Expose asset operations through a REST API.
 - [ ] Query linked assets through GraphQL.
-- [ ] Run a BrandPrism MCP server for authorized clients.
+- [x] Run an [authenticated, read-only MCP server](../../internal/mcp/server.go) for authorized clients.
 - [ ] Issue, rotate and revoke API keys.
 - [ ] Authorize applications with OAuth 2.0.
 - [ ] Scope service accounts to required resources.
@@ -268,10 +268,10 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 
 Each tool should respect the requesting user’s brand, asset and action permissions.
 
-- [ ] Search brand assets.
+- [x] Search [approved or published brand assets](../../internal/mcp/tool_assets_test.go).
 - [ ] Retrieve brand guidelines.
-- [ ] Retrieve approved logos.
-- [ ] Retrieve brand color values.
+- [x] Retrieve the [designated logo record](../../internal/mcp/tool_brands.go) when approved or published and visible to the caller.
+- [x] Retrieve [saved brand colors](../../internal/mcp/tool_assets_test.go).
 - [ ] Find approved photography.
 - [ ] Check documented usage rights for a specific use.
 - [ ] Upload generated assets.
@@ -281,7 +281,7 @@ Each tool should respect the requesting user’s brand, asset and action permiss
 - [ ] Request approval.
 - [ ] Retrieve campaign materials.
 - [ ] Check a design against brand guidelines.
-- [ ] Retrieve asset provenance.
+- [x] Retrieve [version lineage, AI status and model names](../../internal/mcp/tool_asset_details_test.go).
 
 ## 33. Analytics & Reporting
 
@@ -374,7 +374,7 @@ These are proposed controls for evaluation. No certification or compliance deter
 - [x] Run the [self-hosted development server](../../internal/commands/start.go) locally with sample data.
 - [ ] Deploy on premises using an organization’s own infrastructure.
 - [ ] Split workloads across local and cloud resources.
-- [ ] Validate a Docker deployment of the BrandPrism stack.
+- [x] Validate the [local Docker launcher](../../compose.brandprism.yaml) with password authentication on Linux ARM64.
 - [ ] Deploy the service on Kubernetes.
 - [x] Index original media from the [local filesystem](../../internal/photoprism/index.go).
 - [ ] Connect network-attached storage (NAS).
@@ -389,7 +389,7 @@ These are proposed controls for evaluation. No certification or compliance deter
 ### Reliability & Scale
 
 - [ ] Back up the metadata database.
-- [ ] Back up original files and associated assets.
+- [x] Back up supported originals, sidecars and library metadata in an [encrypted ZIP](../../internal/api/backup_library_test.go).
 - [ ] Recover a library to a selected point in time.
 - [ ] Verify file integrity against stored checksums.
 - [ ] Queue background processing jobs.

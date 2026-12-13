@@ -1,14 +1,14 @@
 # PhotoPrism Repository Guidelines
 
-**Last Updated:** October 19, 2026
+**Last Updated:** December 13, 2026
 
 ## Purpose
 
 Entry point for agents. Humans read [`README.md`](README.md).
 
-## BrandPrism local setup
+## BrandPrism Local Setup
 
-Use the [BrandPrism setup guide](docs/brandprism/setup.md) for a private development library. Run `docker compose -f compose.brandprism.yaml up --build -d --wait` and check `node scripts/brandprism-local.mjs status` when Node is available. For native development, run `node scripts/brandprism-local.mjs doctor` first. Keep credentials out of tool output and chat. The demo Worker serves read-only sample data.
+Use the [BrandPrism skill](skills/brandprism/SKILL.md) for authorized read-only DAM lookups. Follow the [BrandPrism setup guide](docs/brandprism/setup.md) for a private development library. Run `docker compose -f compose.brandprism.yaml up --build -d --wait` and check `node scripts/brandprism-local.mjs status` when Node is available. For native development, run `node scripts/brandprism-local.mjs doctor` first. Keep credentials out of tool output and chat. The demo Worker serves read-only sample data.
 
 ## Sources of Truth
 

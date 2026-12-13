@@ -13,6 +13,12 @@ for path in admin-password storage storage/config originals import; do
   fi
 done
 for file in storage/config/options.yml storage/config/options.yaml storage/config/defaults.yml storage/config/defaults.yaml; do
+  # The server may persist this single generated identifier during normal use.
+  if [ "$file" = storage/config/options.yml ] && [ ! -L "$file" ] && [ -f "$file" ] &&
+     [ "$(stat -c '%u:%h:%s' "$file")" = "10001:1:47" ] &&
+     LC_ALL=C grep -Exq 'NodeUUID: [0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}' "$file"; then
+    continue
+  fi
   if [ -e "$file" ] || [ -L "$file" ]; then
     echo "Review /data/$file. This private local launcher does not accept configuration overrides." >&2
     exit 1
@@ -34,4 +40,18 @@ if [ ! -f admin-password ] || [ "$(stat -c '%a:%u:%h:%s' admin-password)" != "60
   exit 1
 fi
 mkdir -p originals import storage
+# Linux containers see the gateway as the peer for the loopback-only published port.
+# Pin that one address for local ZIP downloads. It is not an HTTP reverse proxy.
+unset BRANDPRISM_LOOPBACK_GATEWAY
+if [ -r /proc/net/route ]; then
+  gateway=$(awk '$2=="00000000" && length($3)==8 && $3~/^[a-fA-F0-9]+$/ {
+    print "0x" substr($3,7,2), "0x" substr($3,5,2), "0x" substr($3,3,2), "0x" substr($3,1,2)
+    exit
+  }' /proc/net/route)
+  if [ -n "$gateway" ]; then
+    # The four space-separated octets were validated above.
+    BRANDPRISM_LOOPBACK_GATEWAY=$(printf '%d.%d.%d.%d' $gateway)
+    export BRANDPRISM_LOOPBACK_GATEWAY
+  fi
+fi
 exec /opt/brandprism/bin/photoprism start

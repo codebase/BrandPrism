@@ -14,7 +14,9 @@ RUN go build -trimpath -buildvcs=false -o /opt/brandprism/bin/photoprism ./cmd/p
     mkdir -p /opt/brandprism/lib && cp -a /usr/lib/libtensorflow*.so* /opt/brandprism/lib/
 COPY frontend ./frontend
 COPY assets ./assets
-RUN npm run build --workspace frontend && cp -r assets /opt/brandprism/
+# Host checkouts can have a private umask. The runtime user must be able to read public assets.
+RUN CUSTOM_NAME=BrandPrism npm run build --workspace frontend && \
+    cp -r assets /opt/brandprism/ && chmod -R a+rX /opt/brandprism/assets
 
 FROM photoprism/develop:stonking-slim@sha256:b8a374a8667f06d5f996fd85f0d8ff1eeda0029cd59ea2708e7be4b54a97742b
 ENV HOME=/data LD_LIBRARY_PATH=/opt/brandprism/lib:/usr/local/lib:/usr/lib
@@ -26,4 +28,5 @@ COPY docker/brandprism/start.sh ./start.sh
 RUN sed -i 's/\r$//' start.sh && install -d -o 10001 -g 10001 -m 700 /data && \
     command -v ffmpeg && command -v exiftool && ./bin/photoprism --version
 USER 10001:10001
+RUN test -r assets/static/build/assets.json && test -s assets/static/build/assets.json
 ENTRYPOINT ["/bin/sh", "/opt/brandprism/start.sh"]

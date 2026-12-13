@@ -27,6 +27,8 @@ var AppScopes = []string{
 	acl.ResourceCameras.String(),
 	acl.ResourceLenses.String(),
 	acl.ResourceFiles.String(),
+	acl.ResourceAssets.String(),
+	acl.ResourceBrands.String(),
 }
 
 // scopePerms lists the permissions of which a role needs at least one to use a scope.
@@ -74,6 +76,13 @@ func ClientScopes(scopes []string, clientScope string) []string {
 func ScopeUsable(scope string, role acl.Role) bool {
 	if scope == "" {
 		return false
+	}
+
+	switch acl.Resource(scope) {
+	case acl.ResourceAssets:
+		return acl.IsAdminRole(role) && acl.Rules.Allow(acl.ResourceAssets, role, acl.FullAccess)
+	case acl.ResourceBrands:
+		return acl.IsAdminRole(role) && acl.Rules.AllowAll(acl.ResourceBrands, role, acl.Permissions{acl.ActionView, acl.AccessAll})
 	}
 
 	return acl.Rules.AllowAny(acl.Resource(scope), role, scopePerms)

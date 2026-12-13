@@ -71,6 +71,14 @@ docker compose -f compose.brandprism.yaml up --build -d --wait
 
 Open [your local library](http://127.0.0.1:2342/library/browse). Follow the [setup guide](docs/brandprism/setup.md) to retrieve the password privately, stop the app, build natively or run automated health checks. Use the explicit Compose file each time. Plain Compose selects the upstream development environment.
 
+### Back Up Your Library
+
+Sign in as an unrestricted administrator and open **Settings → Backup**. Enter the same password twice to download an AES-256 encrypted ZIP of supported originals, managed files, retained revisions, sidecars and metadata. Store the password separately. Accounts, the database and server settings require a separate full backup. See the [recovery steps](docs/brandprism/setup.md#restore-into-an-empty-library).
+
+### Connect an Agent
+
+The [BrandPrism skill](skills/brandprism/SKILL.md) covers setup and authorized library lookups. Connect an approved OAuth app to `/api/v1/mcp` using Streamable HTTP. For a color lookup, request `mcp brands`. For unexpired approved or published asset records, request `mcp assets`. With both grants an agent can follow a brand’s designated logo to its formats and version history. The [five DAM tools](internal/mcp/README.md#brandprism-access) require an unrestricted administrator and read metadata across the catalog. They cannot download files or change records. Check licensing and version approval separately.
+
 ### Focused Tests
 
 Run these from the source root inside the development environment.
@@ -78,7 +86,8 @@ Run these from the source root inside the development environment.
 ```sh
 mkdir -p storage
 node --test scripts/test/brandprism-local.test.mjs website/demo/worker.test.mjs
-go test ./internal/api ./internal/server -run '^(TestManagedAsset.*|TestSaveSettings|TestLogger)$' -count=1
+go test ./internal/mcp ./internal/auth/oauth -count=1
+go test ./internal/api ./internal/server -run '^(TestServeMCP.*|TestGetLibraryBackup.*|TestWriteLibraryBackup.*|TestManagedAsset.*|TestSaveSettings|TestLogger)$' -count=1
 go test ./internal/entity -run '^TestBrandPrismAssetLifecycle$' -count=1
 (cd frontend && npm test -- tests/vitest/component/asset tests/vitest/component/photo/toolbar.test.js tests/vitest/component/navigation.test.js tests/vitest/page/photos.onupdate.test.js)
 ```

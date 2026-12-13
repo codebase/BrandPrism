@@ -166,6 +166,8 @@ export default {
     scopeLabel(scope) {
       const labels = {
         mcp: this.$gettext("Use PhotoPrism tools in this app"),
+        assets: this.$gettext("Search approved or published assets only. View their details, versions, AI generation status and model names. Prompts and file downloads are excluded."),
+        brands: this.$gettext("View brand names and colors. With asset access, also see a reference to the primary logo if it is approved or published."),
         photos: this.$gettext("Search and view your photos and videos, including their labels, people, locations, and file names"),
         albums: this.$gettext("View your albums"),
         moments: this.$gettext("View your moments"),

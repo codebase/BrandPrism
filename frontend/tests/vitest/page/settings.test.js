@@ -15,7 +15,8 @@ vi.mock("app/session", () => ({
 
 import PPageSettings from "page/settings.vue";
 
-function mountSettings({ tab = "", routeName = "settings", session = {}, feature, allow } = {}) {
+// mountSettings supplies an authenticated session and a configurable set of visible tabs.
+function mountSettings({ tab = "", routeName = "settings", session = {}, feature, allow, staticDemo = false } = {}) {
   moduleConfig.feature.mockImplementation(feature || (() => true));
   moduleConfig.allow.mockImplementation(allow || (() => true));
 
@@ -25,7 +26,10 @@ function mountSettings({ tab = "", routeName = "settings", session = {}, feature
     props: { tab },
     global: {
       mocks: {
+        $staticDemo: staticDemo,
         $config: {
+          ...moduleConfig,
+          values: { disable: { backups: false, settings: false }, settings: { download: { disabled: false } } },
           isDemo: () => false,
           isPublic: () => false,
           isPortal: () => false,
@@ -34,6 +38,8 @@ function mountSettings({ tab = "", routeName = "settings", session = {}, feature
         },
         $session: {
           isSuperAdmin: () => false,
+          isAuthenticated: () => true,
+          getProvider: () => "local",
           hasScope: () => false,
           getDefaultRoute: () => "browse",
           ...session,
@@ -76,5 +82,22 @@ describe("page/settings redirectToVisibleTab", () => {
   it("redirects to the default route when no settings tabs are visible", () => {
     const { replace } = mountSettings({ tab: "settings_general", feature: () => false, allow: () => false });
     expect(replace).toHaveBeenCalledWith({ name: "browse" });
+  });
+
+  it("opens Backup for an unrestricted super admin", () => {
+    const { wrapper, replace } = mountSettings({ tab: "settings_backup", session: { isSuperAdmin: () => true } });
+    expect(wrapper.vm.tabs[wrapper.vm.active].path).toBe("/settings/backup");
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { session: { isSuperAdmin: () => false } },
+    { session: { isSuperAdmin: () => true, hasScope: () => true } },
+    { session: { isSuperAdmin: () => true }, staticDemo: true },
+    { session: { isSuperAdmin: () => true }, allow: (resource) => resource !== "photos" },
+  ])("redirects inaccessible Backup links to visible settings", (options) => {
+    const { wrapper, replace } = mountSettings({ tab: "settings_backup", ...options });
+    expect(wrapper.vm.tabs.some((tab) => tab.name === "settings_backup")).toBe(false);
+    expect(replace).toHaveBeenCalledWith("/settings");
   });
 });

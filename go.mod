@@ -98,6 +98,7 @@ require (
 	github.com/abema/go-mp4 v1.8.0
 	github.com/antchfx/xmlquery v1.5.2
 	github.com/antchfx/xpath v1.3.9
+	github.com/creatorKoo/zipcrypt v0.1.1
 	github.com/davidbyttow/govips/v2 v2.20.0
 	github.com/djherbis/times v1.6.0
 	github.com/dsoprea/go-exif/v3 v3.0.1

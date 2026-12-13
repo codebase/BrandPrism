@@ -64,9 +64,16 @@ describe("page/auth/consent", () => {
       "Search and view your photos and videos, including their labels, people, locations, and file names"
     );
     expect(wrapper.vm.scopeLabel({ name: "places", available: true })).toBe("View your place albums and exact coordinates");
+    expect(wrapper.vm.scopeLabel({ name: "assets", available: true })).toContain("approved or published assets only");
+    expect(wrapper.vm.scopeLabel({ name: "assets", available: true })).toContain("versions, AI generation status and model names");
+    expect(wrapper.vm.scopeLabel({ name: "assets", available: true })).toContain("Prompts and file downloads are excluded");
+    expect(wrapper.vm.scopeLabel({ name: "brands", available: true })).toBe(
+      "View brand names and colors. With asset access, also see a reference to the primary logo if it is approved or published."
+    );
+    expect(wrapper.vm.scopeLabel({ name: "brands", available: false })).toContain("not available");
     // Every scope an MCP tool declares has a label; the list mirrors TestLibraryScopes in internal/mcp, so change
     // both together.
-    for (const name of ["mcp", "photos", "albums", "folders", "moments", "calendar", "places", "labels", "people"]) {
+    for (const name of ["mcp", "assets", "brands", "photos", "albums", "folders", "moments", "calendar", "places", "labels", "people"]) {
       expect(wrapper.vm.scopeLabel({ name, available: true })).not.toBe(name);
     }
 

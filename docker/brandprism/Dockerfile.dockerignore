@@ -24,4 +24,4 @@
 **/.local/**
 **/.git/**
 **/node_modules/**
-assets/static/build/**
+assets/static/build

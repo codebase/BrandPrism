@@ -337,6 +337,86 @@ func TestAuthorizeTool(t *testing.T) {
 	})
 }
 
+// TestDAMAllowed checks the extra account restrictions on library-wide DAM tools.
+func TestDAMAllowed(t *testing.T) {
+	admin := testUserSession(acl.RoleAdmin, 0, "")
+	assert.True(t, damAllowed(admin))
+	assert.True(t, damAllowed(testUserSession(acl.RoleAdmin, 1, "mcp assets").SetProvider(authn.ProviderOIDC)))
+
+	restricted := testUserSession(acl.RoleAdmin, 0, "")
+	restricted.GetUser().BasePath = "restricted"
+	for _, s := range []*entity.Session{
+		nil, {}, restricted, testClientSession("*"),
+		testUserSession(acl.RoleAdmin, -1, ""),
+		testUserSession(acl.RoleAssetAdmin, 1, "mcp assets brands"),
+		testUserSession(acl.RoleBrandManager, 1, "mcp assets brands"),
+		testUserSession(acl.RoleGuest, 1, "*"),
+		testUserSession(acl.RoleVisitor, 0, ""),
+		testUserSession(acl.RoleAdmin, 0, "").SetProvider(authn.ProviderLink),
+		testUserSession(acl.RoleAdmin, 0, "").SetProvider(authn.ProviderClient),
+	} {
+		assert.False(t, damAllowed(s))
+	}
+}
+
+// TestAuthorizeDAMTool verifies separate administrator grants for each resource.
+func TestAuthorizeDAMTool(t *testing.T) {
+	registerLibraryTools(sdkmcp.NewServer(&sdkmcp.Implementation{Name: "test"}, nil), Options{})
+	for _, resource := range []acl.Resource{acl.ResourceAssets, acl.ResourceBrands} {
+		t.Run(resource.String(), func(t *testing.T) {
+			name := "test_dam_" + resource.String()
+			declareTool(name, ToolAccess{Resource: resource, Action: acl.ActionView})
+			t.Cleanup(func() {
+				toolAccessMu.Lock()
+				delete(toolAccess, name)
+				toolAccessMu.Unlock()
+			})
+
+			admin := testUserSession(acl.RoleAdmin, 0, "")
+			decision, _ := AuthorizeTool(admin, name)
+			assert.Equal(t, ToolAllowed, decision)
+
+			grant := &entity.Grant{Scope: "mcp photos"}
+			app := oauth.NewAccessToken(grant, admin.GetUser(), authn.GrantAuthorizationCode)
+			decision, scopes := AuthorizeTool(app, name)
+			assert.Equal(t, ToolMissingScope, decision)
+			assert.Equal(t, []string{"mcp", resource.String()}, scopes)
+
+			grant.Scope = "mcp " + resource.String()
+			app = oauth.NewAccessToken(grant, admin.GetUser(), authn.GrantAuthorizationCode)
+			decision, _ = AuthorizeTool(app, name)
+			assert.Equal(t, ToolAllowed, decision)
+
+			app.GetUser().BasePath = "restricted"
+			decision, scopes = AuthorizeTool(app, name)
+			assert.Equal(t, ToolRefused, decision)
+			assert.Empty(t, scopes)
+			decision, _ = AuthorizeTool(admin, "search_media")
+			assert.Equal(t, ToolAllowed, decision)
+			decision, _ = AuthorizeTool(testClientSession("*"), name)
+			assert.Equal(t, ToolRefused, decision)
+		})
+	}
+}
+
+// TestBrandReadScope checks that granting access to brand kits leaves asset tools unavailable.
+func TestBrandReadScope(t *testing.T) {
+	registerLibraryTools(sdkmcp.NewServer(&sdkmcp.Implementation{Name: "test"}, nil), Options{})
+	admin := testUserSession(acl.RoleAdmin, 1, "")
+	grant := &entity.Grant{Scope: "mcp brands"}
+	app := oauth.NewAccessToken(grant, admin.GetUser(), authn.GrantAuthorizationCode)
+	assert.False(t, app.Grants(acl.ResourceBrands, acl.FullAccess))
+	for _, name := range []string{"list_brands", "get_brand_kit"} {
+		decision, _ := AuthorizeTool(app, name)
+		assert.Equal(t, ToolAllowed, decision, name)
+	}
+	for _, name := range []string{"search_assets", "get_asset", "list_asset_versions"} {
+		decision, scopes := AuthorizeTool(app, name)
+		assert.Equal(t, ToolMissingScope, decision, name)
+		assert.Equal(t, []string{"mcp", "assets"}, scopes, name)
+	}
+}
+
 func TestRequestSession(t *testing.T) {
 	s := testClientSession("mcp")
 

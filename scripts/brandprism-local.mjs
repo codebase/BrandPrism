@@ -89,7 +89,13 @@ export function prepare(paths) {
   }
   // options.yml overrides even explicit CLI flags, and defaults.yml can point to external data.
   for (const name of ["options.yml", "options.yaml", "defaults.yml", "defaults.yaml"]) {
-    if (inspect(join(paths.config, name))) throw new Error(`Review ${name} in ${paths.config}. This launcher requires no configuration overrides.`);
+    const file = join(paths.config, name);
+    const stat = inspect(file);
+    if (!stat) continue;
+    // PhotoPrism can persist the generated node ID even with no user configuration.
+    if (name === "options.yml" && stat.isFile() && stat.uid === process.getuid() && stat.nlink === 1 &&
+        stat.size === 47 && /^NodeUUID: [0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\n$/i.test(readFileSync(file, "utf8"))) continue;
+    throw new Error(`Review ${name} in ${paths.config}. This launcher requires no configuration overrides.`);
   }
   for (const path of [paths.binary, ...["index.db", "index.db-wal", "index.db-shm", "index.db-journal"].map(name => join(paths.storage, name))]) {
     const stat = inspect(path);
@@ -105,7 +111,6 @@ export function serverEnv(paths) {
     PHOTOPRISM_PUBLIC: "false", PHOTOPRISM_AUTH_MODE: "password", PHOTOPRISM_DISABLE_WEBDAV: "true",
     PHOTOPRISM_SESSION_COOKIE: "true", PHOTOPRISM_PREVIEW_ACCESS: "session",
     PHOTOPRISM_DISABLE_FACES: "true", PHOTOPRISM_DISABLE_TENSORFLOW: "true", PHOTOPRISM_DISABLE_CLASSIFICATION: "true",
-    PHOTOPRISM_SESSION_COOKIE: "true", PHOTOPRISM_PREVIEW_ACCESS: "session",
     PHOTOPRISM_HTTP_HOST: host, PHOTOPRISM_HTTP_PORT: paths.port, PHOTOPRISM_SITE_URL: paths.url,
     PHOTOPRISM_SITE_TITLE: "BrandPrism", PHOTOPRISM_SITE_CAPTION: "Digital asset management",
     PHOTOPRISM_DISABLE_TLS: "true", PHOTOPRISM_DATABASE_DRIVER: "sqlite3",

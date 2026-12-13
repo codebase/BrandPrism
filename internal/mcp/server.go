@@ -60,6 +60,11 @@ var LibraryToolNames = []string{
 	"get_collection",
 	"list_people",
 	"list_labels",
+	"list_brands",
+	"get_brand_kit",
+	"search_assets",
+	"get_asset",
+	"list_asset_versions",
 }
 
 // NewServer returns a read-only MCP server with the tools and resources in ToolNames and ResourceURIs.
@@ -99,6 +104,7 @@ func registerLibraryTools(server *sdkmcp.Server, opt Options) {
 	registerGetMedia(server)
 	registerCollectionTools(server)
 	registerPeopleAndLabelTools(server)
+	registerDAM(server)
 }
 
 // usedScopes caches the result of libraryScopes.

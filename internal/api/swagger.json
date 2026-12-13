@@ -133,6 +133,19 @@
             },
             "type": "object"
         },
+        "api.libraryBackupRequest": {
+            "properties": {
+                "password": {
+                    "maxLength": 128,
+                    "minLength": 12,
+                    "type": "string"
+                }
+            },
+            "required": [
+                "password"
+            ],
+            "type": "object"
+        },
         "authn.GrantType": {
             "enum": [
                 "",
@@ -6876,6 +6889,83 @@
                 "tags": [
                     "Images",
                     "Albums"
+                ]
+            }
+        },
+        "/api/v1/backup/library.zip": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "operationId": "GetLibraryBackup",
+                "parameters": [
+                    {
+                        "description": "Archive password",
+                        "in": "body",
+                        "name": "request",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.libraryBackupRequest"
+                        }
+                    }
+                ],
+                "produces": [
+                    "application/zip"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/i18n.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/i18n.Response"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/i18n.Response"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/i18n.Response"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/i18n.Response"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/i18n.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/i18n.Response"
+                        }
+                    }
+                },
+                "summary": "Download an encrypted ZIP backup of the library",
+                "tags": [
+                    "Config",
+                    "Download"
                 ]
             }
         },

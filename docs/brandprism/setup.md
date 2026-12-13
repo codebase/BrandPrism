@@ -43,6 +43,8 @@ Both paths use password authentication, session-bound previews and a separate pr
 
 ## Agent Checks
 
+Use the [BrandPrism skill](../../skills/brandprism/SKILL.md) for installation and read-only lookups. The five DAM tools at `/api/v1/mcp` require an unrestricted administrator. Grant only `mcp brands` for palettes or `mcp assets` for managed file metadata. Approvals are checked at the time of each call. These grants cover a single team's catalog.
+
 Agents can run the Compose commands without reading credentials. Wait for a healthy container, then report the URL and how the owner can retrieve the initial password. Never print the password, session cookie or access token in a report. No Python package is required.
 
 With Node.js available, use `node scripts/brandprism-local.mjs status` for either running installation. Use the same port as the server. The command checks the operational status, password mode and denied anonymous access to both the photo and DAM asset APIs. It exits nonzero if any check fails. A normal response looks like this.
@@ -72,3 +74,30 @@ Edit details before submitting the draft under **Review**. A reviewer can approv
 Authorized managers can issue links for 1, 7 or 30 days. Anyone with the link can download the approved version until the earlier of the link deadline or rights expiry. Usage dates are valid through the end of the selected UTC day. The URL appears once. Revocation, a new draft, replacement, restoration or archiving invalidates the link. A recipient may keep copies they have already downloaded.
 
 Use a single trusted team for this preview. Managed file permissions depend on role, ownership and review state. Brand and campaign filters do not isolate workspaces. Expiring links created on loopback only work from that host. Before testing on a shared network, configure a secure origin and exclude the entire `/public/asset-links/` path from access logs, analytics and request traces.
+
+## Download an Encrypted Backup
+
+1. Pause edits and uploads. The export reads live files and needs temporary server space for the full archive.
+2. Sign in as an unrestricted super admin over HTTPS or loopback. Open **Settings → Backup** with backups and downloads enabled.
+3. Confirm a unique 12–128 character password and store it separately. BrandPrism cannot recover it.
+4. Choose **Download Backup** and keep the page open. Use desktop Chrome or Edge above 256 MiB. That limit applies to browsers without direct file saving.
+
+The AES-256 ZIP includes supported originals, even private assets, managed files and their retained versions, including archived files, plus available sidecars, album YAML and photo metadata. Hidden files, symlinks and unsupported formats are skipped. For full recovery including accounts, settings and the database, stop the server and separately back up the entire Compose volume or native `.local/brandprism/` directory.
+
+## Restore Into an Empty Library
+
+1. Decrypt with 7-Zip, then extract `BrandPrism-library.zip` privately. Both the inner ZIP and extracted files are unencrypted. Check `manifest.json` for counts and exclusions.
+2. Initialize and stop a fresh destination. Use another checkout for native setup or add `-p brandprism-recovery` to every Compose command to isolate the new volume.
+3. Copy each available folder’s contents to the matching path below, preserving subfolders and app access. Start the destination, open **Index**, select **Complete Rescan** and click **Start**.
+
+| Archive folder | Compose volume | Native path under `.local/brandprism/` |
+| --- | --- | --- |
+| `originals/` | `/data/originals/` | `originals/` |
+| `sidecar/` | `/data/storage/sidecar/` | `sidecar/` |
+| `albums/` | `/data/storage/backup/albums/` | `backup/albums/` |
+
+Startup reads album YAML when no albums exist. It skips empty albums without filters. Missing sidecars can break album membership. Verify playback, metadata and albums before removing temporary copies. `photos.jsonl` is for reference only.
+
+### Recover Managed Files
+
+Use `managed/manifest.jsonl` to match each original name and version to its `entry` in `managed/files/`. Check the file's SHA-256, give a private copy a safe local name and re-upload it to Managed Files for review. Restored revisions can refer to the same stored bytes. Treat the names as metadata, never as trusted paths. Permanently overwritten versions cannot be recovered. For exact restoration of the database, approvals, version history, accounts and settings, use a stopped full-volume backup.

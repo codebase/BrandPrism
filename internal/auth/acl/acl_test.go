@@ -7,6 +7,15 @@ import (
 )
 
 func TestACL_Allow(t *testing.T) {
+	t.Run("BrandReadOnly", func(t *testing.T) {
+		assert.True(t, Rules.AllowAll(ResourceBrands, RoleAdmin, Permissions{ActionView, AccessAll}))
+		for _, perm := range []Permission{FullAccess, ActionSearch, ActionCreate, ActionUpdate, ActionDelete, ActionManage, ActionShare, ActionDownload, ActionApprove, ActionPublish} {
+			assert.False(t, Rules.Allow(ResourceBrands, RoleAdmin, perm), perm)
+		}
+		for _, role := range []Role{RoleAssetAdmin, RoleBrandManager, RoleContributor, RoleReviewer, RoleExternalVendor, RoleGuest, RoleVisitor, RoleClient, RoleService, RoleInstance, RolePortal} {
+			assert.False(t, Rules.AllowAny(ResourceBrands, role, Permissions{ActionView, AccessAll}), role)
+		}
+	})
 	t.Run("ResourceSessions", func(t *testing.T) {
 		assert.True(t, Rules.Allow(ResourceSessions, RoleAdmin, AccessOwn))
 		assert.True(t, Rules.Allow(ResourceSessions, RoleAdmin, ActionManageOwn))

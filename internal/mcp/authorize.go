@@ -106,6 +106,22 @@ const (
 	ToolMissingScope
 )
 
+// damAllowed restricts library-wide asset and brand records to unrestricted administrator accounts.
+// OAuth app sessions represent an account. Their individual tool scopes are checked by AuthorizeTool.
+func damAllowed(s *entity.Session) bool {
+	if s == nil || !s.HasUser() {
+		return false
+	}
+
+	provider := s.GetProvider()
+	if !provider.SupportsPasswordAuthentication() && !provider.IsOIDC() && !s.IsOAuthApp() {
+		return false
+	}
+
+	u := s.GetUser()
+	return u.IsAdmin() && u.CanUseMCP() && u.GetBasePath() == "" && s.Grants(acl.ResourcePhotos, acl.FullAccess)
+}
+
 // AuthorizeTool decides whether the session may call the tool. It returns ToolRefused if the tool has no
 // declaration, or the role or account may not use it, and ToolMissingScope with the scopes the token needs
 // if only the scope is missing. It writes no audit entry, so listing tools does not log every decision.
@@ -114,6 +130,17 @@ func AuthorizeTool(s *entity.Session, name string) (ToolDecision, []string) {
 
 	if !ok || s == nil {
 		return ToolRefused, nil
+	}
+
+	switch access.Resource {
+	case acl.ResourceAssets:
+		if !damAllowed(s) || !s.Grants(acl.ResourceAssets, acl.FullAccess) {
+			return ToolRefused, nil
+		}
+	case acl.ResourceBrands:
+		if access.Action != acl.ActionView || !damAllowed(s) || !s.Grants(acl.ResourceBrands, acl.AccessAll) {
+			return ToolRefused, nil
+		}
 	}
 
 	// The role must allow MCP and the declared action, for a client session also the client role.
@@ -210,8 +237,17 @@ func authorizeTools(next sdkmcp.MethodHandler) sdkmcp.MethodHandler {
 				s := RequestSession(req)
 				tools := make([]*sdkmcp.Tool, 0, len(list.Tools))
 
+				// Show DAM apps only what the user granted. Other clients keep
+				// upstream scope discovery for media, never for ungranted DAM tools.
+				damApp := s != nil && s.IsOAuthApp() && (s.SeesAnyDetail(acl.ResourceAssets) || s.SeesAnyDetail(acl.ResourceBrands))
 				for _, tool := range list.Tools {
-					if decision, _ := AuthorizeTool(s, tool.Name); decision != ToolRefused {
+					decision, _ := AuthorizeTool(s, tool.Name)
+					if decision == ToolMissingScope && !damApp {
+						access, _ := ToolDeclaration(tool.Name)
+						if access.Resource != acl.ResourceAssets && access.Resource != acl.ResourceBrands {
+							tools = append(tools, tool)
+						}
+					} else if decision == ToolAllowed {
 						tools = append(tools, tool)
 					}
 				}

@@ -64,6 +64,7 @@ func registerRoutes(router *gin.Engine, conf *config.Config) {
 	// Global Configuration.
 	api.GetConfigOptions(APIv1)
 	api.SaveConfigOptions(APIv1)
+	api.GetLibraryBackup(APIv1)
 	api.StopServer(APIv1)
 
 	// User Settings.

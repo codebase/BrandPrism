@@ -10,6 +10,17 @@ import (
 )
 
 func TestValidateScopes(t *testing.T) {
+	t.Run("DAMScopes", func(t *testing.T) {
+		result, err := ValidateScopes([]string{"assets", "brands", "assets"}, "mcp assets brands")
+		require.Nil(t, err)
+		assert.Equal(t, []string{"mcp", "assets", "brands"}, result)
+		assert.Equal(t, result, UsableScopes(result, acl.RoleAdmin))
+		assert.Equal(t, []string{"mcp"}, UsableScopes(result, acl.RoleClient))
+		assert.Equal(t, []string{"mcp", "assets"}, ClientScopes(result, "mcp assets"))
+		_, err = ValidateScopes([]string{"brands"}, "mcp assets")
+		require.NotNil(t, err)
+		assert.Equal(t, ErrCodeInvalidScope, err.Code)
+	})
 	t.Run("Default", func(t *testing.T) {
 		result, err := ValidateScopes(nil, "mcp")
 		require.Nil(t, err)
@@ -69,6 +80,15 @@ func TestClientScopes(t *testing.T) {
 }
 
 func TestScopeUsable(t *testing.T) {
+	t.Run("DAMRequiresAdmin", func(t *testing.T) {
+		for _, scope := range []string{"assets", "brands"} {
+			assert.True(t, ScopeUsable(scope, acl.RoleAdmin))
+			assert.False(t, ScopeUsable(scope, acl.RoleAssetAdmin))
+			assert.False(t, ScopeUsable(scope, acl.RoleBrandManager))
+			assert.False(t, ScopeUsable(scope, acl.RoleGuest))
+			assert.False(t, ScopeUsable(scope, acl.RoleClient))
+		}
+	})
 	t.Run("Admin", func(t *testing.T) {
 		assert.True(t, ScopeUsable("mcp", acl.RoleAdmin))
 		assert.True(t, ScopeUsable("photos", acl.RoleAdmin))

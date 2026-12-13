@@ -23,6 +23,7 @@ import General from "page/settings/general.vue";
 import Content from "page/settings/content.vue";
 import Collections from "page/settings/collections.vue";
 import Advanced from "page/settings/advanced.vue";
+import Backup, { canBackup } from "page/settings/backup.vue";
 import Account from "page/settings/account.vue";
 import { $config } from "app/session";
 import { markRaw } from "vue";
@@ -105,6 +106,19 @@ export default {
         admin: true,
         demo: true,
         show: $config.allow("config", "manage") && isSuperAdmin,
+      },
+      {
+        name: "settings_backup",
+        component: markRaw(Backup),
+        label: this.$gettext("Backup"),
+        class: "",
+        path: "/settings/backup",
+        icon: "mdi-archive-arrow-down-outline",
+        public: false,
+        portal: false,
+        admin: true,
+        demo: false,
+        show: canBackup(this.$config, this.$session, this.$staticDemo),
       },
       {
         name: "settings_account",

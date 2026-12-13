@@ -10,12 +10,15 @@ var Rules = ACL{
 	// Draft resources must not fall through to ResourceDefault. All active
 	// managed-file actions, including approvals and renditions, use ResourceAssets.
 	ResourceCollections: Roles{},
-	ResourceBrands:      Roles{},
 	ResourceCampaigns:   Roles{},
 	ResourceProjects:    Roles{},
 	ResourceApprovals:   Roles{},
 	ResourceRenditions:  Roles{},
 	ResourcePublic:      Roles{},
+	// Brand kit tools require only the view permission. File access is separate.
+	ResourceBrands: Roles{
+		RoleAdmin: GrantViewAll,
+	},
 	ResourceAssets: Roles{
 		RoleAdmin:      GrantFullAccess,
 		RoleAssetAdmin: GrantFullAccess,
