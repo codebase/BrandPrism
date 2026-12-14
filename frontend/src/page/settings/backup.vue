@@ -2,25 +2,48 @@
   <section class="p-tab p-settings-backup" aria-labelledby="backup-title">
     <h1 id="backup-title">{{ $gettext("Library Backup") }}</h1>
     <template v-if="eligible">
-      <p>{{ $gettext("Download an AES-256 encrypted ZIP. The server needs temporary space for the archive.") }}</p>
-      <div class="backup-contents">
-        <div>
-          <i class="mdi mdi-folder-multiple-image" aria-hidden="true"></i>
-          <div>
-            <h2>{{ $gettext("Original Files") }}</h2>
-            <p>{{ $gettext("Includes private originals, managed files and retained versions, including archived files. Hidden originals, symbolic links and unsupported originals are skipped.") }}</p>
-          </div>
-        </div>
-        <div>
-          <i class="mdi mdi-file-document-outline" aria-hidden="true"></i>
-          <div>
-            <h2>{{ $gettext("Library Metadata") }}</h2>
-            <p>{{ $gettext("Includes available sidecar files, photo and album metadata, and a manifest with restore instructions.") }}</p>
-            <p>{{ $gettext("The database, user accounts, sharing links and server settings are excluded.") }}</p>
-          </div>
-        </div>
-      </div>
+      <p>{{ $gettext("Pause edits and uploads. The server needs temporary space for the full AES-256 encrypted ZIP.") }}</p>
       <form v-if="secure" autocomplete="off" novalidate @submit.prevent="download">
+        <div class="backup-contents">
+          <div>
+            <i class="mdi mdi-folder-multiple-image" aria-hidden="true"></i>
+            <div>
+              <h2>{{ $gettext("Files and Metadata") }}</h2>
+              <p>{{ $gettext("Includes private originals, managed files and retained versions (even archived files), available sidecars, photo and album metadata, and recovery instructions.") }}</p>
+              <p>{{ $gettext("Skips symbolic links and hidden or unsupported originals.") }}</p>
+            </div>
+          </div>
+          <div>
+            <input
+              id="backup-brand-records"
+              v-model="includeBrandRecords"
+              type="checkbox"
+              autocomplete="off"
+              aria-describedby="backup-brand-help"
+              :disabled="!!controller"
+            />
+            <div>
+              <label for="backup-brand-records">{{ $gettext("Include brand and rights records") }}</label>
+              <p id="backup-brand-help">{{ $gettext("Adds private records for manual recovery, including archived kits and campaign briefs. Records exclude generation prompts, access grants and sharing permissions.") }}</p>
+              <details class="backup-records">
+                <summary>{{ $gettext("Review Optional Records") }}</summary>
+                <ul>
+                  <li>{{ $gettext("Brand kits with logo references, color palettes, typography and guidelines") }}</li>
+                  <li>{{ $gettext("Campaigns with team briefs and due dates") }}</li>
+                  <li>{{ $gettext("Asset assignments, titles, captions, keywords, usage rights, expiry dates and the AI model recorded for each version") }}</li>
+                </ul>
+              </details>
+            </div>
+          </div>
+        </div>
+        <p>{{ $gettext("A full restore requires a separate workspace snapshot. This export excludes the database, user accounts, review history, sharing links and server settings.") }}</p>
+        <details class="backup-recovery">
+          <summary>{{ $gettext("How to Recover Your Files") }}</summary>
+          <p>{{ $gettext("Open the encrypted ZIP with 7-Zip in a private folder. The inner BrandPrism-library.zip and extracted files are unencrypted.") }}</p>
+          <p>{{ $gettext("Read manifest.json before restoring into an empty library. Verify managed files against their checksums and upload them again for review.") }}</p>
+          <p>{{ $gettext("Use the optional records to rebuild kits and campaigns manually. Check rights before reassigning files or sharing briefs.") }}</p>
+          <p>{{ $gettext("For a complete snapshot, stop the workspace and copy its entire data volume. It contains credentials. Keep an encrypted copy off the server and test recovery on a separate installation.") }}</p>
+        </details>
         <div class="backup-fields">
           <label for="backup-password">
             {{ $gettext("Backup Password") }}
@@ -50,16 +73,15 @@
           </label>
         </div>
         <p id="backup-requirements" aria-live="polite">
-          {{ $gettext("Use 12–128 characters. Spaces are allowed, but a password cannot contain only whitespace or include control characters.") }}
+          {{ $gettext("Use 12–128 characters. Spaces are allowed, but passwords cannot contain only whitespace or include control characters.") }}
           <strong v-if="confirmation && confirmation !== password">{{ $gettext("Passwords do not match.") }}</strong>
         </p>
         <p class="backup-privacy">
           <i class="mdi mdi-lock-outline" aria-hidden="true"></i>
-          {{ $gettext("Keep the password safe. BrandPrism cannot recover it.") }}
+          {{ $gettext("Store the password separately. BrandPrism cannot recover it.") }}
         </p>
-        <p>{{ $gettext("Open the encrypted archive with 7-Zip using this password, then extract BrandPrism-library.zip.") }}</p>
         <p v-if="!direct" class="backup-limit">
-          {{ $gettext("This browser can save backups up to 256 MiB. For larger archives, use desktop Chrome or Edge over HTTPS or on localhost.") }}
+          {{ $gettext("This browser can save up to 256 MiB. For larger exports, use desktop Chrome or Edge.") }}
         </p>
         <div class="backup-actions">
           <button type="submit" class="action-backup" :disabled="!!controller || !ready">
@@ -109,6 +131,7 @@ export default {
       status: "",
       password: "",
       confirmation: "",
+      includeBrandRecords: false,
       secure: secureOrigin(window.location),
       direct: typeof window.showSaveFilePicker === "function",
     };
@@ -129,11 +152,17 @@ export default {
   watch: {
     // Clear fields when switching between settings tabs that Vue keeps mounted.
     "$route.name"() {
-      this.clearPasswords();
+      this.resetExport();
+    },
+    eligible(value) {
+      if (!value) {
+        this.controller?.abort();
+        this.resetExport();
+      }
     },
   },
   beforeUnmount() {
-    this.clearPasswords();
+    this.resetExport();
     this.controller?.abort();
   },
   methods: {
@@ -141,6 +170,11 @@ export default {
     clearPasswords() {
       this.password = "";
       this.confirmation = "";
+    },
+    // A choice to include private records is valid for one export only.
+    resetExport() {
+      this.clearPasswords();
+      this.includeBrandRecords = false;
     },
     // download streams directly to the chosen file when supported. Browsers without a writable
     // file handle must know the exact size before buffering any part of the archive in memory.
@@ -158,14 +192,14 @@ export default {
           suggestedName: filename,
           types: [{ description: this.$gettext("ZIP Archive"), accept: { "application/zip": [".zip"] } }],
         });
-        if (signal.aborted || !this.eligible || !this.ready) {
+        if (signal.aborted || !this.eligible || !this.secure || !this.ready) {
           return;
         }
         this.status = this.$gettext("Preparing your backup. Keep this page open.");
         const pending = fetch(this.$config.apiUri + "/backup/library.zip", {
           method: "POST",
           headers: { "X-Auth-Token": this.$session.getAuthToken(), "Content-Type": "application/json" },
-          body: JSON.stringify({ password: this.password }),
+          body: JSON.stringify({ password: this.password, include_brand_records: this.includeBrandRecords ? true : undefined }),
           mode: "same-origin",
           redirect: "error",
           cache: "no-store",
@@ -206,7 +240,7 @@ export default {
         this.status = "";
         this.controller.abort();
       } finally {
-        this.clearPasswords();
+        this.resetExport();
         this.controller = null;
       }
     },
@@ -238,6 +272,7 @@ export default {
   font: 400 15px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   color: rgb(var(--v-theme-on-background));
   letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
 }
 h1 {
   font-size: clamp(28px, 3vw, 36px);
@@ -245,7 +280,7 @@ h1 {
   line-height: 1.15;
   letter-spacing: -0.045em;
 }
-h2 {
+h2, .backup-contents label {
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -258,7 +293,7 @@ p {
   border: 1px solid rgba(var(--v-theme-on-background), 0.1);
   border-radius: 20px;
   padding-inline: clamp(16px, 3vw, 24px);
-  margin-block: 24px 18px;
+  margin-block: 18px 14px;
   background: rgb(var(--v-theme-surface));
 }
 .backup-contents > div,
@@ -270,7 +305,7 @@ button {
   align-items: center;
 }
 .backup-contents > div {
-  padding-block: 19px;
+  padding-block: 14px;
   align-items: flex-start;
 }
 .backup-contents > div + div {
@@ -280,6 +315,32 @@ button {
   font-size: 22px;
   line-height: 1.1;
 }
+.backup-contents label {
+  display: block;
+  cursor: pointer;
+}
+#backup-brand-records {
+  appearance: auto;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  margin: 3px 1.5px 0;
+  accent-color: rgb(var(--v-theme-on-background));
+  cursor: pointer;
+}
+details {
+  font-size: 14px;
+}
+summary {
+  cursor: pointer;
+  width: fit-content;
+  padding-block: 6px;
+  color: rgb(var(--v-theme-on-background));
+  font-weight: 550;
+}
+details ul { padding-inline-start: 18px; color: rgba(var(--v-theme-on-background), 0.72); }
+details li + li { margin-top: 4px; }
+.backup-recovery[open] { margin-bottom: 18px; }
 .backup-contents p {
   margin: 3px 0 0;
   font-size: 14px;
@@ -294,7 +355,7 @@ form p,
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
   gap: 14px;
-  margin-block: 26px 10px;
+  margin-block: 14px 10px;
 }
 .backup-fields label {
   font-weight: 600;
@@ -314,7 +375,7 @@ form p,
 .backup-fields input[aria-invalid="true"] {
   border-color: rgb(var(--v-theme-error));
 }
-.backup-fields input:focus-visible {
+input:focus-visible, summary:focus-visible {
   outline: 2px solid rgb(var(--v-theme-on-background));
   outline-offset: 1px;
 }
@@ -357,6 +418,14 @@ button:focus-visible {
 button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+@media (max-width: 480px) {
+  .p-settings-backup { padding-inline: 16px; }
+  .backup-contents { padding-inline: 14px; }
+  .backup-contents > div { gap: 10px; }
+  .backup-contents i { display: none; }
+  .backup-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .backup-actions { margin-top: 16px; }
 }
 [role="alert"],
 #backup-requirements strong {

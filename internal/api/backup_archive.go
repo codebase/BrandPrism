@@ -26,21 +26,22 @@ import (
 )
 
 type libraryManifest struct {
-	Format          string    `json:"format"`
-	Created         time.Time `json:"created"`
-	Originals       int       `json:"originals"`
-	Sidecars        int       `json:"sidecars"`
-	Photos          int       `json:"photos"`
-	Albums          int       `json:"albums"`
-	ManagedAssets   int       `json:"managed_assets"`
-	ManagedVersions int       `json:"managed_versions"`
-	ManagedFiles    int       `json:"managed_files"`
-	Skipped         int       `json:"skipped"`
-	Restore         string    `json:"restore"`
+	Format          string             `json:"format"`
+	Created         time.Time          `json:"created"`
+	Originals       int                `json:"originals"`
+	Sidecars        int                `json:"sidecars"`
+	Photos          int                `json:"photos"`
+	Albums          int                `json:"albums"`
+	ManagedAssets   int                `json:"managed_assets"`
+	ManagedVersions int                `json:"managed_versions"`
+	ManagedFiles    int                `json:"managed_files"`
+	BrandRecords    *brandRecordCounts `json:"brand_records,omitempty"`
+	Skipped         int                `json:"skipped"`
+	Restore         string             `json:"restore"`
 }
 
 // writeLibraryBackup exports portable media and metadata without copying the live database.
-func writeLibraryBackup(ctx context.Context, c *config.Config, w io.Writer) (err error) {
+func writeLibraryBackup(ctx context.Context, c *config.Config, w io.Writer, includeBrandRecords bool) (err error) {
 	if err = ctx.Err(); err != nil {
 		return err
 	}
@@ -49,7 +50,11 @@ func writeLibraryBackup(ctx context.Context, c *config.Config, w io.Writer) (err
 	defer func() { err = errors.Join(err, z.Close()) }()
 	m := libraryManifest{
 		Format: "BrandPrism library v1", Created: time.Now().UTC(),
-		Restore: "Extract to a clean directory. Copy originals and sidecar into their configured locations, reindex the library, then restore albums from the albums directory. Use photos.jsonl as a separate metadata reference. Use managed/manifest.jsonl to locate retained versions, including archived assets. Verify each entry against sha256. Copy it under original_name without overwriting existing files, then re-upload manually. Restored versions can share one entry. This export cannot restore the database, accounts, settings, approvals, audit history, links, overwritten versions or untracked files. Hidden and unsupported files in originals are excluded. Skipped counts excluded entries and subtrees.",
+		Restore: "Extract to a clean directory. Copy originals and sidecar into their configured locations, reindex the library, then restore albums from the albums directory. Use photos.jsonl as a separate metadata reference. Use managed/manifest.jsonl to locate retained versions, including archived assets. From the public BrandPrism checkout, run node scripts/brandprism-verify.mjs on the extracted directory to verify managed files and relationships. Treat original_name as untrusted metadata. Choose a safe new filename and re-upload a private copy for review. Restored versions can share one entry. This export cannot restore the database, accounts, settings, approvals, audit history, links, overwritten versions or untracked files. Hidden and unsupported files in originals are excluded. Skipped counts excluded entries and subtrees.",
+	}
+	if includeBrandRecords {
+		m.BrandRecords = &brandRecordCounts{Schema: 1}
+		m.Restore += " Use managed/brands.jsonl, managed/campaigns.jsonl and managed/assets.jsonl as private reference records. Match the current version by version_uid. Review rights and remap identifiers before reassigning assets. Keep restored kits and briefs private until explicitly shared."
 	}
 	originals, sidecar := c.OriginalsPath(), c.SidecarPath()
 	exclude := []string{c.ConfigPath(), c.KeysPath(), c.CachePath(), c.BackupBasePath(), c.OptionsYaml()}
@@ -75,6 +80,8 @@ func writeLibraryBackup(ctx context.Context, c *config.Config, w io.Writer) (err
 		if err = backupManaged(ctx, z, c, db.WithContext(ctx), &m); err != nil {
 			return err
 		}
+	} else if includeBrandRecords {
+		return errors.New("brand records unavailable")
 	} else if _, statErr := os.Lstat(filepath.Join(c.StoragePath(), "managed-assets")); !errors.Is(statErr, os.ErrNotExist) {
 		// Managed files cannot be identified safely without the revision index.
 		return errors.New("managed file index unavailable")

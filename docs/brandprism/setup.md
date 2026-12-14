@@ -24,6 +24,8 @@ The guide asks before starting the pinned release and offers a first task. For u
 
 Before loading a new image, the manager checks the generated Compose file and image archive against the published release's checksums. It verifies the loaded Docker image ID, container volume, password mode, health and denial of anonymous photo and asset access. Keep the adjacent `brandprism.json` file with your installation. It tracks image versions and the names of the current and recovery volumes. It contains no password.
 
+**If setup stops.** The Docker context, Compose version and engine information checks each have a 15-second timeout. Check that the local engine is responsive before retrying. This limit does not apply to volume copies or migrations. If a new install stopped after recording its first run but before writing Compose, rerun `node scripts/brandprism.mjs install` in the same checkout. Keep the installation files in place.
+
 | Task | Command from the public checkout |
 | --- | --- |
 | Check the running version, volume and access | `node scripts/brandprism.mjs status` |
@@ -40,16 +42,20 @@ Automatic updates are off by default. `watch` checks the [public release catalog
 
 Schedule downtime and allow room for another copy of the entire library on the Docker disk. Pause client writes. Backups and upgrades briefly stop the server and copy the stopped volume to a separate volume, including accounts, credentials, database, configuration, originals and every retained version. A helper using the verified app image mounts the source read-only with networking disabled and compares the copy byte for byte. Keep an independent, encrypted off-machine backup of the full stopped volume and its matching installation files as well. Local snapshots share the host's failure risks.
 
-**Check image support before relying on a snapshot.** The pinned `v0.1.0-preview.1` image lacks the offline access reset command. The manager selects the newest of the bundled release, installed release and recovery target for that step. A compatible image can reset an older preview database without migrating it. If every candidate is the original preview, historical restore and rollback are unavailable. Updating the scripts alone cannot add support to an image. Keep the snapshot and use a reviewed release with recovery support. Never start a historical volume directly.
+**Check image support before relying on a snapshot.** The pinned `v0.1.0-preview.1` image lacks the offline access reset command. The manager considers the bundled, installed, target and recorded previous releases. It excludes the first preview even under a different tag, then verifies the newest eligible image ID before downtime. A compatible previous image can reset a copy of an older database after a rollback without migrating it. If only the first preview is available, restore and rollback stop before taking the app offline. Keep the snapshot until a reviewed image supports recovery. Never start a historical volume directly.
+
+The manager checks the Compose project, app container, image ID and mounted `/data` volume. It checks again for other containers using the library before downtime and before starting or resuming the app. A busy recovery point also blocks the switch. Identify any unexpected container with its owner before retrying. Leave the library offline if another container has taken over the volume.
 
 1. Use `status` to record the current volume, backup and rollback point while the app is healthy. Keep matching release and installation files. Avoid volume pruning.
 2. To return to an earlier library, choose `rollback --confirm` for the previous release and data or `restore --confirm` for the latest snapshot. Restore can also use an intact snapshot and installation files when the primary volume is missing. Later edits stay on the displaced volume if it still exists.
-3. The manager copies and verifies the recovery point, then runs `auth recover-workspace` offline against the new copy. Only after a successful reset does it start the target release and check private access. Expect `accessReset: true` and an automatic update hold. If the operation fails, keep every volume. The manager attempts to restart the original installation when available.
+3. The manager copies and verifies the recovery point, then runs `auth recover-workspace` offline against the new copy. Only after a successful reset does it start the target release and check private access. Expect `accessReset: true` and an automatic update hold. If the operation fails, keep every volume. The manager attempts to restart the original installation only when the original volume is available and free.
 4. Follow [First sign-in and shutdown](#first-sign-in-and-shutdown) to retrieve the **new** admin password privately from the running copy. Change it, enroll two-factor authentication again and check representative originals, version history, approvals and a download before opening access.
 
 The reset preserves assets and account records for attribution. It disables other members, clients and agents, removes passwords and second factors, revokes sessions, app passwords, OAuth grants, pending codes and share links, and rotates the token signing key. Public brand kits become private. Outbound sync and sharing are disabled and stored service credentials cleared. Review each account and role before granting fresh access. Reconnect only approved services and agents, repeat OAuth consent and issue new links as needed. Rotate provider credentials separately.
 
-**Interrupted maintenance.** Check that the maintenance process and Docker helpers have exited before clearing a stale `~/BrandPrism/maintenance.lock`. If the manager reports a pending operation, `recover --confirm` resumes the recorded original image and volume. If the original is missing, follow the manager's instructions for `restore --confirm`. Normal upgrades migrate only the copy. Backup, upgrade, automatic fallback and interruption recovery preserve existing access. The automatic reset applies only to historical switches made with the release manager. Native directories and manually copied volumes still contain the original credentials.
+**Campaigns and agent submissions.** The reset preserves brief text and due dates but turns off sharing with agents. Only campaigns that shared their briefs, including archived campaigns, advance one revision. Review each brief before sharing it again and have agents retrieve the current revision. A grant for a newly registered agent does not confer access to submission status or feedback through the original agent’s receipts. Have a human reviewer check outstanding work in the library.
+
+**Interrupted maintenance.** Check that the maintenance process and Docker helpers have exited before clearing a stale `~/BrandPrism/maintenance.lock`. Use `recover --confirm` only when the manager reports a pending operation and the volume is safe to resume. It returns to the recorded original image and volume. Preserve the state and Compose files for inspection if their identities disagree. If the original is missing, follow the manager's instructions for `restore --confirm`. Normal upgrades migrate only the copy. Backup, upgrade, automatic fallback and interruption recovery preserve existing access. The automatic reset applies only to historical switches made with the release manager. Native directories and manually copied volumes still contain the original credentials.
 
 ### Quick install
 
@@ -271,10 +277,23 @@ Use a single trusted team for this preview. Managed file permissions depend on r
 
 1. Pause edits and uploads. The export reads live files and needs temporary server space for the full archive.
 2. Sign in as an unrestricted super admin over HTTPS or loopback. Open **Settings → Backup** with backups and downloads enabled.
-3. Confirm a unique 12–128 character password and store it separately. BrandPrism cannot recover it.
-4. Choose **Download Backup** and keep the page open. Use desktop Chrome or Edge above 256 MiB. That limit applies to browsers without direct file saving.
+3. Choose **Include brand and rights records** if you need private reference data to rebuild the library. The option starts off and resets after each download attempt. It includes archived records, campaign briefs and terms of use. Share the resulting archive only with people authorized to see the whole library.
+4. Confirm a unique 12–128 character password and store it separately. BrandPrism cannot recover it.
+5. Choose **Download Backup** and keep the page open. Use desktop Chrome or Edge above 256 MiB. That limit applies to browsers without direct file saving.
 
 The AES-256 ZIP includes supported originals, even private assets, managed files and their retained versions, including archived files, plus available sidecars, album YAML and photo metadata. Hidden files, symlinks and unsupported formats are skipped. For full recovery including accounts, settings and the database, stop the server and separately back up the entire Compose volume or native `.local/brandprism/` directory.
+
+### Verify Managed Files Offline
+
+Open the encrypted backup privately with 7-Zip. Extract the inner `BrandPrism-library.zip` into a new, private directory and leave its contents unchanged during verification. Both the inner ZIP and its extracted files are plaintext. Use Node.js 24.15 or later from the current public checkout. The argument is the directory containing `manifest.json`.
+
+```sh
+node scripts/brandprism-verify.mjs "/path/to/extracted-library"
+```
+
+The [verifier](../../scripts/brandprism-verify.mjs) reads local files without uploading or modifying them. It checks the size and SHA-256 of every managed file, revision order, shared file references, current versions and record counts. When the optional brand records are present, it also checks kit, campaign, logo and current file relationships. Expect `ok: true` and compare the counts with the library. If you selected the optional records, check that the output includes `brand_records`. Existing free-text assignments or missing logo references can require manual reconciliation.
+
+On any failure, keep the source library and backups intact. Check the extraction and compare the counts with a known good copy before proceeding. The verifier checks managed data against the supplied inventory. It cannot authenticate who made an archive or check ordinary originals, sidecars and albums. Verify those separately. Keep a protected digest of each encrypted backup away from its storage location.
 
 ## Restore Into an Empty Library
 
@@ -292,4 +311,13 @@ Startup reads album YAML when no albums exist. It skips empty albums without fil
 
 ### Recover Managed Files
 
-Use `managed/manifest.jsonl` to match each original name and version to its `entry` in `managed/files/`. Check the file's SHA-256, give a private copy a safe local name and re-upload it to Managed Files for review. Restored revisions can refer to the same stored bytes. Treat the names as metadata, never as trusted paths. Permanently overwritten versions cannot be recovered. To retain the database, approvals, version history, account records and settings, use a [stopped full-volume backup](#recover-a-complete-library) and plan for fresh access.
+[Verify the managed inventory](#verify-managed-files-offline) before uploading anything. Use `managed/manifest.jsonl` to match each original name and version to its numbered `entry` in `managed/files/`. Give a private copy a safe local name and re-upload it to Managed Files for review. Restored revisions can refer to the same stored bytes. Treat the names as metadata, never as trusted paths. Permanently overwritten versions cannot be recovered. To retain the database, approvals, version history, account records and settings, use a [stopped full-volume backup](#recover-a-complete-library) and plan for fresh access.
+
+### Rebuild Kits and Rights From the Optional Records
+
+An opted-in backup has `brand_records.schema` equal to `1` in `manifest.json`. Each record in the following files occupies one JSON line. Rebuild in a private, empty library and keep a mapping from the old UIDs to the new ones. Nothing here automatically publishes assets or restores access.
+
+1. In `managed/brands.jsonl`, use the name, colors, ordered palette, typography and guidelines to rebuild each kit. Save the logo references for later.
+2. In `managed/campaigns.jsonl`, use `brand_uid` to create each campaign under its kit. Restore private brief text and due dates only where needed. Keep agent sharing off while reviewing the content.
+3. In `managed/assets.jsonl`, match `uid` and `version_uid` against the current file in `managed/manifest.jsonl`. Restore titles, captions, keywords, license, expiry and assignments. The revision inventory can include model attribution. Generation prompts, reviewer notes, client grants and share URLs are excluded from these records. Keep expired, archived or unclear material out of circulation.
+4. After human review, use each kit’s `logo_asset_uid` and named `logo_variants` to select the approved files in the new library. Verify representative downloads and the intended audience before sharing.

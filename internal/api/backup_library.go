@@ -31,7 +31,8 @@ import (
 var libraryBackup mutex.Activity
 
 type libraryBackupRequest struct {
-	Password string `json:"password" binding:"required" minLength:"12" maxLength:"128"`
+	Password            string `json:"password" binding:"required" minLength:"12" maxLength:"128"`
+	IncludeBrandRecords bool   `json:"include_brand_records"`
 }
 
 // GetLibraryBackup downloads an encrypted archive. HEAD checks availability without reading media.
@@ -148,7 +149,7 @@ func serveLibraryBackup(c *gin.Context) {
 	defer func() { _ = file.Close() }()
 
 	ctx := c.Request.Context()
-	if err = writeEncryptedLibraryBackup(ctx, conf, file, request.Password); err != nil || ctx.Err() != nil {
+	if err = writeEncryptedLibraryBackup(ctx, conf, file, request); err != nil || ctx.Err() != nil {
 		AbortSaveFailed(c)
 		return
 	}

@@ -389,7 +389,7 @@ These are proposed controls for evaluation. No certification or compliance deter
 - [ ] Deploy on premises using an organization’s own infrastructure.
 - [ ] Split workloads across local and cloud resources.
 - [x] Configure [local Docker Compose](../../compose.brandprism.yaml#L7) for loopback access and password authentication.
-- [x] Exercise [installation and upgrades with simulated Linux AMD64 and ARM64 Docker engines](../../scripts/test/brandprism-release.test.mjs#L231).
+- [x] Exercise [installation and upgrades with simulated Linux AMD64 and ARM64 Docker engines](../../scripts/test/brandprism-release.test.mjs#L288).
 - [ ] Verify fresh installs on all supported host and CPU combinations.
 - [ ] Deploy the service on Kubernetes.
 - [x] Index original media from the [local filesystem](../../internal/photoprism/index.go).
@@ -405,8 +405,10 @@ These are proposed controls for evaluation. No certification or compliance deter
 ### Reliability & Scale
 
 - [ ] Back up the metadata database.
-- [x] Export [supported originals, sidecars and library metadata](../../internal/api/backup_archive.go#L42) in a [password-protected ZIP](../../internal/api/backup_library_test.go#L54).
-- [x] Include [retained managed revisions](../../internal/api/backup_managed_test.go#L57) in the export.
+- [x] Export [supported originals, sidecars and library metadata](../../internal/api/backup_archive.go#L43) in a [password-protected ZIP](../../internal/api/backup_library_test.go#L54).
+- [x] Include [retained managed revisions](../../internal/api/backup_managed_test.go#L23) in the export.
+- [x] Export [private brand, campaign and rights records on request](../../internal/api/backup_managed_test.go#L141) for manual recovery.
+- [x] [Verify managed file digests, revision chains and brand relationships offline](setup.md#verify-managed-files-offline).
 - [ ] Recover a library to a selected point in time.
 - [ ] Verify file integrity against stored checksums.
 - [ ] Queue background processing jobs.
@@ -466,7 +468,7 @@ These are proposed controls for evaluation. No certification or compliance deter
 - [ ] Verify screen reader support for core tasks.
 - [x] Guide owners through [brand setup, file uploads, agent connections and imports](../../frontend/tests/vitest/component/asset/library-setup.test.js#L54).
 - [x] Track [setup progress and per-user dismissal](../../frontend/tests/vitest/component/asset/library-setup.test.js#L104) and hide agent setup when MCP is disabled.
-- [x] Offer [interactive first-run choices](../../scripts/test/brandprism-release.test.mjs#L222) in the installer.
+- [x] Offer [interactive first-run choices](../../scripts/test/brandprism-release.test.mjs#L279) in the installer.
 - [ ] Offer onboarding tutorials for other roles.
 - [ ] Offer contextual help at the point of use.
 - [ ] Read documentation inside the application.

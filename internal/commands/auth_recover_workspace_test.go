@@ -60,6 +60,11 @@ func recoveryFixture(t *testing.T, preview bool) (string, *sql.DB) {
 		require.NoError(t, g.Migrator().CreateTable(&entity.AgentPolicy{}))
 		exec("INSERT INTO agent_policies(client_uid,disabled) VALUES('c000000000000005',0)")
 		exec("INSERT INTO brands(brand_uid,public_kit) VALUES('kept',1)")
+		require.NoError(t, g.Migrator().CreateTable(&entity.Campaign{}))
+		exec(`INSERT INTO campaigns(campaign_uid,brand_id,slug,brief,due_date,share_brief,revision,deleted_at)
+			VALUES('shared','kept','launch','Keep this brief','2028-02-29',1,7,NULL),
+			      ('private','kept','internal','Team only','',0,4,NULL),
+			      ('archived','kept','old','Archived brief','',1,2,CURRENT_TIMESTAMP)`)
 	}
 	return root, db
 }
@@ -88,10 +93,15 @@ func TestRecoverWorkspace(t *testing.T) {
 			recoveryCount(t, db, "brands WHERE brand_uid='kept'", 1)
 			if version == "preview" {
 				recoveryCount(t, db, "sqlite_master WHERE name='agent_policies'", 0)
+				recoveryCount(t, db, "sqlite_master WHERE name='campaigns'", 0)
 				recoveryCount(t, db, "pragma_table_info('brands') WHERE name='public_kit'", 0)
 			} else {
 				recoveryCount(t, db, "brands WHERE public_kit=0", 1)
 				recoveryCount(t, db, "agent_policies WHERE disabled=1", 1)
+				recoveryCount(t, db, "campaigns WHERE brand_id='kept' AND share_brief=0", 3)
+				recoveryCount(t, db, "campaigns WHERE campaign_uid='shared' AND brief='Keep this brief' AND due_date='2028-02-29' AND revision=8", 1)
+				recoveryCount(t, db, "campaigns WHERE campaign_uid='private' AND brief='Team only' AND revision=4", 1)
+				recoveryCount(t, db, "campaigns WHERE campaign_uid='archived' AND deleted_at IS NOT NULL AND revision=3", 1)
 			}
 
 			require.NoError(t, checkRecoveryVolume(root))
@@ -108,6 +118,17 @@ func TestRecoverWorkspace(t *testing.T) {
 			require.True(t, pw.Valid(strings.TrimSpace(string(credential))))
 		})
 	}
+}
+
+func TestRecoverWorkspaceBeforeCampaignSharing(t *testing.T) {
+	root, db := recoveryFixture(t, true)
+	_, err := db.Exec("CREATE TABLE campaigns (campaign_uid TEXT, brand_id TEXT)")
+	require.NoError(t, err)
+	_, err = db.Exec("INSERT INTO campaigns VALUES('old','kept')")
+	require.NoError(t, err)
+	require.NoError(t, recoverWorkspace(root))
+	recoveryCount(t, db, "campaigns WHERE campaign_uid='old' AND brand_id='kept'", 1)
+	recoveryCount(t, db, "pragma_table_info('campaigns') WHERE name IN ('share_brief','revision')", 0)
 }
 
 func TestRecoverWorkspaceRejectsUnsafeTarget(t *testing.T) {

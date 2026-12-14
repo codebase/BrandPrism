@@ -21,7 +21,7 @@ import (
 	"github.com/photoprism/photoprism/pkg/rnd"
 )
 
-// managedRevision deliberately omits storage keys, links, free text and audit identities.
+// managedRevision omits storage keys, links, prompts, review notes and audit identities.
 type managedRevision struct {
 	AssetUID           string               `json:"asset_uid"`
 	VersionUID         string               `json:"version_uid"`
@@ -37,6 +37,8 @@ type managedRevision struct {
 	SizeBytes          int64                `json:"size_bytes"`
 	SHA256             string               `json:"sha256"`
 	Entry              string               `json:"entry"`
+	AIGenerated        bool                 `json:"ai_generated,omitempty"`
+	AIModel            string               `json:"ai_model,omitempty"`
 }
 
 type managedBackupFile struct {
@@ -53,7 +55,25 @@ func managedEntry(index int) string {
 // backupManaged takes a single ordered inventory including archived assets.
 // Only copy referenced files, once per blob, after releasing the database cursor.
 func backupManaged(ctx context.Context, z *zip.Writer, c *config.Config, db *gorm.DB, m *libraryManifest) error {
-	files, err := backupManagedInventory(ctx, z, db, m)
+	var files []managedBackupFile
+	var err error
+	if m.BrandRecords == nil {
+		files, err = backupManagedInventory(ctx, z, db, m)
+	} else {
+		// Resolve all relationships against the same database snapshot. Do not
+		// hold the transaction while copying the immutable file payloads.
+		err = db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+			if e := backupBrandRecords(ctx, z, tx, m.BrandRecords); e != nil {
+				return e
+			}
+			var e error
+			files, e = backupManagedInventory(ctx, z, tx, m)
+			if e == nil && m.ManagedAssets != m.BrandRecords.Assets {
+				return errors.New("managed records changed during backup")
+			}
+			return e
+		})
+	}
 	if err != nil || len(files) == 0 {
 		return err
 	}
@@ -92,11 +112,15 @@ func backupManaged(ctx context.Context, z *zip.Writer, c *config.Config, db *gor
 // backupManagedInventory streams the recovery map and keeps only distinct file references in memory.
 // Overwrites can leave gaps in revision numbering. A missing current revision is always an error.
 func backupManagedInventory(ctx context.Context, z *zip.Writer, db *gorm.DB, m *libraryManifest) ([]managedBackupFile, error) {
-	rows, err := db.Unscoped().Table("assets AS a").
-		Select(`a.asset_uid, v.version_uid, v.version_number, COALESCE(p.version_uid, ''),
+	columns := `a.asset_uid, v.version_uid, v.version_number, COALESCE(p.version_uid, ''),
             (a.version_uid = v.version_uid AND a.version = v.version_number),
             a.deleted_at IS NOT NULL, a.approval_state, v.file_name, v.asset_type,
-            v.mime_type, v.created_at, v.file_size, v.file_hash, v.storage_path`).
+            v.mime_type, v.created_at, v.file_size, v.file_hash, v.storage_path`
+	if m.BrandRecords != nil {
+		columns += ", COALESCE(v.ai_generated, 0), COALESCE(v.ai_model, '')"
+	}
+	rows, err := db.Unscoped().Table("assets AS a").
+		Select(columns).
 		Joins("LEFT JOIN asset_versions AS v ON v.asset_id = a.asset_uid AND v.version_number > 0 AND v.version_number <= a.version").
 		Joins("LEFT JOIN asset_versions AS p ON p.asset_id = v.asset_id AND p.version_uid = v.source_version_id AND p.version_number < v.version_number").
 		Where("a.version > 0").Order("a.id, v.version_number, v.id").Rows()
@@ -119,9 +143,13 @@ func backupManagedInventory(ctx context.Context, z *zip.Writer, db *gorm.DB, m *
 		}
 		var r managedRevision
 		var key string
-		if err = rows.Scan(&r.AssetUID, &r.VersionUID, &r.VersionNumber, &r.SourceVersionUID, &r.Current,
+		dest := []any{&r.AssetUID, &r.VersionUID, &r.VersionNumber, &r.SourceVersionUID, &r.Current,
 			&r.Archived, &r.AssetApprovalState, &r.OriginalName, &r.AssetType, &r.MimeType,
-			&r.CreatedAt, &r.SizeBytes, &r.SHA256, &key); err != nil {
+			&r.CreatedAt, &r.SizeBytes, &r.SHA256, &key}
+		if m.BrandRecords != nil {
+			dest = append(dest, &r.AIGenerated, &r.AIModel)
+		}
+		if err = rows.Scan(dest...); err != nil {
 			return nil, err
 		}
 		name, e := assetPath(&entity.AssetVersion{AssetID: r.AssetUID, StoragePath: key})

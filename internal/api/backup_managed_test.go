@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	iofs "io/fs"
 	"os"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/photoprism/photoprism/internal/config"
 	"github.com/photoprism/photoprism/internal/entity"
+	"github.com/photoprism/photoprism/pkg/rnd"
 )
 
 // TestBackupManaged exercises the real upload and archive code against temporary storage.
@@ -54,6 +56,7 @@ func TestBackupManaged(t *testing.T) {
 	}
 	a := entity.NewAsset(entity.AssetTypeDocument)
 	first := upload(a, 1, "Print résumé.pdf", "first")
+	first.AIGenerated, first.AIModel = true, "Studio model"
 	// Overwriting can leave a gap in version numbers.
 	second := upload(a, 3, "Updated.pdf", "third")
 	restored := entity.NewAssetVersion(a.AssetUID, 4)
@@ -65,9 +68,30 @@ func TestBackupManaged(t *testing.T) {
 	old := upload(archived, 1, first.FileName, "archived")
 	store(archived, old)
 	require.NoError(t, db.Delete(archived).Error)
+	brand := entity.NewBrand("Private workshop", rnd.GenerateUID(entity.BrandUID))
+	brand.Typography, brand.Guidelines, brand.PublicKit = "Studio Sans", "Keep clear space.", true
+	brand.Palette = []entity.BrandColor{{Name: "Coral", Hex: "#F15564"}}
+	brand.LogoAssetID = a.AssetUID
+	brand.LogoVariants = []entity.BrandLogo{{Name: "Retired", AssetID: archived.AssetUID}}
+	brand.CreatedBy = "private-actor"
+	require.NoError(t, brand.Create())
+	t.Cleanup(func() {
+		db.Unscoped().Where("brand_id = ?", brand.BrandUID).Delete(&entity.Campaign{})
+		db.Unscoped().Delete(brand)
+	})
+	campaigns := make([]entity.Campaign, 101)
+	for i := range campaigns {
+		campaigns[i] = entity.Campaign{BrandID: brand.BrandUID, CampaignName: fmt.Sprintf("Brief %d", i), Slug: fmt.Sprintf("brief-%d", i)}
+	}
+	last := &campaigns[100]
+	last.Brief, last.ShareBrief, last.DueDate = "Private copy\nfor review", true, "2031-03-02"
+	require.NoError(t, db.CreateInBatches(&campaigns, 25).Error)
+	require.NoError(t, db.Delete(&campaigns[0]).Error)
+	require.NoError(t, db.Unscoped().Model(&entity.Asset{}).Where("asset_uid IN ?", []string{a.AssetUID, archived.AssetUID}).
+		Updates(map[string]any{"brand_id": brand.BrandUID, "campaign_id": last.CampaignUID, "license": "Private license", "expires_at": "2031-02-28", "keywords": "Print"}).Error)
 	_ = upload(a, 5, "Orphan.pdf", "uncommitted")
 	var buf bytes.Buffer
-	require.NoError(t, writeLibraryBackup(t.Context(), c, &buf))
+	require.NoError(t, writeLibraryBackup(t.Context(), c, &buf, false))
 	z, err := zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
 	require.NoError(t, err)
 	read := func(name string) []byte {
@@ -81,9 +105,14 @@ func TestBackupManaged(t *testing.T) {
 	require.Equal(t, 2, m.ManagedAssets)
 	require.Equal(t, 4, m.ManagedVersions)
 	require.Equal(t, 3, m.ManagedFiles)
+	require.Nil(t, m.BrandRecords)
+	for _, file := range []string{"brands", "campaigns", "assets"} {
+		_, e := z.Open("managed/" + file + ".jsonl")
+		require.ErrorIs(t, e, iofs.ErrNotExist)
+	}
 	require.Contains(t, m.Restore, "managed/manifest.jsonl")
 	data := read("managed/manifest.jsonl")
-	for _, s := range []string{"private-", "signature=", "/private/", "storage_path", "managed-assets", "Orphan.pdf"} {
+	for _, s := range []string{"private-", "signature=", "/private/", "storage_path", "managed-assets", "Orphan.pdf", "Private license", "Private copy", "Studio model", "ai_generated"} {
 		require.NotContains(t, string(data), s)
 	}
 	lines := bytes.Split(bytes.TrimSpace(data), []byte("\n"))
@@ -108,6 +137,54 @@ func TestBackupManaged(t *testing.T) {
 		require.NotContains(t, item.Name, first.FileName)
 		require.NotContains(t, item.Name, "managed/files/00000004")
 	}
+
+	t.Run("PrivateReferenceRecords", func(t *testing.T) {
+		var archive bytes.Buffer
+		require.NoError(t, writeLibraryBackup(t.Context(), c, &archive, true))
+		zr, e := zip.NewReader(bytes.NewReader(archive.Bytes()), int64(archive.Len()))
+		require.NoError(t, e)
+		var summary libraryManifest
+		raw, e := iofs.ReadFile(zr, "manifest.json")
+		require.NoError(t, e)
+		require.NoError(t, json.Unmarshal(raw, &summary))
+		require.NotNil(t, summary.BrandRecords)
+		require.Equal(t, 1, summary.BrandRecords.Schema)
+		require.Equal(t, 2, summary.BrandRecords.Assets)
+		require.GreaterOrEqual(t, summary.BrandRecords.Campaigns, 101)
+		rows := func(name string, count int) []byte {
+			t.Helper()
+			data, e := iofs.ReadFile(zr, "managed/"+name+".jsonl")
+			require.NoError(t, e)
+			require.Equal(t, count, bytes.Count(data, []byte("\n")))
+			for _, denied := range []string{"private-", "signature=", "/private/", "storage_path", "share_brief", "public_kit", "created_by", "ai_prompt", "change_note"} {
+				require.NotContains(t, string(data), denied)
+			}
+			return data
+		}
+		kits := string(rows("brands", summary.BrandRecords.Brands))
+		for _, value := range []string{"Private workshop", "Studio Sans", "Coral", "#F15564", "Keep clear space.", a.AssetUID, archived.AssetUID} {
+			require.Contains(t, kits, value)
+		}
+		briefs := string(rows("campaigns", summary.BrandRecords.Campaigns))
+		for _, value := range []string{campaigns[0].CampaignUID, `"archived":true`, last.CampaignUID, `Private copy\nfor review`, last.DueDate} {
+			require.Contains(t, briefs, value)
+		}
+		assets := bytes.Split(bytes.TrimSpace(rows("assets", summary.BrandRecords.Assets)), []byte("\n"))
+		for i, current := range []*entity.AssetVersion{restored, old} {
+			var r backupAsset
+			require.NoError(t, json.Unmarshal(assets[i], &r))
+			require.Equal(t, current.AssetID, r.UID)
+			require.Equal(t, current.VersionUID, r.VersionUID)
+			require.Equal(t, brand.BrandUID, r.BrandUID)
+			require.Equal(t, last.CampaignUID, r.CampaignUID)
+			require.Equal(t, "Private license", r.License)
+			require.Equal(t, "2031-02-28", r.ExpiresAt)
+			require.Equal(t, "Print", r.Keywords)
+		}
+		revisions := string(rows("manifest", summary.ManagedVersions))
+		require.Equal(t, 1, strings.Count(revisions, `"ai_generated":true`))
+		require.Equal(t, 1, strings.Count(revisions, `"ai_model":"Studio model"`))
+	})
 
 	backup := func() error {
 		t.Helper()
@@ -142,5 +219,6 @@ func TestBackupManagedMissingIndex(t *testing.T) {
 	c.Options().SidecarPath = t.TempDir()
 	c.Options().StoragePath = t.TempDir()
 	require.NoError(t, os.Mkdir(filepath.Join(c.StoragePath(), "managed-assets"), 0700))
-	require.ErrorContains(t, writeLibraryBackup(t.Context(), c, io.Discard), "managed file index unavailable")
+	require.ErrorContains(t, writeLibraryBackup(t.Context(), c, io.Discard, false), "managed file index unavailable")
+	require.ErrorContains(t, writeLibraryBackup(t.Context(), c, io.Discard, true), "brand records unavailable")
 }

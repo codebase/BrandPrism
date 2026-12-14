@@ -26,9 +26,8 @@ const inspect = file => lstatSync(file, { throwIfNoEntry: false });
 
 // The original quick installers saved only compose.yaml. Keep their reviewed
 // bytes independent of changes to the checkout's Compose template and pins.
-const archived = [
-  archivedRelease("v0.1.0-preview.1", "d2a1ff550e40020312833921750260e5f94d48f7ee2f6ebf49d2033eb78bf76a"),
-];
+const firstPreview = archivedRelease("v0.1.0-preview.1", "d2a1ff550e40020312833921750260e5f94d48f7ee2f6ebf49d2033eb78bf76a");
+const archived = [firstPreview];
 
 // archivedRelease normalizes Git checkout line endings only, never installed files.
 function archivedRelease(tag, sha256) {
@@ -51,7 +50,13 @@ function validate(release) {
     check(typeof release[arch]?.id === "string" && digest.test(release[arch].id) &&
       typeof release[arch].sha256 === "string" && /^[a-f0-9]{64}$/.test(release[arch].sha256), "Missing image ID or checksum.");
   }
-  return release;
+  // Only persist fields used by the installer. Extra catalog metadata would
+  // otherwise grow each saved recovery point beyond the local state limit.
+  const imageRecord = ({ id, sha256 }) => ({ id, sha256 });
+  return {
+    version: release.version, delivery: release.delivery, index: release.index,
+    amd64: imageRecord(release.amd64), arm64: imageRecord(release.arm64),
+  };
 }
 
 // Preview numbers precede the stable version of the same release.
@@ -152,8 +157,19 @@ async function prepareImage({ docker, request, home, arch }, release) {
 function localDocker(home) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^COMPOSE_/i.test(name)));
   return (...args) => {
-    const result = execFileSync("docker", args, { cwd: home, env, windowsHide: true, encoding: "utf8", stdio: "pipe" });
-    return result.trim();
+    // Bound read-only startup probes. A stalled daemon must not strand the
+    // maintenance lock. Never interrupt a volume copy or migration on a timer.
+    const probe = args[0] === "context" || args[0] === "info" || (args[0] === "compose" && args[1] === "version");
+    const options = { cwd: home, env, windowsHide: true, encoding: "utf8", stdio: "pipe" };
+    if (probe) Object.assign(options, { timeout: 15000, killSignal: "SIGKILL" });
+    try {
+      return execFileSync("docker", args, options).trim();
+    } catch (error) {
+      if (probe && error.code === "ETIMEDOUT") {
+        throw new Error("Docker did not answer within 15 seconds. Check the local engine and retry.");
+      }
+      throw error;
+    }
   };
 }
 
@@ -180,11 +196,32 @@ function engine(docker) {
   return arch;
 }
 
-// verifyContainer checks existing app identity before adoption and after each start.
-function verifyContainer(docker, id, target, arch) {
+// Verify the known app image and mounted data before maintenance and after each start.
+function verifyContainer(docker, id, target, arch, pending) {
   check(/^[a-f0-9]{12,64}$/.test(id), "Expected one BrandPrism app container.");
   const info = docker("inspect", "--format", '{{.Image}} {{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}', id);
-  check(info === target.release[arch].id + " " + target.volume, "The app has a different image or data volume.");
+  check([target, pending].some(item => item && info === item.release[arch].id + " " + item.volume),
+    "The app has a different image or data volume.");
+}
+
+// A rollback can leave both the current and backup volumes on the first preview.
+// Keep the displaced release available for its offline reset command.
+function recoveryImage(state, target, arch) {
+  const candidates = [bundled, state.current.release, target.release];
+  if (state.previous && state.previous !== target) {
+    manifest(state.previous);
+    candidates.push(state.previous.release);
+  }
+  const legacy = firstPreview.release;
+  let selected;
+  for (const candidate of candidates) {
+    // Neither a new tag nor extra catalog fields can make the legacy binary capable.
+    if (!newer(candidate.version, legacy.version) ||
+        [legacy.amd64.id, legacy.arm64.id].includes(candidate[arch].id)) continue;
+    if (!selected || newer(candidate.version, selected.version)) selected = candidate;
+  }
+  check(selected, "The first preview cannot reset workspace access. Use a reviewed release with recovery support.");
+  return selected;
 }
 
 // The copy runs with the application's UID, no network, a read-only source, and a fresh data volume.
@@ -216,7 +253,11 @@ export async function manage(command, options = {}) {
       check(inspect(path).size < 65536, "Unexpected installer file size.");
       return readFileSync(path, "utf8");
     };
-    const save = value => atomic(metadataFile, JSON.stringify(value, null, 2) + "\n");
+    const save = value => {
+      const data = JSON.stringify(value, null, 2) + "\n";
+      check(Buffer.byteLength(data) < 65536, "Installation metadata exceeds the supported size.");
+      atomic(metadataFile, data);
+    };
     const compose = (...args) => docker("compose", "-p", project, "-f", "compose.yaml", ...args);
     const available = name => {
       if (docker("volume", "ls", "-q", "--filter", "name=^" + name + "$") !== name) return false;
@@ -224,14 +265,20 @@ export async function manage(command, options = {}) {
         "Use an unmodified local volume with no driver options.");
       return true;
     };
-    const containers = docker("ps", "-aq", "--filter", "label=com.docker.compose.project=" + project);
+    const containers = docker("ps", "-aq", "--no-trunc", "--filter", "label=com.docker.compose.project=" + project);
+    const checkWriter = (target, owner = "") => {
+      const writer = docker("ps", "-q", "--no-trunc", "--filter", "volume=" + target.volume);
+      check(!writer || writer === owner, "Another container is using the installed library.");
+      if (writer) verifyContainer(docker, writer, target, arch);
+      return Boolean(writer);
+    };
     check(!inspect(join(home, ".env")), "Review the existing .env file before continuing.");
     if (containers) {
-      check(!containers.includes("\n") && containers === docker("ps", "-aq", "--filter", "label=com.docker.compose.project.config_files=" + file,
+      check(!containers.includes("\n") && containers === docker("ps", "-aq", "--no-trunc", "--filter", "label=com.docker.compose.project.config_files=" + file,
         "--filter", "label=com.docker.compose.service=app"), "Another Compose project owns this installation.");
     }
     let state;
-    let adoptingRunning = false;
+    let adopting = false;
     if (inspect(metadataFile)) {
       state = JSON.parse(read(metadataFile));
       check(state.schema === 1 && state.arch === arch, "Check the installed version and Docker architecture.");
@@ -247,13 +294,8 @@ export async function manage(command, options = {}) {
         check(available(firstVolume), "Missing data volume. Refusing to initialize a new library from an existing Compose file.");
         const labels = docker("volume", "inspect", "--format", '{{index .Labels "com.docker.compose.project"}} {{index .Labels "com.docker.compose.volume"}}', firstVolume);
         check(labels === project + " library", "The existing volume does not belong to the generated installation.");
-        const current = { release, volume: firstVolume };
-        if (containers) verifyContainer(docker, containers, current, arch);
-        const writer = docker("ps", "-q", "--filter", "volume=" + firstVolume);
-        check(!writer || writer === containers, "Another container is using the installed library.");
-        adoptingRunning = Boolean(writer);
-        check(command === "install" || adoptingRunning, "Run install first to verify and start the stopped installation.");
-        state = { schema: 1, arch, current, firstRun: false };
+        adopting = true;
+        state = { schema: 1, arch, current: { release, volume: firstVolume }, firstRun: false };
       }
     }
     const old = state.current;
@@ -261,13 +303,19 @@ export async function manage(command, options = {}) {
     if (state.pending) {
       check(command === "recover", "Interrupted maintenance. Review the state and use recover --confirm.");
       const actual = read(file);
-      check(actual === config || actual === manifest(state.pending), "Unexpected interrupted installation manifest.");
+      const pending = manifest(state.pending);
+      check(actual === config || actual === pending, "Unexpected interrupted installation manifest.");
     } else {
       check(command !== "recover", "No interrupted operation.");
       if (inspect(file)) check(read(file) === config, "Unexpected Compose file. Review local changes before continuing.");
       else check(state.firstRun && command === "install", "Missing installed Compose file.");
     }
     const hadVolume = available(old.volume);
+    // During recovery Compose may still point at either side of the switch.
+    if (containers) verifyContainer(docker, containers, old, arch, state.pending);
+    const inUse = hadVolume && checkWriter(old, containers);
+    const adoptingRunning = adopting && inUse;
+    check(!adopting || command === "install" || inUse, "Run install first to verify and start the stopped installation.");
     if (state.firstRun) check(command === "install", "Finish the interrupted installation with install.");
     else if (!hadVolume) check(["rollback", "restore", "recover"].includes(command), "Missing data volume. Use an existing recovery point. Refusing to initialize a new library.");
     const report = () => ({
@@ -279,9 +327,17 @@ export async function manage(command, options = {}) {
     const start = async (target = old) => {
       if (!state.firstRun) check(available(target.volume), "Missing data volume. Refusing to initialize a new library.");
       compose("config", "--quiet");
-      compose("up", "--no-build", "-d", ...(command === "install" || command === "backup" ? [] : ["--force-recreate"]), "--wait", "--wait-timeout", "180");
-      running(target);
-      await health();
+      // A failed copy can mean a new writer appeared after the original app stopped.
+      // Only an idempotent install may find the verified app already running.
+      checkWriter(target, command === "install" ? containers : "");
+      try {
+        compose("up", "--no-build", "-d", ...(command === "install" || command === "backup" ? [] : ["--force-recreate"]), "--wait", "--wait-timeout", "180");
+        running(target);
+        await health();
+      } catch (error) {
+        if (command === "install") compose("stop", "app");
+        throw error;
+      }
     };
     const prepare = release => prepareImage({ docker, request, home, arch }, release);
     if (adoptingRunning) {
@@ -299,14 +355,11 @@ export async function manage(command, options = {}) {
     }
     if (command === "install") {
       await prepare(old.release);
-      if (!inspect(file)) atomic(file, config);
+      // An interrupted first run can regenerate a missing manifest. A lone
+      // Compose file must still be treated as an existing quick installation.
       save(state);
-      try {
-        await start();
-      } catch (error) {
-        compose("stop", "app");
-        throw error;
-      }
+      if (!inspect(file)) atomic(file, config);
+      await start();
       state.firstRun = false;
       save(state);
       return report();
@@ -336,11 +389,10 @@ export async function manage(command, options = {}) {
     const historical = command === "rollback" || command === "restore";
     // Reset using a current binary even when targeting a pre-recovery release.
     // This offline command never starts the server or runs migrations.
-    const recoveryRelease = historical && [bundled, old.release, target.release].reduce((a, b) =>
-      newer(b.version, a.version) ? b : a);
+    const recoveryRelease = historical && recoveryImage(state, target, arch);
     if (hadVolume) await prepare(old.release);
     if (target !== old) await prepare(target.release);
-    if (historical && recoveryRelease.index !== target.release.index && (!hadVolume || recoveryRelease.index !== old.release.index)) {
+    if (historical && recoveryRelease !== target.release && (!hadVolume || recoveryRelease !== old.release)) {
       await prepare(recoveryRelease);
     }
     const resume = async () => {
@@ -357,6 +409,9 @@ export async function manage(command, options = {}) {
       return report();
     }
 
+    // Downloads may take a while. Repeat the ownership check before downtime.
+    if (hadVolume) checkWriter(old, containers);
+    if (historical) checkWriter(target);
     // Durable intent lets recover restart the unmigrated volume after interruption.
     state.pending = old;
     save(state);

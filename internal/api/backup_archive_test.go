@@ -45,7 +45,7 @@ func TestWriteLibraryBackup(t *testing.T) {
 	require.NoError(t, os.Symlink(filepath.Join(outside, "private.jpg"), filepath.Join(c.OriginalsPath(), "link.jpg")))
 
 	var buf bytes.Buffer
-	require.NoError(t, writeLibraryBackup(t.Context(), c, &buf))
+	require.NoError(t, writeLibraryBackup(t.Context(), c, &buf, false))
 	z, err := zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
 	require.NoError(t, err)
 	require.Len(t, z.File, len(media)+2)
@@ -104,6 +104,6 @@ func TestWriteLibraryBackupErrors(t *testing.T) {
 	c.Options().SidecarPath = t.TempDir()
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	require.ErrorIs(t, writeLibraryBackup(ctx, c, io.Discard), context.Canceled)
-	require.ErrorIs(t, writeLibraryBackup(t.Context(), c, failedBackupOutput{}), io.ErrClosedPipe)
+	require.ErrorIs(t, writeLibraryBackup(ctx, c, io.Discard, false), context.Canceled)
+	require.ErrorIs(t, writeLibraryBackup(t.Context(), c, failedBackupOutput{}, false), io.ErrClosedPipe)
 }

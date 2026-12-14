@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
+import { reactive, ref } from "vue";
 import saveAs from "file-saver";
 import Backup, { secureOrigin } from "page/settings/backup.vue";
 
@@ -17,11 +18,12 @@ describe("Library backup", () => {
   let wrapper;
 
   // render mounts the private settings panel with an unrestricted administrator by default.
-  function render({ config, session, disabled, staticDemo = false } = {}) {
+  function render({ config, session, disabled, staticDemo = false, route = { name: "settings_backup" } } = {}) {
     wrapper = mount(Backup, {
       global: {
         mocks: {
           $staticDemo: staticDemo,
+          $route: route,
           $session: {
             isAuthenticated: () => true,
             isSuperAdmin: () => true,
@@ -82,8 +84,8 @@ describe("Library backup", () => {
     { disabled: { settings: true } },
   ])("denies restricted sessions or settings %j", async (options) => {
     render(options);
-    expect(wrapper.find(".action-backup").exists()).toBe(false);
-    await wrapper.setData({ password: example, confirmation: example });
+    expect(wrapper.find(".action-backup, #backup-brand-records").exists()).toBe(false);
+    await wrapper.setData({ password: example, confirmation: example, includeBrandRecords: true });
     await wrapper.vm.download();
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -98,11 +100,86 @@ describe("Library backup", () => {
 
   it("keeps credentials out of the page on insecure transport", async () => {
     render();
-    await wrapper.setData({ secure: false, password: example, confirmation: example });
+    await wrapper.setData({ secure: false, password: example, confirmation: example, includeBrandRecords: true });
     expect(wrapper.find("input").exists()).toBe(false);
     expect(wrapper.text()).toContain("HTTPS");
     await wrapper.vm.download();
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("explains the private fields and recovery limits before an optional export", async () => {
+    render();
+    const choice = wrapper.get("#backup-brand-records");
+    expect(choice.attributes("type")).toBe("checkbox");
+    expect(choice.attributes("autocomplete")).toBe("off");
+    expect(choice.element.checked).toBe(false);
+    expect(wrapper.get("label[for=backup-brand-records]").text()).toBe("Include brand and rights records");
+    const description = wrapper.get("#" + choice.attributes("aria-describedby")).text();
+    expect(description).toContain("private records");
+    expect(description).toContain("generation prompts, access grants and sharing permissions");
+    expect(wrapper.text()).toContain("Pause edits and uploads");
+    expect(wrapper.text()).toContain("separate workspace snapshot");
+    expect(wrapper.get(".backup-recovery").text()).toContain("unencrypted");
+    await wrapper.get(".backup-records summary").trigger("click");
+    const records = wrapper.get(".backup-records").text();
+    for (const field of ["logo references", "color palettes", "typography", "guidelines", "team briefs", "due dates",
+      "assignments", "titles", "captions", "keywords", "usage rights", "expiry dates", "AI model"]) {
+      expect(records).toContain(field);
+    }
+    expect(choice.element.checked).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("includes brand records for one explicitly selected export only", async () => {
+    const pending = Promise.withResolvers();
+    fetch.mockReturnValueOnce(pending.promise).mockResolvedValueOnce(archive());
+    render();
+    const choice = wrapper.get("#backup-brand-records");
+    await choice.setValue(true);
+    expect(wrapper.get(".action-backup").element.disabled).toBe(true);
+    await enter();
+    await wrapper.get("form").trigger("submit");
+    expect(choice.element.disabled).toBe(true);
+    expect(fetch).toHaveBeenCalledExactlyOnceWith("/instance/api/v1/backup/library.zip", expect.objectContaining({
+      method: "POST", body: JSON.stringify({ password: example, include_brand_records: true }),
+    }));
+    pending.resolve(archive());
+    await flushPromises();
+    expect(choice.element.checked).toBe(false);
+    expect(choice.element.disabled).toBe(false);
+    await enter();
+    await wrapper.vm.download();
+    expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ password: example });
+  });
+
+  it("clears the private option and both passwords when leaving the tab", async () => {
+    const route = reactive({ name: "settings_backup" });
+    render({ route });
+    await enter();
+    await wrapper.get("#backup-brand-records").setValue(true);
+    route.name = "settings_general";
+    await flushPromises();
+    expect(wrapper.get("#backup-password").element.value).toBe("");
+    expect(wrapper.get("#backup-confirm").element.value).toBe("");
+    expect(wrapper.get("#backup-brand-records").element.checked).toBe(false);
+  });
+
+  it("rechecks access when the save picker closes", async () => {
+    const eligible = ref(true);
+    const picker = Promise.withResolvers();
+    vi.stubGlobal("showSaveFilePicker", vi.fn().mockReturnValue(picker.promise));
+    render({ session: { isSuperAdmin: () => eligible.value } });
+    await enter();
+    await wrapper.get("#backup-brand-records").setValue(true);
+    await wrapper.get("form").trigger("submit");
+    eligible.value = false;
+    await flushPromises();
+    expect(wrapper.find("#backup-brand-records").exists()).toBe(false);
+    picker.resolve({});
+    await flushPromises();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(wrapper.vm.includeBrandRecords).toBe(false);
+    expect(wrapper.vm.password).toBe("");
   });
 
   it("requires two empty-by-default masked fields and an exact match", async () => {
@@ -183,7 +260,9 @@ describe("Library backup", () => {
       fetch.mockResolvedValue(new Response("sensitive server message", { status }));
       render();
       await enter();
+      await wrapper.get("#backup-brand-records").setValue(true);
       await wrapper.vm.download();
+      expect(wrapper.get("#backup-brand-records").element.checked).toBe(false);
       expect(saveAs).not.toHaveBeenCalled();
       expect(wrapper.get('[role="alert"]').text()).toContain(message);
       expect(wrapper.text()).not.toContain("sensitive");
@@ -197,7 +276,9 @@ describe("Library backup", () => {
     vi.stubGlobal("showSaveFilePicker", vi.fn().mockRejectedValue(new DOMException("Canceled", "AbortError")));
     render();
     await enter();
+    await wrapper.get("#backup-brand-records").setValue(true);
     await wrapper.vm.download();
+    expect(wrapper.get("#backup-brand-records").element.checked).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
   });
@@ -207,6 +288,7 @@ describe("Library backup", () => {
     fetch.mockReturnValue(pending.promise);
     render();
     await enter();
+    await wrapper.get("#backup-brand-records").setValue(true);
     await wrapper.get("form").trigger("submit");
     expect(wrapper.get("#backup-password").element.value).toBe("");
     expect(wrapper.get("#backup-confirm").element.value).toBe("");
@@ -216,6 +298,7 @@ describe("Library backup", () => {
     expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
     pending.reject(new DOMException("Canceled", "AbortError"));
     await flushPromises();
+    expect(wrapper.get("#backup-brand-records").element.checked).toBe(false);
     expect(saveAs).not.toHaveBeenCalled();
     expect(wrapper.get(".action-backup").element.disabled).toBe(true);
   });

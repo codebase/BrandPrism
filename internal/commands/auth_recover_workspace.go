@@ -261,6 +261,15 @@ func resetWorkspaceAccess(tx *sql.Tx, password string) error {
 			return err
 		}
 	}
+	// A new agent must not inherit snapshot-era brief sharing. Invalidate
+	// only previously shared revisions, including those on archived campaigns.
+	if err := tx.QueryRow("SELECT count(*) FROM pragma_table_info('campaigns') WHERE name='share_brief' COLLATE NOCASE").Scan(&count); err != nil {
+		return err
+	} else if count > 0 {
+		if _, err = tx.Exec("UPDATE campaigns SET share_brief=0, revision=COALESCE(revision,1)+1 WHERE share_brief<>0"); err != nil {
+			return err
+		}
+	}
 	if _, err := tx.Exec("UPDATE auth_users SET can_login=1, auth_method='default', preview_token=? WHERE id=1", entity.GenerateToken()); err != nil {
 		return err
 	}

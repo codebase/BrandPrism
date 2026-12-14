@@ -61,6 +61,17 @@ func TestGetLibraryBackup(t *testing.T) {
 		r := send(http.MethodPost, endpoint, token, validBody+strings.Repeat(" ", 2048), "192.0.2.1:12345")
 		assert.Equal(t, http.StatusRequestEntityTooLarge, r.Code)
 	})
+	t.Run("OptionalPrivateRecords", func(t *testing.T) {
+		const opted = `{"password":"sample secret with spaces 🔑","include_brand_records":true}`
+		r := send(http.MethodPost, endpoint, token, opted, "192.0.2.1:12345")
+		require.Equal(t, http.StatusOK, r.Code)
+		require.NotContains(t, r.Body.String(), "brands.jsonl")
+		require.NotContains(t, r.Body.String(), "campaigns.jsonl")
+		require.Equal(t, header.CacheControlNoStore, r.Header().Get(header.CacheControl))
+		invalid := strings.Replace(opted, ":true", `:"yes"`, 1)
+		require.Equal(t, http.StatusBadRequest, send(http.MethodPost, endpoint, token, invalid, "192.0.2.1:12345").Code)
+		require.NotEqual(t, http.StatusOK, send(http.MethodPost, endpoint, "", opted, "192.0.2.1:12345").Code)
+	})
 	t.Run("Transport", func(t *testing.T) {
 		old := *conf.Options()
 		t.Cleanup(func() { *conf.Options() = old })
