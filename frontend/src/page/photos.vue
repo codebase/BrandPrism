@@ -39,6 +39,7 @@
       </p-scroll>
 
       <p-photo-clipboard v-if="!$staticDemo" :context="context" :refresh="refresh"></p-photo-clipboard>
+      <library-setup v-if="offerSetup" :has-media="results.length > 0" @hide="setupHidden = true" />
 
       <section v-if="matchingFiles.length" class="file-results" aria-labelledby="files-heading">
         <div class="results-heading">
@@ -52,8 +53,8 @@
       <div v-if="$staticDemo && matchingFiles.length && results.length" class="results-heading">
         <h2>{{ $gettext("Image sets") }} <span>{{ results.length }}</span></h2>
       </div>
-      <template v-if="$staticDemo && !results.length">
-        <div v-if="!matchingFiles.length" class="empty-library no-results">
+      <template v-if="!results.length && ($staticDemo || offerSetup)">
+        <div v-if="$staticDemo && !matchingFiles.length" class="empty-library no-results">
           <h2>{{ $gettext("No matching assets") }}</h2>
           <p>{{ $gettext("Try another keyword or clear the filters.") }}</p>
         </div>
@@ -120,6 +121,7 @@
 
 <script>
 import AssetLibraryHeader from "component/asset/library-header.vue";
+import LibrarySetup, { canOfferSetup } from "component/asset/library-setup.vue";
 import LibraryFiles from "component/asset/library-files.vue";
 import AssetInspector from "component/asset/inspector.vue";
 import ManagedLibrary from "component/asset/managed-library.vue";
@@ -161,6 +163,7 @@ export default {
   name: "PPagePhotos",
   components: {
     AssetLibraryHeader,
+    LibrarySetup,
     AssetInspector,
     ManagedLibrary,
     LibraryFiles,
@@ -261,6 +264,7 @@ export default {
       batch: null,
       inspecting: -1,
       photoToManage: null,
+      setupHidden: false,
       libraryScroll: 0,
       loading: true,
       lightbox: {
@@ -274,6 +278,12 @@ export default {
     };
   },
   computed: {
+    // offerSetup limits the guide to a successful, unfiltered library visit.
+    offerSetup() {
+      return !this.setupHidden && this.isLibrary && !this.managedOpen && !this.loading &&
+        (this.complete || this.results.length > 0) && Object.keys(this.$route.query).every(key => ["view", "order", "reverse"].includes(key)) &&
+        canOfferSetup(this.$config, this.$session, this.$staticDemo, this.results.length > 0);
+    },
     canManage() {
       return this.isLibrary && !this.$staticDemo && !this.$config.values.public && this.$config.allow("assets", "search");
     },

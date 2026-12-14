@@ -19,7 +19,12 @@
         </div>
       </header>
       <p v-if="error" class="feedback" role="alert">{{ error }}</p>
-      <p v-else-if="notice" class="feedback" role="status">{{ notice }}</p>
+      <div v-else-if="notice" class="feedback row">
+        <span role="status">{{ notice }}</span>
+        <router-link v-if="canEdit && $route?.query?.setup === 'first'" class="kit-secondary" :to="{ name: 'browse' }">
+          {{ $gettext("Continue Setup") }} <i class="mdi mdi-arrow-right" aria-hidden="true"></i>
+        </router-link>
+      </div>
       <section v-if="!current && !draft" class="start-kit">
         <img :src="mark" width="44" height="44" alt="" />
         <h2>{{ $gettext("Your brand identity") }}</h2>
@@ -188,6 +193,9 @@ export default {
       try {
         this.brands = await savedBrands(this.controller.signal);
         this.selected = this.brands[0]?.UID || "";
+        if (!this.selected && this.canCreate && this.$route?.query?.setup === "first") {
+          this.edit(null);
+        }
       } catch {
         this.failed = true;
       } finally {

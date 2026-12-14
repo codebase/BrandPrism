@@ -9,6 +9,7 @@ import { pipeline } from "node:stream/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { composeFile } from "./installation.mjs";
 import { status } from "./brandprism-local.mjs";
+import { copyWorkspace, resetRecoveredAccess } from "./recovery-volume.mjs";
 
 const project = "brandprism-local";
 const firstVolume = project + "_library";
@@ -23,6 +24,22 @@ const hash = data => createHash("sha256").update(data).digest("hex");
 const random = () => randomBytes(12).toString("hex");
 const inspect = file => lstatSync(file, { throwIfNoEntry: false });
 
+// The original quick installers saved only compose.yaml. Keep their reviewed
+// bytes independent of changes to the checkout's Compose template and pins.
+const archived = [
+  archivedRelease("v0.1.0-preview.1", "d2a1ff550e40020312833921750260e5f94d48f7ee2f6ebf49d2033eb78bf76a"),
+];
+
+// archivedRelease normalizes Git checkout line endings only, never installed files.
+function archivedRelease(tag, sha256) {
+  const path = "../docker/brandprism/release-history/" + tag;
+  const release = validate(JSON.parse(readFileSync(new URL(path + ".json", import.meta.url))));
+  const compose = readFileSync(new URL(path + ".yaml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  check(release.version === tag && hash(compose) === sha256 && compose.includes("    image: " + image(release) + "\n"),
+    "Check the archived release and its Compose checksum.");
+  return { release, compose };
+}
+
 function check(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -31,7 +48,8 @@ function validate(release) {
   check(release && typeof release.version === "string" && version.test(release.version) && release.delivery === "archives" &&
     typeof release.index === "string" && digest.test(release.index), "Unsupported BrandPrism release.");
   for (const arch of ["arm64", "amd64"]) {
-    check(digest.test(release[arch]?.id) && /^[a-f0-9]{64}$/.test(release[arch]?.sha256), "Missing image ID or checksum.");
+    check(typeof release[arch]?.id === "string" && digest.test(release[arch].id) &&
+      typeof release[arch].sha256 === "string" && /^[a-f0-9]{64}$/.test(release[arch].sha256), "Missing image ID or checksum.");
   }
   return release;
 }
@@ -53,11 +71,22 @@ function image(release) {
   return project + ":" + release.index.slice(7);
 }
 
+// baseManifest pins historical image identities even for supplied state or catalog records.
+function baseManifest(release) {
+  const prior = archived.find(row => row.release.version === release.version || row.release.index === release.index);
+  if (!prior) return composeFile("ghcr.io/codebase/brandprism@" + release.index, release.delivery);
+  const known = prior.release;
+  check(known.version === release.version && known.index === release.index &&
+    ["amd64", "arm64"].every(arch => known[arch].id === release[arch].id && known[arch].sha256 === release[arch].sha256),
+    "Release metadata conflicts with an archived image.");
+  return prior.compose;
+}
+
 // Only image digests from the catalog reach Compose. Never execute a downloaded script or YAML file.
 export function manifest({ release, volume }) {
   validate(release);
   check(typeof volume === "string" && /^brandprism-local_library(?:_[a-f0-9]{24})?$/.test(volume), "Unexpected data volume.");
-  const base = composeFile("ghcr.io/codebase/brandprism@" + release.index, release.delivery);
+  const base = baseManifest(release);
   check(base.endsWith("volumes:\n  library:\n"), "Review the updated Compose volume declaration.");
   return volume === firstVolume ? base : base + "    external: true\n    name: " + volume + "\n";
 }
@@ -89,13 +118,13 @@ async function metadata(request, location) {
 }
 
 async function prepareImage({ docker, request, home, arch }, release) {
+  const expected = hash(manifest({ release, volume: firstVolume }));
   const tag = image(release);
   const row = release[arch];
   if (!docker("image", "ls", "-q", tag)) {
     const base = distribution + release.version + "/";
     const name = "brandprism-linux-" + arch + ".tar.gz";
     const sums = (await metadata(request, base + "SHA256SUMS")).trim().split(/\r?\n/);
-    const expected = hash(manifest({ release, volume: firstVolume }));
     check(sums.includes(expected + "  compose.yaml") && sums.includes(row.sha256 + "  " + name),
       "Release checksums disagree with this checkout. Review the release before updating.");
     const file = join(home, "image-" + random() + ".tar.gz");
@@ -151,24 +180,20 @@ function engine(docker) {
   return arch;
 }
 
-const copyData = `set -eu
-test -s /before/admin-password
-test -s /before/storage/index.db
-test -z "$(ls -A /data)"
-cp -a /before/. /data/
-diff -qr --no-dereference /before /data
-test "$(stat -c '%a:%u:%g' /before/admin-password)" = "$(stat -c '%a:%u:%g' /data/admin-password)"`;
+// verifyContainer checks existing app identity before adoption and after each start.
+function verifyContainer(docker, id, target, arch) {
+  check(/^[a-f0-9]{12,64}$/.test(id), "Expected one BrandPrism app container.");
+  const info = docker("inspect", "--format", '{{.Image}} {{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}', id);
+  check(info === target.release[arch].id + " " + target.volume, "The app has a different image or data volume.");
+}
 
 // The copy runs with the application's UID, no network, a read-only source, and a fresh data volume.
-function cloneVolume(docker, from, release) {
+function cloneVolume(docker, from, release, arch) {
   const volume = firstVolume + "_" + random();
   check(!docker("volume", "ls", "-q", "--filter", "name=^" + volume + "$"), "Unexpected existing destination.");
   check(!docker("ps", "-q", "--filter", "volume=" + from.volume), "Another container is writing to the source volume.");
   check(docker("volume", "create", "--label", "brandprism.snapshot=true", volume) === volume, "Could not create a private snapshot.");
-  docker("run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-    "--user", "10001:10001", "--mount", "type=volume,source=" + from.volume + ",target=/before,readonly",
-    "--mount", "type=volume,source=" + volume + ",target=/data", "--entrypoint", "/bin/sh", "--pull", "never",
-    image(from.release), "-c", copyData);
+  copyWorkspace(docker, from.volume, volume, from.release[arch].id);
   return { release, volume };
 }
 
@@ -206,17 +231,30 @@ export async function manage(command, options = {}) {
         "--filter", "label=com.docker.compose.service=app"), "Another Compose project owns this installation.");
     }
     let state;
+    let adoptingRunning = false;
     if (inspect(metadataFile)) {
       state = JSON.parse(read(metadataFile));
       check(state.schema === 1 && state.arch === arch, "Check the installed version and Docker architecture.");
     } else {
-      check(command === "install", "Run install first to check and register the pinned release.");
+      check(command === "install" || (command === "update" && inspect(file)), "Run install first to check and register the pinned release.");
       if (!inspect(file)) {
         check(!containers && !available(firstVolume) && readdirSync(home).length === 1, "Existing project or files found. Locate the original installation.");
+        state = { schema: 1, arch, current: initial, firstRun: true };
       } else {
-        check(read(file) === manifest(initial), "The installed Compose file differs from the pinned release.");
+        const actual = read(file);
+        const release = archived.find(row => row.compose === actual)?.release ?? (actual === manifest(initial) ? bundled : null);
+        check(release, "Unknown Compose file. Restore an exact generated release before continuing.");
+        check(available(firstVolume), "Missing data volume. Refusing to initialize a new library from an existing Compose file.");
+        const labels = docker("volume", "inspect", "--format", '{{index .Labels "com.docker.compose.project"}} {{index .Labels "com.docker.compose.volume"}}', firstVolume);
+        check(labels === project + " library", "The existing volume does not belong to the generated installation.");
+        const current = { release, volume: firstVolume };
+        if (containers) verifyContainer(docker, containers, current, arch);
+        const writer = docker("ps", "-q", "--filter", "volume=" + firstVolume);
+        check(!writer || writer === containers, "Another container is using the installed library.");
+        adoptingRunning = Boolean(writer);
+        check(command === "install" || adoptingRunning, "Run install first to verify and start the stopped installation.");
+        state = { schema: 1, arch, current, firstRun: false };
       }
-      state = { schema: 1, arch, current: initial, firstRun: !available(firstVolume) };
     }
     const old = state.current;
     const config = manifest(old);
@@ -237,12 +275,7 @@ export async function manage(command, options = {}) {
       backup: state.backup?.volume, rollback: state.previous?.volume, automaticUpdatesPaused: Boolean(state.hold)
     });
     const health = async () => check((await verify({ url })).ok, "The app failed its private access checks.");
-    const running = target => {
-      const id = compose("ps", "-q", "app");
-      check(/^[a-f0-9]{12,64}$/.test(id), "Expected one running BrandPrism app.");
-      const info = docker("inspect", "--format", '{{.Image}} {{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}', id);
-      check(info === target.release[arch].id + " " + target.volume, "The running app has a different image or data volume.");
-    };
+    const running = target => verifyContainer(docker, compose("ps", "-q", "app"), target, arch);
     const start = async (target = old) => {
       if (!state.firstRun) check(available(target.volume), "Missing data volume. Refusing to initialize a new library.");
       compose("config", "--quiet");
@@ -251,6 +284,14 @@ export async function manage(command, options = {}) {
       await health();
     };
     const prepare = release => prepareImage({ docker, request, home, arch }, release);
+    if (adoptingRunning) {
+      // Register a healthy quick installation in place, without a restart.
+      running(old);
+      await health();
+      await prepare(old.release);
+      save(state);
+      if (command === "install") return report();
+    }
     if (command === "status") {
       running(old);
       await health();
@@ -274,8 +315,10 @@ export async function manage(command, options = {}) {
     let target = old;
     if (command === "watch" || command === "update") {
       if (command === "watch" && state.hold) return report();
-      running(old);
-      await health();
+      if (!adoptingRunning) {
+        running(old);
+        await health();
+      }
       const release = validate(JSON.parse(await metadata(request, catalog)));
       if (!newer(release.version, old.release.version)) return report();
       if (command === "watch") {
@@ -290,8 +333,16 @@ export async function manage(command, options = {}) {
       check(target.volume !== old.volume && available(target.volume), "Recovery volume is missing or already active.");
     } else if (command === "backup") running(old);
 
+    const historical = command === "rollback" || command === "restore";
+    // Reset using a current binary even when targeting a pre-recovery release.
+    // This offline command never starts the server or runs migrations.
+    const recoveryRelease = historical && [bundled, old.release, target.release].reduce((a, b) =>
+      newer(b.version, a.version) ? b : a);
     if (hadVolume) await prepare(old.release);
     if (target !== old) await prepare(target.release);
+    if (historical && recoveryRelease.index !== target.release.index && (!hadVolume || recoveryRelease.index !== old.release.index)) {
+      await prepare(recoveryRelease);
+    }
     const resume = async () => {
       compose("stop", "app");
       atomic(file, config);
@@ -312,10 +363,10 @@ export async function manage(command, options = {}) {
     try {
       compose("stop", "app");
       if (command === "backup") {
-        state.backup = cloneVolume(docker, old, old.release);
+        state.backup = cloneVolume(docker, old, old.release, arch);
       } else {
-        const from = command === "rollback" || command === "restore" ? target : old;
-        state.pending = cloneVolume(docker, from, target.release);
+        state.pending = cloneVolume(docker, historical ? target : old, target.release, arch);
+        if (historical) resetRecoveredAccess(docker, state.pending.volume, recoveryRelease[arch].id);
         save(state);
         atomic(file, manifest(state.pending));
       }
@@ -337,6 +388,7 @@ export async function manage(command, options = {}) {
     }
     delete state.pending;
     save(state);
+    if (historical) return { ...report(), accessReset: true, next: "Read the new admin password privately, change it, and review members, agents and shares." };
     return report();
   } finally {
     unlinkSync(lock);

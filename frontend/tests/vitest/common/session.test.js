@@ -21,6 +21,23 @@ const createConfig = (baseUri, storageNamespace) => {
 };
 
 describe("common/session", () => {
+  it("finishes startup without announcing a revoked session", async () => {
+    const config = createConfig("/", "revoked");
+    config.progress = vi.fn();
+    const refresh = vi.spyOn(Session.prototype, "refresh").mockRejectedValueOnce(new Error("Revoked"));
+    const hello = vi.spyOn(Session.prototype, "sendClientInfo").mockImplementation(() => {});
+    try {
+      new Session(new StorageShim(), config);
+      await flushMicrotasks();
+      expect(refresh).toHaveBeenCalledOnce();
+      expect(config.progress).toHaveBeenLastCalledWith(99);
+      expect(hello).not.toHaveBeenCalled();
+    } finally {
+      refresh.mockRestore();
+      hello.mockRestore();
+    }
+  });
+
   beforeEach(() => {
     window.onbeforeunload = () => "Oh no!";
     window.localStorage.clear();

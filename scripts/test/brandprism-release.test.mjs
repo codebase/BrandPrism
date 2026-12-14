@@ -7,11 +7,14 @@ import { test } from "node:test";
 import { manage, manifest, onboarding } from "../brandprism.mjs";
 
 const pinned = JSON.parse(readFileSync(new URL("../../docker/brandprism/release.json", import.meta.url)));
+const previewPath = "../../docker/brandprism/release-history/v0.1.0-preview.1";
+const preview = JSON.parse(readFileSync(new URL(previewPath + ".json", import.meta.url)));
+const previewCompose = readFileSync(new URL(previewPath + ".yaml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const first = "brandprism-local_library";
 const sha = text => createHash("sha256").update(text).digest("hex");
 const image = release => "brandprism-local:" + release.index.slice(7);
 const compose = (release, volume = first) => manifest({ release, volume });
-const tag = "v0.1.0-preview.2";
+const tag = "v0.99.0-preview.2";
 const archive = "small release fixture";
 const newImage = { id: "sha256:" + "e".repeat(64), sha256: sha(archive) };
 const update = { version: tag, delivery: "archives", index: "sha256:" + "f".repeat(64), amd64: newImage, arm64: newImage };
@@ -35,13 +38,19 @@ function fixture(t, arch = "amd64") {
     const last = args.at(-1);
     if (cmd === "context") return sim.engine;
     if (cmd === "info") return sim.os + "/" + arch;
-    if (cmd === "ps") return op === "-q" ? (sim.busy ? container : "") : sim.enabled ? container : "";
+    if (cmd === "ps") {
+      if (op === "-q") return sim.busy ? "b".repeat(64) : sim.enabled && last === "volume=" + sim.volume ? container : "";
+      return sim.enabled || sim.stopped ? container : "";
+    }
     if (cmd === "volume") {
       if (op === "ls") {
         const name = last.slice("name=^".length, -1);
         return volumes.has(name) ? name : "";
       }
-      if (op === "inspect") return sim.driver ?? "local 0";
+      if (op === "inspect") {
+        if (args[3].includes(".Labels")) return sim.labels ?? "brandprism-local library";
+        return sim.driver ?? "local 0";
+      }
       assert.equal(op, "create");
       assert.ok(!volumes.has(last));
       volumes.set(last, "");
@@ -60,6 +69,19 @@ function fixture(t, arch = "amd64") {
       assert.equal(args[args.indexOf("--network") + 1], "none");
       assert.equal(args[args.indexOf("--user") + 1], "10001:10001");
       const [source, dest] = args.filter(arg => arg.startsWith("type=volume,"));
+      if (args.includes("recover-workspace")) {
+        assert.deepEqual(args.slice(-3), ["auth", "recover-workspace", "--confirm"]);
+        assert.equal(dest, undefined);
+        assert.match(source, /,target=\/data$/);
+        const target = source.split("source=")[1].split(",")[0];
+        assert.notEqual(target, sim.volume);
+        assert.equal(volumes.get(target).length > 0, true);
+        assert.match(args.at(-4), /^sha256:[0-9a-f]{64}$/);
+        assert.ok(args.includes("PHOTOPRISM_ADMIN_PASSWORD_FILE=/data/admin-password"));
+        if (sim.badReset) return "usage: unknown command";
+        sim.resetVolume = target;
+        return "Workspace access reset.";
+      }
       assert.match(source, /,target=\/before,readonly$/);
       const name = mount => mount.split("source=")[1].split(",")[0];
       assert.ok(volumes.get(name(source)));
@@ -100,8 +122,102 @@ function fixture(t, arch = "amd64") {
   };
   const verify = async () => ({ ok: Boolean(sim.enabled && !sim.allFail && !(sim.failUpgrade && sim.id === newImage.id)) });
   const run = (cmd, confirm = false) => manage(cmd, { home, request, docker, verify, confirm });
-  return { home, file, state, read, current, volumes, calls, downloads, sim, run };
+  return { home, file, state, read, current, volumes, images, calls, downloads, sim, run };
 }
+
+// quickInstall reproduces the preview installers' on-disk state without a local release catalog.
+function quickInstall(t, arch = "amd64") {
+  const f = fixture(t, arch);
+  writeFileSync(f.file, previewCompose, { mode: 0o600 });
+  f.volumes.set(first, "original preview library");
+  f.images.set(image(preview), preview[arch].id);
+  Object.assign(f.sim, { enabled: true, id: preview[arch].id, volume: first });
+  return f;
+}
+
+test("archived preview reproduces the shipped Compose bytes and rejects substituted image IDs", () => {
+  assert.equal(sha(previewCompose), "d2a1ff550e40020312833921750260e5f94d48f7ee2f6ebf49d2033eb78bf76a");
+  assert.equal(compose(preview), previewCompose);
+  assert.throws(() => compose({ ...preview, arm64: newImage }), /archived image/);
+  assert.throws(() => compose({ ...preview, index: update.index }), /archived image/);
+  assert.throws(() => compose({ ...preview, version: update.version }), /archived image/);
+});
+
+for (const arch of ["amd64", "arm64"]) {
+  test(arch + " adopts a running preview in place with only the installed Compose file", async t => {
+    const f = quickInstall(t, arch);
+    assert.deepEqual(readdirSync(f.home), ["compose.yaml"]);
+    assert.equal((await f.run("install")).version, preview.version);
+    assert.deepEqual(f.read().current, { release: preview, volume: first });
+    assert.equal(f.read().firstRun, false);
+    assert.equal(f.downloads.length, 0);
+    assert.ok(f.calls.every(args => !args.includes("up") && !args.includes("stop")));
+    assert.equal(readFileSync(f.file, "utf8"), previewCompose);
+  });
+
+  test(arch + " directly upgrades a quick install on a copy and retains the original preview for rollback", async t => {
+    const f = quickInstall(t, arch);
+    const result = await f.run("update");
+    assert.equal(result.version, tag);
+    assert.deepEqual(f.read().previous, { release: preview, volume: first });
+    assert.equal(f.volumes.get(first), "original preview library");
+    assert.equal(f.volumes.get(result.volume), "original preview library migrated");
+    assert.ok(f.calls.find(args => args[0] === "run").includes(preview[arch].id));
+    const restored = await f.run("rollback", true);
+    assert.equal(restored.version, preview.version);
+    assert.equal(restored.accessReset, true);
+    assert.equal(readFileSync(f.file, "utf8"), compose(preview, restored.volume));
+  });
+}
+
+test("install verifies stopped and removed quick-install containers before reusing data", async t => {
+  for (const stopped of [false, true]) {
+    const f = quickInstall(t);
+    Object.assign(f.sim, { enabled: false, stopped });
+    await assert.rejects(f.run("update"), /Run install first/);
+    assert.ok(!existsSync(f.state));
+    assert.equal((await f.run("install")).version, preview.version);
+    assert.ok(f.sim.enabled);
+    assert.equal(f.volumes.get(first), "original preview library");
+  }
+});
+
+test("adoption rejects unknown bytes, missing or foreign volumes and failed identity or health checks without mutating the app", async t => {
+  for (const alter of [
+    f => writeFileSync(f.file, previewCompose + "\n"),
+    f => writeFileSync(f.file, previewCompose.replaceAll("\n", "\r\n")),
+    f => writeFileSync(f.file, previewCompose.replace("127.0.0.1", "0.0.0.0")),
+    f => writeFileSync(f.file, compose(update)),
+    f => f.volumes.delete(first),
+    f => f.images.set(image(preview), newImage.id),
+    f => Object.assign(f.sim, { id: preview.arm64.id }),
+    f => Object.assign(f.sim, { volume: "foreign" }),
+    f => Object.assign(f.sim, { labels: "other library" }),
+    f => Object.assign(f.sim, { driver: "local 2" }),
+    f => Object.assign(f.sim, { busy: true }),
+    f => Object.assign(f.sim, { allFail: true }),
+  ]) {
+    const f = quickInstall(t);
+    alter(f);
+    const before = readFileSync(f.file);
+    for (const operation of ["install", "update"]) {
+      await assert.rejects(f.run(operation));
+      assert.ok(!existsSync(f.state));
+      assert.deepEqual(readFileSync(f.file), before);
+      assert.equal(f.downloads.length, 0);
+      assert.ok(f.sim.enabled);
+      assert.ok(!f.calls.some(args => args.includes("up") || args.includes("stop") || args.includes("create")));
+    }
+  }
+});
+
+test("a stopped app with a replaced image cannot be adopted or started", async t => {
+  const f = quickInstall(t);
+  Object.assign(f.sim, { enabled: false, stopped: true, id: newImage.id });
+  await assert.rejects(f.run("install"), /different image/);
+  assert.ok(!existsSync(f.state));
+  assert.ok(!f.calls.some(args => args.includes("up")));
+});
 
 test("first-run onboarding handles cancellation, organization, recovery and agent setup", async () => {
   for (const [choice, hint] of [["1", /Managed Files/], ["2", /owner authorization/], ["3", /restore-into/]]) {
@@ -120,12 +236,16 @@ for (const arch of ["amd64", "arm64"]) {
     assert.equal(f.downloads.length, 0);
     const original = f.volumes.get(first);
     const upgraded = await f.run("watch");
+    assert.equal(f.sim.resetVolume, undefined);
     assert.equal(upgraded.version, tag);
     assert.equal(upgraded.rollback, first);
     assert.equal(f.volumes.get(upgraded.volume), original + " migrated");
     assert.equal(f.volumes.get(first), original);
     await assert.rejects(f.run("rollback"), /--confirm/);
     const rollback = await f.run("rollback", true);
+    assert.equal(rollback.accessReset, true);
+    assert.equal(rollback.volume, f.sim.resetVolume);
+    assert.equal(f.calls.find(args => args.includes("recover-workspace")).at(-4), newImage.id);
     assert.equal(rollback.version, pinned.version);
     assert.equal(f.volumes.get(rollback.volume), original);
     assert.notEqual(rollback.volume, first);
@@ -161,11 +281,28 @@ test("cold backup copies the complete volume, restore keeps the snapshot and rec
   f.volumes.set(first, "more recent data");
   await assert.rejects(f.run("restore"), /--confirm/);
   const restored = await f.run("restore", true);
+  assert.equal(restored.accessReset, true);
+  assert.equal(restored.volume, f.sim.resetVolume);
   assert.equal(f.volumes.get(restored.volume), before);
   assert.equal(f.volumes.get(restored.rollback), "more recent data");
   assert.notEqual(restored.volume, result.backup);
   assert.equal(f.volumes.get(result.backup), before);
   assert.equal(f.sim.volume, restored.volume);
+});
+
+test("unsupported recovery binary cannot bring a historical account database online", async t => {
+  const f = fixture(t);
+  await f.run("install");
+  const { backup } = await f.run("backup");
+  assert.equal(f.sim.resetVolume, undefined);
+  const before = f.volumes.get(backup);
+  f.sim.badReset = true;
+  await assert.rejects(f.run("restore", true), /Previous image and data/);
+  assert.equal(f.sim.volume, first);
+  assert.equal(f.current(), first);
+  assert.equal(f.volumes.get(backup), before);
+  assert.equal(f.sim.enabled, true);
+  assert.equal(f.read().hold, true);
 });
 
 test("interruption recovery refuses to overwrite an unknown Compose file", async t => {

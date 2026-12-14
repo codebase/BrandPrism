@@ -190,10 +190,17 @@ export default class Session {
       });
     } else {
       this.config.progress(80);
-      this.refresh().then(() => {
-        this.config.progress(90);
-        this.sendClientInfo();
-      });
+      this.refresh().then(
+        () => {
+          this.config.progress(90);
+          this.sendClientInfo();
+        },
+        () => {
+          // refresh() has already cleared the revoked session and requested
+          // a reload when necessary. Finish startup without sending user data.
+          this.config.progress(99);
+        }
+      );
     }
   }
 

@@ -18,6 +18,10 @@ node scripts/brandprism.mjs install
 
 The guide asks before starting the pinned release and offers a first task. For unattended setup, `node scripts/brandprism.mjs install --yes` returns a JSON result. The [release manager](../../scripts/brandprism.mjs) uses the fixed loopback port 2342, project `brandprism-local` and `~/BrandPrism/compose.yaml`. It can register an existing quick installation with the matching pinned file in that location. Use [Build from Source](#build-from-source) to try code newer than the release.
 
+**Already using the first preview?** The original quick installer saved only the Compose file and library volume. For a running installation, `node scripts/brandprism.mjs update` can recognize the exact original file, verify the image and volume, and register the existing library. For a stopped installation, run `node scripts/brandprism.mjs install --yes` first to verify and start it. If the manager reports an unknown file or volume, preserve the installation and check its origin before proceeding.
+
+**First sign-in on a new build.** The empty library offers shortcuts to create a brand kit, add a file and connect an agent where permitted. These steps are optional. Dismissing the guide affects only your account in this browser. Find the same tools later in **Brand Kits**, **Managed Files** and **Settings → Agents**.
+
 Before loading a new image, the manager checks the generated Compose file and image archive against the published release's checksums. It verifies the loaded Docker image ID, container volume, password mode, health and denial of anonymous photo and asset access. Keep the adjacent `brandprism.json` file with your installation. It tracks image versions and the names of the current and recovery volumes. It contains no password.
 
 | Task | Command from the public checkout |
@@ -26,9 +30,9 @@ Before loading a new image, the manager checks the generated Compose file and im
 | Take a full local snapshot | `node scripts/brandprism.mjs backup` |
 | Check and apply a newer public release | `node scripts/brandprism.mjs update` |
 | Opt into automatic updates while the command runs | `node scripts/brandprism.mjs watch` |
-| Switch to a copy of the previous version and its data | `node scripts/brandprism.mjs rollback --confirm` |
-| Switch to a copy of the latest full snapshot | `node scripts/brandprism.mjs restore --confirm` |
-| Recover an interrupted operation | `node scripts/brandprism.mjs recover --confirm` |
+| Roll back to a copy of the previous release and data, resetting access | `node scripts/brandprism.mjs rollback --confirm` |
+| Restore a copy of the latest snapshot, resetting access | `node scripts/brandprism.mjs restore --confirm` |
+| Resume the original installation after interrupted maintenance | `node scripts/brandprism.mjs recover --confirm` |
 
 Automatic updates are off by default. `watch` checks the [public release catalog](https://github.com/codebase/BrandPrism/blob/main/docker/brandprism/release.json) immediately and then once per day while running. Use Ctrl+C between checks to stop it. The command exits on an error, an update hold, a new major release or a proposed switch from stable to preview. No background service is installed. The manual `update` command can accept those transitions. A successful manual upgrade clears the hold. A release with a changed Compose layout may require a newer reviewed checkout.
 
@@ -36,9 +40,16 @@ Automatic updates are off by default. `watch` checks the [public release catalog
 
 Schedule downtime and allow room for another copy of the entire library on the Docker disk. Pause client writes. Backups and upgrades briefly stop the server and copy the stopped volume to a separate volume, including accounts, credentials, database, configuration, originals and every retained version. A helper using the verified app image mounts the source read-only with networking disabled and compares the copy byte for byte. Keep an independent, encrypted off-machine backup of the full stopped volume and its matching installation files as well. Local snapshots share the host's failure risks.
 
-For an upgrade, only the copy receives database migrations. If the new app fails its checks, the installer tries to restart the old image with its original volume and pauses automatic updates. A manual rollback or restore requires `--confirm` because it changes the active data and can bring back earlier passwords, OAuth grants or links. Review access, accounts and recently changed assets before resuming work. Newer changes remain in the old volume. No command deletes a library volume.
+**Check image support before relying on a snapshot.** The pinned `v0.1.0-preview.1` image lacks the offline access reset command. The manager selects the newest of the bundled release, installed release and recovery target for that step. A compatible image can reset an older preview database without migrating it. If every candidate is the original preview, historical restore and rollback are unavailable. Updating the scripts alone cannot add support to an image. Keep the snapshot and use a reviewed release with recovery support. Never start a historical volume directly.
 
-Use `status` to record the active volume and the latest backup and rollback names. Older snapshots remain on disk. Keep the corresponding release details with any snapshots you retain. Avoid volume pruning. If interrupted, ensure the maintenance process and its Docker copy have finished before clearing a stale `~/BrandPrism/maintenance.lock`. If the manager reports pending maintenance, use `recover --confirm` to start the recorded original image and data. When the primary volume has disappeared but the local installation files and backup are intact, use `restore --confirm` to start a copy of the backup. If the host itself has failed, recover the matching offline copy. Recheck sign-in, versions and a sample download.
+1. Use `status` to record the current volume, backup and rollback point while the app is healthy. Keep matching release and installation files. Avoid volume pruning.
+2. To return to an earlier library, choose `rollback --confirm` for the previous release and data or `restore --confirm` for the latest snapshot. Restore can also use an intact snapshot and installation files when the primary volume is missing. Later edits stay on the displaced volume if it still exists.
+3. The manager copies and verifies the recovery point, then runs `auth recover-workspace` offline against the new copy. Only after a successful reset does it start the target release and check private access. Expect `accessReset: true` and an automatic update hold. If the operation fails, keep every volume. The manager attempts to restart the original installation when available.
+4. Follow [First sign-in and shutdown](#first-sign-in-and-shutdown) to retrieve the **new** admin password privately from the running copy. Change it, enroll two-factor authentication again and check representative originals, version history, approvals and a download before opening access.
+
+The reset preserves assets and account records for attribution. It disables other members, clients and agents, removes passwords and second factors, revokes sessions, app passwords, OAuth grants, pending codes and share links, and rotates the token signing key. Public brand kits become private. Outbound sync and sharing are disabled and stored service credentials cleared. Review each account and role before granting fresh access. Reconnect only approved services and agents, repeat OAuth consent and issue new links as needed. Rotate provider credentials separately.
+
+**Interrupted maintenance.** Check that the maintenance process and Docker helpers have exited before clearing a stale `~/BrandPrism/maintenance.lock`. If the manager reports a pending operation, `recover --confirm` resumes the recorded original image and volume. If the original is missing, follow the manager's instructions for `restore --confirm`. Normal upgrades migrate only the copy. Backup, upgrade, automatic fallback and interruption recovery preserve existing access. The automatic reset applies only to historical switches made with the release manager. Native directories and manually copied volumes still contain the original credentials.
 
 ### Quick install
 
@@ -240,4 +251,4 @@ Startup reads album YAML when no albums exist. It skips empty albums without fil
 
 ### Recover Managed Files
 
-Use `managed/manifest.jsonl` to match each original name and version to its `entry` in `managed/files/`. Check the file's SHA-256, give a private copy a safe local name and re-upload it to Managed Files for review. Restored revisions can refer to the same stored bytes. Treat the names as metadata, never as trusted paths. Permanently overwritten versions cannot be recovered. For exact restoration of the database, approvals, version history, accounts and settings, use a stopped full-volume backup.
+Use `managed/manifest.jsonl` to match each original name and version to its `entry` in `managed/files/`. Check the file's SHA-256, give a private copy a safe local name and re-upload it to Managed Files for review. Restored revisions can refer to the same stored bytes. Treat the names as metadata, never as trusted paths. Permanently overwritten versions cannot be recovered. To retain the database, approvals, version history, account records and settings, use a [stopped full-volume backup](#recover-a-complete-library) and plan for fresh access.

@@ -1,0 +1,170 @@
+package commands
+
+import (
+	"bytes"
+	"database/sql"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+	"gorm.io/driver/sqlite"
+	"gorm.io/gorm"
+
+	"github.com/photoprism/photoprism/internal/auth/tokens"
+	"github.com/photoprism/photoprism/internal/entity"
+)
+
+const recoveryFixturePassword = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+
+// Keep the fixture independent of the command package's shared live test database.
+func recoveryFixture(t *testing.T, preview bool) (string, *sql.DB) {
+	t.Helper()
+	root := t.TempDir()
+	for _, dir := range []string{"storage/config/keys", "originals", "import"} {
+		require.NoError(t, os.MkdirAll(filepath.Join(root, dir), 0700))
+	}
+	require.NoError(t, os.WriteFile(filepath.Join(root, "admin-password"), []byte(recoveryFixturePassword), 0600))
+	require.NoError(t, os.WriteFile(filepath.Join(root, "storage/config/keys/signing.key"), make([]byte, tokens.KeyLen), 0600))
+	require.NoError(t, os.WriteFile(filepath.Join(root, "storage/config/options.yml"), []byte("NodeUUID: 12345678-1234-1234-1234-123456789abc\n"), 0600))
+	g, err := gorm.Open(sqlite.Open(filepath.Join(root, "storage/index.db")), &gorm.Config{DisableForeignKeyConstraintWhenMigrating: true})
+	require.NoError(t, err)
+	db, err := g.DB()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = db.Close() })
+	for _, table := range []string{"auth_users", "passwords", "passcodes", "auth_sessions", "auth_grants", "auth_codes",
+		"auth_users_shares", "asset_links", "links", "auth_clients", "brands", "services", "assets"} {
+		require.NoError(t, g.Migrator().CreateTable(entity.Entities[table]))
+	}
+	exec := func(query string) {
+		t.Helper()
+		_, err := db.Exec(query)
+		require.NoError(t, err)
+	}
+	for _, table := range []string{"passcodes", "auth_sessions", "auth_grants", "auth_codes", "auth_users_shares", "asset_links", "links"} {
+		exec("INSERT INTO " + table + " DEFAULT VALUES")
+	}
+	exec(`INSERT INTO auth_users(id,user_uid,user_name,auth_provider,user_role,super_admin,can_login,auth_method,preview_token,invite_token,reset_token,verify_token)
+		VALUES(1,'u000000000000003','admin','local','admin',1,1,'2fa','old','old','old','old'),
+		      (2,'u000000000000004','former','local','admin',1,1,'2fa','old','old','old','old')`)
+	exec("INSERT INTO passwords(uid,hash) VALUES('u000000000000003','old'),('u000000000000004','old'),('c000000000000005','old')")
+	exec("INSERT INTO auth_clients(client_uid,auth_enabled,refresh_token,id_token) VALUES('c000000000000005',1,'old','old')")
+	exec("INSERT INTO services(acc_sync,acc_share,acc_key,acc_pass) VALUES(1,1,'old','old')")
+	exec("INSERT INTO assets(asset_uid) VALUES('kept')")
+	if preview {
+		exec("ALTER TABLE brands DROP COLUMN public_kit")
+		exec("ALTER TABLE auth_clients DROP COLUMN managed_agent")
+		exec("INSERT INTO brands(brand_uid) VALUES('kept')")
+	} else {
+		require.NoError(t, g.Migrator().CreateTable(&entity.AgentPolicy{}))
+		exec("INSERT INTO agent_policies(client_uid,disabled) VALUES('c000000000000005',0)")
+		exec("INSERT INTO brands(brand_uid,public_kit) VALUES('kept',1)")
+	}
+	return root, db
+}
+
+func recoveryCount(t *testing.T, db *sql.DB, query string, want int) {
+	t.Helper()
+	var n int
+	require.NoError(t, db.QueryRow("SELECT count(*) FROM "+query).Scan(&n))
+	require.Equal(t, want, n, query)
+}
+
+func TestRecoverWorkspace(t *testing.T) {
+	for _, version := range []string{"preview", "current"} {
+		t.Run(version, func(t *testing.T) {
+			root, db := recoveryFixture(t, version == "preview")
+			require.NoError(t, recoverWorkspace(root))
+			for _, table := range []string{"passcodes", "auth_sessions", "auth_grants", "auth_codes", "auth_users_shares", "asset_links", "links"} {
+				recoveryCount(t, db, table, 0)
+			}
+			recoveryCount(t, db, "auth_users WHERE id=1 AND can_login=1 AND super_admin=1 AND auth_method='default' AND preview_token NOT IN ('','old')", 1)
+			recoveryCount(t, db, "auth_users WHERE id=2 AND can_login=0 AND super_admin=0 AND mcp=-1 AND webdav=0 AND preview_token=''", 1)
+			recoveryCount(t, db, "auth_users WHERE invite_token='' AND reset_token='' AND verify_token=''", 2)
+			recoveryCount(t, db, "auth_clients WHERE auth_enabled=0 AND refresh_token='' AND id_token=''", 1)
+			recoveryCount(t, db, "services WHERE acc_sync=0 AND acc_share=0 AND acc_key='' AND acc_pass=''", 1)
+			recoveryCount(t, db, "assets WHERE asset_uid='kept'", 1)
+			recoveryCount(t, db, "brands WHERE brand_uid='kept'", 1)
+			if version == "preview" {
+				recoveryCount(t, db, "sqlite_master WHERE name='agent_policies'", 0)
+				recoveryCount(t, db, "pragma_table_info('brands') WHERE name='public_kit'", 0)
+			} else {
+				recoveryCount(t, db, "brands WHERE public_kit=0", 1)
+				recoveryCount(t, db, "agent_policies WHERE disabled=1", 1)
+			}
+
+			require.NoError(t, checkRecoveryVolume(root))
+			key, err := os.ReadFile(filepath.Join(root, "storage/config/keys/signing.key"))
+			require.NoError(t, err)
+			require.Len(t, key, tokens.KeyLen)
+			require.False(t, bytes.Equal(key, make([]byte, tokens.KeyLen)))
+			credential, err := os.ReadFile(filepath.Join(root, "admin-password"))
+			require.NoError(t, err)
+			require.False(t, string(credential) == recoveryFixturePassword)
+			recoveryCount(t, db, "passwords", 1)
+			var pw entity.Password
+			require.NoError(t, db.QueryRow("SELECT hash FROM passwords WHERE uid='u000000000000003'").Scan(&pw.Hash))
+			require.True(t, pw.Valid(strings.TrimSpace(string(credential))))
+		})
+	}
+}
+
+func TestRecoverWorkspaceRejectsUnsafeTarget(t *testing.T) {
+	for _, problem := range []string{"linked key", "linked journal", "override", "wrong admin", "missing table", "trigger"} {
+		t.Run(problem, func(t *testing.T) {
+			root, db := recoveryFixture(t, false)
+			password := filepath.Join(root, "admin-password")
+			switch problem {
+			case "linked key":
+				require.NoError(t, os.Link(filepath.Join(root, "storage/config/keys/signing.key"), filepath.Join(root, "other")))
+			case "linked journal":
+				require.NoError(t, os.Symlink(password, filepath.Join(root, "storage/index.db-wal")))
+			case "override":
+				require.NoError(t, os.WriteFile(filepath.Join(root, "storage/config/defaults.yml"), []byte("Public: true"), 0600))
+			case "wrong admin":
+				_, err := db.Exec("UPDATE auth_users SET user_name='different' WHERE id=1")
+				require.NoError(t, err)
+			case "missing table":
+				_, err := db.Exec("DROP TABLE services")
+				require.NoError(t, err)
+			case "trigger":
+				_, err := db.Exec("CREATE TRIGGER unexpected AFTER UPDATE ON auth_users BEGIN DELETE FROM assets; END")
+				require.NoError(t, err)
+			}
+
+			err := recoverWorkspace(root)
+			require.Error(t, err)
+			if problem == "linked journal" {
+				// SQLite itself refuses to read the database with this sidecar present.
+				require.ErrorIs(t, err, errRecoveryTarget)
+				require.NoError(t, os.Remove(filepath.Join(root, "storage/index.db-wal")))
+			}
+			data, err := os.ReadFile(password)
+			require.NoError(t, err)
+			require.True(t, string(data) == recoveryFixturePassword)
+			recoveryCount(t, db, "auth_sessions", 1)
+			recoveryCount(t, db, "passwords", 3)
+			recoveryCount(t, db, "assets", 1)
+		})
+	}
+}
+
+func TestRecoverWorkspaceRequiresManagedEnvironment(t *testing.T) {
+	env := map[string]string{
+		"PHOTOPRISM_ADMIN_USER": "admin", "PHOTOPRISM_ADMIN_PASSWORD_FILE": "/data/admin-password",
+		"PHOTOPRISM_AUTH_MODE": "password", "PHOTOPRISM_PUBLIC": "false", "PHOTOPRISM_DATABASE_DRIVER": "sqlite",
+		"PHOTOPRISM_STORAGE_PATH": "/data/storage", "PHOTOPRISM_CONFIG_PATH": "/data/storage/config",
+	}
+	get := func(k string) string { return env[k] }
+	require.True(t, recoveryEnvironment(get))
+	for _, key := range []string{"DATABASE_DSN", "DATABASE_DRIVER", "ADMIN_USER", "ADMIN_PASSWORD_FILE", "AUTH_MODE", "PUBLIC", "STORAGE_PATH", "CONFIG_PATH"} {
+		name := "PHOTOPRISM_" + key
+		old := env[name]
+		env[name] = "unsupported"
+		require.False(t, recoveryEnvironment(get))
+		env[name] = old
+	}
+	_, err := RunWithTestContext(AuthRecoverWorkspaceCommand, []string{"recover-workspace"})
+	require.ErrorContains(t, err, "--confirm")
+}

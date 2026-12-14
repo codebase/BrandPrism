@@ -24,6 +24,7 @@ var AuthCommands = &cli.Command{
 		AuthShowCommand,
 		AuthRemoveCommand,
 		AuthResetCommand,
+		AuthRecoverWorkspaceCommand,
 		AuthJWTCommands,
 	},
 }
