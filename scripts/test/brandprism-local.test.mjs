@@ -123,3 +123,19 @@ test("status requires password auth, a private instance and rejected anonymous p
   assert.equal(offline.reachable, false);
   assert.match(offline.fix, /start/);
 });
+
+test("only a verified private build advertises guided setup and asset review", async () => {
+  const pair = { guidedAgents: 1, assetReview: 1 };
+  for (const [brandprism, code, expected] of [
+    [undefined, 401], [{ guidedAgents: 1 }, 401], [{ assetReview: 1 }, 401],
+    [{ guidedAgents: "1", assetReview: 1 }, 401], [pair, 200], [{ ...pair, unrelated: true }, 403, pair],
+  ]) {
+    const result = await status(localPaths(".", "2342"), async url => {
+      if (url.endsWith("/status")) return Response.json({ status: "operational", brandprism });
+      if (url.endsWith("/config")) return Response.json({ public: false, authMode: "password" });
+      return new Response(null, { status: code });
+    });
+    assert.equal(result.ok, code !== 200);
+    assert.deepEqual(result.capabilities, expected);
+  }
+});

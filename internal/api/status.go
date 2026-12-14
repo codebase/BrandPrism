@@ -16,6 +16,10 @@ import (
 //	@Router		/api/v1/status [get]
 func GetStatus(router *gin.RouterGroup) {
 	router.GET("/status", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "operational"})
+		// Static protocol revisions describe build support only. Access is checked after sign-in.
+		c.JSON(http.StatusOK, gin.H{
+			"status":     "operational",
+			"brandprism": gin.H{"guidedAgents": 1, "assetReview": 1},
+		})
 	})
 }

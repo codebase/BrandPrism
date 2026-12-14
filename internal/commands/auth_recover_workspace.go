@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -58,12 +59,43 @@ func recoveryEnvironment(getenv func(string) string) bool {
 	return true
 }
 
+// Docker Desktop can expose dormant kernel tunnel devices even with --network none.
+// Check the actual interfaces and addresses. sysfs also lists non-device entries.
+func recoveryNetworkIsolated(ifaces []net.Interface, addrs []net.Addr) bool {
+	loopback := false
+	for _, iface := range ifaces {
+		switch iface.Name {
+		case "lo":
+			if iface.Flags&net.FlagLoopback == 0 {
+				return false
+			}
+			loopback = true
+		case "erspan0", "gre0", "gretap0", "ip6_vti0", "ip6gre0", "ip6tnl0", "ip_vti0", "sit0", "tunl0":
+			if iface.Flags&(net.FlagUp|net.FlagRunning) != 0 {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	for _, addr := range addrs {
+		if ip, ok := addr.(*net.IPNet); !ok || !ip.IP.IsLoopback() {
+			return false
+		}
+	}
+	return loopback
+}
+
 func isolatedRecoveryContainer() bool {
 	if runtime.GOOS != "linux" || os.Geteuid() != 10001 || os.Getegid() != 10001 {
 		return false
 	}
-	ifaces, err := os.ReadDir("/sys/class/net")
-	if err != nil || len(ifaces) != 1 || ifaces[0].Name() != "lo" {
+	ifaces, err := net.Interfaces()
+	if err != nil {
+		return false
+	}
+	addrs, err := net.InterfaceAddrs()
+	if err != nil || !recoveryNetworkIsolated(ifaces, addrs) {
 		return false
 	}
 	mounts, err := os.ReadFile("/proc/self/mountinfo")

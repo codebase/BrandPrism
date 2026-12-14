@@ -128,7 +128,8 @@ export async function status({ url }, request = fetch) {
   try {
     const health = await request(url + "api/v1/status", options);
     result.reachable = true;
-    result.operational = health.ok && (await health.json()).status === "operational";
+    const build = health.ok ? await health.json() : null;
+    result.operational = build?.status === "operational";
     const response = await request(url + "api/v1/config", options);
     const config = await response.json();
     result.private = response.ok && config.public === false && config.authMode === "password" && !config.staticDemo;
@@ -138,6 +139,9 @@ export async function status({ url }, request = fetch) {
       await response.body?.cancel();
     }
     result.ok = result.operational && result.private && [401, 403].includes(result.anonymousPhotosStatus) && [401, 403].includes(result.anonymousAssetsStatus);
+    if (result.ok && build.brandprism?.guidedAgents === 1 && build.brandprism.assetReview === 1) {
+      result.capabilities = { guidedAgents: 1, assetReview: 1 };
+    }
     if (!result.ok) result.fix = "Check the port and stop any public instance. Start the private app with node scripts/brandprism-local.mjs start.";
   } catch {
     result.fix = "Check BRANDPRISM_PORT and run node scripts/brandprism-local.mjs start. Retry when startup finishes.";

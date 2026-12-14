@@ -3,6 +3,7 @@ package commands
 import (
 	"bytes"
 	"database/sql"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
@@ -74,6 +75,19 @@ func recoveryCount(t *testing.T, db *sql.DB, query string, want int) {
 	var n int
 	require.NoError(t, db.QueryRow("SELECT count(*) FROM "+query).Scan(&n))
 	require.Equal(t, want, n, query)
+}
+
+func TestRecoverWorkspaceNetwork(t *testing.T) {
+	lo := net.Interface{Name: "lo", Flags: net.FlagUp | net.FlagLoopback}
+	local := []net.Addr{&net.IPNet{IP: net.IPv4(127, 0, 0, 1)}, &net.IPNet{IP: net.IPv6loopback}}
+	require.True(t, recoveryNetworkIsolated([]net.Interface{lo}, local))
+	require.True(t, recoveryNetworkIsolated([]net.Interface{lo, {Name: "gre0"}, {Name: "ip6tnl0"}}, local))
+	require.False(t, recoveryNetworkIsolated(nil, nil))
+	require.False(t, recoveryNetworkIsolated([]net.Interface{{Name: "lo"}}, local))
+	require.False(t, recoveryNetworkIsolated([]net.Interface{lo, {Name: "eth0"}}, local))
+	require.False(t, recoveryNetworkIsolated([]net.Interface{lo, {Name: "tunl0", Flags: net.FlagRunning}}, local))
+	require.False(t, recoveryNetworkIsolated([]net.Interface{lo, {Name: "gre0", Flags: net.FlagUp}}, local))
+	require.False(t, recoveryNetworkIsolated([]net.Interface{lo}, []net.Addr{&net.IPNet{IP: net.IPv4(192, 0, 2, 1)}}))
 }
 
 func TestRecoverWorkspace(t *testing.T) {

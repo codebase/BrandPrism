@@ -44,7 +44,9 @@ Schedule downtime and allow room for another copy of the entire library on the D
 
 **Check image support before relying on a snapshot.** The pinned `v0.1.0-preview.1` image lacks the offline access reset command. The manager considers the bundled, installed, target and recorded previous releases. It excludes the first preview even under a different tag, then verifies the newest eligible image ID before downtime. A compatible previous image can reset a copy of an older database after a rollback without migrating it. If only the first preview is available, restore and rollback stop before taking the app offline. Keep the snapshot until a reviewed image supports recovery. Never start a historical volume directly.
 
-The manager checks the Compose project, app container, image ID and mounted `/data` volume. It checks again for other containers using the library before downtime and before starting or resuming the app. A busy recovery point also blocks the switch. Identify any unexpected container with its owner before retrying. Leave the library offline if another container has taken over the volume.
+After a successful historical switch, the manager also saves the verified reset image reference in `brandprism.json`. Keep that file, image and matching archive. They allow another restore even when all remaining recovery points predate the reset command.
+
+The manager checks the Compose project, app container, image ID, sole `/data` mount, network and loopback port. It checks again for other containers using the library before downtime and before starting or resuming the app. A busy recovery point also blocks the switch. Identify any unexpected container with its owner before retrying. Leave the library offline if another container has taken over the volume.
 
 1. Use `status` to record the current volume, backup and rollback point while the app is healthy. Keep matching release and installation files. Avoid volume pruning.
 2. To return to an earlier library, choose `rollback --confirm` for the previous release and data or `restore --confirm` for the latest snapshot. Restore can also use an intact snapshot and installation files when the primary volume is missing. Later edits stay on the displaced volume if it still exists.
@@ -56,6 +58,8 @@ The reset preserves assets and account records for attribution. It disables othe
 **Campaigns and agent submissions.** The reset preserves brief text and due dates but turns off sharing with agents. Only campaigns that shared their briefs, including archived campaigns, advance one revision. Review each brief before sharing it again and have agents retrieve the current revision. A grant for a newly registered agent does not confer access to submission status or feedback through the original agent’s receipts. Have a human reviewer check outstanding work in the library.
 
 **Interrupted maintenance.** Check that the maintenance process and Docker helpers have exited before clearing a stale `~/BrandPrism/maintenance.lock`. Use `recover --confirm` only when the manager reports a pending operation and the volume is safe to resume. It returns to the recorded original image and volume. Preserve the state and Compose files for inspection if their identities disagree. If the original is missing, follow the manager's instructions for `restore --confirm`. Normal upgrades migrate only the copy. Backup, upgrade, automatic fallback and interruption recovery preserve existing access. The automatic reset applies only to historical switches made with the release manager. Native directories and manually copied volumes still contain the original credentials.
+
+If the original volume is missing and a restored app fails its startup checks, the manager detaches only the verified, stopped container for that failed copy. It retains the volumes. Resolve the startup error and retry the restore. If the container identity or mount changed, investigate before using `recover --confirm`.
 
 ### Quick install
 
@@ -100,39 +104,65 @@ Stop with `docker compose -p brandprism-local -f compose.yaml down`. The named v
 
 ## Build from Source
 
-Install Git and Docker with Compose v2 or newer. The first build downloads the base images and locked dependencies and includes FFmpeg and ExifTool for video and metadata. The source project uses its own volume and the same default port as the release. If a checkout already exists, start from its root and skip the first two commands.
+Use this path for [Brand Setup](#brand-setup), **Settings → Agents** and human review. On macOS, Windows or Linux, use Git, Node.js 24.15+ and local Docker with Compose v2 or newer and Linux containers on AMD64 or ARM64. The first build downloads base images and locked dependencies, including FFmpeg and ExifTool. Use the original `compose.brandprism.yaml` in a trusted checkout without a root `.env` file.
+
+The source project `brandprism` has its own volume, `brandprism_library`. The pinned release uses `brandprism-local` and a separate library. Both default to [127.0.0.1:2342](http://127.0.0.1:2342/). To run them together, choose a free port **before** launching the source app and keep that setting for later checks. For example, use `export BRANDPRISM_PORT=24500` on macOS or Linux, or `$env:BRANDPRISM_PORT = "24500"` in PowerShell.
+
+From an existing checkout, run only the final command. Omit `--yes` for an interactive prompt.
 
 ```sh
-git clone https://github.com/codebase/BrandPrism.git
-cd BrandPrism
-docker compose -f compose.brandprism.yaml config --quiet
-docker compose -f compose.brandprism.yaml up --build -d --wait
-docker compose -f compose.brandprism.yaml ps
+git clone https://github.com/codebase/BrandPrism.git brandprism-source
+cd brandprism-source
+node scripts/brandprism-source.mjs --yes
 ```
 
-Specify `-f compose.brandprism.yaml` each time. Plain `docker compose up` selects the inherited development stack, which has test credentials and additional services.
+The [source launcher](../../scripts/brandprism-source.mjs) builds and starts a fresh project. If this checkout’s matching app is already healthy and running, the launcher performs read-only checks without rebuilding or restarting it. A different port does not create a second source project.
 
-The owner can read the initial **admin** password from a private terminal in the checkout. Change it after signing in.
+- On success, expect `ok: true` and [both capabilities](#agent-checks). Open the returned `setupURL` for the setup guide. `created: true` identifies a fresh launch. `created: false` means the launcher verified the running app.
+- On failure, check `error` or `fix`. Inspect the original project, volume and port. A stopped container, orphaned volume or unexpected configuration requires manual review. Preserve existing data and local changes.
+
+Only the owner should read the initial **admin** password. From a private terminal in the checkout, run the following command and change the password after signing in. Keep it out of chat, screenshots and logs.
 
 ```sh
-docker compose -f compose.brandprism.yaml exec -T app cat /data/admin-password
+docker compose -p brandprism -f compose.brandprism.yaml exec -T app cat /data/admin-password
 ```
 
-Stop the server with `docker compose -f compose.brandprism.yaml down`. Keep the named volume. Re-run the build command after updating the checkout.
+**Manage an existing source build.** Always specify the project and file. Plain `docker compose up` selects the inherited development stack with test credentials. Use these commands only for the verified source project in its original checkout.
 
-If the port is in use, set `BRANDPRISM_PORT` before starting the app. In PowerShell use `$env:BRANDPRISM_PORT = "24500"`. On macOS or Linux use `export BRANDPRISM_PORT=24500`. Visit [127.0.0.1:24500](http://127.0.0.1:24500/) in this example.
+| Task | Command |
+| --- | --- |
+| Inspect containers, including stopped ones | `docker compose -p brandprism -f compose.brandprism.yaml ps -a` |
+| Stop and keep the container and volume | `docker compose -p brandprism -f compose.brandprism.yaml stop app` |
+| Restart the same stopped container | `docker compose -p brandprism -f compose.brandprism.yaml start app` |
+| Rebuild after a reviewed source change | `docker compose -p brandprism -f compose.brandprism.yaml up --build -d --wait` |
+
+Source builds have no automatic updates. Back up the full stopped volume before any rebuild. The release manager’s `watch`, backup and rollback commands apply only to the pinned installation. Once the source app is healthy, rerun the launcher to check it.
 
 ### Verify installer files
 
 To reproduce the installer files from source, use Node.js 24.15+ and Info-ZIP (`zip` and `unzip`) on macOS or Linux. The installer tests use a local Docker fixture. Install PowerShell 7 (`pwsh`) to exercise the Windows installer as well.
 
 ```sh
-node --test scripts/installation.test.mjs scripts/test/brandprism-install.test.mjs scripts/test/brandprism-local.test.mjs scripts/test/brandprism-release.test.mjs
+node --test scripts/installation.test.mjs scripts/test/brandprism-install.test.mjs scripts/test/brandprism-local.test.mjs scripts/test/brandprism-release.test.mjs scripts/test/brandprism-source.test.mjs
 mkdir -p build/brandprism-install
 node --input-type=module -e 'import { installationFiles } from "./scripts/installation.mjs"; installationFiles("build/brandprism-install")'
 ```
 
 Compare `build/brandprism-install/SHA256SUMS` with the file attached to the [GitHub release](https://github.com/codebase/BrandPrism/releases) named in [release.json](../../docker/brandprism/release.json). The package includes the Compose file, both installers, agent instructions and a portable skill. The checksums for the two Linux image archives come from the release manifest. Download and verify those archives separately for a [manual install](#manual-install).
+
+### Rehearse an Upgrade and Recovery
+
+Maintainers can run a [Docker integration test](../../scripts/brandprism-rehearsal.mjs) on a disposable local Docker engine. It starts the checksum-pinned first preview, downloading it from GitHub if necessary. Use the full image ID of a trusted build for the same architecture and a free port above 1023 other than 2342. For example, in a POSIX shell run
+
+```sh
+docker build -f docker/brandprism/Dockerfile -t brandprism-recovery-test .
+image=$(docker image inspect --format '{{.Id}}' brandprism-recovery-test)
+node scripts/brandprism-rehearsal.mjs --run "$image" 24714
+```
+
+The test uses a random project, a temporary directory and synthetic PDFs. A local catalog points at the candidate image for this run only. The test checks a failed upgrade, paused automatic updates, a successful migration, rollback, two restores and a second rollback. Every historical switch must preserve the expected bytes and reject earlier credentials and sessions. This does not test publication or download of the candidate.
+
+Success stops the test app. A failed run may leave it running. The printed project, directory, candidate tag and volumes with the exact project prefix remain for inspection. Use a disposable engine or review those exact resources before cleanup. Never prune the host to remove a rehearsal.
 
 ## Native Development
 
@@ -163,11 +193,13 @@ For a source build, give your agent the [current discovery guide](../../scripts/
 
 Agents can run the Compose commands without reading credentials. Wait for a healthy container, then report the URL and how the owner can retrieve the initial password. Never print the password, session cookie or access token in a report.
 
-From a checkout with Node.js available, use `node scripts/brandprism-local.mjs status` for any running installation. Use the same port as the server. The command checks the operational status, password mode and denied anonymous access to both the photo and DAM asset APIs. It exits nonzero if any check fails. A normal response looks like this.
+For a read-only check of any running local installation, run `node scripts/brandprism-local.mjs status` from the checkout. Match `BRANDPRISM_PORT` to the server. This checks operational status, password mode and denied anonymous access to both the photo and DAM asset APIs. It exits nonzero if any check fails. A verified current build returns a result like this.
 
 ```json
-{"ok":true,"url":"http://127.0.0.1:2342/","reachable":true,"operational":true,"private":true,"anonymousPhotosStatus":401,"anonymousAssetsStatus":401}
+{"ok":true,"url":"http://127.0.0.1:2342/","reachable":true,"operational":true,"private":true,"anonymousPhotosStatus":401,"anonymousAssetsStatus":401,"capabilities":{"guidedAgents":1,"assetReview":1}}
 ```
+
+A healthy pinned first preview can return `ok: true` from `status` without advertising these capabilities. The source launcher requires both numeric flags and successful privacy checks. The flags describe server support. A human still chooses the brand, grants permissions and approves submissions.
 
 The native `doctor` command also returns JSON. Check `checks` for required tools and `media` for optional FFmpeg and ExifTool versions. Run `node --test scripts/test/brandprism-local.test.mjs` to exercise isolation, credential permissions and the health checks without starting the application.
 
@@ -255,7 +287,7 @@ Inspect **Recent Activity** in **Settings → Agents**. **Disable Agent** revoke
 
 Use this earlier registration path only for clients explicitly authorized to read across the entire catalog. The five DAM tools support `mcp brands` for brand names plus primary and secondary colors, `mcp assets` for approved or published metadata and version history, or `mcp brands assets` to follow a designated logo to its asset record. Catalog-wide clients receive no kit revision, extra palette or logo variants. These grants exclude guided agent permissions, file transfers and submissions. Filtering a search by brand cannot restrict the grant.
 
-From the prebuilt install directory, replace `CLIENT_CALLBACK_URI` with the actual client callback and select the minimum scopes. For a source build, use `-f compose.brandprism.yaml` in place of `-p brandprism-local -f compose.yaml`.
+From the prebuilt install directory, replace `CLIENT_CALLBACK_URI` with the actual client callback and select the minimum scopes. For a source build, use `-p brandprism -f compose.brandprism.yaml` in place of `-p brandprism-local -f compose.yaml`.
 
 ```sh
 docker compose -p brandprism-local -f compose.yaml exec -T app /opt/brandprism/bin/photoprism clients add --name "Local library agent" --redirect-uri "CLIENT_CALLBACK_URI" --scope "mcp brands"

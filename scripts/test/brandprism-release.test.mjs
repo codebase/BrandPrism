@@ -47,7 +47,16 @@ function fixture(t, arch = "amd64") {
         return clients.join("\n");
       }
       assert.ok(args.includes("--no-trunc"));
-      return sim.enabled || sim.stopped ? container : "";
+      if (!sim.enabled && !sim.stopped) return "";
+      if (args.includes("label=com.docker.compose.service=app")) return sim.fileID ?? container;
+      return sim.projectID ?? container;
+    }
+    if (cmd === "rm") {
+      assert.deepEqual(args, ["rm", container]);
+      assert.ok(sim.stopped && !sim.enabled);
+      if (sim.failRemoval) throw new Error("container removal failed");
+      sim.stopped = false;
+      return container;
     }
     if (cmd === "volume") {
       if (op === "ls") {
@@ -69,7 +78,13 @@ function fixture(t, arch = "amd64") {
       images.set(image(update), sim.badImage ? "wrong" : newImage.id);
       return "";
     }
-    if (cmd === "inspect") return sim.id + " " + sim.volume;
+    if (cmd === "inspect") {
+      const ports = { "2342/tcp": [{ HostIp: "127.0.0.1", HostPort: "2342" }] };
+      return [sim.id + " volume " + sim.volume + " /data true" + (sim.extraMount ?? ""),
+        sim.network ?? "brandprism-local_default", String(!!sim.publishAll),
+        JSON.stringify(sim.configured ?? ports), String(!!sim.enabled), JSON.stringify(sim.active ?? ports), sim.networks ?? 1,
+        sim.status ?? (sim.enabled ? "running" : "exited")].join("\n");
+    }
     if (cmd === "run") {
       assert.equal(sim.enabled, false, "write activity paused before copying");
       assert.ok(args.includes("--read-only"));
@@ -102,7 +117,12 @@ function fixture(t, arch = "amd64") {
     assert.deepEqual(args.slice(1, 5), ["-p", "brandprism-local", "-f", "compose.yaml"]);
     if (args[5] === "ps") return sim.enabled ? container : "";
     if (args[5] === "stop") {
+      const active = sim.enabled;
       sim.enabled = false;
+      if (active) {
+        sim.stopped = true;
+        sim.afterStop?.();
+      }
       if (sim.busyAfterStop) sim.busy = true;
     }
     if (args[5] === "up") {
@@ -114,6 +134,7 @@ function fixture(t, arch = "amd64") {
       sim.id = images.get(config.match(/^    image: (.+)$/m)[1]);
       assert.ok(sim.id);
       sim.enabled = true;
+      sim.stopped = false;
       if (sim.id === newImage.id && !volumes.get(volume).endsWith(" migrated")) volumes.set(volume, volumes.get(volume) + " migrated");
     }
     return "";
@@ -159,6 +180,41 @@ function futureInstall(t) {
   Object.assign(f.sim, { enabled: true, id: newImage.id, volume: first });
   return f;
 }
+
+test("adoption checks configured and active bindings before making changes", async t => {
+  const bindings = (HostIp = "127.0.0.1", HostPort = "2342") => ({ "2342/tcp": [{ HostIp, HostPort }] });
+  for (const changed of [
+    { network: "host" }, { networks: 2 }, { publishAll: true }, { configured: bindings("0.0.0.0") }, { configured: {} },
+    { active: bindings("::") }, { active: {} }, { active: bindings(undefined, "9999") },
+    { active: { ...bindings(), "80/tcp": [{ HostIp: "127.0.0.1", HostPort: "8080" }] } },
+    { configured: { "2342/tcp": [...bindings()["2342/tcp"], ...bindings("0.0.0.0")["2342/tcp"]] } },
+  ]) {
+    const f = quickInstall(t);
+    Object.assign(f.sim, changed);
+    await assert.rejects(f.run("install"), /private loopback port/);
+    assert.deepEqual(readdirSync(f.home), ["compose.yaml"]);
+    assert.ok(f.calls.every(args => !args.includes("up") && !args.includes("stop")));
+  }
+});
+
+test("adoption refuses unexpected additional mounts", async t => {
+  const f = quickInstall(t);
+  f.sim.extraMount = "bind  /data/storage true";
+  await assert.rejects(f.run("install"), /image or data volume/);
+  assert.deepEqual(readdirSync(f.home), ["compose.yaml"]);
+});
+
+test("rehearsals require a separate home, project and unprivileged port", async t => {
+  const { home } = fixture(t);
+  const id = "1234567890abcdef";
+  for (const options of [
+    { rehearsal: { id, port: 24711 } }, { home, rehearsal: null },
+    { home, rehearsal: { id: "../brandprism-local", port: 24711 } },
+    ...[2342, 80, 65536, "27500", 2342.1].map(port => ({ home, rehearsal: { id, port } })),
+  ]) {
+    await assert.rejects(manage("install", options), /separate project/);
+  }
+});
 
 test("archived preview reproduces the shipped Compose bytes and rejects substituted image IDs", () => {
   assert.equal(sha(previewCompose), "d2a1ff550e40020312833921750260e5f94d48f7ee2f6ebf49d2033eb78bf76a");
@@ -260,6 +316,22 @@ test("an unresponsive Docker startup probe frees the lock without touching the i
     await assert.rejects(manage("install", { home: f.home }), /Docker did not answer within 15 seconds/);
     assert.deepEqual(readdirSync(f.home), []);
     assert.equal(probe.mock.callCount(), 3);
+  } finally {
+    probe.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
+test("Docker failures do not copy daemon output into installer errors", async t => {
+  const f = fixture(t);
+  const probe = t.mock.method(childProcess, "execFileSync", () => {
+    throw new Error("private Docker output");
+  });
+  syncBuiltinESMExports();
+  try {
+    await assert.rejects(manage("install", { home: f.home }), error =>
+      error.message.startsWith("Docker operation failed.") && !error.message.includes("private Docker output"));
+    assert.deepEqual(readdirSync(f.home), []);
   } finally {
     probe.mock.restore();
     syncBuiltinESMExports();
@@ -400,6 +472,7 @@ test("restore after rollback can reset a preview backup with the displaced, veri
   assert.equal(rolled.version, preview.version);
   assert.equal(rolled.rollback, upgraded.volume);
   const state = f.read();
+  assert.deepEqual(state.recoveryRelease, update);
   const before = f.calls.length;
   const bad = structuredClone(state);
   bad.previous.release.amd64.id = "--entrypoint";
@@ -416,6 +489,70 @@ test("restore after rollback can reset a preview backup with the displaced, veri
   assert.equal(f.volumes.get(restored.volume), f.volumes.get(backup));
   const reset = f.calls.slice(before).find(args => args.includes("recover-workspace"));
   assert.deepEqual(reset.slice(-4), [newImage.id, "auth", "recover-workspace", "--confirm"]);
+
+  // Both active and previous volumes now contain only the original preview.
+  // A second restore, then a rollback, still reset access on distinct clones.
+  assert.equal(f.read().previous.release.version, preview.version);
+  const downloads = f.downloads.length;
+  const start = f.calls.length;
+  const repeated = await f.run("restore", true);
+  const again = await f.run("rollback", true);
+  assert.equal(repeated.rollback, restored.volume);
+  assert.equal(again.rollback, repeated.volume);
+  assert.equal(new Set([backup, restored.volume, repeated.volume, again.volume]).size, 4);
+  for (const result of [repeated, again]) {
+    assert.equal(result.accessReset, true);
+    assert.equal(result.automaticUpdatesPaused, true);
+    assert.equal(f.volumes.get(result.volume), f.volumes.get(backup));
+  }
+  const resets = f.calls.slice(start).filter(args => args.includes("recover-workspace"));
+  const expected = pinned.version === preview.version ? newImage.id : pinned.amd64.id;
+  assert.deepEqual(resets.map(args => args.at(-4)), [expected, expected]);
+  assert.equal(f.downloads.length, downloads);
+});
+
+test("saved reset metadata rejects malformed, substituted or conflicting identities before downtime", async t => {
+  const f = quickInstall(t);
+  await f.run("install");
+  await f.run("backup");
+  await f.run("update");
+  await f.run("rollback", true);
+  const state = f.read();
+  const start = f.calls.length;
+  const downloads = f.downloads.length;
+  for (const [recoveryRelease, error] of [
+    [null, /Unsupported BrandPrism release/],
+    [{ ...update, amd64: { ...newImage, id: "--entrypoint" } }, /image ID or checksum/],
+    [{ ...update, index: preview.index }, /archived image/],
+    [{ ...update, amd64: preview.amd64 }, /Invalid saved recovery release/],
+    [{ ...update, arm64: { ...newImage, sha256: "a".repeat(64) } }, /conflicts with installed metadata/],
+  ]) {
+    writeFileSync(f.state, JSON.stringify({ ...state, recoveryRelease }));
+    await assert.rejects(f.run("restore", true), error);
+  }
+  assert.equal(f.downloads.length, downloads);
+  assert(!f.calls.slice(start).some(args => args.includes("stop") || args[0] === "run"));
+
+  // Old state files still have the displaced image, but no saved reference.
+  delete state.recoveryRelease;
+  writeFileSync(f.state, JSON.stringify(state));
+  await f.run("restore", true);
+  assert.deepEqual(f.read().recoveryRelease, update);
+  if (pinned.version === preview.version) {
+    // The saved image is now the only viable helper. Recheck its Docker ID.
+    const before = f.calls.length;
+    f.images.set(image(update), "wrong");
+    await assert.rejects(f.run("rollback", true), /Image ID mismatch/);
+    assert(!f.calls.slice(before).some(args => args.includes("stop") || args[0] === "run"));
+    assert.equal(f.sim.enabled, true);
+    assert.equal(f.downloads.length, downloads);
+
+    f.images.delete(image(update));
+    assert.equal((await f.run("rollback", true)).accessReset, true);
+    assert.deepEqual(f.downloads.slice(downloads).map(url => url.split("/").at(-1)),
+      ["SHA256SUMS", "brandprism-linux-amd64.tar.gz"]);
+    assert.equal(f.images.get(image(update)), newImage.id);
+  }
 });
 
 test("an unconfirmed reset by a newer recovery binary cannot bring a historical account database online", async t => {
@@ -429,6 +566,7 @@ test("an unconfirmed reset by a newer recovery binary cannot bring a historical 
   assert.equal(f.current(), first);
   assert.equal(f.volumes.get(backup), before);
   assert.equal(f.sim.enabled, true);
+  assert.equal(f.read().recoveryRelease, undefined);
   assert.equal(f.read().hold, true);
 });
 
@@ -480,6 +618,75 @@ test("recovery from a missing primary preserves the independent snapshot, even o
   assert.equal(f.volumes.get(backup), before);
   assert.equal(result.rollback, undefined);
   assert.ok(f.sim.enabled && !f.volumes.has(first));
+});
+
+async function failedRestore(t) {
+  const f = futureInstall(t);
+  const { backup } = await f.run("backup");
+  f.sim.enabled = false;
+  f.volumes.delete(first);
+  f.sim.allFail = true;
+  return { ...f, backup };
+}
+
+test("failed health after restoring a missing primary detaches only the stopped clone and permits retry", async t => {
+  const f = await failedRestore(t);
+  const contents = f.volumes.get(f.backup);
+  await assert.rejects(f.run("restore", true), /recovery point is retained/);
+  const failed = f.sim.volume;
+  assert.notEqual(failed, f.backup);
+  assert.deepEqual(f.calls.filter(args => args[0] === "rm"), [["rm", container]]);
+  assert.equal(f.read().pending, undefined);
+  assert.equal(f.sim.stopped, false);
+  f.sim.allFail = false;
+  const result = await f.run("restore", true);
+  assert.notEqual(result.volume, failed);
+  assert.equal(result.accessReset, true);
+  for (const name of [failed, f.backup, result.volume]) assert.equal(f.volumes.get(name), contents);
+  assert.equal(f.volumes.has(first), false);
+});
+
+test("a changed or still-active restore container preserves the pending state and all volumes", async t => {
+  const other = "f".repeat(64);
+  for (const changed of [
+    { fileID: other }, { projectID: other, fileID: other }, { projectID: "abcd", fileID: "abcd" },
+    { volume: first }, { id: preview.amd64.id }, { status: "restarting" }, { enabled: true }, { busy: true },
+  ]) {
+    const f = await failedRestore(t);
+    f.sim.afterStop = () => Object.assign(f.sim, changed);
+    await assert.rejects(f.run("restore", true), /Recovery is incomplete/);
+    const pending = f.read().pending;
+    assert.equal(pending.volume, f.sim.resetVolume);
+    assert.equal(readFileSync(f.file, "utf8"), manifest(pending));
+    assert.equal(f.volumes.get(pending.volume), f.volumes.get(f.backup));
+    assert.equal(f.calls.some(args => args[0] === "rm"), false);
+  }
+});
+
+test("interruption recovery never detaches a retained backup even if pending points to it", async t => {
+  const f = await failedRestore(t);
+  const state = f.read();
+  writeFileSync(f.state, JSON.stringify({ ...state, pending: state.backup }));
+  writeFileSync(f.file, manifest(state.backup));
+  Object.assign(f.sim, { stopped: true, volume: f.backup });
+  await assert.rejects(f.run("recover", true), /stopped recovery clone/);
+  assert.deepEqual(f.read().pending, state.backup);
+  assert.equal(f.calls.some(args => args[0] === "rm"), false);
+});
+
+test("interruption recovery can safely retry a failed clone detachment with the original missing", async t => {
+  const f = await failedRestore(t);
+  f.sim.failRemoval = true;
+  await assert.rejects(f.run("restore", true), /Recovery is incomplete/);
+  const pending = f.read().pending;
+  assert.equal(pending.volume, f.sim.volume);
+  f.sim.failRemoval = false;
+  await assert.rejects(f.run("recover", true), /original volume is missing/);
+  assert.equal(f.read().pending, undefined);
+  assert.equal(f.sim.stopped, false);
+  assert.equal(f.volumes.get(pending.volume), f.volumes.get(f.backup));
+  f.sim.allFail = false;
+  assert.ok((await f.run("restore", true)).ok);
 });
 
 test("failed install access check stops the app without deleting its data", async t => {

@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/tidwall/gjson"
 )
 
 func TestGetStatus(t *testing.T) {
@@ -13,8 +12,8 @@ func TestGetStatus(t *testing.T) {
 		app, router, _ := NewApiTest()
 		GetStatus(router)
 		r := PerformRequest(app, "GET", "/api/v1/status")
-		val := gjson.Get(r.Body.String(), "status")
-		assert.Equal(t, "operational", val.String())
 		assert.Equal(t, http.StatusOK, r.Code)
+		// This public response must contain only health and static protocol support.
+		assert.JSONEq(t, `{"status":"operational","brandprism":{"guidedAgents":1,"assetReview":1}}`, r.Body.String())
 	})
 }

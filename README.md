@@ -83,15 +83,19 @@ irm https://brandprism.app/install.ps1 | iex
 
 ### Build from source
 
-To work on the app, use Git and build from the checkout instead. Always specify `compose.brandprism.yaml` here. The repository's default Compose file starts the upstream development environment with test credentials.
+For the current brand editor, guided agent connections and asset review, use Git, Node.js 24.15+ and a local Docker engine with Compose v2. From an existing checkout, run just the last command.
 
 ```sh
-git clone https://github.com/codebase/BrandPrism.git
-cd BrandPrism
-docker compose -f compose.brandprism.yaml up --build -d --wait
+git clone https://github.com/codebase/BrandPrism.git brandprism-source
+cd brandprism-source
+node scripts/brandprism-source.mjs --yes
 ```
 
-Open [your local library](http://127.0.0.1:2342/library/browse). Follow the [setup guide](docs/brandprism/setup.md) to retrieve the initial admin password privately, stop the app, build natively or run automated health checks. The two Compose projects use separate data volumes and share the same default port.
+The source project has its own volume and no automatic updates. Both projects default to port 2342. To keep the pinned release running, [set `BRANDPRISM_PORT`](docs/brandprism/setup.md#build-from-source) to a free port before launching. If the matching source app is already running, the launcher performs a read-only check.
+
+On success, open the returned `setupURL` and follow the [private sign-in steps](docs/brandprism/setup.md#build-from-source). The [health check](docs/brandprism/setup.md#agent-checks) reports `"capabilities":{"guidedAgents":1,"assetReview":1}` on a verified current build. The pinned first preview omits those flags.
+
+For manual checks, use `docker compose -p brandprism -f compose.brandprism.yaml ps`. The default Compose file starts the upstream development environment with test credentials.
 
 ### Back Up Your Library
 
@@ -113,7 +117,7 @@ Run these from the source root inside the development environment. The [installe
 
 ```sh
 mkdir -p storage
-node --test scripts/test/brandprism-local.test.mjs scripts/test/brandprism-install.test.mjs scripts/test/brandprism-release.test.mjs scripts/installation.test.mjs
+node --test scripts/test/brandprism-local.test.mjs scripts/test/brandprism-install.test.mjs scripts/test/brandprism-release.test.mjs scripts/test/brandprism-source.test.mjs scripts/installation.test.mjs
 go test ./internal/mcp ./internal/auth/oauth -count=1
 go test ./internal/api ./internal/server -run '^(TestAgentSettings|TestAgentReviewFlow|TestSavedBrandKit|TestServeMCP.*|TestGetLibraryBackup.*|TestWriteLibraryBackup.*|TestManagedAsset.*|TestSaveSettings|TestLogger)$' -count=1
 go test ./internal/entity -run '^TestBrandPrismAssetLifecycle$' -count=1

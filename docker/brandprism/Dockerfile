@@ -25,8 +25,11 @@ COPY --from=build /opt/brandprism/ ./
 COPY LICENSE NOTICE ./
 COPY frontend/NOTICE ./frontend/NOTICE
 COPY docker/brandprism/start.sh ./start.sh
-RUN sed -i 's/\r$//' start.sh && install -d -o 10001 -g 10001 -m 700 /data && \
+# A private checkout may supply these files with mode 0600. Keep them root-owned.
+RUN sed -i 's/\r$//' start.sh && chmod 0555 start.sh && chmod 0444 LICENSE NOTICE frontend/NOTICE && \
+    install -d -o 10001 -g 10001 -m 700 /data && \
     command -v ffmpeg && command -v exiftool && ./bin/photoprism --version
 USER 10001:10001
-RUN test -r assets/static/build/assets.json && test -s assets/static/build/assets.json
+RUN test -r start.sh && test -x start.sh && test -r LICENSE && test -r NOTICE && test -r frontend/NOTICE && \
+    test -r assets/static/build/assets.json && test -s assets/static/build/assets.json
 ENTRYPOINT ["/bin/sh", "/opt/brandprism/start.sh"]
