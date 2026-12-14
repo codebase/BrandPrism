@@ -8,6 +8,11 @@ on:
         required: true
         type: string
 
+      index:
+        description: Verified multi-platform digest from the image workflow (defaults to the published image)
+        required: false
+        type: string
+
 permissions:
   contents: write
   packages: read
@@ -27,6 +32,7 @@ jobs:
     env:
       ARCH: ${{ matrix.arch }}
       RELEASE: ${{ inputs.release }}
+      INDEX: ${{ inputs.index }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -38,7 +44,12 @@ jobs:
         run: |
           [[ "$RELEASE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-preview\.[0-9]+)?$ ]]
           test "$(gh release view "$RELEASE" --json isDraft -q .isDraft)" = true
-          image=$(cat docker/brandprism/image.txt)
+          # Build the draft assets before advancing the public update catalog.
+          if [[ -n "$INDEX" ]]; then
+            image="ghcr.io/codebase/brandprism@$INDEX"
+          else
+            image=$(cat docker/brandprism/image.txt)
+          fi
           [[ "$image" =~ ^ghcr.io/codebase/brandprism@sha256:[0-9a-f]{64}$ ]]
           tag="brandprism-local:${image##*:}"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
