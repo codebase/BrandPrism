@@ -77,6 +77,7 @@ type assetResponse struct {
 	CanEdit            bool
 	CanDownload        bool
 	CanDownloadHistory bool
+	ReferencesChanged  bool `json:"ReferencesChanged,omitempty"`
 	CanCompare         bool `json:"CanCompare,omitempty"`
 	CanApprove         bool
 	CanDelete          bool
@@ -237,6 +238,10 @@ func SearchAssets(router *gin.RouterGroup) {
 		result := make([]assetResponse, len(assets))
 		for i, a := range assets {
 			result[i] = describeAsset(a, s)
+		}
+		if err := markChangedSubmissions(db, s, result); err != nil {
+			assetError(c, err)
+			return
 		}
 		if err := markReviewOptions(db, s, result); err != nil {
 			assetError(c, err)

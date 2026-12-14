@@ -85,6 +85,15 @@ describe("managed asset library", () => {
     expect(wrapper.find(".upload").exists()).toBe(false);
   });
 
+  it("flags only changed references and retains the approval state", async () => {
+    list = [{ ...approved, ReferencesChanged: true }, { ...row, UID: "unchanged" }];
+    await render();
+    const [changed, current] = wrapper.findAll(".file-open");
+    expect(changed.get(".reference-warning").text()).toBe("References Changed");
+    expect(current.find(".reference-warning").exists()).toBe(false);
+    expect(wrapper.get(".status.approved").text()).toBe("Approved");
+  });
+
   describe("agent submission links", () => {
     const submission = "a000000000000001";
     const revision = "v000000000000002";

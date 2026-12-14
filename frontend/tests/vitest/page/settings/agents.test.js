@@ -3,6 +3,7 @@ import { mount, flushPromises, RouterLinkStub } from "@vue/test-utils";
 import { reactive } from "vue";
 import api from "common/api";
 import Agents from "page/settings/agents.vue";
+import { agentProfile, localCallback } from "common/agent-profile.mjs";
 
 const brand = { UID: "brand-one", Name: "BrandPrism", Slug: "brandprism" };
 const otherBrand = { UID: "brand-two", Name: "Studio", Slug: "studio" };
@@ -70,6 +71,36 @@ describe("Agent settings", () => {
     await render();
     expect(wrapper.getComponent(RouterLinkStub).props("to")).toBe("/brand/kits");
     expect(wrapper.find("form").exists()).toBe(false);
+  });
+
+  it("builds a local client config without credentials or extra grants", async () => {
+    await render();
+    await wrapper.get(".local-callback").trigger("click");
+    expect(wrapper.get("[name=callback]").element.value).toBe(localCallback);
+    expect(post).not.toHaveBeenCalled();
+    post.mockResolvedValueOnce({ data: { ...registered, assets: false, scopes: "mcp brands", callback: localCallback, secret: "private" } });
+    await wrapper.get("[name=name]").setValue("Studio");
+    await wrapper.get("form").trigger("submit");
+    await flushPromises();
+    const href = wrapper.get(".profile-download").attributes("href");
+    const exported = JSON.parse(decodeURIComponent(href.split(",")[1]));
+    expect(exported).toEqual({ mcp: { servers: { brandprism: {
+      type: "remote", url: registered.endpoint,
+      oauth: { client_id: registered.clientUID, scope: "mcp brands", callback_port: 19876, redirect_uri: localCallback },
+    } } } });
+    expect(wrapper.get(".copy-profile").text()).toContain("OpenCode");
+    expect(wrapper.text()).toContain("Awaiting Consent");
+  });
+
+  it("exports only public connection fields and fails closed for inconsistent registrations", () => {
+    expect(agentProfile({ ...registered, callback: callback + "/client", token: "private" })).toEqual({
+      transport: "streamable-http", url: registered.endpoint,
+      oauth: { client_id: registered.clientUID, scope: registered.scopes, redirect_uri: callback + "/client", code_challenge_method: "S256" },
+    });
+    for (const change of [{ disabled: true }, { scopes: "mcp brands admin" }, { assets: false },
+      { endpoint: "https://user:pass@example.org/api/v1/mcp" }, { callback: "bad" }, { callback: callback + "?code=x" }]) {
+      expect(agentProfile({ ...registered, ...change })).toBeNull();
+    }
   });
 
   it("defaults to one brand and read-only kit access, clears child permissions, and guides OAuth", async () => {

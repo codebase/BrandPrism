@@ -111,6 +111,9 @@
               <span class="identity">
                 <bdi>{{ item.Title || item.FileName }}</bdi>
                 <small><bdi>{{ item.FileName }}</bdi> · {{ size(item.FileSize) }}</small>
+                <small v-if="item.ReferencesChanged" class="reference-warning">
+                  <i class="mdi mdi-alert-outline" aria-hidden="true"></i> {{ $gettext("References Changed") }}
+                </small>
               </span>
             </button>
             <button
@@ -839,6 +842,8 @@ input[type=checkbox] { appearance: auto; height: 17px; width: 17px; cursor: poin
 .identity > bdi { font-size: 15px; font-weight: 590; }
 .identity > bdi, .classification > bdi, .file-row small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .file-row small { margin-top: 3px; font-weight: 400; }
+.file-row .reference-warning { color: inherit; font-weight: 560; }
+.reference-warning i { color: #e79b14; }
 .version { font-size: 14px; font-variant-numeric: tabular-nums; }
 .status { font-size: 12px; font-weight: 550; display: flex; align-items: center; gap: 6px; }
 .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #999; flex: none; }

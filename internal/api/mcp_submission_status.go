@@ -16,18 +16,10 @@ import (
 	"github.com/photoprism/photoprism/pkg/rnd"
 )
 
-// Bind receipts to the client that actually committed the current version.
-// Two agents can share an OAuth owner and brand without sharing a review.
+// currentAgentSubmission restricts the receipt query to one exact asset and version.
 func currentAgentSubmission(db *gorm.DB, uid, versionUID, brand string) *gorm.DB {
-	return db.Table("assets AS a").
-		Joins("JOIN asset_versions AS v ON v.asset_id = a.asset_uid AND v.version_uid = a.version_uid AND v.version_number = a.version AND v.created_by = a.created_by").
-		Joins("JOIN brands AS b ON b.brand_uid = a.brand_id AND b.deleted_at IS NULL").
-		Joins("JOIN agent_activities AS act ON act.version_uid = a.version_uid AND act.asset_uid = a.asset_uid AND act.outcome = ? AND act.action IN ?", "allowed", []string{"upload_asset", "create_asset_version"}).
-		Joins("JOIN agent_policies AS p ON p.client_uid = act.client_uid AND p.brand_uid = a.brand_id AND p.disabled = ? AND p.assets = ? AND p.submit = ?", false, true, true).
-		Joins("JOIN auth_clients AS c ON c.client_uid = p.client_uid AND c.deleted_at IS NULL AND c.managed_agent = ? AND c.auth_enabled = ?", true, true).
-		Joins("JOIN auth_grants AS g ON g.client_id = p.client_uid AND g.user_uid = a.created_by").
-		Where("a.asset_uid = ? AND a.version_uid = ? AND a.brand_id = ? AND a.deleted_at IS NULL", uid, versionUID, brand).
-		Scopes(entity.AssetRightsActiveSQL("a", assetDate()), entity.AssetAgentDeliverySQL("a", true))
+	return entity.CurrentAgentSubmissions(db, brand, assetDate()).
+		Where("a.asset_uid = ? AND a.version_uid = ?", uid, versionUID)
 }
 
 type reviewRecipient struct {

@@ -55,6 +55,9 @@
               <input v-model.trim="form.callback" name="callback" inputmode="url" required :disabled="!!editing"
                 placeholder="http://127.0.0.1:…/callback" spellcheck="false" aria-describedby="callback-help" />
             </label>
+            <button v-if="!editing" type="button" class="local-callback" @click="form.callback = localCallback">
+              {{ $gettext("Use local callback for OpenCode or BrandPrism CLI") }}
+            </button>
             <p id="callback-help" class="agent-caption">{{ $gettext("Paste the redirect URI from your MCP client. Use the exact address without query parameters, fragments or credentials.") }}</p>
             <h3>{{ $gettext("Permissions") }}</h3>
             <p>{{ $gettext("Brand kit access includes the name, colors, typography and guidelines.") }}</p>
@@ -84,7 +87,19 @@
             <div v-if="current === item.clientUID" class="details">
               <template v-if="!item.disabled">
                 <h3>{{ item.connected ? $gettext("Connection Details") : $gettext("Connect Your Client") }}</h3>
-                <p>{{ $gettext("Add a Streamable HTTP server in your MCP client. Choose OAuth with PKCE, enter these settings and leave the client secret empty.") }}</p>
+                <div v-if="profile" class="profile">
+                  <p v-if="profile.mcp">{{ $gettext("Merge this server into your OpenCode v2 config or open the JSON file with the BrandPrism connection checker.") }}</p>
+                  <p v-else>{{ $gettext("Use this connection profile to configure a client that supports OAuth with PKCE. Match its callback exactly.") }}</p>
+                  <div class="controls">
+                    <button type="button" class="copy-profile agent-primary" @click="copy(profileText)">
+                      <i class="mdi mdi-content-copy" aria-hidden="true"></i>
+                      {{ profile.mcp ? $gettext("Copy OpenCode config") : $gettext("Copy connection JSON") }}
+                    </button>
+                    <a class="profile-download" download="brandprism.json" :href="'data:application/json;charset=utf-8,' + encodeURIComponent(profileText)">{{ $gettext("Download JSON") }}</a>
+                  </div>
+                  <p class="agent-caption">{{ $gettext("The file includes the server address and public client ID. You still approve access in your browser.") }}</p>
+                </div>
+                <p>{{ $gettext("For manual setup, choose Streamable HTTP and OAuth with PKCE. Leave the client secret empty.") }}</p>
                 <dl>
                   <div v-for="field in connection(item)" :key="field.label" class="setting">
                     <dt>{{ field.label }}</dt>
@@ -172,6 +187,7 @@
 
 <script>
 import api from "common/api";
+import { agentProfile, localCallback } from "common/agent-profile.mjs";
 import util from "common/util";
 import { secureOrigin } from "page/settings/backup.vue";
 
@@ -227,7 +243,7 @@ export default {
   name: "PSettingsAgents",
   data() {
     return {
-      agents: [], brands: [], events: [], more: false, loaded: false, form: null, editing: "", setupChoice: "",
+      localCallback, agents: [], brands: [], events: [], more: false, loaded: false, form: null, editing: "", setupChoice: "",
       submissionsOnly: false,
       current: "", confirm: false, error: "", notice: "", request: null, secure: secureOrigin(window.location),
     };
@@ -263,6 +279,12 @@ export default {
     setupQuery() {
       const route = this.$route;
       return route?.name === "settings_agents" && route.query?.setup === "guide" ? route.query : null;
+    },
+    profile() {
+      return agentProfile(this.agents.find(item => item.clientUID === this.current));
+    },
+    profileText() {
+      return JSON.stringify(this.profile, null, 2);
     },
     initialBrandUID() {
       if (!this.setupQuery) {
@@ -510,6 +532,7 @@ export default {
         list_asset_versions: this.$gettext("Read versions"), download_asset: this.$gettext("Downloaded asset"),
         upload_asset: this.$gettext("Submitted asset"), create_asset_version: this.$gettext("Submitted version"),
         get_submission_status: this.$gettext("Checked review status"),
+        preview_asset: this.$gettext("Previewed asset"), watch_events: this.$gettext("Checked for changes"),
       };
       return typeof key === "string" && Object.hasOwn(labels, key) ? labels[key] : this.$gettext("Other activity");
     },
@@ -554,6 +577,11 @@ p { margin-top: 7px; color: var(--faint); }
 .back-to-setup { display: inline-flex; align-items: center; min-height: 36px; margin-bottom: 8px; color: var(--faint); font-size: 14px; text-decoration: none; }
 .back-to-setup:hover, .back-to-setup:focus-visible { color: var(--ink); }
 .back-to-setup i { font-size: 18px; }
+.local-callback { margin-top: 8px; }
+.profile { padding: 14px; margin: 12px 0 16px; background: var(--fill); border-radius: 14px; }
+.profile p:first-child { margin-top: 0; color: var(--ink); }
+.profile .controls { margin: 12px 0; justify-content: flex-start; flex-wrap: wrap; gap: 8px 16px; }
+.profile-download { font-size: 14px; color: var(--ink); text-underline-offset: 3px; }
 .authorization { margin-top: 16px; }
 .check-connection { margin-top: 10px; }
 .notice { color: rgb(var(--v-theme-primary)); }

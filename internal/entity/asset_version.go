@@ -31,9 +31,17 @@ type AssetVersion struct {
 	AIGenerated bool   `json:"AIGenerated" yaml:"AIGenerated"`
 	AIModel     string `gorm:"type:VARCHAR(100);" json:"AIModel,omitempty" yaml:"AIModel,omitempty"`
 	AIPrompt    string `gorm:"type:TEXT;" json:"AIPrompt,omitempty" yaml:"AIPrompt,omitempty"`
+	// The kit is sampled at commit. Only explicit, verified pins establish
+	// which references the submitting agent declared for this version.
+	KitRevision     uint   `gorm:"default:0" json:"-" yaml:"-"`
+	KitPinned       bool   `gorm:"default:false" json:"-" yaml:"-"`
+	BriefRevision   uint   `gorm:"default:0" json:"-" yaml:"-"`
+	BriefCampaignID string `gorm:"column:brief_campaign_id;type:bytes;size:42" json:"-" yaml:"-"`
+
 	// Filled only for authorized reviewers from a matching submission receipt.
-	SubmittedByAgent string            `gorm:"-" json:"SubmittedByAgent,omitempty" yaml:"-"`
-	Sources          []AssetSourceInfo `gorm:"-" json:"Sources,omitempty" yaml:"-"`
+	Revisions        *SubmissionRevisions `gorm:"-" json:"Revisions,omitempty" yaml:"-"`
+	SubmittedByAgent string               `gorm:"-" json:"SubmittedByAgent,omitempty" yaml:"-"`
+	Sources          []AssetSourceInfo    `gorm:"-" json:"Sources,omitempty" yaml:"-"`
 
 	// A review option belongs to this exact submission, never to a later
 	// replacement. NULL keeps ordinary versions outside the unique slot index.
@@ -48,6 +56,15 @@ type AssetVersion struct {
 
 	// Associations
 	Renditions []AssetRendition `gorm:"foreignKey:VersionID;references:VersionUID" json:"Renditions,omitempty" yaml:"-"`
+}
+
+// SubmissionRevisions compares one agent submission with the current references.
+type SubmissionRevisions struct {
+	KitRevision   uint
+	KitPinned     bool
+	KitChanged    bool `json:"KitChanged,omitempty"`
+	BriefRevision uint `json:"BriefRevision,omitempty"`
+	BriefChanged  bool `json:"BriefChanged,omitempty"`
 }
 
 // TableName returns the entity table name.

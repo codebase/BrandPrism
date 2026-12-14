@@ -38,6 +38,7 @@ const (
 )
 
 type AgentFiles interface {
+	Preview(context.Context, *entity.Session, *entity.AgentPolicy, AgentSource) ([]byte, error)
 	Read(context.Context, *entity.Session, *entity.AgentPolicy, AgentRead) (AgentChunk, error)
 	Submit(context.Context, *entity.Session, *entity.AgentPolicy, AgentSubmission, io.Reader) (AgentReceipt, error)
 	Status(context.Context, *entity.Session, *entity.AgentPolicy, AgentStatusRequest) (AgentStatus, error)
@@ -85,6 +86,7 @@ type AgentSubmission struct {
 	SHA256                string `json:"sha256" jsonschema:"lowercase SHA-256 of the complete file"`
 	Title                 string `json:"title,omitempty" jsonschema:"title for a new asset"`
 	CampaignUID           string `json:"campaign_uid,omitempty" jsonschema:"existing campaign for a new asset, or the unchanged campaign when checking a brief on a revision"`
+	ExpectedKitRevision   uint   `json:"expected_kit_revision,omitempty" jsonschema:"positive revision from get_brand_kit to check at submission, omit for a snapshot at commit"`
 	ExpectedBriefRevision uint   `json:"expected_brief_revision,omitempty" jsonschema:"positive revision from the shared campaign brief, requires campaign_uid and brief access, omit or use zero for no brief check"`
 	UID                   string `json:"uid,omitempty" jsonschema:"agent-created asset UID, for version creation only"`
 	ExpectedVersionUID    string `json:"expected_version_uid,omitempty" jsonschema:"exact pending version to supersede, for version creation only"`
@@ -165,6 +167,7 @@ func uploadSchema() *jsonschema.Schema {
 	if err != nil {
 		panic(err)
 	}
+	schema.Properties["expected_kit_revision"].Minimum = jsonschema.Ptr(1.0)
 	sources := schema.Properties["sources"]
 	sources.Type, sources.Types = "array", nil
 	sources.MinItems, sources.MaxItems = jsonschema.Ptr(1), jsonschema.Ptr(maxAgentSources)
@@ -249,6 +252,7 @@ func (t *agentTransfers) append(s *entity.Session, p *entity.AgentPolicy, in age
 }
 
 func registerAgentFiles(server *sdkmcp.Server, files AgentFiles) {
+	registerAssetPreview(server, files)
 	transfers := &agentTransfers{active: make(map[string]*pendingUpload)}
 	// Read-only, but restricted to the submitter's upload permission because
 	// normal asset reads must never expose pending work or review feedback.
@@ -291,7 +295,7 @@ func registerAgentFiles(server *sdkmcp.Server, files AgentFiles) {
 	register := func(name string, action acl.Permission, description string, version bool) {
 		no := false
 		AddTool(server, ToolAccess{Resource: acl.ResourceAssets, Action: action}, &sdkmcp.Tool{
-			Name: name, Description: description + " For work based on a shared brief, include campaign_uid and expected_brief_revision on every chunk. This cannot change an existing asset's campaign. Up to 32 MiB total. Send 128 KiB chunks with identical metadata, upload_id and next_offset as offset. Set more until the final chunk. Never approves, publishes or overwrites.",
+			Name: name, Description: description + " Include expected_kit_revision from get_brand_kit for work based on a kit. For work based on a shared brief, include campaign_uid and expected_brief_revision on every chunk. This cannot change an existing asset's campaign. Up to 32 MiB total. Send 128 KiB chunks with identical metadata, upload_id and next_offset as offset. Set more until the final chunk. Never approves, publishes or overwrites.",
 			InputSchema: schema,
 			Annotations: &sdkmcp.ToolAnnotations{ReadOnlyHint: false, DestructiveHint: &no, OpenWorldHint: &no},
 		}, func(ctx context.Context, req *sdkmcp.CallToolRequest, in agentUpload) (*sdkmcp.CallToolResult, AgentReceipt, error) {
@@ -308,6 +312,12 @@ func registerAgentFiles(server *sdkmcp.Server, files AgentFiles) {
 			if len(in.Sources) != 0 {
 				decision, _ := authorizeToolAccess(s, "download_asset")
 				if decision != ToolAllowed || !agentPermits(p, "download_asset") {
+					return nil, AgentReceipt{}, errAgentAccess
+				}
+			}
+			if in.ExpectedKitRevision > 0 {
+				decision, _ := authorizeToolAccess(s, "get_brand_kit")
+				if decision != ToolAllowed || !agentPermits(p, "get_brand_kit") || !s.SeesAnyDetail(acl.ResourceBrands) {
 					return nil, AgentReceipt{}, errAgentAccess
 				}
 			}

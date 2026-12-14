@@ -133,7 +133,7 @@ function optionFile(dir, batch, choice) {
 }
 
 function selection(fields, group = false) {
-  const allowed = ["title", "campaign_uid", "expected_brief_revision"];
+  const allowed = ["title", "campaign_uid", "expected_kit_revision", "expected_brief_revision"];
   if (!group) allowed.push("uid", "expected_version_uid");
   requireValue(fields && Object.keys(fields).every(key => allowed.includes(key)), "Check the selection fields.");
   const { title, campaign_uid, uid, expected_version_uid, expected_brief_revision } = fields;
@@ -149,6 +149,11 @@ function selection(fields, group = false) {
       "Choose a campaign and a positive brief revision.");
   }
   const pin = pinned ? { campaign_uid, expected_brief_revision } : {};
+  if (Object.hasOwn(fields, "expected_kit_revision")) {
+    requireValue(Number.isSafeInteger(fields.expected_kit_revision) && fields.expected_kit_revision > 0,
+      "Choose a positive kit revision.");
+    pin.expected_kit_revision = fields.expected_kit_revision;
+  }
   return { title, campaign_uid, uid, expected_version_uid, pin };
 }
 
@@ -213,11 +218,11 @@ export async function submitBatch(dir, fields, agent, { resume = false } = {}) {
     const plan = join(dir, "review-batch.json");
     const saved = existsSync(plan) ? load(plan) : null;
     requireValue(saved || !resume, "No batch review to resume.");
-    const target = await agent.reviewBatchTarget(!!pin.expected_brief_revision);
+    const target = await agent.reviewBatchTarget(!!pin.expected_brief_revision, !!pin.expected_kit_revision);
     requireValue(typeof target === "string" && /^[a-f0-9]{64}$/.test(target), "Check the batch review destination.");
     const review_batch = saved ? saved.review_batch : randomBytes(16).toString("hex");
     const fingerprint = sha(JSON.stringify([review_batch, target, title, campaign_uid, pin.expected_brief_revision,
-      batch.model, files.map(f => f.sha256)]));
+      batch.model, files.map(f => f.sha256), ...(pin.expected_kit_revision ? [pin.expected_kit_revision] : [])]));
     requireValue(!saved || (typeof review_batch === "string" && /^[a-f0-9]{32}$/.test(review_batch) &&
       saved.fingerprint === fingerprint), "Batch, selection or destination changed.");
     for (const file of files) {

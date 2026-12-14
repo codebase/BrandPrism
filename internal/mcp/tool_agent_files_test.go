@@ -115,7 +115,7 @@ func TestAgentSubmissionBriefRevision(t *testing.T) {
 	sum := sha256.Sum256([]byte("ab"))
 	encode := func(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }
 	input := agentUpload{
-		AgentSubmission: AgentSubmission{FileName: "design.svg", SHA256: hex.EncodeToString(sum[:]), CampaignUID: rnd.GenerateUID(entity.CampaignUID), ExpectedBriefRevision: 7},
+		AgentSubmission: AgentSubmission{FileName: "design.svg", SHA256: hex.EncodeToString(sum[:]), CampaignUID: rnd.GenerateUID(entity.CampaignUID), ExpectedBriefRevision: 7, ExpectedKitRevision: 5},
 		Data:            encode("ab"),
 	}
 	call := func(session *sdkmcp.ClientSession, name string, in agentUpload, denied bool) AgentReceipt {
@@ -158,6 +158,9 @@ func TestAgentSubmissionBriefRevision(t *testing.T) {
 			call(client, name, plain, true)
 			plain.CampaignUID = ""
 		}
+		call(noBriefs, name, plain, false)
+		call(noBrands, name, plain, true)
+		plain.ExpectedKitRevision = 0
 		// Regular submissions need no additional brief permission or brand scope.
 		call(noBriefs, name, plain, false)
 		call(noBrands, name, plain, false)
@@ -170,6 +173,9 @@ func TestAgentSubmissionBriefRevision(t *testing.T) {
 		in.Data, in.Transfer, in.Offset = encode("b"), next.Transfer, next.Next
 		for _, revision := range []uint{0, 8} {
 			changed := in
+			changed.ExpectedKitRevision = revision
+			call(client, name, changed, true)
+			changed = in
 			changed.ExpectedBriefRevision = revision
 			call(client, name, changed, true)
 		}
@@ -188,6 +194,11 @@ func TestAgentSubmissionBriefRevision(t *testing.T) {
 	// Exercise explicit zero separately from omission. Invalid numbers must
 	// never silently become an unguarded submission.
 	for _, revision := range []any{0, -1, 1.5, "7"} {
+		invalid, err := client.CallTool(t.Context(), &sdkmcp.CallToolParams{Name: "upload_asset", Arguments: map[string]any{
+			"file_name": input.FileName, "sha256": input.SHA256, "data_base64": input.Data, "expected_kit_revision": revision,
+		}})
+		require.True(t, err != nil || invalid != nil && invalid.IsError)
+		require.Empty(t, files.writes)
 		result, err := noBriefs.CallTool(t.Context(), &sdkmcp.CallToolParams{Name: "upload_asset", Arguments: map[string]any{
 			"file_name": input.FileName, "sha256": input.SHA256, "data_base64": input.Data,
 			"campaign_uid": input.CampaignUID, "expected_brief_revision": revision,

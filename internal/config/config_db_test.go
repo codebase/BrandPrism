@@ -773,6 +773,11 @@ func TestConfig_MigrateDbSchema(t *testing.T) {
 	// A missing unique slot index must also trigger the next migration, even
 	// when all columns and the upstream version record are present.
 	m := c.Db().Migrator()
+	require.True(t, hasSubmissionSchema(m))
+	require.NoError(t, m.DropColumn(&entity.AssetVersion{}, "BriefCampaignID"))
+	require.False(t, hasSubmissionSchema(m))
+	require.NoError(t, c.MigrateDbSchema())
+	require.True(t, hasSubmissionSchema(m))
 	require.True(t, hasAssetRightsSchema(m))
 	require.True(t, hasReviewBatchSchema(m))
 	require.NoError(t, m.DropIndex(&entity.AssetVersion{}, "idx_review_batch_option"))

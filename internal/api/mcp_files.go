@@ -49,12 +49,12 @@ func agentFileMatches(name string, header []byte, reviewOption bool) bool {
 	}
 }
 
-func (managedAgentFiles) Read(ctx context.Context, s *entity.Session, p *entity.AgentPolicy, in mcp.AgentRead) (mcp.AgentChunk, error) {
-	var out mcp.AgentChunk
+// agentDownloadVersion resolves the exact current revision against live delivery permissions.
+func agentDownloadVersion(ctx context.Context, s *entity.Session, p *entity.AgentPolicy, in mcp.AgentRead) (*entity.AssetVersion, error) {
 	conf := get.Config()
 	if conf.Public() || conf.Portal() || conf.DisableMCP() || !conf.Settings().DownloadEnabled() || !conf.Settings().Download.Originals ||
 		!s.IsOAuthApp() || !s.IsRegistered() || p == nil || p.Disabled || !p.Assets || !p.Download || !assetGrant(s, acl.ActionDownload) || in.Offset < 0 {
-		return out, errAgentFile
+		return nil, errAgentFile
 	}
 	var v entity.AssetVersion
 	db := entity.Db().WithContext(ctx)
@@ -69,9 +69,19 @@ func (managedAgentFiles) Read(ctx context.Context, s *entity.Session, p *entity.
 		Scopes(entity.AssetRightsActiveSQL("a", assetDate()), entity.AssetAgentDeliverySQL("a", true)).
 		Where("a.file_size = v.file_size AND a.file_hash = v.file_hash AND a.file_name = v.file_name").Take(&v).Error
 	if err != nil || in.Offset >= v.FileSize || len(v.FileHash) != 64 || !clean.PortableName(v.FileName) {
+		return nil, errAgentFile
+	}
+	return &v, nil
+}
+
+// Read delivers one authorized chunk of the original.
+func (managedAgentFiles) Read(ctx context.Context, s *entity.Session, p *entity.AgentPolicy, in mcp.AgentRead) (mcp.AgentChunk, error) {
+	var out mcp.AgentChunk
+	v, err := agentDownloadVersion(ctx, s, p, in)
+	if err != nil {
 		return out, errAgentFile
 	}
-	file, err := assetBlob(&v)
+	file, err := assetBlob(v)
 	if err != nil {
 		return out, errAgentFile
 	}
@@ -92,6 +102,9 @@ func (managedAgentFiles) Read(ctx context.Context, s *entity.Session, p *entity.
 func agentReviewBatchKey(in mcp.AgentSubmission, grant *entity.Grant, brandUID string) string {
 	fields := []string{"brandprism-review-v1", in.ReviewBatch, grant.ClientID, grant.UserUID, grant.GrantUID,
 		brandUID, in.CampaignUID, strconv.FormatUint(uint64(in.ExpectedBriefRevision), 10)}
+	if in.ExpectedKitRevision > 0 {
+		fields = append(fields, "kit", strconv.FormatUint(uint64(in.ExpectedKitRevision), 10))
+	}
 	for _, source := range in.Sources {
 		fields = append(fields, source.UID, source.VersionUID)
 	}
@@ -188,6 +201,17 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 			if err := validateAssetRelations(tx, a); err != nil {
 				return err
 			}
+			// Capture only the kit revision under lock. A supplied pin must
+			// still be authorized and current when the last chunk arrives.
+			var kit entity.Brand
+			if err := tx.Clauses(lock).Select("revision").Where("brand_uid = ?", current.BrandUID).Take(&kit).Error; err != nil || kit.Revision == 0 {
+				return errAssetDenied
+			}
+			if in.ExpectedKitRevision > 0 && (in.ExpectedKitRevision != kit.Revision ||
+				!s.ValidateScope(acl.ResourceBrands, acl.Permissions{acl.ActionView}) || !s.SeesAnyDetail(acl.ResourceBrands)) {
+				return errAssetDenied
+			}
+			v.KitRevision, v.KitPinned = kit.Revision, in.ExpectedKitRevision > 0
 			if in.ExpectedBriefRevision > 0 {
 				// The brief may change while bytes are in flight. Lock the exact
 				// shared revision until the review item and its history are saved.
@@ -202,6 +226,7 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 						in.CampaignUID, a.BrandID, in.ExpectedBriefRevision, true).Take(&campaign).Error; err != nil {
 					return errAssetDenied
 				}
+				v.BriefCampaignID, v.BriefRevision = campaign.CampaignUID, in.ExpectedBriefRevision
 			} else if updating && in.CampaignUID != "" {
 				return errAssetDenied
 			}

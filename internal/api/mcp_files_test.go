@@ -45,6 +45,7 @@ func TestAgentReviewBatchKeyScope(t *testing.T) {
 	for _, change := range []func(*mcp.AgentSubmission){
 		func(s *mcp.AgentSubmission) { s.ReviewBatch = "f" + token[1:] },
 		func(s *mcp.AgentSubmission) { s.CampaignUID = "winter" },
+		func(s *mcp.AgentSubmission) { s.ExpectedKitRevision++ },
 		func(s *mcp.AgentSubmission) { s.ExpectedBriefRevision++ },
 		func(s *mcp.AgentSubmission) { s.Sources = []mcp.AgentSource{{UID: "asset", VersionUID: "version"}} },
 	} {
@@ -62,6 +63,7 @@ func TestAgentReviewFlow(t *testing.T) {
 	DownloadAsset(router)
 	UpdateAsset(router)
 	GetAsset(router)
+	SearchAssets(router)
 	opts := conf.Options()
 	old := *opts
 	st := conf.Settings()
@@ -151,6 +153,9 @@ func TestAgentReviewFlow(t *testing.T) {
 		return mcpResult(t, w.Body.String()).Get("result.tools.#.name").Raw
 	}
 	require.Contains(t, list(designer), "create_asset_version")
+	require.Contains(t, list(designer), "preview_asset")
+	require.NotContains(t, list(reader), "preview_asset")
+	require.NotContains(t, list(limited), "preview_asset")
 	const status = "get_submission_status"
 	setAccess := func(uid, delivery, startsAt string) {
 		t.Helper()
@@ -187,6 +192,7 @@ func TestAgentReviewFlow(t *testing.T) {
 	deny(designer, "upload_asset", map[string]any{"file_name": "preview.png", "title": "Preview", "sha256": hash(disguised), "data_base64": encode(disguised)})
 	deny(designer, "upload_asset", map[string]any{"file_name": "rails.jpg", "title": "Wrong extension", "sha256": hash(logo), "data_base64": encode(logo)})
 	deny(outsider, "upload_asset", input)
+	input["expected_kit_revision"] = brief.Get("revision").Uint()
 	input["expected_brief_revision"] = sharedBrief.Get("revision").Uint()
 	input["more"] = true
 	input["data_base64"] = encode(logo[:13])
@@ -310,14 +316,73 @@ func TestAgentReviewFlow(t *testing.T) {
 		}
 		delete(option, "review_batch")
 		delete(option, "review_option")
+		delete(option, "expected_brief_revision")
 		for range 2 {
 			plain := submit(designer, option)
 			require.Nil(t, plain.ReviewBatchKey)
 			require.Zero(t, plain.ReviewOption)
 			require.Empty(t, plain.ReviewBrandID)
 			require.Empty(t, plain.ReviewCampaignID)
+			require.EqualValues(t, 1, plain.KitRevision)
+			require.False(t, plain.KitPinned)
+			require.Zero(t, plain.BriefRevision)
+			require.Empty(t, plain.BriefCampaignID)
+			require.False(t, owner("GET", "assets/"+plain.AssetID, nil, 200).Get("Submission.Revisions.BriefRevision").Exists())
 		}
+		t.Run("Preview", func(t *testing.T) {
+			const name = "preview_asset"
+			var src bytes.Buffer
+			require.NoError(t, png.Encode(&src, image.NewGray(image.Rect(0, 0, 320, 160))))
+			args := maps.Clone(option)
+			args["title"], args["sha256"], args["data_base64"] = "Coastal skyline", hash(src.Bytes()), encode(src.Bytes())
+			v := submit(designer, args)
+			read := map[string]any{"uid": v.AssetID, "version_uid": v.VersionUID}
+			deny(designer, name, read)
+			owner("PUT", "assets/"+v.AssetID, map[string]any{"Version": 1, "ApprovalState": "approved"}, 200)
+			result := call(reader, "search_assets", map[string]any{"visual_query": "beach"})
+			require.Equal(t, v.AssetID, result.Get("items.0.uid").String())
+			require.Equal(t, v.VersionUID, result.Get("items.0.current_version_uid").String())
+			for _, noAccess := range []agent{reader, limited, outsider} {
+				deny(noAccess, name, read)
+			}
+			deny(designer, name, map[string]any{"uid": v.AssetID, "version_uid": first.VersionUID})
+			setAccess(v.AssetID, entity.AssetDeliveryNoLinks, assetDate())
+			params, err := json.Marshal(map[string]any{"name": name, "arguments": read})
+			require.NoError(t, err)
+			w := mcpPost(app, `{"jsonrpc":"2.0","id":80,"method":"tools/call","params":`+string(params)+`}`, designer.token, designer.session)
+			require.Equal(t, http.StatusOK, w.Code)
+			preview := mcpResult(t, w.Body.String()).Get("result")
+			require.Equal(t, "image", preview.Get("content.0.type").String(), preview.Raw)
+			require.Equal(t, "image/png", preview.Get("content.0.mimeType").String())
+			require.Equal(t, "black", preview.Get("structuredContent.dominant_color").String())
+			require.NotContains(t, preview.Raw, v.FileHash)
+			require.NotContains(t, preview.Raw, v.FileName)
+			data, err := base64.StdEncoding.DecodeString(preview.Get("content.0.data").String())
+			require.NoError(t, err)
+			require.NotEqual(t, src.Bytes(), data)
+			cfg, err := png.DecodeConfig(bytes.NewReader(data))
+			require.NoError(t, err)
+			require.Equal(t, 128, cfg.Width)
+			require.Equal(t, 64, cfg.Height)
+			// The cached thumbnail still requires live rights and download permission.
+			st.Download.Originals = false
+			deny(designer, name, read)
+			st.Download.Originals = true
+			setAccess(v.AssetID, entity.AssetDeliveryTeamOnly, "")
+			deny(designer, name, read)
+			setAccess(v.AssetID, "", "2099-01-01")
+			deny(designer, name, read)
+		})
 	})
+	input["more"], input["data_base64"] = true, encode(logo[:13])
+	first = call(designer, "upload_asset", input)
+	input["upload_id"], input["offset"] = first.Get("upload_id").String(), first.Get("next_offset").Int()
+	input["more"], input["data_base64"] = false, encode(logo[13:])
+	require.NoError(t, db.Model(brand).Update("revision", 2).Error)
+	deny(designer, "upload_asset", input)
+	delete(input, "upload_id")
+	delete(input, "offset")
+	input["expected_kit_revision"] = call(designer, "get_brand_kit", kit).Get("revision").Uint()
 	input["more"], input["data_base64"] = true, encode(logo[:13])
 	first = call(designer, "upload_asset", input)
 	input["upload_id"], input["offset"] = first.Get("upload_id").String(), first.Get("next_offset").Int()
@@ -376,6 +441,14 @@ func TestAgentReviewFlow(t *testing.T) {
 	require.Equal(t, "AI Power Grid · MOSS Image", detail.Get("Submission.AIModel").String())
 	require.Equal(t, detail.Get("ReviewAgent").String(), detail.Get("Versions.0.SubmittedByAgent").String())
 	require.NotContains(t, detail.Raw, designer.id)
+	require.False(t, detail.Get("ReferencesChanged").Exists())
+	require.True(t, detail.Get("Submission.Revisions.KitPinned").Bool())
+	require.EqualValues(t, 2, detail.Get("Submission.Revisions.KitRevision").Uint())
+	require.EqualValues(t, 2, detail.Get("Submission.Revisions.BriefRevision").Uint())
+	require.False(t, detail.Get("Versions.0.KitRevision").Exists())
+	require.NotContains(t, detail.Raw, "BriefCampaignID")
+	require.NotContains(t, detail.Raw, "Use Rails on white.")
+	require.NotContains(t, receipt.Raw, "revision")
 	// Reviewers see who submitted this revision without receiving the version list,
 	// private prompt, grant or client ID. Contributors and scoped sessions do not.
 	var current entity.Asset
@@ -385,13 +458,30 @@ func TestAgentReviewFlow(t *testing.T) {
 	reviewer := entity.NewSession(3600, 0).SetUser(&actor)
 	reviewerView := assetResponse{Asset: current}
 	require.NoError(t, describeSubmissions(db, reviewer, &reviewerView))
-	require.Equal(t, &assetSubmission{Agent: "Creative review " + brand.BrandSlug, AIModel: "AI Power Grid · MOSS Image"}, reviewerView.Submission)
+	require.Equal(t, &assetSubmission{Agent: "Creative review " + brand.BrandSlug, AIModel: "AI Power Grid · MOSS Image",
+		Revisions: &entity.SubmissionRevisions{KitRevision: 2, KitPinned: true, BriefRevision: 2}}, reviewerView.Submission)
 	require.Empty(t, reviewerView.Versions)
+	require.NoError(t, db.Model(campaign).Update("revision", 3).Error)
+	changed := owner("GET", "assets/"+uid, nil, 200)
+	require.True(t, changed.Get("Submission.Revisions.BriefChanged").Bool())
+	require.False(t, changed.Get("Submission.Revisions.KitChanged").Bool())
+	require.True(t, changed.Get("ReferencesChanged").Bool())
+	require.Equal(t, "in_review", changed.Get("ApprovalState").String())
+	page := owner("GET", "assets?brand_id="+brand.BrandUID, nil, 200)
+	require.True(t, page.Get("0.ReferencesChanged").Bool())
+	require.NotContains(t, page.Raw, "Submission")
+	require.NotContains(t, page.Raw, "BriefRevision")
+	require.NoError(t, db.Model(brand).Update("revision", 3).Error)
 	hidden := func(s *entity.Session, a entity.Asset) {
 		t.Helper()
 		result := assetResponse{Asset: a}
 		require.NoError(t, describeSubmissions(db, s, &result))
 		require.Nil(t, result.Submission)
+		if !submissionReviewer(s) {
+			page := []assetResponse{result}
+			require.NoError(t, markChangedSubmissions(db, s, page))
+			require.False(t, page[0].ReferencesChanged)
+		}
 	}
 	unrelated := current
 	unrelated.BrandID = other.BrandUID
@@ -453,10 +543,20 @@ func TestAgentReviewFlow(t *testing.T) {
 	deny(designer, "create_asset_version", version)
 	version["campaign_uid"] = campaign.CampaignUID
 	deny(designer, "create_asset_version", version)
-	version["expected_brief_revision"] = input["expected_brief_revision"]
+	version["expected_brief_revision"] = call(designer, "get_campaign_brief", briefArgs).Get("revision").Uint()
+	version["expected_kit_revision"] = input["expected_kit_revision"]
+	deny(designer, "create_asset_version", version)
+	version["expected_kit_revision"] = call(designer, "get_brand_kit", kit).Get("revision").Uint()
 	revised := call(designer, "create_asset_version", version)
 	require.EqualValues(t, 2, revised.Get("version").Int())
 	history := owner("GET", "assets/"+uid, nil, 200)
+	require.False(t, history.Get("ReferencesChanged").Exists())
+	require.EqualValues(t, 3, history.Get("Versions.0.Revisions.KitRevision").Uint())
+	require.EqualValues(t, 3, history.Get("Versions.0.Revisions.BriefRevision").Uint())
+	require.EqualValues(t, 2, history.Get("Versions.1.Revisions.KitRevision").Uint())
+	require.EqualValues(t, 2, history.Get("Versions.1.Revisions.BriefRevision").Uint())
+	require.True(t, history.Get("Versions.1.Revisions.KitChanged").Bool())
+	require.True(t, history.Get("Versions.1.Revisions.BriefChanged").Bool())
 	require.Equal(t, revised.Get("version_uid").String(), history.Get("Versions.0.UID").String())
 	for _, field := range []string{"Submission.Agent", "Versions.0.SubmittedByAgent", "Versions.1.SubmittedByAgent"} {
 		require.Equal(t, "Creative review "+brand.BrandSlug, history.Get(field).String())
@@ -476,8 +576,15 @@ func TestAgentReviewFlow(t *testing.T) {
 	require.Contains(t, call(designer, "get_asset", map[string]any{"uid": uid}).Get("usage_terms").String(), "website")
 	deny(designer, "download_asset", read)
 	read["version_uid"] = revised.Get("version_uid").String()
+	deny(designer, "preview_asset", read) // Never render active SVG content.
 	accepted := call(designer, status, read)
 	require.Equal(t, "approved", accepted.Get("approval_state").String())
+	require.NoError(t, db.Model(brand).Update("revision", 4).Error)
+	approved := owner("GET", "assets/"+uid, nil, 200)
+	require.True(t, approved.Get("ReferencesChanged").Bool())
+	require.True(t, approved.Get("Submission.Revisions.KitChanged").Bool())
+	require.False(t, approved.Get("Submission.Revisions.BriefChanged").Bool())
+	require.Equal(t, "approved", approved.Get("ApprovalState").String())
 	require.False(t, accepted.Get("can_revise").Bool())
 	require.Equal(t, decision["ChangeNote"], accepted.Get("feedback").String())
 	// A download audit entry is not a new review decision.

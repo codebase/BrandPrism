@@ -98,9 +98,11 @@ func agentPermits(p *entity.AgentPolicy, name string) bool {
 	switch name {
 	case listCampaignsTool, campaignBriefTool:
 		return p != nil && p.Assets && (name != campaignBriefTool || p.Briefs) && activeAgentClient(p)
+	case watchEventsTool:
+		return p != nil && p.Assets && activeAgentClient(p)
 	case submissionStatusTool:
 		return p != nil && p.Assets && p.Submit && activeAgentClient(p)
-	case "download_asset":
+	case "download_asset", previewAssetTool:
 		return p != nil && p.Assets && p.Download
 	case "upload_asset":
 		return p != nil && p.Assets && p.Submit
@@ -128,9 +130,9 @@ func agentCall(ctx context.Context, next sdkmcp.MethodHandler, req sdkmcp.Reques
 	var args struct {
 		UID string `json:"uid"`
 	}
-	// Campaign activity records the tool and outcome only, never query text,
+	// Watch and campaign activity records the tool and outcome only, never query text,
 	// campaign identifiers or an unexpected uid supplied by the caller.
-	if call, ok := req.(*sdkmcp.CallToolRequest); ok && call.Params != nil && !isCampaignTool(name) {
+	if call, ok := req.(*sdkmcp.CallToolRequest); ok && call.Params != nil && !isCampaignTool(name) && name != watchEventsTool {
 		_ = json.Unmarshal(call.Params.Arguments, &args)
 	}
 	if e := entity.RecordAgentActivity(policy.ClientUID, name, args.UID, outcome); e != nil {

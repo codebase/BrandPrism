@@ -113,7 +113,7 @@ for (const [mode, fields] of [["draft", { title: "Concept" }], ["revision", prev
     const networkCalls = globalThis.fetch.mock.callCount();
     const marker = join(dir, "submission-2.json");
     const reviews = join(dir, "review-2.json");
-    const pin = { campaign_uid: campaign.uid, expected_brief_revision: campaign.revision };
+    const pin = { campaign_uid: campaign.uid, expected_brief_revision: campaign.revision, expected_kit_revision: 3 };
     const reads = [], submissions = [];
     let current;
     const agent = {
@@ -137,6 +137,7 @@ for (const [mode, fields] of [["draft", { title: "Concept" }], ["revision", prev
     };
     for (const expected_brief_revision of [0, -1, 1.5, "7", true, null, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
       await refused({ ...pin, expected_brief_revision });
+      await refused({ ...pin, expected_kit_revision: expected_brief_revision });
     }
     for (const campaign_uid of [undefined, null, "", " ", 7]) await refused({ ...pin, campaign_uid });
     await refused({ ...pin, brief: campaign.brief });
@@ -186,7 +187,7 @@ test("an unpinned campaign draft and an ordinary revision need no campaign brief
   assert.equal(globalThis.fetch.mock.callCount(), networkCalls);
 });
 
-const pinnedGroup = { title: "Homepage", campaign_uid: campaign.uid, expected_brief_revision: campaign.revision };
+const pinnedGroup = { title: "Homepage", expected_kit_revision: 4, campaign_uid: campaign.uid, expected_brief_revision: campaign.revision };
 const draft = i => ({ uid: "a00000000000000" + i, version_uid: "v00000000000000" + i, version: 1, approval_state: "in_review" });
 const record = (dir, name) => JSON.parse(readFileSync(join(dir, name), "utf8"));
 
@@ -310,7 +311,7 @@ test("a lost receipt stops immediately and only explicit resume can send untouch
   assert(!existsSync(join(dir, "review-2.json")));
   assert.deepEqual(await submitBatch(dir, pinnedGroup, agent), first);
   const resume = { resume: true };
-  for (const change of [{ title: "Renamed" }, { title: "Homepage", campaign_uid: campaign.uid }, { ...pinnedGroup, expected_brief_revision: 8 }]) {
+  for (const change of [{ title: "Renamed" }, { title: "Homepage", campaign_uid: campaign.uid }, { ...pinnedGroup, expected_brief_revision: 8 }, { ...pinnedGroup, expected_kit_revision: 5 }]) {
     await assert.rejects(submitBatch(dir, change, agent, resume), /changed/);
   }
   await assert.rejects(submitBatch(dir, pinnedGroup, { ...agent, reviewBatchTarget: async () => "b".repeat(64) }, resume), /changed/);

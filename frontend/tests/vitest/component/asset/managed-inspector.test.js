@@ -125,6 +125,32 @@ describe("managed submission attribution", () => {
     expect(wrapper.get("[name=ShareWithAgent]").element.checked).toBe(false);
   });
 
+  it("identifies changed references per revision and distinguishes the submission snapshot", async () => {
+    const Revisions = { KitRevision: 5, KitPinned: true, BriefRevision: 2, BriefChanged: true };
+    const Versions = [
+      { UID: "v1", VersionNumber: 1, SubmittedByAgent: "Designer" },
+      { UID: "v2", VersionNumber: 2, SubmittedByAgent: "Designer", Revisions: { KitRevision: 4, KitChanged: true } },
+      { UID: "v3", VersionNumber: 3, SubmittedByAgent: "Designer", Revisions },
+    ];
+    render({ Submission: { Agent: "Designer", Revisions }, Versions, ReferencesChanged: true });
+    await openSubmission("review");
+    expect(wrapper.get(".submission-references").text()).toBe("Pinned kit v5 · Pinned brief v2 (changed)");
+    expect(wrapper.get(".reference-warning").text()).toContain("Review this design");
+    expect(wrapper.get(".approve").element.disabled).toBe(false);
+    await wrapper.get("[data-tab=history]").trigger("click");
+    const [legacy, earlier, current] = wrapper.findAll("article");
+    expect(legacy.find(".submission-references").exists()).toBe(false);
+    expect(earlier.get(".submission-references").text()).toBe("Kit at submission v4 (changed)");
+    expect(current.get(".submission-references").text()).toBe("Pinned kit v5 · Pinned brief v2 (changed)");
+    expect(wrapper.findAll(".submission-references")).toHaveLength(2);
+  });
+
+  it("shows the current receipt without requiring version history", () => {
+    render({ Submission: { Agent: "Designer", Revisions: { KitRevision: 5, BriefRevision: 3 } } });
+    expect(wrapper.get(".submission-references").text()).toBe("Kit at submission v5 · Pinned brief v3");
+    expect(wrapper.find(".reference-warning").exists()).toBe(false);
+  });
+
   it("keeps model and agent labels specific to each version and preserves human notes", async () => {
     const Versions = [
       { UID: "v1", VersionNumber: 1, SubmittedByAgent: "Uploader", ChangeNote: "First draft" },

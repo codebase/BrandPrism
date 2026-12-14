@@ -112,6 +112,7 @@ func registerLibraryTools(server *sdkmcp.Server, opt Options) {
 	registerDAM(server)
 	if opt.Files != nil {
 		registerAgentFiles(server, opt.Files)
+		registerWatchEvents(server)
 	}
 }
 

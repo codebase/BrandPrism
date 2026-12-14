@@ -93,10 +93,11 @@ export async function connectBrandPrism(endpoint, token) {
   // Older upload tools can ignore unknown fields. Verify the schema before
   // sending any bytes and bind resumable batches to this library and brand.
   let uploadFields, target;
-  async function reviewBatchTarget(pinned = false) {
+  async function reviewBatchTarget(pinned = false, kitPinned = false) {
     uploadFields ??= (await listTools()).find(tool => tool.name === "upload_asset")?.inputSchema?.properties;
     if (uploadFields?.review_batch?.type !== "string" || uploadFields.review_option?.type !== "integer" ||
-        uploadFields.review_anchor?.type !== "string" || (pinned && uploadFields.expected_brief_revision?.type !== "integer")) {
+        uploadFields.review_anchor?.type !== "string" || (kitPinned && uploadFields.expected_kit_revision?.type !== "integer") ||
+        (pinned && uploadFields.expected_brief_revision?.type !== "integer")) {
       throw new Error("This connection does not support the requested batch review.");
     }
     if (!target) {
@@ -150,11 +151,14 @@ export async function connectBrandPrism(endpoint, token) {
       return result;
     },
     async submit(file, fields = {}) {
-      const { title, campaign_uid, expected_brief_revision, uid, expected_version_uid, ai_model, expected_sha256 } = fields;
+      const { title, campaign_uid, expected_kit_revision, expected_brief_revision, uid, expected_version_uid, ai_model, expected_sha256 } = fields;
       if ((uid || expected_version_uid) && (!validUID(uid) || !validUID(expected_version_uid))) {
         throw new Error("A revision needs both asset and version UIDs.");
       }
       if (uid && title) throw new Error("Only a new asset can set a title.");
+      if (expected_kit_revision !== undefined && !validRevision(expected_kit_revision)) {
+        throw new Error("A pinned kit needs a positive integer revision.");
+      }
       if (expected_brief_revision !== undefined && (!validRevision(expected_brief_revision) || !validUID(campaign_uid))) {
         throw new Error("A pinned brief needs a campaign UID and positive integer revision.");
       }
@@ -179,23 +183,30 @@ export async function connectBrandPrism(endpoint, token) {
           throw new Error("Batch review requires a generated image with model attribution.");
         }
       }
-      if (sources) {
+      const kitPinned = expected_kit_revision !== undefined, briefPinned = expected_brief_revision !== undefined;
+      if (sources || (!batched && (kitPinned || briefPinned))) {
         const properties = (await listTools()).find(item => item.name === tool)?.inputSchema?.properties;
+        if (kitPinned && properties?.expected_kit_revision?.type !== "integer") {
+          throw new Error("This connection does not support kit revisions for " + tool + ".");
+        }
+        if (briefPinned && properties?.expected_brief_revision?.type !== "integer") {
+          throw new Error("This connection does not support brief revisions for " + tool + ".");
+        }
         const schema = properties?.sources, item = schema?.items;
-        if (schema?.type !== "array" || item?.type !== "object" ||
-            item.properties?.uid?.type !== "string" || item.properties?.version_uid?.type !== "string") {
+        if (sources && (schema?.type !== "array" || item?.type !== "object" ||
+            item.properties?.uid?.type !== "string" || item.properties?.version_uid?.type !== "string")) {
           throw new Error("This connection does not support source revisions for " + tool + ".");
         }
         if (!uid) uploadFields = properties;
       }
-      if (batched) await reviewBatchTarget(expected_brief_revision !== undefined);
+      if (batched) await reviewBatchTarget(briefPinned, kitPinned);
       const info = await stat(file);
       if (!info.isFile() || !info.size || info.size > maxUpload) throw new Error("Choose a file of 1 byte to 32 MiB.");
       const data = await readFile(file);
       if (data.length !== info.size) throw new Error("File changed while reading.");
       const digest = sha(data);
       if (expected_sha256 !== undefined && expected_sha256 !== digest) throw new Error("Selected file changed before submission.");
-      const metadata = { title, campaign_uid, expected_brief_revision, uid, expected_version_uid, ai_model, sources,
+      const metadata = { title, campaign_uid, expected_kit_revision, expected_brief_revision, uid, expected_version_uid, ai_model, sources,
         review_batch, review_option, review_anchor, file_name: basename(file), sha256: digest };
       let receipt;
       for (let offset = 0; offset < data.length; offset += chunkSize) {

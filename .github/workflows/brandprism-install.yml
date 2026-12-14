@@ -45,4 +45,6 @@ jobs:
           curl -fsS "$base/.well-known/oauth-authorization-server" | jq -e '.authorization_endpoint and .token_endpoint'
           code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Accept: text/event-stream' "$base/api/v1/mcp")
           test "$code" = 401 || test "$code" = 403
+          # Complete the same OAuth round trip on the public archive.
+          docker compose -p brandprism-local -f "$HOME/BrandPrism/compose.yaml" exec -T app cat /data/admin-password | node scripts/test/brandprism-agent-smoke.mjs
           docker compose -p brandprism-local -f "$HOME/BrandPrism/compose.yaml" down

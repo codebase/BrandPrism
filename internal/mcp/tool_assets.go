@@ -81,6 +81,7 @@ func visibleAsset(ctx context.Context, req *sdkmcp.CallToolRequest, uid string) 
 
 // SearchAssetsInput filters the DAM catalog independently of the photo index.
 type SearchAssetsInput struct {
+	VisualQuery   string `json:"visual_query,omitempty" jsonschema:"managed agents only, describe 1 to 12 concepts such as calm beach at sunset. Locally ranks image, vector and video titles, keywords and captions by related terms. Other filters still apply."`
 	Query         string `json:"query,omitempty" jsonschema:"literal text in the title or keywords"`
 	BrandID       string `json:"brand_id,omitempty" jsonschema:"exact brand field in Managed Files or UID from list_brands"`
 	CampaignID    string `json:"campaign_id,omitempty" jsonschema:"exact campaign identifier"`
@@ -103,6 +104,7 @@ func likeLiteral(q string) string {
 	return "%" + strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(q) + "%"
 }
 
+// searchAssets applies visibility and catalog filters before selecting a literal or ranked page.
 func searchAssets(ctx context.Context, req *sdkmcp.CallToolRequest, in SearchAssetsInput) (*sdkmcp.CallToolResult, assetPage, error) {
 	var out assetPage
 	s := RequestSession(req)
@@ -158,8 +160,16 @@ func searchAssets(ctx context.Context, req *sdkmcp.CallToolRequest, in SearchAss
 		return nil, out, errors.New("approval_state must be approved or published")
 	}
 	var rows []entity.Asset
-	if err = db.
-		Order("updated_at DESC, id DESC").Limit(limit + 1).Offset(in.Offset).Find(&rows).Error; err != nil {
+	if in.VisualQuery != "" {
+		p := agentPolicy(ctx)
+		if p == nil || p.Disabled || !p.Assets || !s.IsOAuthApp() || !s.HasScope() {
+			return nil, out, errAgentAccess
+		}
+		rows, err = visualAssets(db, in.VisualQuery, limit, in.Offset)
+		if err != nil {
+			return nil, out, err
+		}
+	} else if err = db.Order("updated_at DESC, id DESC").Limit(limit + 1).Offset(in.Offset).Find(&rows).Error; err != nil {
 		return nil, out, errDAMQuery
 	}
 	if len(rows) > limit {

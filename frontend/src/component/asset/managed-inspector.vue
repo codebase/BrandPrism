@@ -38,7 +38,14 @@
           <dt>{{ $gettext("Reported AI model") }}</dt>
           <dd class="submission-model"><bdi>{{ submission.model }}</bdi></dd>
         </template>
+        <template v-if="asset.Submission.Revisions">
+          <dt>{{ $gettext("References") }}</dt>
+          <dd class="submission-references">{{ referenceSummary(asset.Submission.Revisions) }}</dd>
+        </template>
       </dl>
+      <p v-if="submission && asset.ReferencesChanged && (section !== 'history' || !currentVersion)" class="notice reference-warning" role="status">
+        {{ $gettext("Review this design against the latest references before using it.") }}
+      </p>
       <review-sources
         v-if="currentSources && (section !== 'history' || !currentVersion)" :key="asset.VersionUID"
         :sources="currentSources" :brand="asset.BrandID" :today="today"
@@ -140,6 +147,7 @@
           <template v-if="origin">
             <small class="submission-agent">{{ $gettext("Submitted by agent") }} · <bdi>{{ origin.agent }}</bdi></small>
             <small v-if="origin.model" class="submission-model">{{ $gettext("Reported AI model") }} · <bdi>{{ origin.model }}</bdi></small>
+            <small v-if="version.Revisions" class="submission-references">{{ referenceSummary(version.Revisions) }}</small>
           </template>
           <small v-else-if="version.AIGenerated"><bdi>{{ generationLabel(version) }}</bdi></small>
           <review-sources v-if="version.Sources?.length" :sources="version.Sources" :brand="asset.BrandID" :today="today" history />
@@ -360,6 +368,19 @@ export default {
     this.clearPreview();
   },
   methods: {
+    // referenceSummary distinguishes agent pins from the server's snapshot at submission.
+    referenceSummary(refs) {
+      const kit = refs.KitPinned
+        ? this.$gettext("Pinned kit v%{n}", { n: refs.KitRevision })
+        : this.$gettext("Kit at submission v%{n}", { n: refs.KitRevision });
+      const parts = [refs.KitChanged ? this.$gettext("%{kit} (changed)", { kit }) : kit];
+      if (refs.BriefRevision) {
+        parts.push(refs.BriefChanged
+          ? this.$gettext("Pinned brief v%{n} (changed)", { n: refs.BriefRevision })
+          : this.$gettext("Pinned brief v%{n}", { n: refs.BriefRevision }));
+      }
+      return parts.join(" · ");
+    },
     // Deep links select a tab only. Preview and review decisions require user action.
     openSubmission() {
       this.section = this.tabs.some((tab) => tab.id === "review") ? "review" : "details";
@@ -606,6 +627,7 @@ dd { text-align: end; }
 dl.submission { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 3px 12px; margin: -6px 0 16px; }
 .submission dd { min-width: 0; font-weight: 550; }
 .notice { margin-bottom: 14px; padding: 12px; border-radius: 12px; background: var(--fill); }
+.reference-warning { border-inline-start: 3px solid #e79b14; opacity: 1; }
 .overwrite-warning {
   padding: 12px;
   border-radius: 12px;

@@ -125,6 +125,11 @@ func damAllowed(s *entity.Session) bool {
 	return u.IsAdmin() && u.CanUseMCP() && u.GetBasePath() == "" && s.Grants(acl.ResourcePhotos, acl.FullAccess)
 }
 
+// managedOnlyTool identifies tools that require a managed OAuth grant even during scope discovery.
+func managedOnlyTool(name string) bool {
+	return name == submissionStatusTool || name == previewAssetTool || name == watchEventsTool || isCampaignTool(name)
+}
+
 // AuthorizeTool decides whether the session may call the tool. It returns ToolRefused if the tool has no
 // declaration, or the role or account may not use it, and ToolMissingScope with the scopes the token needs
 // if only the scope is missing. It writes no audit entry, so listing tools does not log every decision.
@@ -132,7 +137,7 @@ func AuthorizeTool(s *entity.Session, name string) (ToolDecision, []string) {
 	decision, scopes := authorizeToolAccess(s, name)
 	// HTTP scope preflight runs outside the MCP middleware. Never suggest
 	// broader consent to a client that cannot use a managed-only tool.
-	if (name == submissionStatusTool || isCampaignTool(name)) && decision != ToolRefused {
+	if managedOnlyTool(name) && decision != ToolRefused {
 		policy, err := resolveAgent(s)
 		if err != nil || !agentPermits(policy, name) {
 			return ToolRefused, nil
@@ -148,7 +153,7 @@ func authorizeToolAccess(s *entity.Session, name string) (ToolDecision, []string
 	if !ok || s == nil {
 		return ToolRefused, nil
 	}
-	if (name == submissionStatusTool || isCampaignTool(name)) && (!s.IsOAuthApp() || !s.HasScope()) {
+	if managedOnlyTool(name) && (!s.IsOAuthApp() || !s.HasScope()) {
 		return ToolRefused, nil
 	}
 

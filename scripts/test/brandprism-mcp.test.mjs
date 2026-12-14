@@ -216,7 +216,7 @@ for (const [tool, fields] of [
       assert.deepEqual(Buffer.from(data_base64, "base64"), payload.subarray(offset, offset + size));
       assert.equal(upload_id, offset ? "transfer" : undefined);
       return more ? { upload_id: "transfer", next_offset: size } : receipt;
-    });
+    }, () => ({ tools: [{ name: tool, inputSchema: { properties: batchSchema } }] }));
     writeFileSync(file, payload);
     assert.deepEqual(await client.submit(file, { ...fields, brief: campaign.brief }), receipt);
     assert.deepEqual(calls, [0, size]);
@@ -231,6 +231,7 @@ test("invalid brief pins and attempts to change campaigns never send bytes", asy
   for (const action of [{ title: "Launch" }, prior]) {
     for (const expected_brief_revision of [null, false, "7", 0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
       await assert.rejects(client.submit(file, { ...action, ...briefPin, expected_brief_revision }), /pinned brief/);
+      await assert.rejects(client.submit(file, { ...action, expected_kit_revision: expected_brief_revision }), /pinned kit/);
     }
     for (const campaign_uid of [undefined, null, 9, {}, "", "  ", " spring", "spring "]) {
       await assert.rejects(client.submit(file, { ...action, ...briefPin, campaign_uid }), /pinned brief/);
@@ -246,9 +247,11 @@ test("invalid brief pins and attempts to change campaigns never send bytes", asy
 });
 
 test("a refused brief pin is never retried without the pin", async t => {
-  const { client, file } = await fixture(t, () => assert.fail("Unexpected retry"));
+  const { client, file } = await fixture(t, () => assert.fail("Unexpected retry"),
+    () => ({ tools: [{ name: "create_asset_version", inputSchema: { properties: batchSchema } }] }));
   writeFileSync(file, "draft");
-  globalThis.fetch.mock.mockImplementationOnce(() => new Response("brief changed", { status: 409 }));
+  globalThis.fetch.mock.mockImplementationOnce(() => new Response("brief changed", { status: 409 }),
+    globalThis.fetch.mock.callCount() + 1);
   await assert.rejects(client.submit(file, { ...prior, ...briefPin }), { message: "tools/call returned HTTP 409" });
   await client.close();
 });
@@ -256,9 +259,30 @@ test("a refused brief pin is never retried without the pin", async t => {
 const group = { review_batch: "ab".repeat(16), review_option: 4, ai_model: "AI Power Grid · MOSS" };
 const batchSchema = {
   review_batch: { type: "string" }, review_option: { type: "integer" }, review_anchor: { type: "string" },
-  expected_brief_revision: { type: "integer" },
+  expected_brief_revision: { type: "integer" }, expected_kit_revision: { type: "integer" },
 };
 const uploadPage = fields => ({ tools: [{ name: "upload_asset", inputSchema: { properties: fields } }] });
+
+for (const [tool, fields] of [["upload_asset", { title: "Launch" }], ["create_asset_version", prior]]) {
+  test(tool + " verifies kit support and repeats the exact kit revision on every chunk", async t => {
+    let properties = {}, calls = 0;
+    const { client, file } = await fixture(t, (name, input) => {
+      calls++;
+      assert.equal(name, tool);
+      assert.equal(input.expected_kit_revision, 4);
+      return input.more ? { upload_id: "transfer", next_offset: size } : receipt;
+    }, () => ({ tools: [{ name: tool, inputSchema: { properties } }] }));
+    writeFileSync(file, payload);
+    const metadata = { ...fields, expected_kit_revision: 4 };
+    await assert.rejects(client.submit(file, metadata), /support kit revisions/);
+    await assert.rejects(client.submit(file, { ...fields, ...briefPin }), /support brief revisions/);
+    assert.equal(calls, 0);
+    properties = batchSchema;
+    assert.deepEqual(await client.submit(file, metadata), receipt);
+    assert.equal(calls, 2);
+    await client.close();
+  });
+}
 
 const sources = Array.from({ length: 8 }, (_, i) => ({
   uid: "a00000000000000" + (i + 1), version_uid: "v00000000000000" + (i + 1),
@@ -362,7 +386,7 @@ test("ordinary submissions skip discovery and a refused source is never silently
 
 test("batch metadata and brief pins repeat on every upload chunk after scoped discovery", async t => {
   const calls = [], pages = [];
-  const fields = { title: "Homepage · Option 4", ...group, review_anchor: "v000000000000001", ...briefPin };
+  const fields = { title: "Homepage · Option 4", expected_kit_revision: 4, ...group, review_anchor: "v000000000000001", ...briefPin };
   const { client, file } = await fixture(t, (name, input) => {
     calls.push(name);
     if (name === "list_brands") return { items: [{ uid: "one-brand" }], truncated: false };
@@ -421,6 +445,7 @@ for (const [reason, props, brands] of [
   ["missing option", { ...batchSchema, review_option: undefined }],
   ["missing review anchor", { ...batchSchema, review_anchor: undefined }],
   ["incorrect ID type", { ...batchSchema, review_batch: { type: "integer" } }],
+  ["unverifiable kit", { ...batchSchema, expected_kit_revision: undefined }],
   ["unverifiable brief", { ...batchSchema, expected_brief_revision: undefined }],
   ["no assigned brand", batchSchema, { items: [] }],
   ["multiple brands", batchSchema, { items: [{ uid: "a" }, { uid: "b" }] }],
@@ -432,7 +457,7 @@ for (const [reason, props, brands] of [
       return brands;
     }, () => uploadPage(props));
     writeFileSync(file, payload);
-    await assert.rejects(client.submit(file, { ...group, ...briefPin }), /batch review|one assigned brand/);
+    await assert.rejects(client.submit(file, { ...group, ...briefPin, expected_kit_revision: 4 }), /batch review|one assigned brand/);
     await client.close();
   });
 }

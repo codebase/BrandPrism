@@ -44,6 +44,8 @@ jobs:
           docker compose up --no-build --pull never -d --wait --wait-timeout 180
           docker compose restart app
           docker compose up --no-build --pull never -d --wait --wait-timeout 180
+          # Only the disposable first-run project on this hosted runner.
+          docker compose exec -T app cat /data/admin-password | node scripts/test/brandprism-agent-smoke.mjs
           docker compose down
       - name: Publish the tested platform
         env:
