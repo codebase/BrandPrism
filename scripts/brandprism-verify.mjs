@@ -83,8 +83,16 @@ function* records(path, count, single = false) {
   check(seen === count, countsError);
 }
 
+// Portable rights belong only to optional private asset records, never
+// to the library summary or the inventory of individual file revisions.
+function noAssetRights(row) {
+  check(["license", "rights_owner", "credit_line", "starts_at", "expires_at", "delivery"].every(key => !Object.hasOwn(row, key)),
+    "Unexpected private asset rights in manifest.");
+}
+
 function manifest(root) {
   const [m] = [...records(join(root, "manifest.json"), 1, true)];
+  noAssetRights(m);
   check(m.format === "BrandPrism library v1", "Unsupported library backup format.");
   const { managed_assets, managed_versions, managed_files, brand_records: meta } = m;
   check([managed_assets, managed_versions, managed_files].every(integer) &&
@@ -145,6 +153,7 @@ function managedInventory(dir, counts) {
   const assets = new Map(), versions = new Map(), files = new Map();
   const reviewSets = counts.brand_records && new Map();
   for (const row of records(join(dir, "manifest.jsonl"), counts.managed_versions)) {
+    noAssetRights(row);
     const { asset_uid: id, version_uid: version, version_number: number, current, archived = false,
       source_version_uid: source = "", size_bytes: size, sha256, entry, original_name: name } = row;
     check(uid(id, "a") && uid(version, "v") && !versions.has(version) && positive(number) &&
@@ -186,6 +195,25 @@ function managedInventory(dir, counts) {
   return assets;
 }
 
+function rightsText(value, maxBytes) {
+  return value === undefined || (typeof value === "string" && value.isWellFormed() &&
+    !value.includes("\0") && Buffer.byteLength(value) <= maxBytes);
+}
+
+// Round-trip in UTC to catch dates JavaScript normalizes, such as February 30.
+function rightsDate(value) {
+  if (value === undefined || value === "") return true;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = new Date(value + "T00:00:00Z");
+  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value;
+}
+
+function verifyRights({ rights_owner, credit_line, starts_at, expires_at, delivery = "" }) {
+  check(rightsText(rights_owner, 255) && rightsText(credit_line, 512) &&
+    ["", "no_links", "team_only"].includes(delivery) && rightsDate(starts_at) && rightsDate(expires_at) &&
+    (!starts_at || !expires_at || starts_at <= expires_at), "Invalid asset rights metadata.");
+}
+
 function verifyBrands(dir, meta, assets) {
   const brands = new Map(), campaigns = new Map();
   for (const b of records(join(dir, "brands.jsonl"), meta.brands)) {
@@ -209,6 +237,7 @@ function verifyBrands(dir, meta, assets) {
     campaigns.set(c.uid, c.brand_uid);
   }
   for (const row of records(join(dir, "assets.jsonl"), meta.assets)) {
+    verifyRights(row);
     const asset = assets.get(row.uid);
     check(asset && asset.brand === undefined && row.version_uid === asset.version, "Missing, duplicate or stale asset record.");
     const { brand_uid: brand = "", campaign_uid: campaign = "" } = row;

@@ -167,7 +167,10 @@ describe("managed share links", () => {
     expect(wrapper.find(".active-link, .link-output").exists()).toBe(false);
   });
 
-  it.each([{ ApprovalState: "draft" }, { ApprovalState: "in_review" }, { ExpiresAt: "2030-02-01" }])("blocks creation while retaining revocation for %o", async (overrides) => {
+  it.each([
+    { ApprovalState: "draft" }, { ApprovalState: "in_review" }, { ExpiresAt: "2030-02-01" }, { StartsAt: "2030-02-04" },
+    { Delivery: "no_links" }, { Delivery: "team_only" },
+  ])("blocks creation while retaining revocation for %o", async (overrides) => {
     get.mockResolvedValueOnce({ data: [link] });
     await render(overrides);
     expect(wrapper.find(".create-link, .link-output").exists()).toBe(false);

@@ -63,6 +63,13 @@ func TestPublicKitProjection(t *testing.T) {
 	r.VersionID = rnd.GenerateUID(entity.AssetVersionUID)
 	require.NoError(t, r.Save())
 	require.Empty(t, get(file, http.StatusOK).Get("renditions").Array())
+	for _, restriction := range []struct{ start, delivery string }{{"2999-01-01", ""}, {"", "team_only"}, {"", "no_links"}} {
+		a.StartsAt, a.Delivery = restriction.start, restriction.delivery
+		require.NoError(t, a.Save())
+		require.Empty(t, get(root+"/kit", http.StatusOK).Get("assets").Array())
+		get(file, http.StatusNotFound)
+	}
+	a.StartsAt, a.Delivery = "", ""
 	a.ExpiresAt = "2000-01-01"
 	require.NoError(t, a.Save())
 	require.Empty(t, get(root+"/press", http.StatusOK).Get("assets").Array())

@@ -114,6 +114,9 @@ func TestManagedAssetLinks(t *testing.T) {
 		{"version_uid", "unrelated", v.VersionUID},
 		{"approval_state", "draft", entity.ApprovalStateApproved},
 		{"expires_at", "2000-01-01", a.ExpiresAt},
+		{"starts_at", "2999-01-01", ""},
+		{"delivery", "team_only", ""},
+		{"delivery", "no_links", ""},
 		{"deleted_at", time.Now().UTC(), nil},
 	} {
 		update := func(value any) error {
@@ -121,6 +124,9 @@ func TestManagedAssetLinks(t *testing.T) {
 		}
 		require.NoError(t, update(change.bad))
 		denied(link.Path)
+		if change.field == "delivery" || change.field == "starts_at" {
+			require.Equal(t, http.StatusForbidden, AuthenticatedRequestWithBody(app, "POST", uri, request, admin).Code)
+		}
 		require.NoError(t, update(change.good))
 		require.Equal(t, http.StatusOK, PerformRequest(app, "GET", link.Path).Code)
 	}
@@ -131,8 +137,7 @@ func TestManagedAssetLinks(t *testing.T) {
 	denied(other.Path)
 	link = create()
 	// Reapproving the same revision must never reactivate a withdrawn URL.
-	for _, state := range []string{"draft", "approved"} {
-		body := `{"Version":1,"ApprovalState":"` + state + `"}`
+	for _, body := range []string{`{"Version":1,"Delivery":"team_only"}`, `{"Version":1,"Delivery":""}`, `{"Version":1,"ApprovalState":"approved"}`} {
 		res := AuthenticatedRequestWithBody(app, "PUT", path.Dir(uri), body, admin)
 		require.Equal(t, http.StatusOK, res.Code)
 	}

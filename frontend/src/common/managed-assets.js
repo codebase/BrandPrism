@@ -2,6 +2,7 @@ import $api from "common/api";
 import $util from "common/util";
 import { $gettext } from "common/gettext";
 import { zipArchive } from "common/brand-kit";
+import { onBeforeUnmount, ref } from "vue";
 
 export function assetStates() {
   return {
@@ -89,8 +90,41 @@ export async function restoreAsset(asset, version, signal, replaceCurrent = fals
   return data;
 }
 
+// Both limits include the entire stated UTC day. A missing limit is open-ended.
+export function rightsStatus(asset, day = new Date().toISOString().slice(0, 10)) {
+  if (asset.ExpiresAt && asset.ExpiresAt.slice(0, 10) < day) {
+    return "expired";
+  }
+  return asset.StartsAt && asset.StartsAt.slice(0, 10) > day ? "upcoming" : "";
+}
+
 export function expired(asset) {
-  return !!asset.ExpiresAt && asset.ExpiresAt.slice(0, 10) < new Date().toISOString().slice(0, 10);
+  return rightsStatus(asset) === "expired";
+}
+
+export function rightsNotice(asset, day) {
+  switch (rightsStatus(asset, day)) {
+    case "expired":
+      return $gettext("Usage rights expired on %{date} (UTC).", { date: asset.ExpiresAt });
+    case "upcoming":
+      return $gettext("Usage rights start on %{date} (UTC).", { date: asset.StartsAt });
+    default:
+      return "";
+  }
+}
+
+// Keep open lists and inspectors in sync with the UTC day without polling the API.
+export function useRightsDay() {
+  const day = ref("");
+  let timer;
+  function refresh() {
+    const now = new Date();
+    day.value = now.toISOString().slice(0, 10);
+    timer = setTimeout(refresh, Date.parse(day.value) + 86400000 - now.getTime());
+  }
+  refresh();
+  onBeforeUnmount(() => clearTimeout(timer));
+  return day;
 }
 
 export function fileName(value) {
@@ -100,7 +134,7 @@ export function fileName(value) {
 
 export async function assetBlob(asset, signal, version = null, approved = false) {
   const historical = version && version.UID !== asset.VersionUID;
-  if (!asset.CanDownload || expired(asset) || (historical && !asset.CanDownloadHistory) ||
+  if (!asset.CanDownload || rightsStatus(asset) || (historical && !asset.CanDownloadHistory) ||
     (approved && (historical || !["approved", "published"].includes(asset.ApprovalState)))) {
     throw new Error("Asset unavailable for download");
   }
@@ -112,6 +146,9 @@ export async function assetBlob(asset, signal, version = null, approved = false)
     }
   }
   const { data } = await $api.get(recordPath(asset) + "/download", { params, signal, responseType: "blob" });
+  if (rightsStatus(asset)) {
+    throw new Error("Usage rights changed during download");
+  }
   return data;
 }
 
@@ -119,8 +156,8 @@ export async function assetBlob(asset, signal, version = null, approved = false)
 // the selected version for each member. Never silently export a partial kit.
 export const archiveLimit = 100 * 1024 * 1024;
 
-export function eligibleForKit(assets) {
-  return assets.length > 0 && assets.every((a) => a.ApprovalState === "approved" && a.VersionUID && a.CanDownload && !expired(a));
+export function eligibleForKit(assets, day) {
+  return assets.length > 0 && assets.every((a) => a.ApprovalState === "approved" && a.VersionUID && a.CanDownload && !rightsStatus(a, day));
 }
 
 export async function approvedKit(assets, signal) {
@@ -144,6 +181,9 @@ export async function approvedKit(assets, signal) {
     }
     names.add(candidate.toLowerCase());
     files[candidate] = new Uint8Array(await blob.arrayBuffer());
+  }
+  if (!eligibleForKit(assets)) {
+    throw new Error("Usage rights changed during export");
   }
   return zipArchive(files);
 }

@@ -275,6 +275,20 @@ The storage display adds up distinct stored files in the managed library. The re
 
 To back up the app, stop it and copy the entire private volume or native data directory, including the database, configuration, originals and `storage/managed-assets`. Keep the copy private. An export of the indexed media alone will miss managed versions. Verify recovery on a separate installation before relying on a backup.
 
+## Usage Rights
+
+Open a file under **Managed Files → Details**. A manager can record the rights owner, exact credit line, license terms and the first and last permitted dates. Both dates include the entire UTC day. Leave an end blank if the license has no end date. A blank field cannot establish permission to publish.
+
+| Delivery | Signed-in team | Authorized managed agents | External download links |
+| --- | --- | --- | --- |
+| Standard permissions | Existing permissions | Existing permissions | Allowed for eligible approved files |
+| No external links | Existing permissions | Existing permissions | Blocked |
+| Team only | Existing permissions | Blocked | Blocked |
+
+Both restricted settings also hide the file from catalog-wide clients and app passwords. Existing roles and approval requirements still apply. The date range controls managed downloads, previews, approval, logo eligibility and agent access. A manager can still correct metadata outside the date range.
+
+Saving changed rights on an approved file returns it to draft and revokes its links. Review the terms and approve the file again before distributing it. Changing these settings cannot recall previous downloads or limit an independently indexed copy of the original.
+
 ## Review and Sharing
 
 For a group of agent-submitted images, open **Managed Files → In Review** and select **Compare** beside any option. On phones, use the opposing arrows beside the filename. The grid contains only current options you can access. Select one to enlarge it, use the left and right arrows to move between options, or choose **Back to Grid**. **Review this option** opens the selected image and its usage terms for a decision. Check the rights before approving. The other files keep their own status, versions and review notes.
@@ -333,5 +347,5 @@ An opted-in backup has `brand_records.schema` equal to `1` in `manifest.json`. E
 
 1. In `managed/brands.jsonl`, use the name, colors, ordered palette, typography and guidelines to rebuild each kit. Save the logo references for later.
 2. In `managed/campaigns.jsonl`, use `brand_uid` to create each campaign under its kit. Restore private brief text and due dates only where needed. Keep agent sharing off while reviewing the content.
-3. In `managed/assets.jsonl`, match `uid` and `version_uid` against the current file in `managed/manifest.jsonl`. Restore titles, captions, keywords, license, expiry and assignments. The revision inventory can include model attribution. Generation prompts, reviewer notes, client grants and share URLs are excluded from these records. Keep expired, archived or unclear material out of circulation.
+3. In `managed/assets.jsonl`, match `uid` and `version_uid` against the current file in `managed/manifest.jsonl`. Restore titles, captions, keywords, assignments and any recorded `rights_owner`, `credit_line`, `license`, `starts_at`, `expires_at` and `delivery` before approval. Older exports may lack these fields. The revision inventory can include model attribution. Generation prompts, reviewer notes, client grants and share URLs are excluded. Keep material with unclear or inactive rights out of circulation.
 4. After human review, use each kit’s `logo_asset_uid` and named `logo_variants` to select the approved files in the new library. Verify representative downloads and the intended audience before sharing.

@@ -92,6 +92,58 @@ test("default export needs no brand records and media-only backups can have an e
   assert.throws(() => verifyBackup(f.root));
 });
 
+test("private rights support legacy records, inclusive UTC days, open dates and UTF-8 byte limits", t => {
+  const f = fixture(t);
+  const legacy = f.rows.assets[0];
+  for (const rights of [
+    {}, { expires_at: "2020-01-01" }, { starts_at: "2040-12-31", delivery: "no_links" },
+    { rights_owner: "", credit_line: "", starts_at: "", expires_at: "", delivery: "" },
+    { rights_owner: "é".repeat(127) + "x", credit_line: "🎨".repeat(128),
+      starts_at: "2032-02-29", expires_at: "2032-02-29", delivery: "team_only" },
+  ]) {
+    f.rows.assets[0] = { ...legacy, ...rights };
+    f.save();
+    assert.deepEqual(verifyBackup(f.root), { ok: true, ...counts, brand_records: brandCounts });
+  }
+  const result = run(f.root);
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, "");
+  assert.deepEqual(JSON.parse(result.stdout), { ok: true, ...counts, brand_records: brandCounts });
+});
+
+test("invalid private rights fail without disclosing the record, including on archived assets", t => {
+  const f = fixture(t);
+  const archived = f.rows.assets[1];
+  for (const bad of [
+    { rights_owner: "é".repeat(128) }, { credit_line: "🎨".repeat(128) + "x" },
+    { rights_owner: null }, { credit_line: 123 }, { rights_owner: "a\0b" }, { credit_line: "\ud800" },
+    { starts_at: "2031-03-01", expires_at: "2031-02-28" }, { starts_at: "2031-02-29" },
+    { starts_at: "2031-2-08" }, { starts_at: "2031-02-01T00:00:00Z" }, { starts_at: null },
+    { expires_at: "2031-04-31" }, { expires_at: "2031-13-01" }, { expires_at: "2031-00-01" },
+    { expires_at: false }, { delivery: null }, { delivery: ["no_links"] }, { delivery: "private-policy-value" },
+  ]) {
+    f.rows.assets[1] = { ...archived, ...bad };
+    f.save();
+    assert.throws(() => verifyBackup(f.root), /Invalid asset rights/);
+  }
+  const result = run(f.root);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, "");
+  assert.deepEqual(JSON.parse(result.stderr), { ok: false, error: "Invalid asset rights metadata." });
+});
+
+test("asset rights stay out of both manifests, including on standard backups", t => {
+  const f = fixture(t, false);
+  for (const record of [f.manifest, f.rows.manifest[0]]) {
+    for (const key of ["license", "rights_owner", "credit_line", "starts_at", "expires_at", "delivery"]) {
+      record[key] = "private";
+      f.save();
+      assert.throws(() => verifyBackup(f.root), /Unexpected private asset rights/);
+      delete record[key];
+    }
+  }
+});
+
 test("unassigned assets, empty optional references and UTF-8 split across chunks are valid", t => {
   const f = fixture(t);
   f.rows.brands[0].logo_variants = [];

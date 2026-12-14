@@ -89,6 +89,12 @@ func TestBackupManaged(t *testing.T) {
 	require.NoError(t, db.Delete(&campaigns[0]).Error)
 	require.NoError(t, db.Unscoped().Model(&entity.Asset{}).Where("asset_uid IN ?", []string{a.AssetUID, archived.AssetUID}).
 		Updates(map[string]any{"brand_id": brand.BrandUID, "campaign_id": last.CampaignUID, "license": "Private license", "expires_at": "2031-02-28", "keywords": "Print"}).Error)
+	// Keep the archived asset's new fields empty to exercise legacy records.
+	rights := entity.Values{
+		"rights_owner": "Studio Limited", "credit_line": "© Studio 2031",
+		"starts_at": "2031-02-01", "delivery": "team_only",
+	}
+	require.NoError(t, db.Model(a).Updates(rights).Error)
 	_ = upload(a, 5, "Orphan.pdf", "uncommitted")
 	var buf bytes.Buffer
 	require.NoError(t, writeLibraryBackup(t.Context(), c, &buf, false))
@@ -114,6 +120,10 @@ func TestBackupManaged(t *testing.T) {
 	data := read("managed/manifest.jsonl")
 	for _, s := range []string{"private-", "signature=", "/private/", "storage_path", "managed-assets", "Orphan.pdf", "Private license", "Private copy", "Studio model", "ai_generated"} {
 		require.NotContains(t, string(data), s)
+	}
+	for field, value := range rights {
+		require.NotContains(t, string(data), field)
+		require.NotContains(t, string(data), value)
 	}
 	lines := bytes.Split(bytes.TrimSpace(data), []byte("\n"))
 	require.Len(t, lines, 4)
@@ -180,8 +190,21 @@ func TestBackupManaged(t *testing.T) {
 			require.Equal(t, "Private license", r.License)
 			require.Equal(t, "2031-02-28", r.ExpiresAt)
 			require.Equal(t, "Print", r.Keywords)
+			var fields map[string]any
+			require.NoError(t, json.Unmarshal(assets[i], &fields))
+			for key, value := range rights {
+				if current == restored {
+					require.Equal(t, value, fields[key])
+				} else {
+					require.NotContains(t, fields, key)
+				}
+			}
 		}
 		revisions := string(rows("manifest", summary.ManagedVersions))
+		for field, value := range rights {
+			require.NotContains(t, revisions, field)
+			require.NotContains(t, revisions, value)
+		}
 		require.Equal(t, 1, strings.Count(revisions, `"ai_generated":true`))
 		require.Equal(t, 1, strings.Count(revisions, `"ai_model":"Studio model"`))
 	})

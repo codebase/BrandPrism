@@ -116,7 +116,9 @@
             <small v-if="item.CampaignID"><bdi>{{ savedName(campaignsFor(brands, item.BrandID), item.CampaignID) }}</bdi></small>
           </span>
           <span class="version">v{{ item.Version }}</span>
-          <span class="status" :class="expired(item) ? 'expired' : item.ApprovalState">{{ expired(item) ? $gettext("Expired") : states[item.ApprovalState] }}</span>
+          <span class="status" :class="rightsStatus(item, today) || item.ApprovalState" :title="rightsNotice(item, today) || undefined">
+            {{ statusLabel(item) }}
+          </span>
           <button type="button" class="details" :disabled="!!busy" :aria-label="$gettext('Details for %{name}', { name: item.Title || item.FileName })" @click="inspect(item)">
             <i class="mdi mdi-chevron-right" aria-hidden="true"></i>
           </button>
@@ -151,7 +153,7 @@ import BrandField from "./brand-field.vue";
 import { canGuideSetup, logoReady } from "common/library-setup";
 import { campaignsFor, canReadBrands, savedBrands, savedName } from "common/saved-brands";
 import {
-  approvedKit, archiveLimit, assetError, assetFilters, assetStates, eligibleForKit, expired,
+  approvedKit, archiveLimit, assetError, assetFilters, assetStates, eligibleForKit, rightsNotice, rightsStatus, useRightsDay,
   fileName, findAssets, pageSize, recordPath, updateAsset, uploadAsset, versioningDisabled,
 } from "common/managed-assets";
 
@@ -163,6 +165,9 @@ export default {
     query: { type: Object, default: () => ({}) },
   },
   emits: ["close", "filter"],
+  setup() {
+    return { today: useRightsDay() };
+  },
   data() {
     const filters = assetFilters(this.query);
     const route = this.$route?.query;
@@ -208,14 +213,15 @@ export default {
       return this.setupFile && !this.files.some(a => a.UID === this.setupFile.UID) ? [this.setupFile, ...this.files] : this.files;
     },
     canChooseLogo() {
-      return !!this.setupBrand && this.setupFiles.some(item => logoReady(item, this.setupBrand.UID, this.$config));
+      return !!this.setupBrand && this.setupFiles.some(item => !rightsStatus(item, this.today) && logoReady(item, this.setupBrand.UID, this.$config));
     },
     needsRights() {
-      if (!this.setupBrand || !this.$config.allow("assets", "view") || !this.$config.allow("assets", "update")) {
+      if (!this.setupBrand || !this.$config.allow("assets", "view") || !this.$config.allow("assets", "update") ||
+        !this.$config.allow("assets", "access_all")) {
         return null;
       }
       return this.setupFiles.find(item => item.BrandID === this.setupBrand.UID && item.CanEdit && item.VersionUID &&
-        ["image", "vector"].includes(item.Type) && !item.DeletedAt && !expired(item) && !item.License?.trim());
+        ["image", "vector"].includes(item.Type) && !item.DeletedAt && !rightsStatus(item, this.today) && !item.License?.trim());
     },
     canCreate() {
       return this.allowed && (!this.guiding || !!this.setupBrand) && !this.$config.values.readonly &&
@@ -240,7 +246,7 @@ export default {
       return this.selected.reduce((sum, item) => sum + item.FileSize, 0) > archiveLimit;
     },
     canExport() {
-      return eligibleForKit(this.selected) && !this.kitTooLarge;
+      return eligibleForKit(this.selected, this.today) && !this.kitTooLarge;
     },
   },
   watch: {
@@ -321,7 +327,18 @@ export default {
       fields.brand = uid;
     },
     size: $util.formatBytes,
-    expired,
+    rightsNotice,
+    rightsStatus,
+    statusLabel(item) {
+      switch (rightsStatus(item, this.today)) {
+        case "expired":
+          return this.$gettext("Expired");
+        case "upcoming":
+          return this.$gettext("Upcoming");
+        default:
+          return this.states[item.ApprovalState];
+      }
+    },
     deselect() {
       this.checked = [];
       this.editing = false;
@@ -723,7 +740,7 @@ input[type=checkbox] { appearance: auto; height: 17px; width: 17px; cursor: poin
 .status { font-size: 12px; font-weight: 550; display: flex; align-items: center; gap: 6px; }
 .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #999; flex: none; }
 .status.approved::before { background: #25ac66; }
-.status.in_review::before { background: #e79b14; }
+.status.in_review::before, .status.upcoming::before { background: #e79b14; }
 .status.rejected::before, .status.expired::before { background: #e94b45; }
 .empty, .drop-target {
   text-align: center;

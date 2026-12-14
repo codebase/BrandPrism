@@ -96,13 +96,8 @@ func assetSharingEnabled() bool {
 }
 
 func assetLinkRevision(db *gorm.DB, a *entity.Asset) (*entity.AssetVersion, error) {
-	if a.Deleted() || a.ApprovalState != entity.ApprovalStateApproved || assetExpired(a) || a.Version <= 0 || !rnd.IsUID(a.VersionUID, entity.AssetVersionUID) {
+	if a.Deleted() || a.ApprovalState != entity.ApprovalStateApproved || a.Delivery != "" || !a.RightsActive(assetDate()) || a.Version <= 0 || !rnd.IsUID(a.VersionUID, entity.AssetVersionUID) {
 		return nil, errAssetDenied
-	}
-	if a.ExpiresAt != "" {
-		if _, err := time.Parse(time.DateOnly, a.ExpiresAt); err != nil {
-			return nil, errAssetDenied
-		}
 	}
 	var v entity.AssetVersion
 	if err := db.Where("asset_id = ? AND version_uid = ? AND version_number = ?", a.AssetUID, a.VersionUID, a.Version).First(&v).Error; err != nil {

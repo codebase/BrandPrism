@@ -17,11 +17,11 @@
           <i class="mdi mdi-tray-arrow-down" aria-hidden="true"></i>{{ $gettext("Download") }}
         </button>
       </div>
-      <p v-if="hasExpired" class="notice" role="status">{{ $gettext("Usage rights expired on %{date}. Downloads are disabled.", { date: asset.ExpiresAt }) }}</p>
+      <p v-if="rightsWarning" class="notice rights-warning" role="status">{{ rightsWarning }} {{ $gettext("Downloads are disabled.") }}</p>
       <button v-if="canPreview && !preview" type="button" class="action-muted" :disabled="busy" @click="showPreview">{{ $gettext("Preview File") }}</button>
       <img v-if="preview && asset.MimeType.startsWith('image/')" :src="preview" :alt="asset.Title" />
       <video v-else-if="preview" :src="preview" controls playsinline></video>
-      <managed-links v-if="asset.CanShare" :key="asset.VersionUID" :asset="asset" />
+      <managed-links v-if="asset.CanShare && !asset.Delivery && !rightsWarning" :key="asset.VersionUID" :asset="asset" />
       <div class="tabs" role="group" :aria-label="$gettext('File information')">
         <button v-for="item in tabs" :key="item.id" type="button" :data-tab="item.id" :aria-pressed="section === item.id" @click="section = item.id">{{ item.label }}</button>
       </div>
@@ -45,11 +45,11 @@
               <brand-field v-model="form.CampaignID" :items="campaignsFor(brands, form.BrandID)" :label="$gettext('Campaign')" :placeholder="$gettext('No campaign')" name="CampaignID" />
             </label>
           </div>
-          <label>{{ $gettext("Usage Rights") }}<textarea v-model="form.License" name="License" maxlength="4096" rows="2"></textarea></label>
-          <label>{{ $gettext("Valid Through (UTC)") }}<input v-model="form.ExpiresAt" name="ExpiresAt" type="date" /></label>
+          <managed-rights v-if="canEditRights" :asset="form" edit :issue="rightsError" @change="changeRights" />
+          <managed-rights v-else-if="hasRights" :asset="asset" />
           <template v-if="editable">
             <p v-if="asset.ApprovalState !== 'draft' && dirty">{{ $gettext("Saving these edits returns the file to Draft.") }}</p>
-            <button class="action-filled save" type="submit" :disabled="!dirty">{{ $gettext("Save Changes") }}</button>
+            <button class="action-filled save" type="submit" :disabled="!dirty || !!rightsError">{{ $gettext("Save Changes") }}</button>
           </template>
         </fieldset>
         <dl>
@@ -64,10 +64,9 @@
         </dl>
       </form>
       <template v-else-if="section === 'review'">
-        <div v-if="asset.CanCompare" class="option-rights">
+        <managed-rights :asset="asset">
           <p v-if="currentVersion?.AIGenerated"><bdi>{{ generationLabel(currentVersion) }}</bdi></p>
-          <p>{{ $gettext("Usage Rights") }} · <bdi>{{ asset.License?.trim() || $gettext("No terms recorded") }}</bdi></p>
-        </div>
+        </managed-rights>
         <p v-if="dirty">{{ $gettext("Save your edits in Details before changing the review status.") }}</p>
         <fieldset :disabled="busy || dirty">
           <label>{{ $gettext("Review Note") }}
@@ -81,7 +80,7 @@
             </span>
           </label>
           <div class="actions">
-            <button v-if="editable && ['draft','rejected'].includes(asset.ApprovalState)" type="button" class="action-muted submit-review" :disabled="hasExpired" @click="decide('in_review')">
+            <button v-if="editable && ['draft','rejected'].includes(asset.ApprovalState)" type="button" class="action-muted submit-review" :disabled="!!rightsWarning" @click="decide('in_review')">
               {{ $gettext("Submit for Review") }}
             </button>
             <button v-if="editable && asset.ApprovalState !== 'draft'" type="button" class="action-muted" @click="decide('draft')">{{ $gettext("Return to Draft") }}</button>
@@ -145,24 +144,28 @@
 <script>
 import saveAs from "file-saver";
 import ManagedLinks from "./managed-links.vue";
+import ManagedRights, { rightsFields, rightsIssue } from "./managed-rights.vue";
 import BrandField from "./brand-field.vue";
 import { campaignsFor } from "common/saved-brands";
 import $util from "common/util";
-import { assetBlob, assetError, assetStates, expired, fileName, restoreAsset, updateAsset, uploadAsset, versioningDisabled } from "common/managed-assets";
+import { assetBlob, assetError, assetStates, fileName, restoreAsset, rightsNotice, rightsStatus, updateAsset, uploadAsset, useRightsDay, versioningDisabled } from "common/managed-assets";
 
 function metadata(asset) {
-  const fields = ["Title", "Caption", "BrandID", "CampaignID", "Keywords", "License", "ExpiresAt"];
+  const fields = ["Title", "Caption", "BrandID", "CampaignID", "Keywords", ...rightsFields];
   return Object.fromEntries(fields.map((name) => [name, asset[name] || ""]));
 }
 
 export default {
   name: "ManagedInspector",
-  components: { ManagedLinks, BrandField },
+  components: { ManagedLinks, ManagedRights, BrandField },
   props: {
     asset: { type: Object, required: true },
     brands: { type: Array, default: () => [] },
   },
   emits: ["change", "close"],
+  setup() {
+    return { today: useRightsDay() };
+  },
   data() {
     return {
       form: metadata(this.asset), section: "details", states: assetStates(),
@@ -184,22 +187,31 @@ export default {
     editable() {
       return !!this.asset.CanEdit && !this.$config.values.readonly;
     },
-    hasExpired() {
-      return expired(this.asset);
+    hasRights() {
+      return rightsFields.some(key => this.asset[key]);
+    },
+    canEditRights() {
+      return this.editable && !this.$session?.hasScope?.() && this.$config.allow("assets", "access_all");
+    },
+    rightsError() {
+      return this.canEditRights ? rightsIssue(this.form) : "";
+    },
+    rightsWarning() {
+      return rightsNotice(this.asset, this.today);
     },
     canApprove() {
-      return this.asset.CanApprove === true && !this.hasExpired && !this.$config.values.readonly;
+      return this.asset.CanApprove === true && !this.rightsWarning && !this.$config.values.readonly;
     },
     // reviewAgent names only the recipient authorized for this version.
     reviewAgent() {
       const name = this.asset.ReviewAgent;
-      if (!this.canApprove || !this.asset.VersionUID || this.dirty || !this.reviewNote.trim() || typeof name !== "string") {
+      if (!this.canApprove || this.asset.Delivery === "team_only" || !this.asset.VersionUID || this.dirty || !this.reviewNote.trim() || typeof name !== "string") {
         return "";
       }
       return $util.stripBidiControls(name).trim();
     },
     canDownload() {
-      return this.asset.CanDownload && !this.hasExpired;
+      return this.asset.CanDownload && !this.rightsWarning;
     },
     canDownloadHistory() {
       return this.canDownload && this.asset.CanDownloadHistory;
@@ -222,7 +234,8 @@ export default {
     },
     changes() {
       const initial = metadata(this.asset);
-      return Object.fromEntries(Object.entries(this.form).filter(([key, value]) => value !== initial[key]));
+      return Object.fromEntries(Object.entries(this.form).filter(([key, value]) =>
+        value !== initial[key] && (this.canEditRights || !rightsFields.includes(key))));
     },
     actions() {
       return {
@@ -237,6 +250,11 @@ export default {
     },
   },
   watch: {
+    canDownload(allowed) {
+      if (!allowed) {
+        this.clearPreview();
+      }
+    },
     // A new recipient, revised note or different version needs a fresh choice.
     reviewAgent() {
       this.shareWithAgent = false;
@@ -287,6 +305,11 @@ export default {
       return model ? this.$gettext("AI-generated with %{model}", { model }) : this.$gettext("AI-generated");
     },
     campaignsFor,
+    changeRights(key, value) {
+      if (this.canEditRights && !this.busy && rightsFields.includes(key)) {
+        this.form[key] = value;
+      }
+    },
     changeBrand(uid) {
       if (uid !== this.form.BrandID && campaignsFor(this.brands, this.form.BrandID).some((item) => item.UID === this.form.CampaignID)) {
         this.form.CampaignID = "";
@@ -328,14 +351,15 @@ export default {
       }
     },
     save() {
-      if (this.editable && this.dirty) {
+      if (this.editable && this.dirty && !this.rightsError) {
         this.run((signal) => updateAsset(this.asset, this.changes, signal));
       }
     },
     // decide consumes the opt-in once and pins it to the reviewed revision.
     decide(state) {
       const decision = state === "approved" || state === "rejected";
-      if (this.busy || this.dirty || this.section !== "review" || (decision ? !this.canApprove : !this.editable)) {
+      if (this.busy || this.dirty || this.section !== "review" || (state !== "draft" && rightsStatus(this.asset)) ||
+        (decision ? !this.canApprove : !this.editable)) {
         return;
       }
       const changes = { ApprovalState: state, ChangeNote: this.reviewNote };
@@ -379,17 +403,6 @@ export default {
       this.clearPreview();
       this.preview = URL.createObjectURL(preview);
       this.section = review && this.canApprove ? "review" : "details";
-      this.checkPreviewExpiry();
-    },
-    checkPreviewExpiry() {
-      if (this.preview && this.asset.ExpiresAt) {
-        const remaining = Date.parse(this.asset.ExpiresAt.slice(0, 10)) + 86400000 - Date.now();
-        if (remaining > 0) {
-          this.expiryTimer = setTimeout(this.checkPreviewExpiry, Math.min(remaining, 2147483647));
-        } else {
-          this.clearPreview();
-        }
-      }
     },
     showPreview() {
       if (!this.canPreview) {
@@ -397,14 +410,12 @@ export default {
       }
       this.run(async (signal) => {
         const blob = await assetBlob(this.asset, signal);
-        if (!signal.aborted) {
+        if (!signal.aborted && this.canDownload) {
           this.preview = URL.createObjectURL(blob.slice(0, blob.size, this.asset.MimeType));
-          this.checkPreviewExpiry();
         }
       });
     },
     clearPreview() {
-      clearTimeout(this.expiryTimer);
       if (this.preview) {
         URL.revokeObjectURL(this.preview);
       }
@@ -507,6 +518,7 @@ dd { text-align: end; }
 }
 .share-note input { appearance: auto; width: 18px; height: 18px; min-height: 0; margin-top: 2px; padding: 0; }
 .share-note small { font-weight: 400; }
+.option-rights + fieldset { margin-top: 14px; }
 article { padding: 13px 0; border-bottom: 1px solid var(--divider); }
 article .actions, article p { margin-top: 8px; }
 @media (pointer: coarse) {

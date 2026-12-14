@@ -239,6 +239,61 @@ func TestManagedAssetLifecycle(t *testing.T) {
 	assert.Equal(t, 404, send("GET", path+"/download", "").Code)
 	assert.Equal(t, 404, send("GET", path, "").Code)
 
+	t.Run("UsageRights", func(t *testing.T) {
+		file := read(upload(root, "rights.pdf", "proof", map[string]string{
+			"RightsOwner": " Studio ", "CreditLine": "Photo by Studio", "Delivery": "team_only",
+			"StartsAt": "2999-01-01", "ExpiresAt": "2999-01-31",
+		}))
+		cleanup(file.AssetUID)
+		route := root + "/" + file.AssetUID
+		assert.Equal(t, "Studio", file.RightsOwner)
+		assert.Equal(t, "Photo by Studio", file.CreditLine)
+		assert.Equal(t, "team_only", file.Delivery)
+		assert.False(t, file.CanApprove || file.CanDownload || file.CanDownloadHistory || file.CanShare)
+		assert.Equal(t, 403, send("GET", route+"/download", "").Code)
+		const approve = `{"Version":1,"ApprovalState":"approved"}`
+		assert.Equal(t, 403, send("PUT", route, approve).Code)
+		for _, body := range []string{
+			`{"Delivery":"custom"}`, `{"StartsAt":"2028-02-30"}`, `{"StartsAt":"2999-02-01"}`,
+			`{"ExpiresAt":"2021-01-01"}`, `{"CreditLine":"\u0000"}`,
+			`{"RightsOwner":"` + strings.Repeat("é", 128) + `"}`,
+			`{"CreditLine":"` + strings.Repeat("A", 513) + `"}`,
+		} {
+			assert.Equal(t, 400, send("PUT", route, body).Code)
+		}
+		today := assetDate()
+		current := read(send("PUT", route, `{"StartsAt":"`+today+`","ExpiresAt":"`+today+`"}`))
+		require.True(t, current.CanApprove && current.CanDownload && current.CanDownloadHistory)
+		current = read(send("PUT", route, approve))
+		assert.False(t, current.CanShare)
+		assert.Equal(t, "proof", send("GET", route+"/download?approved=true", "").Body.String())
+		manager := entity.UserFixtures.Get("bob")
+		manager.UserRole = acl.RoleAssetAdmin.String()
+		application := entity.NewSession(3600, 0).SetUser(&manager).SetScope("assets")
+		require.True(t, assetManager(application))
+		require.False(t, assetTeamSession(application))
+		require.False(t, assetTeamSession(entity.NewSession(3600, 0).SetUser(&manager).SetProvider(authn.ProviderApplication)))
+		visible := func() int64 {
+			var count int64
+			require.NoError(t, visibleAssets(entity.Db(), application).Where("asset_uid = ?", file.AssetUID).Count(&count).Error)
+			return count
+		}
+		require.Zero(t, visible())
+		blank := ""
+		assert.ErrorIs(t, (assetFields{Delivery: &blank}).applyFromSession(&current.Asset, application), errAssetDenied)
+		current = read(send("PUT", route, `{"Delivery":"no_links","CreditLine":""}`))
+		assert.Equal(t, entity.ApprovalStateDraft, current.ApprovalState)
+		assert.Empty(t, current.CreditLine)
+		assert.Equal(t, "Studio", current.RightsOwner)
+		assert.False(t, read(send("PUT", route, approve)).CanShare)
+		require.Zero(t, visible())
+		read(send("PUT", route, `{"Delivery":""}`))
+		read(send("PUT", route, approve))
+		require.Equal(t, int64(1), visible())
+		read(send("PUT", route, `{"StartsAt":"2999-01-01","ExpiresAt":""}`))
+		require.Zero(t, visible())
+	})
+
 	t.Run("IsolatedUsers", func(t *testing.T) {
 		admin := token
 		defer func() { token = admin }()
@@ -269,6 +324,10 @@ func TestManagedAssetLifecycle(t *testing.T) {
 		route := root + "/" + file.AssetUID
 		assert.False(t, file.CanApprove)
 		assert.False(t, file.CanShare)
+		assert.Equal(t, 403, upload(root, "terms.key", "draft", map[string]string{"License": "free"}).Code)
+		for _, body := range []string{`{"Delivery":""}`, `{"RightsOwner":"Me"}`, `{"License":""}`, `{"StartsAt":""}`, `{"ExpiresAt":""}`, `{"CreditLine":""}`} {
+			assert.Equal(t, 403, send("PUT", route, body).Code)
+		}
 		assert.Equal(t, 403, send("PUT", route, `{"ApprovalState":"approved","Version":1}`).Code)
 		for _, token = range []string{peer, reviewer} {
 			assert.Equal(t, 404, send("GET", route, "").Code)
@@ -380,6 +439,9 @@ func TestManagedAssetLifecycle(t *testing.T) {
 		require.NoError(t, db.Update("expires_at", "2001-01-01").Error)
 		assert.Equal(t, 403, send("GET", preview, "").Code)
 		require.NoError(t, db.Update("expires_at", "").Error)
+		require.NoError(t, db.Update("starts_at", "2999-01-01").Error)
+		assert.Equal(t, 403, send("GET", preview, "").Code)
+		require.NoError(t, db.Update("starts_at", "").Error)
 		im := image.NewNRGBA(image.Rect(0, 0, 24, 38))
 		im.Set(5, 5, color.NRGBA{R: 101, G: 205, B: 213, A: 255})
 		var data bytes.Buffer

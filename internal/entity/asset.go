@@ -51,14 +51,18 @@ type Asset struct {
 	FileHash     string    `gorm:"type:bytes;size:128;index;" json:"FileHash" yaml:"FileHash"`
 
 	// Relationships
-	PhotoUID   *string `gorm:"column:photo_uid;type:bytes;size:42;uniqueIndex" json:"PhotoUID,omitempty"`
-	Version    int     `gorm:"default:0" json:"Version"`
-	VersionUID string  `gorm:"column:version_uid;type:bytes;size:42" json:"VersionUID"`
-	License    string  `gorm:"type:text" json:"License"`
-	ExpiresAt  string  `gorm:"type:varchar(10);index" json:"ExpiresAt"`
-	BrandID    string  `gorm:"type:bytes;size:42;index;" json:"BrandID,omitempty" yaml:"BrandID,omitempty"`
-	ProjectID  string  `gorm:"type:bytes;size:42;index;" json:"ProjectID,omitempty" yaml:"ProjectID,omitempty"`
-	CampaignID string  `gorm:"type:bytes;size:42;index;" json:"CampaignID,omitempty" yaml:"CampaignID,omitempty"`
+	PhotoUID    *string `gorm:"column:photo_uid;type:bytes;size:42;uniqueIndex" json:"PhotoUID,omitempty"`
+	Version     int     `gorm:"default:0" json:"Version"`
+	VersionUID  string  `gorm:"column:version_uid;type:bytes;size:42" json:"VersionUID"`
+	License     string  `gorm:"type:text" json:"License"`
+	RightsOwner string  `gorm:"type:varchar(255)" json:"RightsOwner,omitempty"`
+	CreditLine  string  `gorm:"type:varchar(512)" json:"CreditLine,omitempty"`
+	StartsAt    string  `gorm:"type:varchar(10)" json:"StartsAt,omitempty"`
+	Delivery    string  `gorm:"type:varchar(16)" json:"Delivery,omitempty"`
+	ExpiresAt   string  `gorm:"type:varchar(10);index" json:"ExpiresAt"`
+	BrandID     string  `gorm:"type:bytes;size:42;index;" json:"BrandID,omitempty" yaml:"BrandID,omitempty"`
+	ProjectID   string  `gorm:"type:bytes;size:42;index;" json:"ProjectID,omitempty" yaml:"ProjectID,omitempty"`
+	CampaignID  string  `gorm:"type:bytes;size:42;index;" json:"CampaignID,omitempty" yaml:"CampaignID,omitempty"`
 
 	// Approval workflow
 	ApprovalState ApprovalState `gorm:"type:VARCHAR(20);index;default:'draft'" json:"ApprovalState" yaml:"ApprovalState"`

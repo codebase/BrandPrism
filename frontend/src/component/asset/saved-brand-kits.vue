@@ -137,7 +137,8 @@
           <dl>
             <dt>{{ variant ? $gettext("Logo Variant") : $gettext("Official Logo") }}</dt>
             <dd>
-              <bdi>{{ logoName || (variant || current.LogoAssetID ? $gettext("Approved logo") : $gettext("No approved logo selected")) }}</bdi>
+              <span v-if="logoNotice" role="status" class="logo-rights">{{ logoNotice }}</span>
+              <bdi v-else>{{ logoName || (variant || current.LogoAssetID ? $gettext("Approved logo") : $gettext("No approved logo selected")) }}</bdi>
             </dd>
             <dt>{{ $gettext("Typography") }}</dt>
             <dd>{{ current.Typography || "—" }}</dd>
@@ -199,7 +200,7 @@
 <script>
 import api from "common/api";
 import mark from "../../../../assets/static/icons/logo.svg?url";
-import { assetBlob, expired, recordPath } from "common/managed-assets";
+import { assetBlob, rightsNotice, rightsStatus, useRightsDay, recordPath } from "common/managed-assets";
 import { brandPath, savedBrands } from "common/saved-brands";
 import { approvedLogo, canGuideSetup } from "common/library-setup";
 import CampaignDetail from "component/asset/campaign-detail.vue";
@@ -222,15 +223,21 @@ function entries(brand, key) {
 export default {
   name: "SavedBrandKits",
   components: { CampaignDetail },
+  setup() {
+    return { today: useRightsDay() };
+  },
   data() {
     return {
       mark, brands: [], selected: "", draft: null, options: [], campaign: "", adding: false,
       expanded: "", editingCampaign: false,
       loading: true, failed: false, busy: false, error: "", notice: "",
-      preview: "", logoName: "", variant: null, charcoal: false, more: false, offset: 0, finding: false,
+      preview: "", logoName: "", logoDates: null, variant: null, charcoal: false, more: false, offset: 0, finding: false,
     };
   },
   computed: {
+    logoNotice() {
+      return this.logoDates && rightsNotice(this.logoDates, this.today);
+    },
     current() {
       return this.brands.find((item) => item.UID === this.selected);
     },
@@ -273,6 +280,13 @@ export default {
     },
   },
   watch: {
+    today() {
+      this.options = this.options.filter(item => approvedLogo(item, this.selected));
+      if (this.logoNotice) {
+        this.logoRequest?.abort();
+        this.clearPreview();
+      }
+    },
     "$route.query"(query, old) {
       if (!this.setupMode || this.loading || this.failed || this.draft || this.busy || this.adding || this.editingCampaign) {
         return;
@@ -422,6 +436,7 @@ export default {
       this.clearPreview();
       this.variant = variant;
       this.logoName = "";
+      this.logoDates = null;
       const uid = variant?.AssetID || this.current?.LogoAssetID;
       if (!uid) {
         return;
@@ -430,7 +445,11 @@ export default {
       const { signal } = this.logoRequest;
       try {
         const { data } = await api.get(recordPath({ UID: uid }), { signal });
-        if (signal.aborted || data.UID !== uid || !approvedLogo(data, this.selected)) {
+        if (signal.aborted || data.UID !== uid || data.BrandID !== this.selected || data.DeletedAt) {
+          return;
+        }
+        this.logoDates = { StartsAt: data.StartsAt, ExpiresAt: data.ExpiresAt };
+        if (!approvedLogo(data, this.selected)) {
           return;
         }
         this.logoName = data.Title || data.FileName;
@@ -440,7 +459,7 @@ export default {
           return;
         }
         const blob = await assetBlob(data, signal, null, true);
-        if (!signal.aborted && !expired(data)) {
+        if (!signal.aborted && !rightsStatus(data)) {
           this.preview = URL.createObjectURL(blob.slice(0, blob.size, data.MimeType));
         }
       } catch {

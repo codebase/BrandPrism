@@ -120,6 +120,7 @@ func TestBrandKitIdentity(t *testing.T) {
 	for _, invalidate := range []func(*entity.Asset){
 		func(a *entity.Asset) { a.BrandID = rnd.GenerateUID(entity.BrandUID) },
 		func(a *entity.Asset) { a.ExpiresAt = "2000-01-01" },
+		func(a *entity.Asset) { a.StartsAt = "2999-01-01" },
 		func(a *entity.Asset) { a.ApprovalState = entity.ApprovalStateReview },
 		func(a *entity.Asset) { a.AssetType = entity.AssetTypeDocument },
 		func(a *entity.Asset) { a.VersionUID = rnd.GenerateUID(entity.AssetVersionUID) },

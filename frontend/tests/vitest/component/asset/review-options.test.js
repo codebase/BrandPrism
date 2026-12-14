@@ -163,7 +163,7 @@ describe("managed review options", () => {
 
   it.each([
     { UID: "other" }, { VersionUID: "changed" }, { BrandID: "other" }, { CampaignID: "" },
-    { CanCompare: false }, { CanDownload: false }, { ApprovalState: "approved" },
+    { CanCompare: false }, { CanDownload: false }, { ApprovalState: "approved" }, { StartsAt: "2099-01-01" },
   ])("discards stale detail and releases the images if %o changed", async change => {
     detail.mockResolvedValue({ data: { ...options[0], ...change } });
     await compare();

@@ -7,7 +7,7 @@
 
 <script>
 import api from "common/api";
-import { expired, recordPath } from "common/managed-assets";
+import { rightsStatus, recordPath } from "common/managed-assets";
 
 // One observer and a three-request budget cover all mounted managed rows.
 const rows = new Map();
@@ -54,11 +54,11 @@ export default {
     source() {
       const a = this.asset;
       if (this.$staticDemo || this.$config.values.public || this.$config.values.demo || !a.UID || !a.VersionUID ||
-        a.CanDownload !== true || expired(a) || !(a.FileSize > 0 && a.FileSize <= 32 * 1024 * 1024) ||
+        a.CanDownload !== true || rightsStatus(a) || !(a.FileSize > 0 && a.FileSize <= 32 * 1024 * 1024) ||
         !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(a.MimeType)) {
         return "";
       }
-      return [a.UID, a.VersionUID, a.ExpiresAt].join("/");
+      return [a.UID, a.VersionUID, a.StartsAt, a.ExpiresAt].join("/");
     },
   },
   watch: {
@@ -128,7 +128,7 @@ export default {
     },
     // load accepts only a small PNG from the authenticated, revision-pinned endpoint.
     async load() {
-      if (!this.visible || !this.source || expired(this.asset)) {
+      if (!this.visible || !this.source || rightsStatus(this.asset)) {
         return;
       }
       const request = new AbortController();
@@ -138,7 +138,7 @@ export default {
           params: { version: this.asset.VersionUID }, responseType: "blob", signal: request.signal, timeout: 15000,
           headers: { "Cache-Control": "no-store" }, validateStatus: code => code !== 401,
         });
-        if (!request.signal.aborted && !expired(this.asset) && status === 200 && data instanceof Blob &&
+        if (!request.signal.aborted && !rightsStatus(this.asset) && status === 200 && data instanceof Blob &&
           data.type === "image/png" && data.size > 0 && data.size <= 256 * 1024) {
           this.src = URL.createObjectURL(data);
           this.checkExpiry();

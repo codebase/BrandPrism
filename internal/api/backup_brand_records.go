@@ -65,7 +65,11 @@ type backupAsset struct {
 	ProjectUID  string  `json:"project_uid,omitempty"`
 	PhotoUID    *string `json:"photo_uid,omitempty"`
 	License     string  `json:"license"`
+	RightsOwner string  `json:"rights_owner,omitempty"`
+	CreditLine  string  `json:"credit_line,omitempty"`
+	StartsAt    string  `json:"starts_at,omitempty"`
 	ExpiresAt   string  `json:"expires_at"`
+	Delivery    string  `json:"delivery,omitempty"`
 }
 
 func backupRecordStream[T any, R any](ctx context.Context, z *zip.Writer, db *gorm.DB, path string, count *int, project func(*T) R) error {
@@ -115,9 +119,11 @@ func backupBrandRecords(ctx context.Context, z *zip.Writer, db *gorm.DB, counts 
 	}); err != nil {
 		return err
 	}
-	assets := db.Select("id, asset_uid, version_uid, asset_title, asset_caption, keywords, brand_id, campaign_id, project_id, photo_uid, license, expires_at").Where("version > 0")
+	assets := db.Select("id, asset_uid, version_uid, asset_title, asset_caption, keywords, brand_id, campaign_id, project_id, photo_uid, license, rights_owner, credit_line, starts_at, expires_at, delivery").Where("version > 0")
 	return backupRecordStream(ctx, z, assets, "managed/assets.jsonl", &counts.Assets, func(a *entity.Asset) backupAsset {
 		return backupAsset{UID: a.AssetUID, VersionUID: a.VersionUID, Title: a.AssetTitle, Caption: a.AssetCaption,
-			Keywords: a.Keywords, BrandUID: a.BrandID, CampaignUID: a.CampaignID, ProjectUID: a.ProjectID, PhotoUID: a.PhotoUID, License: a.License, ExpiresAt: a.ExpiresAt}
+			Keywords: a.Keywords, BrandUID: a.BrandID, CampaignUID: a.CampaignID, ProjectUID: a.ProjectID, PhotoUID: a.PhotoUID,
+			License: a.License, RightsOwner: a.RightsOwner, CreditLine: a.CreditLine, StartsAt: a.StartsAt,
+			ExpiresAt: a.ExpiresAt, Delivery: string(a.Delivery)}
 	})
 }

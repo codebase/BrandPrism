@@ -203,7 +203,7 @@ describe("first library setup", () => {
     expect(wrapper.text()).not.toContain("Password");
   });
 
-  it.each([{ BrandID: "other" }, { VersionUID: "" }, { ExpiresAt: "2001-01-01" }, { ApprovalState: "draft" }])(
+  it.each([{ BrandID: "other" }, { VersionUID: "" }, { ExpiresAt: "2001-01-01" }, { StartsAt: "2099-01-01" }, { ApprovalState: "draft" }])(
     "never counts an ineligible official logo (%j)", async fields => {
       page.$route.query = guide;
       responses.brands = [{ UID: "brand", LogoAssetID: "logo" }];

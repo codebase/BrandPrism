@@ -52,7 +52,8 @@ func agentFileMatches(name string, header []byte, reviewOption bool) bool {
 func (managedAgentFiles) Read(ctx context.Context, s *entity.Session, p *entity.AgentPolicy, in mcp.AgentRead) (mcp.AgentChunk, error) {
 	var out mcp.AgentChunk
 	conf := get.Config()
-	if conf.Public() || conf.Portal() || !conf.Settings().DownloadEnabled() || !conf.Settings().Download.Originals || !assetGrant(s, acl.ActionDownload) || in.Offset < 0 {
+	if conf.Public() || conf.Portal() || conf.DisableMCP() || !conf.Settings().DownloadEnabled() || !conf.Settings().Download.Originals ||
+		!s.IsOAuthApp() || !s.IsRegistered() || p == nil || p.Disabled || !p.Assets || !p.Download || !assetGrant(s, acl.ActionDownload) || in.Offset < 0 {
 		return out, errAgentFile
 	}
 	var v entity.AssetVersion
@@ -61,8 +62,11 @@ func (managedAgentFiles) Read(ctx context.Context, s *entity.Session, p *entity.
 		Joins("JOIN assets a ON a.asset_uid = v.asset_id AND a.version_uid = v.version_uid AND a.version = v.version_number").
 		Joins("JOIN brands b ON b.brand_uid = a.brand_id AND b.deleted_at IS NULL").
 		Joins("JOIN agent_policies p ON p.brand_uid = b.brand_uid AND p.client_uid = ? AND p.disabled = ? AND p.download = ? AND p.assets = ?", p.ClientUID, false, true, true).
+		Joins("JOIN auth_clients c ON c.client_uid = p.client_uid AND c.deleted_at IS NULL AND c.managed_agent = ? AND c.auth_enabled = ?", true, true).
+		Joins("JOIN auth_grants g ON g.client_id = p.client_uid AND g.user_uid = ? AND g.grant_uid = ?", s.UserUID, s.AuthID).
 		Where("a.deleted_at IS NULL AND a.asset_uid = ? AND a.brand_id = ? AND v.version_uid = ?", in.UID, p.BrandUID, in.VersionUID).
-		Where("a.approval_state IN ? AND (a.expires_at = '' OR a.expires_at >= ?)", []entity.ApprovalState{entity.ApprovalStateApproved, entity.ApprovalStatePublished}, assetDate()).
+		Where("a.approval_state IN ?", []entity.ApprovalState{entity.ApprovalStateApproved, entity.ApprovalStatePublished}).
+		Scopes(entity.AssetRightsActiveSQL("a", assetDate()), entity.AssetAgentDeliverySQL("a", true)).
 		Where("a.file_size = v.file_size AND a.file_hash = v.file_hash AND a.file_name = v.file_name").Take(&v).Error
 	if err != nil || in.Offset >= v.FileSize || len(v.FileHash) != 64 || !clean.PortableName(v.FileName) {
 		return out, errAgentFile
@@ -96,6 +100,9 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 	var out mcp.AgentReceipt
 	conf := get.Config()
 	updating := in.UID != ""
+	if conf.DisableMCP() || !s.IsOAuthApp() || !s.IsRegistered() || p == nil || p.Disabled || !p.Submit || !p.Assets || updating && !p.Version {
+		return out, errAgentSubmit
+	}
 	if conf.ReadOnly() || conf.Public() || conf.Portal() || !conf.Settings().Features.Upload || !featureEdit.Enabled() ||
 		!assetGrant(s, acl.ActionCreate) || updating && (!assetGrant(s, acl.ActionVersion) || conf.Settings().Features.DisableAssetVersioning) {
 		return out, errAgentSubmit
@@ -159,7 +166,7 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 				if err := tx.Clauses(lock).Where("asset_uid = ? AND brand_id = ? AND version_uid = ?", in.UID, p.BrandUID, in.ExpectedVersionUID).Take(a).Error; err != nil {
 					return err
 				}
-				if a.CreatedBy != s.UserUID || assetExpired(a) || a.FileHash == v.FileHash || a.ApprovalState != entity.ApprovalStateReview && a.ApprovalState != entity.ApprovalStateRejected {
+				if a.CreatedBy != s.UserUID || !a.AgentAccessAllowed(assetDate(), true) || a.FileHash == v.FileHash || a.ApprovalState != entity.ApprovalStateReview && a.ApprovalState != entity.ApprovalStateRejected {
 					return errAssetDenied
 				}
 				var own entity.AgentActivity
@@ -207,10 +214,10 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 					// A resumed session may have a new grant, even for the same
 					// user and client. Stop before committing a split batch.
 					var first entity.Asset
-					if err := tx.Clauses(lock).Select("asset_uid, expires_at").
+					if err := tx.Clauses(lock).Select("asset_uid, starts_at, expires_at, delivery").
 						Where("version_uid = ? AND brand_id = ? AND campaign_id = ? AND created_by = ?", in.ReviewAnchor, a.BrandID, a.CampaignID, s.UserUID).
 						Where("EXISTS (SELECT 1 FROM asset_versions v WHERE v.asset_id = assets.asset_uid AND v.version_uid = assets.version_uid AND v.version_number = assets.version AND v.review_batch_key = ?)", key).
-						Take(&first).Error; err != nil || assetExpired(&first) {
+						Take(&first).Error; err != nil || !first.AgentAccessAllowed(assetDate(), true) {
 						return errAssetDenied
 					}
 				}

@@ -63,12 +63,12 @@
 
 <script>
 import api from "common/api";
-import { assetStates, expired, recordPath } from "common/managed-assets";
+import { assetStates, rightsStatus, recordPath } from "common/managed-assets";
 
 // The API evaluates membership and visibility. Never infer a set from file names.
 export function canCompare(asset) {
   return !!(asset?.CanCompare === true && asset.CanDownload === true && asset.UID && asset.VersionUID && asset.BrandID &&
-    !asset.DeletedAt && !expired(asset));
+    !asset.DeletedAt && !rightsStatus(asset));
 }
 
 // Match both the location and the exact revision shown before handing off to review.

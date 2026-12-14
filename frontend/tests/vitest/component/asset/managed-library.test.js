@@ -318,6 +318,123 @@ describe("managed asset library", () => {
     expect(wrapper.get(".managed-inspector dl").text()).not.toContain("Origin");
   });
 
+  describe("usage rights", () => {
+    const terms = {
+      RightsOwner: "Design Studio", CreditLine: "Photograph by Alex", Delivery: "no_links",
+      License: "Editorial only", StartsAt: "2020-02-29", ExpiresAt: "2099-04-21",
+    };
+
+    async function inspect(fields = {}, config = {}) {
+      list = [{ ...row, ...fields }];
+      await render(config);
+      await wrapper.get(".file-open").trigger("click");
+      await flushPromises();
+    }
+
+    it("saves only rights changes on the current version and supports clearing each restriction", async () => {
+      await inspect();
+      expect(wrapper.get("[name=Delivery]").element.value).toBe("");
+      for (const [key, value] of Object.entries(terms)) {
+        await wrapper.get("[name=" + key + "]").setValue(value);
+      }
+      expect(wrapper.get("#rights-delivery").text()).toContain("Authorized agents");
+      await wrapper.get("dialog form").trigger("submit");
+      expect(put.mock.calls[0][1]).toEqual({ ...terms, Version: 2 });
+      await flushPromises();
+      for (const key of Object.keys(terms)) {
+        await wrapper.get("[name=" + key + "]").setValue("");
+      }
+      await wrapper.get("dialog form").trigger("submit");
+      expect(put.mock.calls[1][1]).toEqual({ ...Object.fromEntries(Object.keys(terms).map(key => [key, ""])), Version: 2 });
+      await flushPromises();
+    });
+
+    it("rejects reversed dates and oversized UTF-8 values even on keyboard submit", async () => {
+      await inspect();
+      for (const [key, value, label] of [
+        ["RightsOwner", "é".repeat(128), "255 bytes"],
+        ["CreditLine", "é".repeat(257), "512 bytes"],
+        ["License", "é".repeat(2049), "4096 bytes"],
+      ]) {
+        const field = wrapper.get("[name=" + key + "]");
+        await field.setValue(value);
+        expect(wrapper.get(".rights-error").text()).toContain(label);
+        expect(wrapper.get(".save").element.disabled).toBe(true);
+        await wrapper.get("dialog form").trigger("submit");
+        await field.setValue("");
+      }
+      await wrapper.get("[name=StartsAt]").setValue("2031-04-05");
+      await wrapper.get("[name=ExpiresAt]").setValue("2031-04-04");
+      expect(wrapper.get(".rights-error").text()).toContain("on or after");
+      await wrapper.get("dialog form").trigger("submit");
+      expect(put).not.toHaveBeenCalled();
+      await wrapper.get("[name=ExpiresAt]").setValue("2031-04-05");
+      expect(wrapper.get(".save").element.disabled).toBe(false);
+    });
+
+    it("shows read-only terms for reviewers and suppresses feedback sharing on team-only work", async () => {
+      const note = await openReview({ ...terms, Delivery: "team_only", CanEdit: false });
+      const summary = wrapper.get(".option-rights").text();
+      for (const value of ["Team only", terms.License, terms.RightsOwner, terms.CreditLine, terms.StartsAt, terms.ExpiresAt]) {
+        expect(summary).toContain(value);
+      }
+      await note.setValue("Keep this note internal");
+      expect(wrapper.find("[name=ShareWithAgent]").exists()).toBe(false);
+      expect(wrapper.get(".approve").exists()).toBe(true);
+      await wrapper.get("[data-tab=details]").trigger("click");
+      expect(wrapper.find(".rights-editor").exists()).toBe(false);
+      expect(wrapper.get(".option-rights").text()).toContain(terms.License);
+    });
+
+    it.each(["contributor", "scoped"])("preserves rights for a %s editor when changing other fields", async role => {
+      await inspect(terms, { mocks: {
+        $session: { hasScope: () => role === "scoped" },
+        $config: { values: {}, allow: (_, grant) => role !== "contributor" || grant !== "access_all" },
+      } });
+      expect(wrapper.find(".rights-editor").exists()).toBe(false);
+      expect(wrapper.get(".option-rights").text()).toContain(terms.CreditLine);
+      await wrapper.get("[name=Title]").setValue("New");
+      await wrapper.get("dialog form").trigger("submit");
+      expect(put.mock.calls[0][1]).toEqual({ Title: "New", Version: 2 });
+      await flushPromises();
+    });
+
+    it("distinguishes upcoming files from expired files, blocking downloads, links and review", async () => {
+      const upcoming = { ...approved, CanShare: true, CanDownloadHistory: true, MimeType: "image/png", StartsAt: "2099-12-01" };
+      await inspect(upcoming);
+      expect(wrapper.get(".status.upcoming").text()).toBe("Upcoming");
+      expect(wrapper.get(".rights-warning").text()).toContain("start on 2099-12-01");
+      expect(wrapper.find(".download, managed-links-stub").exists()).toBe(false);
+      expect(wrapper.text()).not.toContain("Preview File");
+      await wrapper.get("[data-tab=review]").trigger("click");
+      expect(wrapper.find(".approve, .reject").exists()).toBe(false);
+      await wrapper.get("[data-tab=history]").trigger("click");
+      expect(wrapper.find(".download-history").exists()).toBe(false);
+      expect(eligibleForKit([upcoming])).toBe(false);
+      await expect(assetBlob(upcoming)).rejects.toThrow();
+      await expect(assetBlob(upcoming, undefined, row.Versions[1])).rejects.toThrow();
+      expect(get.mock.calls.some(([path]) => path.endsWith("/download"))).toBe(false);
+    });
+
+    it("keeps both UTC dates inclusive and expires access across midnight without reloading", async () => {
+      vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+      try {
+        vi.setSystemTime(new Date("2030-12-05T23:59:59.000Z"));
+        const active = { ...approved, StartsAt: "2030-12-05", ExpiresAt: "2030-12-05", CanShare: true };
+        expect(eligibleForKit([active])).toBe(true);
+        await inspect(active);
+        expect(wrapper.find(".download").exists()).toBe(true);
+        expect(wrapper.find("managed-links-stub").exists()).toBe(true);
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(wrapper.get(".status.expired").text()).toBe("Expired");
+        expect(wrapper.get(".rights-warning").text()).toContain("expired on 2030-12-05");
+        expect(wrapper.find(".download, managed-links-stub").exists()).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   it("sends only changed metadata and the current revision", async () => {
     await render();
     await wrapper.get(".file-open").trigger("click");

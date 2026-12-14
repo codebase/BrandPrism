@@ -165,7 +165,7 @@ describe("private managed thumbnails", () => {
 
   it("never queues unavailable, unversioned, oversized or non-raster files", async () => {
     const changes = [
-      { CanDownload: false }, { ExpiresAt: "2000-01-01" }, { VersionUID: "" }, { FileSize: 0 },
+      { CanDownload: false }, { ExpiresAt: "2000-01-01" }, { StartsAt: "2099-01-01" }, { VersionUID: "" }, { FileSize: 0 },
       { FileSize: 32 * 1024 * 1024 + 1 }, { MimeType: "image/svg+xml" }, { MimeType: "application/pdf" }, { MimeType: "video/mp4" },
     ];
     await show(changes.map((change, index) => ({ ...asset, UID: "file" + index, ...change })));

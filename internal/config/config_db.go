@@ -539,6 +539,13 @@ func (c *Config) InitDb() {
 	_ = c.MigrateDb(false, nil)
 }
 
+// Require the rights columns even when upgrading within the same upstream release.
+func hasAssetRightsSchema(m gorm.Migrator) bool {
+	a := &entity.Asset{}
+	return m.HasColumn(a, "StartsAt") && m.HasColumn(a, "Delivery") &&
+		m.HasColumn(a, "RightsOwner") && m.HasColumn(a, "CreditLine")
+}
+
 // Review batches arrived between upstream releases. Check the slot index too
 // so that a partially applied upgrade cannot silently allow duplicate options.
 func hasReviewBatchSchema(m gorm.Migrator) bool {
@@ -564,7 +571,7 @@ func (c *Config) MigrateDb(runFailed bool, ids []string) (err error) {
 	// BrandPrism upgrades can share their upstream PhotoPrism release number.
 	migrator := c.Db().Migrator()
 	needsMigration := version.NeedsMigration() || !migrator.HasTable(&entity.AssetEvent{}) || !migrator.HasTable(&entity.AssetLink{}) ||
-		!migrator.HasColumn(&entity.AssetEvent{}, "FeedbackGrantUID") || !hasReviewBatchSchema(migrator) ||
+		!migrator.HasColumn(&entity.AssetEvent{}, "FeedbackGrantUID") || !hasReviewBatchSchema(migrator) || !hasAssetRightsSchema(migrator) ||
 		!migrator.HasTable(&entity.Campaign{}) || !migrator.HasColumn(&entity.Brand{}, "Typography") ||
 		!migrator.HasColumn(&entity.Campaign{}, "Revision") || !migrator.HasColumn(&entity.Campaign{}, "Brief") ||
 		!migrator.HasColumn(&entity.Campaign{}, "DueDate") || !migrator.HasColumn(&entity.Campaign{}, "ShareBrief") ||

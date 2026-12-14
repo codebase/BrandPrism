@@ -121,7 +121,7 @@ func kitLogos(db *gorm.DB) *gorm.DB {
 		Where("EXISTS (SELECT 1 FROM asset_versions AS av WHERE av.asset_id = assets.asset_uid AND av.version_uid = assets.version_uid AND av.version_number = assets.version)").
 		Where("version > 0 AND approval_state IN ?", []entity.ApprovalState{entity.ApprovalStateApproved, entity.ApprovalStatePublished}).
 		Where("asset_type IN ?", []entity.AssetType{entity.AssetTypeImage, entity.AssetTypeVector}).
-		Where("(expires_at = '' OR expires_at >= ?)", assetDate())
+		Scopes(entity.AssetRightsActiveSQL("", assetDate()))
 }
 
 // A replacement can put a logo back in review or change its brand. Never

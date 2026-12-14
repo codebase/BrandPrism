@@ -1,7 +1,7 @@
 <template>
   <section class="share-links" aria-labelledby="managed-share-heading">
     <h3 id="managed-share-heading">{{ $gettext("Share Links") }}</h3>
-    <template v-if="asset.ApprovalState === 'approved' && !expired(asset)">
+    <template v-if="canShare">
       <p>{{ $gettext("Anyone with the link can download this approved version until the link or usage rights expire.") }}</p>
       <div class="controls">
         <span class="asset-picker">
@@ -35,7 +35,7 @@
 
 <script>
 import api from "common/api";
-import { expired, recordPath } from "common/managed-assets";
+import { rightsStatus, recordPath } from "common/managed-assets";
 
 export default {
   name: "ManagedLinks",
@@ -47,8 +47,11 @@ export default {
     path() {
       return recordPath(this.asset) + "/links";
     },
+    canShare() {
+      return this.asset.ApprovalState === "approved" && !this.asset.Delivery && !rightsStatus(this.asset);
+    },
     revision() {
-      return [this.asset.UID, this.asset.Version, this.asset.ApprovalState, this.asset.ExpiresAt].join("/");
+      return [this.asset.UID, this.asset.Version, this.asset.ApprovalState, this.asset.Delivery, this.asset.StartsAt, this.asset.ExpiresAt].join("/");
     },
   },
   watch: {
@@ -75,7 +78,6 @@ export default {
     this.load?.abort();
   },
   methods: {
-    expired,
     getLinks() {
       this.run(async (signal) => {
         const { data } = await api.get(this.path, { params: { count: 100, offset: this.links.length }, signal });
@@ -108,6 +110,9 @@ export default {
       }
     },
     create() {
+      if (!this.canShare || rightsStatus(this.asset)) {
+        return;
+      }
       this.run(async (signal) => {
         const { data } = await api.post(this.path, { Version: this.asset.Version, Days: this.days }, { signal });
         if (signal.aborted) {

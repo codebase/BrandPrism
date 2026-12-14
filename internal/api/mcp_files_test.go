@@ -150,6 +150,11 @@ func TestAgentReviewFlow(t *testing.T) {
 	}
 	require.Contains(t, list(designer), "create_asset_version")
 	const status = "get_submission_status"
+	setAccess := func(uid, delivery, startsAt string) {
+		t.Helper()
+		require.NoError(t, db.Model(&entity.Asset{}).Where("asset_uid = ?", uid).
+			Updates(map[string]any{"delivery": delivery, "starts_at": startsAt}).Error)
+	}
 	require.Contains(t, list(designer), status)
 	require.NotContains(t, list(reader), status)
 	require.NotContains(t, list(limited), status)
@@ -281,6 +286,11 @@ func TestAgentReviewFlow(t *testing.T) {
 		bad = maps.Clone(option)
 		bad["review_batch"] = "a" + token[1:]
 		deny(designer, "upload_asset", bad)
+		setAccess(first.AssetID, entity.AssetDeliveryTeamOnly, "")
+		deny(designer, "upload_asset", option)
+		setAccess(first.AssetID, "", "2099-01-01")
+		deny(designer, "upload_asset", option)
+		setAccess(first.AssetID, entity.AssetDeliveryNoLinks, assetDate())
 		require.Equal(t, before, stored())
 		last := submit(designer, option)
 		delete(option, "review_anchor")
@@ -337,6 +347,20 @@ func TestAgentReviewFlow(t *testing.T) {
 	version := map[string]any{"uid": uid, "expected_version_uid": read["version_uid"], "file_name": "logo.svg", "sha256": hash(second), "data_base64": encode(second)}
 	deny(outsider, "create_asset_version", version)
 	deny(peer, "create_asset_version", version)
+	// Commit must recheck current rights after a multi-part upload has started.
+	transfer := maps.Clone(version)
+	transfer["more"], transfer["data_base64"] = true, encode(second[:13])
+	part := call(designer, "create_asset_version", transfer)
+	transfer["upload_id"], transfer["offset"] = part.Get("upload_id").String(), part.Get("next_offset").Int()
+	transfer["more"], transfer["data_base64"] = false, encode(second[13:])
+	setAccess(uid, entity.AssetDeliveryTeamOnly, "")
+	deny(designer, "create_asset_version", transfer)
+	deny(designer, status, read)
+	require.False(t, owner("GET", "assets/"+uid, nil, 200).Get("ReviewAgent").Exists())
+	setAccess(uid, "", "2099-01-01")
+	deny(designer, "create_asset_version", version)
+	deny(designer, status, read)
+	setAccess(uid, entity.AssetDeliveryNoLinks, assetDate())
 	require.NoError(t, db.Model(&entity.AssetVersion{}).Where("asset_id = ?", uid).Updates(map[string]any{
 		"AIGenerated": true, "AIModel": "AI Power Grid · MOSS Image", "AIPrompt": "private brief",
 	}).Error)
@@ -431,6 +455,23 @@ func TestAgentReviewFlow(t *testing.T) {
 	got := call(designer, "download_asset", read)
 	require.Equal(t, hash(second), got.Get("sha256").String())
 	require.Equal(t, encode(second), got.Get("data_base64").String())
+	remainder := maps.Clone(read)
+	remainder["offset"] = 1
+	setAccess(uid, "", "2099-01-01")
+	deny(designer, "download_asset", remainder)
+	deny(designer, status, read)
+	setAccess(uid, entity.AssetDeliveryTeamOnly, "")
+	deny(designer, "download_asset", remainder)
+	deny(designer, status, read)
+	// A new grant retains the same agent's receipt, subject to current
+	// delivery rules, but cannot recover feedback sent to its predecessor.
+	designer.token, _ = appTokens(t, app, conf, admin, designer.id, []string{"assets", "brands", "mcp"})
+	designer.session = mcpInitSession(t, app, designer.token)
+	deny(designer, "download_asset", remainder)
+	deny(designer, status, read)
+	setAccess(uid, entity.AssetDeliveryNoLinks, assetDate())
+	require.False(t, call(designer, status, read).Get("feedback").Exists())
+	require.Equal(t, encode(second[1:]), call(designer, "download_asset", remainder).Get("data_base64").String())
 	version["expected_version_uid"] = read["version_uid"]
 	version["data_base64"], version["sha256"] = encode(logo), hash(logo)
 	deny(designer, "create_asset_version", version)

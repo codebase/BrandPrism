@@ -27,7 +27,7 @@ func currentAgentSubmission(db *gorm.DB, uid, versionUID, brand string) *gorm.DB
 		Joins("JOIN auth_clients AS c ON c.client_uid = p.client_uid AND c.deleted_at IS NULL AND c.managed_agent = ? AND c.auth_enabled = ?", true, true).
 		Joins("JOIN auth_grants AS g ON g.client_id = p.client_uid AND g.user_uid = a.created_by").
 		Where("a.asset_uid = ? AND a.version_uid = ? AND a.brand_id = ? AND a.deleted_at IS NULL", uid, versionUID, brand).
-		Where("(a.expires_at = '' OR a.expires_at >= ?)", assetDate())
+		Scopes(entity.AssetRightsActiveSQL("a", assetDate()), entity.AssetAgentDeliverySQL("a", true))
 }
 
 type reviewRecipient struct {

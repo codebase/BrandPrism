@@ -44,7 +44,7 @@ func publicKitAssets(db *gorm.DB) *gorm.DB {
 	brands := db.Model(&entity.Brand{}).Select("brand_uid").Where("public_kit = ?", true)
 	return db.Model(&entity.Asset{}).Select("asset_uid, asset_title, asset_type, mime_type, file_size").
 		Where("brand_id IN (?) AND version = 0 AND approval_state = ?", brands, entity.ApprovalStatePublished).
-		Where("(expires_at = '' OR expires_at >= ?)", assetDate())
+		Scopes(entity.AssetRightsActiveSQL("", assetDate()), entity.AssetAgentDeliverySQL("", false))
 }
 
 func readPublicKit(c *gin.Context) (*publicKitBrand, []publicKitAsset) {

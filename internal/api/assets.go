@@ -43,13 +43,20 @@ func assetGrant(s *entity.Session, p acl.Permission) bool {
 
 func assetDate() string { return time.Now().UTC().Format(time.DateOnly) }
 
-func assetExpired(a *entity.Asset) bool { return a.ExpiresAt != "" && a.ExpiresAt < assetDate() }
-
 func assetManager(s *entity.Session) bool { return s.Grants(acl.ResourceAssets, acl.AccessAll) }
+
+// Scoped applications and app passwords do not inherit a user's team-only access.
+func assetTeamSession(s *entity.Session) bool {
+	return s.NoScope() && s.NoClient() && !s.IsApplication() && !s.IsOAuthApp() && !s.IsClient()
+}
 
 // Apply the same row-level boundary to search, detail, version and download.
 func visibleAssets(db *gorm.DB, s *entity.Session) *gorm.DB {
 	q := db.Model(&entity.Asset{}).Where("version > 0")
+	day := assetDate()
+	if !assetTeamSession(s) {
+		q = q.Scopes(entity.AssetAgentDeliverySQL("", false), entity.AssetRightsActiveSQL("", day))
+	}
 	if assetManager(s) {
 		return q
 	}
@@ -57,7 +64,8 @@ func visibleAssets(db *gorm.DB, s *entity.Session) *gorm.DB {
 	if assetGrant(s, acl.ActionApprove) {
 		states = append(states, entity.ApprovalStateReview)
 	}
-	visible := db.Where("approval_state IN ? AND (expires_at = '' OR expires_at >= ?)", states, assetDate())
+	// Apply the date predicate before grouping the owner's exception.
+	visible := entity.AssetRightsActiveSQL("", day)(db.Where("approval_state IN ?", states))
 	if s.Grants(acl.ResourceAssets, acl.AccessOwn) {
 		visible = visible.Or("created_by = ?", s.UserUID)
 	}
@@ -81,16 +89,17 @@ func describeAsset(a entity.Asset, s *entity.Session) assetResponse {
 	conf := get.Config()
 	write := !conf.ReadOnly()
 	manager := assetManager(s)
+	active := a.RightsActive(assetDate())
 	own := a.CreatedBy == s.UserUID && s.Grants(acl.ResourceAssets, acl.AccessOwn)
 	edit := write && featureEdit.Enabled() && assetGrant(s, acl.ActionUpdate) && (manager || own && a.ApprovalState != entity.ApprovalStateApproved)
-	approve := write && featureEdit.Enabled() && assetGrant(s, acl.ActionApprove) && (a.ApprovalState == entity.ApprovalStateReview || manager && a.ApprovalState == entity.ApprovalStateDraft) && !assetExpired(&a)
+	approve := write && featureEdit.Enabled() && assetGrant(s, acl.ActionApprove) && (a.ApprovalState == entity.ApprovalStateReview || manager && a.ApprovalState == entity.ApprovalStateDraft) && active
 	download := conf.Settings().DownloadEnabled() && conf.Settings().Download.Originals && assetGrant(s, acl.ActionDownload)
 	return assetResponse{
-		Asset: a, CanEdit: edit, CanDownload: !assetExpired(&a) && download, CanApprove: approve,
+		Asset: a, CanEdit: edit, CanDownload: active && download, CanApprove: approve,
 		CanDelete:          write && manager && featureArchive.Enabled() && assetGrant(s, acl.ActionDelete),
 		CanRestore:         edit && assetGrant(s, acl.ActionVersion),
-		CanShare:           a.ApprovalState == entity.ApprovalStateApproved && !assetExpired(&a) && write && manager && download && featureShare.Enabled() && assetGrant(s, acl.ActionShare),
-		CanDownloadHistory: manager && download && !assetExpired(&a),
+		CanShare:           a.ApprovalState == entity.ApprovalStateApproved && active && a.Delivery == "" && write && manager && download && featureShare.Enabled() && assetGrant(s, acl.ActionShare),
+		CanDownloadHistory: manager && download && active,
 	}
 }
 
@@ -260,13 +269,17 @@ func assetError(c *gin.Context, err error) {
 
 // Explicit input types prohibit assigning paths, owner IDs or nested associations.
 type assetFields struct {
-	Title      *string
-	Caption    *string
-	Keywords   *string
-	BrandID    *string
-	CampaignID *string
-	License    *string
-	ExpiresAt  *string
+	Title       *string
+	Caption     *string
+	Keywords    *string
+	BrandID     *string
+	CampaignID  *string
+	License     *string
+	RightsOwner *string
+	CreditLine  *string
+	StartsAt    *string
+	Delivery    *string
+	ExpiresAt   *string
 }
 type assetEdit struct {
 	assetFields
@@ -286,6 +299,17 @@ func readAssetJSON(c *gin.Context, dst any) error {
 	return nil
 }
 
+func (m assetFields) includesRights() bool {
+	return m.License != nil || m.RightsOwner != nil || m.CreditLine != nil || m.StartsAt != nil || m.ExpiresAt != nil || m.Delivery != nil
+}
+
+func (m assetFields) applyFromSession(a *entity.Asset, s *entity.Session) error {
+	if m.includesRights() && (!assetManager(s) || !assetTeamSession(s)) {
+		return errAssetDenied
+	}
+	return m.apply(a)
+}
+
 func (m assetFields) apply(a *entity.Asset) error {
 	for _, field := range []struct {
 		dst    *string
@@ -294,6 +318,8 @@ func (m assetFields) apply(a *entity.Asset) error {
 	}{
 		{&a.AssetTitle, m.Title, 255}, {&a.AssetCaption, m.Caption, 8192}, {&a.Keywords, m.Keywords, 4096},
 		{&a.BrandID, m.BrandID, 42}, {&a.CampaignID, m.CampaignID, 42}, {&a.License, m.License, 4096}, {&a.ExpiresAt, m.ExpiresAt, 10},
+		{&a.RightsOwner, m.RightsOwner, 255}, {&a.CreditLine, m.CreditLine, 512},
+		{&a.StartsAt, m.StartsAt, 10}, {&a.Delivery, m.Delivery, 16},
 	} {
 		if field.src == nil {
 			continue
@@ -304,10 +330,13 @@ func (m assetFields) apply(a *entity.Asset) error {
 		}
 		*field.dst = val
 	}
-	if a.ExpiresAt != "" {
-		if _, err := time.Parse(time.DateOnly, a.ExpiresAt); err != nil {
-			return errAssetInput
-		}
+	if !a.ValidRightsWindow() {
+		return errAssetInput
+	}
+	switch a.Delivery {
+	case "", entity.AssetDeliveryNoLinks, entity.AssetDeliveryTeamOnly:
+	default:
+		return errAssetInput
 	}
 	if a.AssetTitle == "" {
 		a.AssetTitle = a.FileName
@@ -390,7 +419,7 @@ func UpdateAsset(router *gin.RouterGroup) {
 				if !rights.CanEdit {
 					return errAssetDenied
 				}
-				if err := edit.apply(a); err != nil {
+				if err := edit.applyFromSession(a, s); err != nil {
 					return err
 				}
 				if err := validateAssetRelations(tx, a); err != nil {
@@ -402,7 +431,7 @@ func UpdateAsset(router *gin.RouterGroup) {
 				if edit.Version <= 0 {
 					return errAssetConflict
 				}
-				if !rights.CanApprove || assetExpired(a) {
+				if !rights.CanApprove || !a.RightsActive(assetDate()) {
 					return errAssetDenied
 				}
 			} else if !rights.CanEdit {

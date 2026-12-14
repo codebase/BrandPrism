@@ -299,6 +299,14 @@ func (u *assetUpload) multipart(c *gin.Context, create bool) error {
 				u.fields.CampaignID = &value
 			case "License":
 				u.fields.License = &value
+			case "RightsOwner":
+				u.fields.RightsOwner = &value
+			case "CreditLine":
+				u.fields.CreditLine = &value
+			case "StartsAt":
+				u.fields.StartsAt = &value
+			case "Delivery":
+				u.fields.Delivery = &value
 			case "ExpiresAt":
 				u.fields.ExpiresAt = &value
 			default:
@@ -412,7 +420,7 @@ func CreateAsset(router *gin.RouterGroup) {
 		}
 		input.CreatedBy = s.UserUID
 		currentAssetVersion(a, &input.AssetVersion)
-		if err = input.fields.apply(a); err != nil {
+		if err = input.fields.applyFromSession(a, s); err != nil {
 			assetError(c, err)
 			return
 		}

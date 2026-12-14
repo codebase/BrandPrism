@@ -301,6 +301,23 @@ describe("Saved brand kits", () => {
     expect(put).toHaveBeenCalledWith("brands/studio", { ...changes, Revision: 2 }, expect.anything());
   });
 
+  it.each([
+    [{ StartsAt: "2099-03-01" }, "start on 2099-03-01"], [{ ExpiresAt: "2001-02-01" }, "expired on 2001-02-01"],
+  ])("explains unavailable logo rights without requesting the original (%o)", async (dates, notice) => {
+    await render([{ ...kit, LogoVariants }]);
+    const restricted = { ...image, ...dates };
+    get.mockResolvedValueOnce({ data: restricted });
+    await wrapper.get(".logo-choices button").trigger("click");
+    await flushPromises();
+    expect(wrapper.get(".logo-rights").text()).toContain(notice);
+    expect(wrapper.find(".art img").exists()).toBe(false);
+    expect(get).toHaveBeenCalledTimes(2);
+    get.mockResolvedValueOnce({ data: [restricted] });
+    await wrapper.get(".edit-kit").trigger("click");
+    await flushPromises();
+    expect(wrapper.find("[name=LogoAssetID] [value=wide]").exists()).toBe(false);
+  });
+
   it("loads alternates on demand, switches backgrounds locally and revokes previews before restricted selections", async () => {
     const revoke = vi.fn();
     vi.stubGlobal("URL", class extends URL {

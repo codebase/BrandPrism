@@ -46,12 +46,18 @@ func summarizeAsset(a *entity.Asset) AssetSummary {
 // Keep unbranded records while excluding references to soft-deleted brands.
 func managedAssets(ctx context.Context) *gorm.DB {
 	db := entity.Db().WithContext(ctx)
+	// Only the per-call grant check in authorizeTools supplies this policy.
+	// A broad catalog token never gets a managed agent's delivery privileges.
+	p := agentPolicy(ctx)
 	removed := db.Unscoped().Model(&entity.Brand{}).Select("1").Where("brands.brand_uid = assets.brand_id AND brands.deleted_at IS NOT NULL")
 	q := db.Model(&entity.Asset{}).Select(assetColumns).
 		Where("version > 0 AND approval_state IN ?", []entity.ApprovalState{entity.ApprovalStateApproved, entity.ApprovalStatePublished}).
-		Where("(expires_at = '' OR expires_at >= ?)", time.Now().UTC().Format(time.DateOnly)).
+		Scopes(entity.AssetRightsActiveSQL("", time.Now().UTC().Format(time.DateOnly)), entity.AssetAgentDeliverySQL("", p != nil)).
 		Where("NOT EXISTS (?)", removed)
-	if p := agentPolicy(ctx); p != nil {
+	if p != nil {
+		if p.Disabled || !p.Assets || !rnd.IsUID(p.BrandUID, entity.BrandUID) {
+			return q.Where("1 = 0")
+		}
 		q = q.Where("brand_id = ?", p.BrandUID)
 	}
 	return q

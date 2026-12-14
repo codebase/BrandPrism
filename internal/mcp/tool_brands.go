@@ -219,7 +219,7 @@ func registerDAM(server *sdkmcp.Server) {
 	}, getBrandKit)
 	registerCampaigns(server)
 	AddTool(server, assetAccess, &sdkmcp.Tool{
-		Name: "search_assets", Description: "Find unexpired approved or published managed assets by brand, project, campaign, format or keyword, newest changes first. Separate from search_media. Approval covers the current revision only. Usage rights require separate verification.", Annotations: readOnly(),
+		Name: "search_assets", Description: "Find approved or published assets currently available to this caller by brand, project, campaign, format or keyword, newest changes first. Separate from search_media. Approval covers the current revision only. Use get_asset for details and verify usage rights separately.", Annotations: readOnly(),
 	}, searchAssets)
 	registerAssetDetails(server)
 }

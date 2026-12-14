@@ -9,6 +9,7 @@ import (
 	sdkmcp "github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/tidwall/gjson"
 
 	"github.com/photoprism/photoprism/internal/auth/acl"
 	"github.com/photoprism/photoprism/internal/auth/oauth"
@@ -141,6 +142,101 @@ func TestDAMBrandKit(t *testing.T) {
 	_, list, err = listBrands(ctx, req, brandFilter{Query: brand.BrandName})
 	require.NoError(t, err)
 	assert.Empty(t, list.Items)
+}
+
+// Keep the same sessions open while the owner changes delivery and availability.
+// Only the assigned agent's detail tool may release recorded usage information.
+func TestDAMAgentUsagePermissions(t *testing.T) {
+	const scope = "mcp brands assets"
+	b := testManagedBrand(t)
+	a := testDetailsAsset(t)
+	v := entity.NewAssetVersion(a.AssetUID, a.Version)
+	require.NoError(t, v.Create())
+	a.BrandID, a.VersionUID = b.BrandUID, v.VersionUID
+	a.License, a.RightsOwner, a.CreditLine = "Private usage terms", "Rights studio", "Credit studio"
+	a.StartsAt = time.Now().UTC().Format(time.DateOnly)
+	require.NoError(t, a.Save())
+	b.LogoAssetID = a.AssetUID
+	b.LogoVariants = []entity.BrandLogo{{Name: "Logo variant", AssetID: a.AssetUID}}
+	require.NoError(t, b.Save())
+	server := NewLibraryServer(&sdkmcp.Implementation{Name: "agent-rights"}, "ce", Options{})
+	p := &entity.AgentPolicy{BrandUID: b.BrandUID, Assets: true}
+	token := brandKitToken(t, p, scope)
+	managed := connectAuthorized(t, server, token)
+	legacy := brandKitSession(t, server, nil, scope)
+	account := connectAuthorized(t, server, testUserSession(acl.RoleAdmin, 1, scope))
+	read := func(session *sdkmcp.ClientSession, name string, args any, denied, rights bool) gjson.Result {
+		t.Helper()
+		r, err := session.CallTool(t.Context(), &sdkmcp.CallToolParams{Name: name, Arguments: args})
+		require.NoError(t, err)
+		require.Equal(t, denied, r.IsError, name)
+		if !rights {
+			raw, err := json.Marshal(r)
+			require.NoError(t, err)
+			for _, secret := range []string{"usage_terms", "rights_owner", "credit_line", "starts_at", "delivery", a.License, a.RightsOwner, a.CreditLine} {
+				require.NotContains(t, string(raw), secret, name)
+			}
+		}
+		if denied {
+			require.Nil(t, r.StructuredContent)
+			return gjson.Result{}
+		}
+		data, err := json.Marshal(r.StructuredContent)
+		require.NoError(t, err)
+		return gjson.ParseBytes(data)
+	}
+	check := func(session *sdkmcp.ClientSession, visible, agent bool) {
+		t.Helper()
+		page := read(session, "search_assets", SearchAssetsInput{BrandID: b.BrandUID}, false, false)
+		require.Equal(t, visible, page.Get("items.0.uid").String() == a.AssetUID)
+		kit := read(session, "get_brand_kit", brandKitInput{BrandUID: b.BrandUID}, false, false)
+		require.Equal(t, visible, kit.Get("logo").Exists())
+		require.Equal(t, visible && agent, kit.Get("logo_variants").Exists())
+		read(session, "list_asset_versions", ListAssetVersionsInput{UID: a.AssetUID}, !visible, false)
+		info := read(session, "get_asset", GetAssetInput{UID: a.AssetUID}, !visible, visible && agent)
+		if visible && agent {
+			require.Equal(t, a.License, info.Get("usage_terms").String())
+			require.Equal(t, a.RightsOwner, info.Get("rights_owner").String())
+			require.Equal(t, a.CreditLine, info.Get("credit_line").String())
+			require.Equal(t, a.StartsAt, info.Get("starts_at").String())
+			require.Equal(t, a.Delivery, info.Get("delivery").String())
+		}
+	}
+	check(managed, true, true)
+	check(legacy, true, false)
+	check(account, true, false)
+	a.Delivery = "no_links"
+	require.NoError(t, a.Save())
+	check(managed, true, true)
+	check(legacy, false, false)
+	check(account, false, false)
+	a.StartsAt = "2099-01-01"
+	require.NoError(t, a.Save())
+	check(managed, false, true)
+	a.StartsAt, a.Delivery = "", "team_only"
+	require.NoError(t, a.Save())
+	check(managed, false, true)
+	check(legacy, false, false)
+
+	// Replacing a grant cannot bypass restrictions or reactivate its old session.
+	require.Positive(t, entity.DeleteClientGrants(p.ClientUID))
+	grant := &entity.Grant{UserUID: token.UserUID, ClientID: p.ClientUID, Scope: scope, RefreshHash: "replacement"}
+	require.NoError(t, grant.Create())
+	t.Cleanup(func() { require.NoError(t, grant.Delete()) })
+	reconnected := connectAuthorized(t, server, oauth.NewAccessToken(grant, token.GetUser(), authn.GrantAuthorizationCode))
+	check(reconnected, false, true)
+	a.Delivery = "no_links"
+	require.NoError(t, a.Save())
+	check(reconnected, true, true)
+	read(managed, "get_asset", GetAssetInput{UID: a.AssetUID}, true, false)
+	// Legacy records can have NULL in newly added columns.
+	require.NoError(t, entity.Db().Model(&entity.Asset{}).Where("asset_uid = ?", a.AssetUID).
+		Updates(map[string]any{"delivery": nil, "starts_at": nil, "rights_owner": nil, "credit_line": nil}).Error)
+	check(legacy, true, false)
+	info := read(reconnected, "get_asset", GetAssetInput{UID: a.AssetUID}, false, true)
+	for _, field := range []string{"delivery", "starts_at", "rights_owner", "credit_line"} {
+		require.False(t, info.Get(field).Exists(), field)
+	}
 }
 
 // Managed Files permits a free-text brand and records expiration as an inclusive UTC date.

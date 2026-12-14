@@ -1,5 +1,5 @@
 import { canReadBrands } from "common/saved-brands";
-import { expired } from "common/managed-assets";
+import { rightsStatus } from "common/managed-assets";
 
 // The guide opens editing tools. A route parameter must never bypass their gates.
 export function canGuideSetup(config, session, demo) {
@@ -13,7 +13,7 @@ export function canGuideSetup(config, session, demo) {
 export function approvedLogo(asset, brandUID) {
   return Boolean(brandUID && asset?.UID && asset.BrandID === brandUID && asset.VersionUID &&
     ["image", "vector"].includes(asset.Type) && ["approved", "published"].includes(asset.ApprovalState) &&
-    !asset.DeletedAt && !expired(asset));
+    !asset.DeletedAt && !rightsStatus(asset));
 }
 
 export function logoReady(asset, brandUID) {
