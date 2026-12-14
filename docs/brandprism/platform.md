@@ -1,12 +1,13 @@
 # Media Tools, Integrations & Platform
 
-This checklist covers sections 25–38 of the BrandPrism roadmap. A checked item links to the implementation exercised in the developer preview. Unchecked items are proposals or still need end-to-end validation in BrandPrism. Named providers are integration targets.
+This checklist covers sections 25–38 of the BrandPrism roadmap. A checked item links to the implementation or tests in the [current source build](setup.md#build-from-source). Unchecked items are proposals or still need end-to-end validation in BrandPrism. Named providers are integration targets.
 
 ## 25. Video Management
 
 ### Playback & Editing
 
-- [x] Play an H.264 clip and seek to another frame in the [campaign video demo](https://brandprism.app/library#videos).
+- [x] Offer [browser playback controls](../../frontend/src/component/asset/managed-inspector.vue#L23) for [downloadable MP4 and WebM files up to 32 MiB](../../frontend/src/component/asset/managed-inspector.vue#L203).
+- [ ] Verify playback and seeking across supported browsers and codecs.
 - [ ] Transcode uploaded videos automatically for playback.
 - [ ] Adapt streaming quality to the viewer’s connection.
 - [ ] Choose a frame as the thumbnail.
@@ -230,6 +231,7 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 - [ ] Insert assets into Google Workspace, Microsoft 365 and Notion.
 - [ ] Expose workflow triggers and actions to Zapier, Make and n8n.
 - [ ] Connect user identity through Okta, Microsoft Entra ID, Google and Keycloak.
+- [x] Prepare [AI Power Grid requests and select a local candidate for review](../../scripts/test/brandprism-grid.test.mjs#L37) with the [standalone helper](grid.md). Tests simulate provider responses.
 - [ ] Select AI services from OpenAI, Google, Anthropic and other hosted or local model providers.
 - [ ] Connect GitHub workflows and developer tools through REST, webhooks and the Model Context Protocol (MCP).
 - [ ] Export usage events to Google Analytics and custom business intelligence tools.
@@ -239,11 +241,12 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 
 ### API & Developer Tools
 
-- [ ] Expose asset operations through a REST API.
+- [x] Expose [managed file upload, metadata, review, download and revision operations](../../internal/api/assets_test.go#L117) through REST.
 - [ ] Query linked assets through GraphQL.
 - [x] Run an [authenticated MCP server](../../internal/mcp/server.go) with read tools and optional agent submissions.
 - [ ] Issue, rotate and revoke API keys.
-- [x] Authorize [MCP applications with OAuth and PKCE](setup.md#connect-an-agent).
+- [x] Guide an agent through [OAuth registration](../../frontend/tests/vitest/page/settings/agents.test.js#L70) and verify [S256 PKCE](../../internal/auth/oauth/pkce_test.go#L31).
+- [x] Display [the assigned brand and requested actions at consent](../../frontend/tests/vitest/page/auth/consent.test.js#L88) and require the `mcp` scope.
 - [ ] Scope service accounts to required resources.
 - [ ] Subscribe to outbound webhooks.
 - [ ] Sign webhook events for recipient verification.
@@ -266,23 +269,27 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 
 ### MCP Tools
 
-These checks describe the current source build. **Settings → Agents** binds an OAuth client to a saved brand and action permissions. See the [setup guide](setup.md#connect-an-agent) and [tool contract](../../internal/mcp/README.md#brandprism-access). The pinned `v0.1.0-preview.1` installer supports catalog-wide metadata only.
+**Settings → Agents** starts with read access to one brand’s identity (`mcp brands`). Add `assets` to read approved materials, resolve the logo and list campaigns. Download, submission and revision each require additional permission on the client. See the [setup guide](setup.md#connect-an-agent) and [tool contract](../../internal/mcp/README.md#brandprism-access). The pinned `v0.1.0-preview.1` installer has only the [catalog-wide DAM metadata tools](setup.md#catalog-wide-metadata-access).
 
-- [x] Register, disable and inspect [agent activity](../../frontend/src/page/settings/agents.vue).
+- [x] [Register an agent for one brand](../../frontend/tests/vitest/page/settings/agents.test.js#L70) and [deny another brand’s kit](../../internal/api/mcp_files_test.go#L124).
+- [x] [Rotate the client ID on permission changes](../../frontend/tests/vitest/page/settings/agents.test.js#L95) and disable the old registration.
+- [x] [Inspect agent activity and revoke access](../../internal/api/agents_test.go#L119).
 - [x] Search [approved or published brand assets](../../internal/mcp/tool_assets_test.go).
-- [x] Retrieve [brand guidelines and typography](../../internal/mcp/tool_brands.go).
-- [x] Retrieve the [designated logo record](../../internal/mcp/tool_brands.go) when approved or published and visible to the caller.
-- [x] Retrieve [saved brand colors](../../internal/mcp/tool_assets_test.go).
-- [x] Find approved photography by filtering `search_assets` by image type and approval state.
+- [x] Retrieve [brand guidelines and typography](../../internal/mcp/tool_brands.go#L120).
+- [x] Retrieve the [designated logo record](../../internal/mcp/tool_brands.go#L132) when approved or published and visible to the caller.
+- [x] Retrieve [saved brand colors](../../internal/mcp/tool_assets_test.go#L82).
+- [x] Find approved images by filtering [`search_assets` by type and approval state](../../internal/mcp/tool_assets.go#L143).
 - [x] Retrieve [recorded terms and expiry](../../internal/mcp/tool_asset_details.go).
 - [ ] Determine whether a specific use complies with the recorded rights.
 - [x] Download [eligible current originals](../../internal/api/mcp_files.go) with explicit permission.
-- [x] [Upload generated assets](../../internal/mcp/tool_agent_files.go) with the model name when known.
-- [x] Create a version of the same agent’s latest pending or rejected submission.
+- [x] [Upload a new asset](../../internal/api/mcp_files_test.go#L135) and record [a supplied model label](../../internal/api/mcp_files.go#L107) for generated work.
+- [x] [Check a submission receipt](../../internal/api/mcp_submission_status.go#L91) with `get_submission_status`. This requires the same client, user, brand and current revision, active submission access and valid rights.
+- [x] Return [only feedback explicitly shared for the current decision](../../internal/api/mcp_files_test.go#L189). The [helper](../../scripts/test/brandprism-mcp.test.mjs#L102) treats the text as data and takes no further action.
+- [x] [Revise the same agent’s current submission](../../internal/api/mcp_files.go#L133) while in review or rejected, with versioning and revision access enabled.
 - [ ] Create a collection.
 - [ ] Generate a scoped download link.
 - [x] Request [human review](../../internal/api/mcp_files_test.go) with each submission or revision.
-- [x] Retrieve campaign materials by saved campaign UID.
+- [x] Filter [campaign materials by saved campaign UID](../../internal/mcp/tool_assets.go#L132).
 - [ ] Check a design against brand guidelines.
 - [x] Retrieve [version lineage, AI status and model names](../../internal/mcp/tool_asset_details_test.go).
 
@@ -362,7 +369,8 @@ These are proposed controls for evaluation. No certification or compliance deter
 - [ ] Flag potentially sensitive data for review.
 - [ ] Scan incoming files for malware.
 - [ ] Apply data loss prevention policies.
-- [ ] Restrict downloads by policy.
+- [x] [Block original file downloads](../../internal/api/assets_test.go#L149) when disabled in library settings.
+- [ ] Configure distinct download policies for individual groups.
 - [ ] Control external sharing by policy.
 - [ ] Restrict which AI providers may process assets.
 - [ ] Keep selected AI workloads inside private infrastructure.
@@ -374,10 +382,12 @@ These are proposed controls for evaluation. No certification or compliance deter
 ### Deployment & Storage
 
 - [ ] Offer a cloud-hosted deployment.
-- [x] Run the [self-hosted development server](../../internal/commands/start.go) locally with sample data.
+- [x] Start the [self-hosted server](../../internal/commands/start.go) from the command line.
 - [ ] Deploy on premises using an organization’s own infrastructure.
 - [ ] Split workloads across local and cloud resources.
-- [x] Validate the [local Docker launcher](../../compose.brandprism.yaml) with password authentication on Linux ARM64.
+- [x] Configure [local Docker Compose](../../compose.brandprism.yaml#L7) for loopback access and password authentication.
+- [x] Exercise [installation and upgrades with simulated Linux AMD64 and ARM64 Docker engines](../../scripts/test/brandprism-release.test.mjs#L231).
+- [ ] Verify fresh installs on all supported host and CPU combinations.
 - [ ] Deploy the service on Kubernetes.
 - [x] Index original media from the [local filesystem](../../internal/photoprism/index.go).
 - [ ] Connect network-attached storage (NAS).
@@ -392,7 +402,8 @@ These are proposed controls for evaluation. No certification or compliance deter
 ### Reliability & Scale
 
 - [ ] Back up the metadata database.
-- [x] Back up supported originals, sidecars and library metadata in an [encrypted ZIP](../../internal/api/backup_library_test.go).
+- [x] Export [supported originals, sidecars and library metadata](../../internal/api/backup_archive.go#L42) in a [password-protected ZIP](../../internal/api/backup_library_test.go#L53).
+- [x] Include [retained managed revisions](../../internal/api/backup_managed_test.go#L57) in the export.
 - [ ] Recover a library to a selected point in time.
 - [ ] Verify file integrity against stored checksums.
 - [ ] Queue background processing jobs.
@@ -450,7 +461,10 @@ These are proposed controls for evaluation. No certification or compliance deter
 - [ ] Choose visible table columns.
 - [ ] Check contrast, focus visibility and accessible controls across workflows.
 - [ ] Verify screen reader support for core tasks.
-- [ ] Guide new users with onboarding tutorials.
+- [x] Guide owners through [brand setup, file uploads, agent connections and imports](../../frontend/tests/vitest/component/asset/library-setup.test.js#L54).
+- [x] Track [setup progress and per-user dismissal](../../frontend/tests/vitest/component/asset/library-setup.test.js#L104) and hide agent setup when MCP is disabled.
+- [x] Offer [interactive first-run choices](../../scripts/test/brandprism-release.test.mjs#L222) in the installer.
+- [ ] Offer onboarding tutorials for other roles.
 - [ ] Offer contextual help at the point of use.
 - [ ] Read documentation inside the application.
 - [ ] Reopen recently visited pages.
@@ -477,6 +491,6 @@ These goals combine capabilities from the other sections. Each requires validati
 - [ ] **AI Rights Assistant** — Cite relevant license terms and send uncertain cases to a human reviewer.
 - [ ] **AI Creative Performance** — Recommend creative approaches using connected campaign results.
 - [ ] **Automated Rebranding** — Locate outdated elements and propose replacement versions for approval.
-- [x] **AI Agent Access** — [Connect agents](setup.md#connect-an-agent) to one brand, retrieve approved materials and submit work for human review.
+- [x] **AI Agent Access** — [Connect agents](setup.md#connect-an-agent) to one brand, retrieve approved materials, submit work and [check human review decisions](../../internal/api/mcp_files_test.go#L23).
 - [ ] **Private AI Models** — Process sensitive assets with models hosted inside the organization’s environment.
 - [ ] **Content Authenticity** — Preserve generation details, edit history, source references and content credentials.

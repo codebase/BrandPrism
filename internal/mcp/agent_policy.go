@@ -33,11 +33,21 @@ func resolveAgent(s *entity.Session) (*entity.AgentPolicy, error) {
 
 var errAgentAccess = errors.New("agent access unavailable")
 
+const submissionStatusTool = "get_submission_status"
+
 func agentPermits(p *entity.AgentPolicy, name string) bool {
 	if p != nil && p.Disabled {
 		return false
 	}
 	switch name {
+	case submissionStatusTool:
+		if p == nil || !p.Assets || !p.Submit {
+			return false
+		}
+		// Resolve the live registration for discovery and calls. A leftover
+		// policy alone must never expose unpublished review data.
+		client := entity.FindClientByUID(p.ClientUID)
+		return client != nil && client.ManagedAgent && client.IsApp() && !client.Disabled()
 	case "download_asset":
 		return p != nil && p.Assets && p.Download
 	case "upload_asset":

@@ -79,7 +79,7 @@
         <div v-for="item in files" :key="item.UID" class="file-row" :class="{ chosen: checked.includes(item.UID) }">
           <input v-model="checked" type="checkbox" :aria-label="$gettext('Select %{name}', { name: item.Title || item.FileName })" :value="item.UID" :disabled="!!busy" />
           <button type="button" class="file-open" :disabled="!!busy" @click="inspect(item)">
-            <span class="file-icon"><i :class="['mdi', fileIcon(item)]" aria-hidden="true"></i></span>
+            <managed-thumbnail :asset="item" />
             <span class="identity">
               <bdi>{{ item.Title || item.FileName }}</bdi>
               <small><bdi>{{ item.FileName }}</bdi> · {{ size(item.FileSize) }}</small>
@@ -117,6 +117,7 @@ import saveAs from "file-saver";
 import $api from "common/api";
 import $util from "common/util";
 import ManagedInspector from "./managed-inspector.vue";
+import ManagedThumbnail from "./managed-thumbnail.vue";
 import BrandField from "./brand-field.vue";
 import { campaignsFor, canReadBrands, savedBrands, savedName } from "common/saved-brands";
 import {
@@ -126,7 +127,7 @@ import {
 
 export default {
   name: "ManagedLibrary",
-  components: { ManagedInspector, BrandField },
+  components: { ManagedThumbnail, ManagedInspector, BrandField },
   props: {
     photo: { type: Object, default: null },
     query: { type: Object, default: () => ({}) },
@@ -226,9 +227,6 @@ export default {
     },
     size: $util.formatBytes,
     expired,
-    fileIcon(item) {
-      return { image: "mdi-image-outline", video: "mdi-filmstrip", audio: "mdi-music-note-outline", vector: "mdi-vector-square", archive: "mdi-folder-zip-outline" }[item.Type] || "mdi-file-document-outline";
-    },
     deselect() {
       this.checked = [];
       this.editing = false;
@@ -552,7 +550,6 @@ input::placeholder { color: var(--subtle); }
 input[type=checkbox] { appearance: auto; height: 17px; width: 17px; cursor: pointer; justify-self: center; }
 .file-open { text-align: start; justify-content: flex-start; gap: 12px; min-width: 0; min-height: 60px; }
 .file-icon { width: 42px; height: 48px; background: var(--soft); display: grid; place-items: center; border-radius: 9px; flex: none; }
-.file-icon i { font-size: 24px; color: var(--subtle); }
 .identity, .classification { min-width: 0; }
 .identity > bdi { font-size: 15px; font-weight: 590; }
 .identity > bdi, .classification > bdi, .file-row small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -587,7 +584,9 @@ input[type=checkbox] { appearance: auto; height: 17px; width: 17px; cursor: poin
 @container (max-width: 485px) {
   .search-tools .brand-field { width: 100%; }
   .file-row { grid-template-columns: 23px minmax(0, 1fr) 74px; }
-  .details, .column-labels span:last-child, .file-icon { display: none; }
+  .details, .column-labels span:last-child { display: none; }
+  .file-open { gap: 8px; }
+  .file-icon { width: 36px; height: 40px; border-radius: 8px; }
   .search-tools { display: grid; grid-template-columns: 1fr 1fr; }
   .search-field, .search-tools .asset-picker { grid-column: 1 / -1; width: 100%; }
   header { margin-block: 8px 19px; }

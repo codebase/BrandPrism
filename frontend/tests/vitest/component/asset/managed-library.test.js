@@ -30,6 +30,16 @@ describe("managed asset library", () => {
     await wrapper.get("[data-tab=history]").trigger("click");
   }
 
+  // openReview loads the current version through the same inspector as a reviewer.
+  async function openReview(changes = {}) {
+    list = [{ ...row, ApprovalState: "in_review", ReviewAgent: "Studio Assistant", ...changes }];
+    await render();
+    await wrapper.get(".file-open").trigger("click");
+    await flushPromises();
+    await wrapper.get("[data-tab=review]").trigger("click");
+    return wrapper.get("[name=ReviewNote]");
+  }
+
   async function render({ props = {}, allow = true, readonly = false, demo = false, publicMode = false, features = {} } = {}) {
     wrapper = mount(ManagedLibrary, {
       props,
@@ -144,6 +154,103 @@ describe("managed asset library", () => {
     expect(put.mock.calls[0][1]).toEqual({ Version: 2, ExpiresAt: "2050-04-21", License: "Editorial" });
     await flushPromises();
     expect(wrapper.get(".save").attributes("disabled")).toBeDefined();
+  });
+
+  it.each([["approved", ".approve"], ["rejected", ".reject"]])("shares only a checked %s note for the active revision", async (state, selector) => {
+    const input = await openReview({ CanEdit: false, History: [{ Action: "updated", Version: 1, Note: "Private briefing" }] });
+    expect(wrapper.find(".share-note").exists()).toBe(false);
+    await input.setValue("   ");
+    expect(wrapper.find(".share-note").exists()).toBe(false);
+    await input.setValue("Use the wide lockup.");
+    const check = wrapper.get("[name=ShareWithAgent]");
+    expect(check.element.checked).toBe(false);
+    expect(wrapper.get("#share-note-title").text()).toBe("Share this note with Studio Assistant");
+    expect(wrapper.get("#share-note-help").text()).toContain("Private by default");
+    await check.setValue(true);
+    await wrapper.get(selector).trigger("click");
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(put.mock.calls[0][1]).toEqual({
+      Version: 2, ApprovalState: state, ChangeNote: "Use the wide lockup.", ShareWithAgent: true, ReviewVersionUID: "ver2",
+    });
+    await flushPromises();
+  });
+
+  it("keeps agent feedback private unless explicitly selected", async () => {
+    const input = await openReview();
+    await input.setValue("Internal feedback");
+    await wrapper.get(".approve").trigger("click");
+    expect(put.mock.calls[0][1]).toEqual({ Version: 2, ApprovalState: "approved", ChangeNote: "Internal feedback" });
+    await flushPromises();
+  });
+
+  it.each([{ CanApprove: false }, { ReviewAgent: undefined }, { ReviewAgent: "  " }, { VersionUID: "" }, { ExpiresAt: "2001-01-01" }])(
+    "offers no agent sharing when the current revision is ineligible (%o)", async changes => {
+      const input = await openReview(changes);
+      await input.setValue("Keep private");
+      expect(wrapper.find("[name=ShareWithAgent]").exists()).toBe(false);
+    }
+  );
+
+  it("clears consent on edits, tab switches, recipient changes and new revisions", async () => {
+    const input = await openReview();
+    const checkbox = () => wrapper.get("[name=ShareWithAgent]");
+    await input.setValue("First note");
+    await checkbox().setValue(true);
+    await input.setValue("Different note");
+    expect(checkbox().element.checked).toBe(false);
+    await checkbox().setValue(true);
+    await wrapper.get("[data-tab=history]").trigger("click");
+    await wrapper.get("[data-tab=review]").trigger("click");
+    expect(checkbox().element.checked).toBe(false);
+    await checkbox().setValue(true);
+    wrapper.vm.active.ReviewAgent = "Other assistant";
+    await wrapper.vm.$nextTick();
+    expect(checkbox().element.checked).toBe(false);
+    await checkbox().setValue(true);
+    wrapper.vm.active.VersionUID = "ver3";
+    wrapper.vm.active.Version = 3;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find(".share-note").exists()).toBe(false);
+    expect(wrapper.get("[name=ReviewNote]").element.value).toBe("");
+    await wrapper.get("[name=ReviewNote]").setValue("New version note");
+    expect(checkbox().element.checked).toBe(false);
+    await wrapper.get(".reject").trigger("click");
+    expect(put.mock.calls[0][1]).toEqual({ Version: 3, ApprovalState: "rejected", ChangeNote: "New version note" });
+    await flushPromises();
+  });
+
+  it("requires fresh consent after a decision conflict", async () => {
+    const input = await openReview();
+    await input.setValue("Correct the spacing");
+    await wrapper.get("[name=ShareWithAgent]").setValue(true);
+    put.mockRejectedValueOnce({ response: { status: 409 } });
+    await wrapper.get(".reject").trigger("click");
+    await flushPromises();
+    expect(wrapper.get("[name=ShareWithAgent]").element.checked).toBe(false);
+    expect(input.element.value).toBe("Correct the spacing");
+  });
+
+  it.each([["draft", "Submit for Review", "in_review"], ["in_review", "Return to Draft", "draft"]])(
+    "never discloses notes during %s workflow changes", async (state, button, expected) => {
+      const input = await openReview({ ApprovalState: state });
+      await input.setValue("Internal handoff");
+      await wrapper.get("[name=ShareWithAgent]").setValue(true);
+      await wrapper.findAll("dialog button").find(item => item.text() === button).trigger("click");
+      expect(put.mock.calls[0][1]).toEqual({ Version: 2, ApprovalState: expected, ChangeNote: "Internal handoff" });
+      await flushPromises();
+    }
+  );
+
+  it("marks only explicitly shared review events in history", async () => {
+    list = [{ ...row, History: [
+      { Action: "approved", Version: 2, Note: "Great work", SharedWithAgent: true },
+      { Action: "rejected", Version: 1, Note: "Internal feedback" },
+    ] }];
+    await render();
+    await openHistory();
+    expect(wrapper.findAll(".shared-note")).toHaveLength(1);
+    expect(wrapper.get(".shared-note").element.closest("article").textContent).toContain("Great work");
+    expect(wrapper.get(".shared-note").text()).toBe("Note shared with agent");
   });
 
   it("includes reviewer notes and closes when access is lost on rejection", async () => {

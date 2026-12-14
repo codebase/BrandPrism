@@ -31,7 +31,7 @@ type AgentActivity struct {
 	ClientUID  string    `gorm:"column:client_uid;type:bytes;size:42;index" json:"clientUID"`
 	Action     string    `gorm:"size:64" json:"action"`
 	AssetUID   string    `gorm:"column:asset_uid;type:bytes;size:42" json:"assetUID,omitempty"`
-	VersionUID string    `gorm:"column:version_uid;type:bytes;size:42" json:"versionUID,omitempty"`
+	VersionUID string    `gorm:"column:version_uid;type:bytes;size:42;index" json:"versionUID,omitempty"`
 	Outcome    string    `gorm:"size:24" json:"outcome"`
 	CreatedAt  time.Time `json:"createdAt"`
 }

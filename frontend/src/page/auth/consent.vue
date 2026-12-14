@@ -192,6 +192,7 @@ export default {
         }
         if (agent.submit) {
           permissions.push(this.$gettext("Submit new files for human review."));
+          permissions.push(this.$gettext("Check decisions on its own submissions and read notes shared with this agent."));
         }
         if (agent.version) {
           permissions.push(this.$gettext("Add versions to this agent’s own unapproved submissions."));

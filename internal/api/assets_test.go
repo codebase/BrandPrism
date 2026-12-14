@@ -2,10 +2,18 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha1"
+	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"hash/crc32"
+	"image"
+	"image/color"
+	"image/gif"
 	"image/jpeg"
+	"image/png"
 	"mime/multipart"
 	"net/http/httptest"
 	"os"
@@ -23,6 +31,62 @@ import (
 	"github.com/photoprism/photoprism/pkg/http/header"
 	"github.com/photoprism/photoprism/pkg/rnd"
 )
+
+func TestManagedAssetThumbnailBounds(t *testing.T) {
+	var buf bytes.Buffer
+	require.NoError(t, png.Encode(&buf, image.NewNRGBA(image.Rect(0, 0, 8, 8))))
+	data := buf.Bytes()
+	hash := sha256.Sum256(data)
+	v := entity.NewAssetVersion("thumbnail", 1)
+	v.MimeType, v.FileSize, v.FileHash = "image/png", int64(len(data)), hex.EncodeToString(hash[:])
+
+	t.Run("Canceled", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		src := bytes.NewReader(data)
+		require.Empty(t, assetThumbnail(ctx, src, v))
+		require.Equal(t, len(data), src.Len())
+	})
+	t.Run("SizeAndIntegrity", func(t *testing.T) {
+		f := *v
+		src := bytes.NewReader(data)
+		f.FileSize = assetThumbnailMaxBytes + 1
+		require.Empty(t, assetThumbnail(context.Background(), src, &f))
+		require.Equal(t, len(data), src.Len())
+		f.FileSize, f.FileHash = v.FileSize, strings.Repeat("0", 64)
+		require.Empty(t, assetThumbnail(context.Background(), src, &f))
+		require.Empty(t, assetThumbnail(context.Background(), bytes.NewReader(data[:len(data)-1]), v))
+	})
+	t.Run("OversizedGeometry", func(t *testing.T) {
+		// Rewrite only the PNG header so the fixture never needs a large bitmap.
+		header := bytes.Clone(data[:33])
+		binary.BigEndian.PutUint32(header[16:20], 6000)
+		binary.BigEndian.PutUint32(header[20:24], 4000)
+		binary.BigEndian.PutUint32(header[29:33], crc32.ChecksumIEEE(header[12:29]))
+		cfg, err := png.DecodeConfig(bytes.NewReader(header))
+		require.NoError(t, err)
+		require.Greater(t, cfg.Width*cfg.Height, assetThumbnailMaxPixels)
+		hash := sha256.Sum256(header)
+		f := *v
+		f.FileSize, f.FileHash = int64(len(header)), hex.EncodeToString(hash[:])
+		require.Empty(t, assetThumbnail(context.Background(), bytes.NewReader(header), &f))
+	})
+	t.Run("CacheKeysAndEviction", func(t *testing.T) {
+		var cache assetThumbnailStore
+		cache.remember(v, data)
+		require.Equal(t, data, cache.lookup(v))
+		f := *v
+		f.FileHash = strings.Repeat("0", 64)
+		require.Empty(t, cache.lookup(&f))
+		f.FileHash = v.FileHash
+		for range cache.items {
+			f.VersionUID = rnd.GenerateUID(entity.AssetVersionUID)
+			cache.remember(&f, data)
+		}
+		require.Empty(t, cache.lookup(v))
+		require.Equal(t, data, cache.lookup(&f))
+	})
+}
 
 func TestManagedAssetLifecycle(t *testing.T) {
 	app, router, conf := NewApiTest()
@@ -48,6 +112,7 @@ func TestManagedAssetLifecycle(t *testing.T) {
 	GetAsset(router)
 	SearchAssets(router)
 	DownloadAsset(router)
+	GetAssetThumbnail(router)
 	UpdateAsset(router)
 	DeleteAsset(router)
 	GetPublicAsset(router)
@@ -278,6 +343,61 @@ func TestManagedAssetLifecycle(t *testing.T) {
 		assert.Equal(t, 6, file.Version)
 		assert.Equal(t, 5, file.Versions[1].VersionNumber)
 		assert.Equal(t, 1, file.Versions[2].VersionNumber)
+	})
+
+	t.Run("PrivateThumbnails", func(t *testing.T) {
+		source := NewTestJpeg(t, 600, 400)
+		file := read(upload(root, "review.jpg", string(source), nil))
+		cleanup(file.AssetUID)
+		path := root + "/" + file.AssetUID
+		preview := path + "/thumbnail?version=" + file.VersionUID
+		require.Equal(t, 401, PerformRequest(app, "GET", preview).Code)
+		require.Equal(t, 400, send("GET", path+"/thumbnail", "").Code)
+		response := send("GET", preview, "")
+		require.Equal(t, 200, response.Code)
+		assert.Equal(t, "image/png", response.Header().Get("Content-Type"))
+		assert.Contains(t, response.Header().Get("Cache-Control"), "no-store")
+		assert.Equal(t, "nosniff", response.Header().Get("X-Content-Type-Options"))
+		assert.False(t, bytes.Equal(source, response.Body.Bytes()))
+		info, e := png.DecodeConfig(bytes.NewReader(response.Body.Bytes()))
+		require.NoError(t, e)
+		require.Equal(t, 128, info.Width)
+		require.Equal(t, 85, info.Height)
+		assert.Equal(t, response.Body.Bytes(), send("GET", preview, "").Body.Bytes())
+		require.Len(t, read(send("GET", path, "")).History, 1)
+		st.Download.Originals = false
+		assert.Equal(t, 403, send("GET", preview, "").Code)
+		st.Download.Originals = true
+		db := entity.Db().Model(&entity.Asset{}).Where("asset_uid = ?", file.AssetUID)
+		require.NoError(t, db.Update("expires_at", "2001-01-01").Error)
+		assert.Equal(t, 403, send("GET", preview, "").Code)
+		require.NoError(t, db.Update("expires_at", "").Error)
+		im := image.NewNRGBA(image.Rect(0, 0, 24, 38))
+		im.Set(5, 5, color.NRGBA{R: 101, G: 205, B: 213, A: 255})
+		var data bytes.Buffer
+		require.NoError(t, png.Encode(&data, im))
+		revision := read(upload(path+"/versions", "transparent.png", data.String(), map[string]string{"Version": "1"}))
+		assert.Equal(t, 204, send("GET", preview, "").Code)
+		next := path + "/thumbnail?version=" + revision.VersionUID
+		pic, e := png.Decode(send("GET", next, "").Body)
+		require.NoError(t, e)
+		require.Equal(t, im.Bounds(), pic.Bounds())
+		_, _, _, alpha := pic.At(0, 0).RGBA()
+		require.Zero(t, alpha)
+		require.Equal(t, 204, send("DELETE", path, "").Code)
+		require.Equal(t, 404, send("GET", next, "").Code)
+		data.Reset()
+		require.NoError(t, gif.Encode(&data, im, nil))
+		animation := read(upload(root, "animated.gif", data.String(), nil))
+		cleanup(animation.AssetUID)
+		assert.Equal(t, 200, send("GET", root+"/"+animation.AssetUID+"/thumbnail?version="+animation.VersionUID, "").Code)
+		for _, name := range []string{"script.png", "document.pdf", "vector.svg"} {
+			unsupported := read(upload(root, name, "<svg/>", nil))
+			cleanup(unsupported.AssetUID)
+			r := send("GET", root+"/"+unsupported.AssetUID+"/thumbnail?version="+unsupported.VersionUID, "")
+			require.Equal(t, 204, r.Code)
+			require.Empty(t, r.Body.Bytes())
+		}
 	})
 
 	t.Run("OriginalSnapshot", func(t *testing.T) {

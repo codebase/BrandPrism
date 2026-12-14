@@ -78,13 +78,17 @@ type Asset struct {
 
 // AssetEvent records who changed which revision. Events are append-only.
 type AssetEvent struct {
-	ID        uint   `gorm:"primaryKey" json:"-"`
-	AssetID   string `gorm:"column:asset_id;type:bytes;size:42;index" json:"-"`
-	Version   int
-	Action    string `gorm:"size:32"`
-	Note      string `gorm:"type:text"`
-	CreatedAt time.Time
-	CreatedBy string `gorm:"type:bytes;size:42"`
+	// Only the submitting client may read an explicitly shared decision.
+	// The human-facing history needs the flag, never a client identifier.
+	FeedbackGrantUID string `gorm:"column:feedback_grant_uid;type:bytes;size:42" json:"-" yaml:"-"`
+	SharedWithAgent  bool   `gorm:"-" json:"SharedWithAgent,omitempty" yaml:"-"`
+	ID               uint   `gorm:"primaryKey" json:"-"`
+	AssetID          string `gorm:"column:asset_id;type:bytes;size:42;index" json:"-"`
+	Version          int
+	Action           string `gorm:"size:32"`
+	Note             string `gorm:"type:text"`
+	CreatedAt        time.Time
+	CreatedBy        string `gorm:"type:bytes;size:42"`
 }
 
 func (AssetEvent) TableName() string { return "asset_events" }

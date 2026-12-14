@@ -1,12 +1,12 @@
 # Asset Library, AI & Metadata
 
-Sections 1–12 cover how teams bring files into BrandPrism, find them and keep track of changes. A checked item links to evidence for the stated scope. An open item is proposed or still needs end-to-end validation. The PhotoPrism media index and BrandPrism’s general asset records are separate.
+Sections 1–12 cover how teams bring files into BrandPrism, find them and keep track of changes. A checked item links to evidence for the stated scope. An open item is proposed or still needs end-to-end validation. The PhotoPrism media index and BrandPrism’s managed files are separate. These checks describe [current source](setup.md#build-from-source). The pinned `v0.1.0-preview.1` installer supports only the [earlier metadata-only DAM tools](setup.md#catalog-wide-metadata-access) over MCP.
 
 ## 1. Digital Asset Library
 
 ### Organizing Assets
 
-- [x] Browse indexed media in one [PhotoPrism library](../../design/library.jpg).
+- [x] Browse [indexed media](../../frontend/src/page/photos.vue) in one library.
 - [ ] Extend the central repository to every managed asset type.
 - [ ] Nest folders without an application-defined depth limit.
 - [ ] Organize assets in collections and subcollections.
@@ -26,15 +26,16 @@ Sections 1–12 cover how teams bring files into BrandPrism, find them and keep 
 ### Viewing & Managing Files
 
 - [ ] Set custom thumbnails.
-- [x] Browse a [grid of media cards](../../design/library.jpg).
+- [x] Browse a [grid of media cards](../../frontend/src/page/photos.vue#L88).
 - [x] Switch to list or mosaic view with the [view selector](../../frontend/tests/vitest/component/photo/toolbar.test.js).
-- [x] Browse the [Masonry gallery](https://brandprism.app/library/browse?view=masonry) with [variable image layouts](../../frontend/tests/vitest/common/masonry.test.js).
+- [x] Browse a [Masonry gallery](../../frontend/src/page/photos.vue#L62) with [variable image layouts](../../frontend/tests/vitest/common/masonry.test.js).
+- [x] Choose a [variation from a photo stack](../../frontend/tests/vitest/component/asset/static-demo.test.js#L127) before opening the viewer.
 - [ ] Adjust thumbnail size.
 - [ ] Preview assets full screen.
 - [ ] Compare selected assets side by side.
 - [ ] Move items by dragging and dropping them.
-- [ ] Select multiple assets.
-- [ ] Apply actions to the selection in bulk.
+- [x] [Select multiple managed files and merge tags](../../frontend/tests/vitest/component/asset/managed-library.test.js#L408).
+- [ ] Apply other actions such as moving or archiving to the selection in bulk.
 - [ ] Archive assets and restore them to the library.
 - [ ] Recover deleted assets from a recycle bin.
 - [ ] Permanently delete assets with the appropriate permission.
@@ -46,6 +47,7 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 
 ### Visual Media
 
+- [x] Offer [on-demand previews](../../frontend/src/component/asset/managed-inspector.vue#L203) for downloadable JPEG, PNG, WebP and GIF files up to 32 MiB.
 - [ ] Manage raster images in JPG, PNG, WebP, AVIF, HEIC, TIFF and camera RAW formats.
 - [ ] Manage vectors in SVG, EPS and Adobe Illustrator (AI) formats.
 - [ ] Manage layered design files in PSD, PSB, INDD and Sketch formats.
@@ -72,7 +74,9 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 ### Upload Methods
 
 - [ ] Drag files into the library to upload them.
-- [ ] Upload several files at once.
+- [x] [Upload several files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L112) and retain successful uploads when one fails.
+- [x] [Copy an indexed original into a managed revision](../../internal/api/assets_test.go#L343) that survives changes to the indexed file.
+- [x] Open [an existing linked record](../../frontend/tests/vitest/component/asset/managed-library.test.js#L95) instead of creating another copy.
 - [ ] Upload entire folders and preserve their hierarchy.
 - [ ] Support large file transfers.
 - [ ] Resume interrupted uploads.
@@ -101,9 +105,7 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 - [ ] Apply reusable upload templates.
 - [ ] Validate incoming files.
 - [ ] Scan incoming content for malware.
-- [x] Generate thumbnails when indexing JPEGs in the [sample library](../../design/library.jpg).
-- [ ] Generate thumbnails for other supported asset types.
-- [ ] Create browser previews automatically.
+- [ ] Create and verify browser previews automatically across supported asset types.
 - [ ] Start configured AI processing after ingestion.
 - [ ] Migrate existing libraries in bulk.
 
@@ -134,10 +136,11 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 - [ ] Filter by mood.
 - [ ] Filter by visual style.
 - [ ] Find a product across assets.
-- [ ] Find a specific logo or logo version.
+- [x] Retrieve [the brand’s designated logo](../../internal/mcp/tool_brands.go#L100) through MCP when eligible.
+- [ ] Search across historical logo versions.
 - [ ] Filter by location.
 - [ ] Filter by visible objects.
-- [ ] Filter by campaign.
+- [x] [Combine keywords, brand and campaign](../../internal/api/assets_test.go#L133) in a managed asset search.
 - [ ] Filter by verified usage rights, including territory and date.
 
 ### Search Experience
@@ -201,7 +204,12 @@ Example queries include “Which transparent logo is the latest approved version
 
 ### Image Generation
 
-- [ ] Generate images from text prompts.
+The optional [AI Power Grid helper](grid.md) runs separately from the app. The checks below use simulated provider responses. They establish request and review behavior only. A real request requires a separate key, explicit authorization and a cost ceiling.
+
+- [x] Prepare [one batch request for four options](../../scripts/test/brandprism-grid.test.mjs#L37) with a cost ceiling and no fixed seed.
+- [x] [Look up an interrupted request](../../scripts/test/brandprism-grid.test.mjs#L67) by client reference without resending it.
+- [x] [Verify the chosen file and submit it for review](../../scripts/test/brandprism-grid.test.mjs#L50) while keeping other candidates local.
+- [ ] Generate images from text prompts inside BrandPrism.
 - [ ] Transform an existing image with a prompt.
 - [ ] Guide generation with a reference image.
 - [ ] Combine multiple references.
@@ -217,7 +225,7 @@ Example queries include “Which transparent logo is the latest approved version
 - [ ] Create social graphics.
 - [ ] Generate mockups.
 - [ ] Generate several variations of one concept.
-- [ ] Generate images in batches.
+- [ ] Generate and compare batches in the app.
 - [ ] Improve a draft prompt.
 - [ ] Set negative prompts on supported models.
 - [ ] Set the seed on supported models.
@@ -279,9 +287,10 @@ Example queries include “Which transparent logo is the latest approved version
 ### Brand Knowledge
 
 - [ ] Learn from approved brand assets.
-- [ ] Extract brand colors.
-- [ ] Identify approved logos.
-- [ ] Identify brand typography.
+- [x] Retrieve a [saved identity](../../internal/mcp/tool_brands.go#L82) with colors, typography, guidelines and an eligible logo through MCP.
+- [ ] Extract colors from reference assets.
+- [ ] Recognize approved logos in artwork.
+- [ ] Identify typography from samples.
 - [ ] Infer the brand’s visual style.
 - [ ] Capture the brand’s personality.
 - [ ] Capture the brand’s tone of voice.
@@ -316,7 +325,7 @@ For example, a review could flag a retired logo, show how a blue differs from th
 
 ## 8. AI Assistant
 
-All assistant operations must respect the requesting user’s permissions.
+All assistant operations must respect the requesting user’s permissions. [External agents connected over MCP](platform.md#mcp-tools) can use the current tools. The conversational interface below is a future goal.
 
 ### Discovery & Analysis
 
@@ -338,6 +347,8 @@ All assistant operations must respect the requesting user’s permissions.
 
 ### Actions & Drafts
 
+- [x] [Submit work for human review](../../internal/api/mcp_files_test.go#L115) through an authorized external agent.
+- [x] [Check the current submission receipt](../../scripts/test/brandprism-mcp.test.mjs#L102) without acting on feedback. A revision needs a separate request.
 - [ ] Build a collection from a request.
 - [ ] Organize folders.
 - [ ] Suggest metadata for selected assets.
@@ -412,7 +423,7 @@ Example tasks include assembling a press kit from approved assets, grouping last
 - [ ] Inherit metadata from parent records.
 - [ ] Set folder-level defaults.
 - [ ] Set brand-level defaults.
-- [ ] Edit metadata in bulk.
+- [x] [Apply only changed metadata fields](../../frontend/tests/vitest/component/asset/managed-library.test.js#L408) across selected managed files.
 - [ ] Import metadata.
 - [ ] Export metadata.
 - [ ] Map CSV columns to fields.
@@ -430,43 +441,48 @@ Example tasks include assembling a press kit from approved assets, grouping last
 The [asset lifecycle test](../../internal/entity/asset_test.go) exercises version lookup and soft deletion in the database. The [managed workflow tests](../../internal/api/assets_test.go) cover uploads, approval, replacement, restore and explicit overwrite.
 
 - [ ] Retain full version history without an application-defined revision limit.
-- [x] [Upload a new version](../../internal/api/assets_test.go) of an existing asset.
-- [x] [Restore a previous version](../../internal/api/assets_test.go) as a new draft.
+- [x] Keep [version history enabled by default](../../internal/config/customize/feature.go#L40) with [a switch in Settings](../../frontend/src/page/settings/content.vue#L10).
+- [x] Require [explicit overwrite confirmation](../../frontend/tests/vitest/component/asset/managed-library.test.js#L288) when versioning is off.
+- [x] [Upload a new version and reject stale replacements](../../internal/api/assets_test.go#L152).
+- [x] [Restore a previous version](../../internal/api/assets_test.go#L158) as a new draft with a reference to its source revision.
 - [ ] Distinguish major and minor revisions.
-- [ ] Attach comments to a specific version.
+- [x] Attach [a change note to a revision](../../internal/api/assets_test.go#L140) when submitting for review.
 - [ ] Compare two versions.
 - [ ] Highlight changes with a visual difference overlay.
 - [ ] Compare before and after with a slider.
-- [ ] Track approval status per revision.
+- [x] Record [review events with revision numbers](../../internal/api/assets.go#L293).
+- [ ] Browse the approval status of every historical revision.
 - [ ] Set version-specific permissions.
 - [ ] Assign version-specific metadata.
 - [x] [Download a selected revision](../../internal/api/assets_download.go) with history permission.
 - [ ] Lock a version against changes.
 - [ ] Check files out for editing and back in on return.
 - [ ] Designate a master asset.
-- [ ] Preserve the original file.
-- [ ] Track parent and child versions.
+- [x] [Preserve the prior bytes](../../internal/api/assets_test.go#L152) when uploading a revision with versioning enabled.
+- [ ] Browse a full parent and child version tree.
 - [ ] Trace derived assets back to their sources.
 - [ ] Branch creative variations.
 - [x] [Number versions automatically](../../internal/api/assets_test.go).
-- [ ] Roll back the active version.
+- [ ] Switch the active revision without creating a new draft.
 - [ ] Pin a published version.
 - [ ] Send automatic notifications when versions change.
-- [ ] Maintain an audit history of version activity.
+- [x] Show [version activity and notes](../../frontend/src/component/asset/managed-inspector.vue#L129) to users with access to file history.
+- [ ] Protect audit records from modification.
 
 ## 12. AI Provenance & Content Authenticity
 
 The [version model](../../internal/entity/asset_version.go) includes fields for generation status, model name, prompt and source version. Each item below covers capturing and exposing the information through the workflow.
 
-- [ ] Label AI-generated assets.
+- [x] [Display AI-generated labels by revision](../../frontend/tests/vitest/component/asset/managed-library.test.js#L123) when declared. These labels rely on submitted metadata.
 - [ ] Label AI-edited assets.
 - [ ] Identify the original source asset.
 - [ ] Link all parent assets.
 - [ ] Record the generation prompt.
 - [ ] Record the negative prompt.
-- [ ] Record the model name.
+- [x] Record a supplied [model name on an agent submission](../../internal/api/mcp_files.go#L107).
 - [ ] Record the model version.
-- [ ] Record the AI provider.
+- [x] Include the [Grid provider in the submitted model label](../../scripts/test/brandprism-grid.test.mjs#L50).
+- [ ] Track the provider in a separate, verified field.
 - [ ] Preserve generation parameters.
 - [ ] Record the seed when available.
 - [ ] Link reference images.
@@ -477,7 +493,8 @@ The [version model](../../internal/entity/asset_version.go) includes fields for 
 - [ ] Record commercial usage information.
 - [ ] Record consent for training separately from usage rights.
 - [ ] Support Content Credentials and C2PA manifests.
-- [ ] Verify file integrity cryptographically.
+- [x] Check [chunk offsets and the final SHA-256 digest](../../scripts/test/brandprism-mcp.test.mjs#L49) when downloading with the MCP helper.
+- [ ] Verify integrity across the full asset lifecycle.
 - [ ] Export provenance records.
 - [ ] Configure AI disclosures.
 - [ ] Show human approval status.

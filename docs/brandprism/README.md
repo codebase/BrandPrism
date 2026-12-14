@@ -2,7 +2,18 @@
 
 [Library and AI](library.md) · [Brand and workflow](workflows.md) · [Platform and integrations](platform.md) · [Setup guide](setup.md)
 
-The 38 areas below capture the product scope, including long-term ideas. **Checked** means the linked source or test demonstrates that specific behavior in the developer preview. **Open** means proposed or awaiting verification. Some open capabilities may already exist in PhotoPrism. The checklist tracks evidence for BrandPrism, so its totals do not measure release progress.
+The 38 areas below cover current features and long-term ideas. **Checked** means the linked code or test demonstrates that specific behavior in the current source tree. **Open** means proposed or awaiting verification in BrandPrism. Some open capabilities may already exist in PhotoPrism.
+
+**Build from [current source](setup.md#build-from-source) to try the agent workflow.** The pinned `v0.1.0-preview.1` installer has the earlier [catalog-wide, metadata-only DAM tools](setup.md#catalog-wide-metadata-access). The public demo has no MCP endpoint.
+
+## What You Can Verify Today
+
+1. [Save a brand kit](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L48) with colors, typography and guidelines. Create a campaign and choose an [eligible logo from the same brand](../../internal/api/brands_test.go#L57).
+2. [Assign a managed file](../../frontend/tests/vitest/component/asset/managed-library.test.js#L387), record its terms and expiry, then [review the current version](../../internal/api/assets_test.go#L140). A brand filter organizes this shared library. Human access depends on role, ownership and review state.
+3. In [Settings → Agents](setup.md#connect-an-agent), register a client for one brand. [Consent](../../frontend/tests/vitest/page/auth/consent.test.js#L88) covers the requested actions. A permitted agent can retrieve the identity, download approved materials and [submit new work for review](../../internal/api/mcp_files_test.go#L115).
+4. [Check the decision](setup.md#check-a-review-decision) using the submission receipt. The agent can see [only feedback deliberately shared with it](../../internal/api/mcp_files_test.go#L189). Ask before revising and check that the agent still has permission.
+
+The optional [Grid helper](grid.md) has [offline tests](../../scripts/test/brandprism-grid.test.mjs#L37) for selecting one candidate from a batch. They use simulated provider responses.
 
 ## Delivery Sequence
 
@@ -17,7 +28,7 @@ The 38 areas below capture the product scope, including long-term ideas. **Check
 | 7. Distribution | Publish approved versions to channels, integrations and authorized agents. | Replace or withdraw an asset and check every delivery path. |
 | 8. Operations | Measure reuse, storage, AI costs and workflow delays. | Reconcile reports against a known set of events and exercise backup recovery. |
 
-These stages are planning priorities. Every stage needs access checks, data protection and a recovery path. Indexed files can now seed [managed versions](setup.md#versions-and-storage). Brand-level authorization and production recovery still need work. Use isolated sample data for now.
+These stages describe broader milestones. Indexed files can seed [managed versions](setup.md#versions-and-storage). Per-brand human membership and tenant isolation remain open. Use isolated sample data when evaluating the source build.
 
 ## All Feature Areas
 

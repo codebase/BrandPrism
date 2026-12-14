@@ -191,7 +191,7 @@ export default {
       return [
         { key: "assets", label: this.$gettext("Read approved asset details and version history") },
         { key: "download", label: this.$gettext("Download approved files"), locked: !this.form?.assets },
-        { key: "submit", label: this.$gettext("Submit new assets for review"), locked: !this.form?.assets },
+        { key: "submit", label: this.$gettext("Submit assets and read decisions and shared notes on its own submissions"), locked: !this.form?.assets },
         { key: "version", label: this.$gettext("Add versions to this agent’s own unapproved submissions"), locked: !this.form?.submit },
       ];
     },
@@ -357,6 +357,7 @@ export default {
         search_assets: this.$gettext("Searched assets"), get_asset: this.$gettext("Read asset"),
         list_asset_versions: this.$gettext("Read versions"), download_asset: this.$gettext("Downloaded asset"),
         upload_asset: this.$gettext("Submitted asset"), create_asset_version: this.$gettext("Submitted version"),
+        get_submission_status: this.$gettext("Checked review status"),
       };
       return labels[key] || key;
     },

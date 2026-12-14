@@ -758,6 +758,7 @@ func TestConfig_MigrateDbSchema(t *testing.T) {
 
 	assert.True(t, c.Db().Migrator().HasTable(&entity.Photo{}))
 	assert.True(t, c.Db().Migrator().HasTable(&entity.AssetEvent{}))
+	assert.True(t, c.Db().Migrator().HasColumn(&entity.AssetEvent{}, "feedback_grant_uid"))
 	assert.True(t, c.Db().Migrator().HasTable(&entity.AssetLink{}))
 	assert.True(t, c.Db().Migrator().HasColumn(&entity.Asset{}, "version_uid"))
 	assert.True(t, c.Db().Migrator().HasColumn(&entity.AssetVersion{}, "file_name"))

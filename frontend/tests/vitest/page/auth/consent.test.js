@@ -93,6 +93,7 @@ describe("page/auth/consent", () => {
     const description = wrapper.vm.scopeLabel({ name: "assets", available: true });
     expect(description).toContain("Download approved files");
     expect(description).toContain("human review");
+    expect(description).toContain("notes shared with this agent");
     expect(description).not.toContain("Add versions");
     expect(description).not.toContain("excluded");
     expect(wrapper.vm.scopeLabel({ name: "brands", available: true })).toContain("guidelines");

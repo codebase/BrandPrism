@@ -126,9 +126,26 @@ func damAllowed(s *entity.Session) bool {
 // declaration, or the role or account may not use it, and ToolMissingScope with the scopes the token needs
 // if only the scope is missing. It writes no audit entry, so listing tools does not log every decision.
 func AuthorizeTool(s *entity.Session, name string) (ToolDecision, []string) {
+	decision, scopes := authorizeToolAccess(s, name)
+	// HTTP scope preflight runs outside the MCP middleware. Never suggest
+	// broader consent to a client that cannot inspect submissions.
+	if name == submissionStatusTool && decision != ToolRefused {
+		policy, err := resolveAgent(s)
+		if err != nil || !agentPermits(policy, name) {
+			return ToolRefused, nil
+		}
+	}
+	return decision, scopes
+}
+
+// The request middleware already resolves and checks policy once per request.
+func authorizeToolAccess(s *entity.Session, name string) (ToolDecision, []string) {
 	access, ok := ToolDeclaration(name)
 
 	if !ok || s == nil {
+		return ToolRefused, nil
+	}
+	if name == submissionStatusTool && (!s.IsOAuthApp() || !s.HasScope()) {
 		return ToolRefused, nil
 	}
 
@@ -221,7 +238,7 @@ func authorizeTools(next sdkmcp.MethodHandler) sdkmcp.MethodHandler {
 			}
 
 			policy, policyErr := resolveAgent(s)
-			if decision, _ := AuthorizeTool(s, name); decision != ToolAllowed || policyErr != nil || !agentPermits(policy, name) {
+			if decision, _ := authorizeToolAccess(s, name); decision != ToolAllowed || policyErr != nil || !agentPermits(policy, name) {
 				// Refused calls of declared tools are audited; calls of undeclared names get the same
 				// result without an audit entry.
 				if _, declared := ToolDeclaration(name); declared && s != nil {
@@ -252,7 +269,7 @@ func authorizeTools(next sdkmcp.MethodHandler) sdkmcp.MethodHandler {
 					if policyErr != nil || !agentPermits(policy, tool.Name) {
 						continue
 					}
-					decision, _ := AuthorizeTool(s, tool.Name)
+					decision, _ := authorizeToolAccess(s, tool.Name)
 					if decision == ToolMissingScope && !damApp {
 						access, _ := ToolDeclaration(tool.Name)
 						if access.Resource != acl.ResourceAssets && access.Resource != acl.ResourceBrands {

@@ -23,6 +23,7 @@ import (
 func TestAgentReviewFlow(t *testing.T) {
 	app, router, conf, _ := prepareAppTokenTest(t)
 	Agents(router)
+	DownloadAsset(router)
 	UpdateAsset(router)
 	GetAsset(router)
 	opts := conf.Options()
@@ -111,6 +112,10 @@ func TestAgentReviewFlow(t *testing.T) {
 		return mcpResult(t, w.Body.String()).Get("result.tools.#.name").Raw
 	}
 	require.Contains(t, list(designer), "create_asset_version")
+	const status = "get_submission_status"
+	require.Contains(t, list(designer), status)
+	require.NotContains(t, list(reader), status)
+	require.NotContains(t, list(limited), status)
 	require.NotContains(t, list(reader), "download_asset")
 	require.NotContains(t, list(reader), "upload_asset")
 	require.NotContains(t, list(limited), "upload_asset")
@@ -154,6 +159,16 @@ func TestAgentReviewFlow(t *testing.T) {
 	})
 	deny(designer, "upload_asset", input)
 	read := map[string]any{"uid": uid, "version_uid": receipt.Get("version_uid").String()}
+	pending := call(designer, status, read)
+	require.Equal(t, "in_review", pending.Get("approval_state").String())
+	require.Equal(t, uid, pending.Get("uid").String())
+	require.True(t, pending.Get("can_revise").Bool())
+	require.False(t, pending.Get("feedback").Exists())
+	for _, denied := range []agent{outsider, reader, peer, limited} {
+		deny(denied, status, read)
+	}
+	deny(designer, status, map[string]any{"uid": uid})
+	deny(designer, status, map[string]any{"uid": uid, "version_uid": rnd.GenerateUID(entity.AssetVersionUID)})
 	deny(designer, "download_asset", read)
 	deny(designer, "get_asset", map[string]any{"uid": uid})
 	second := append(logo, '\n')
@@ -168,6 +183,41 @@ func TestAgentReviewFlow(t *testing.T) {
 	require.True(t, detail.Get("Versions.0.AIGenerated").Bool())
 	require.Equal(t, "AI Power Grid · MOSS Image", detail.Get("Versions.0.AIModel").String())
 	require.NotContains(t, detail.Raw, "private brief")
+	require.Equal(t, "Creative review "+brand.BrandSlug, detail.Get("ReviewAgent").String())
+	decision := map[string]any{"Version": 1, "ApprovalState": "rejected", "ChangeNote": "Internal decision."}
+	owner("PUT", "assets/"+uid, decision, 200)
+	rejected := call(designer, status, read)
+	require.Equal(t, "rejected", rejected.Get("approval_state").String())
+	require.True(t, rejected.Get("can_revise").Bool())
+	require.NotContains(t, rejected.Raw, "Internal decision")
+	require.False(t, rejected.Get("feedback").Exists())
+	owner("PUT", "assets/"+uid, map[string]any{"Version": 1, "ApprovalState": "in_review"}, 200)
+	decision["ShareWithAgent"] = true
+	decision["ReviewVersionUID"] = rnd.GenerateUID(entity.AssetVersionUID)
+	owner("PUT", "assets/"+uid, decision, 409)
+	decision["ReviewVersionUID"] = read["version_uid"]
+	decision["ChangeNote"] = "   "
+	owner("PUT", "assets/"+uid, decision, 400)
+	decision["ChangeNote"] = "Increase the clear space around the logo."
+	decision["ApprovalState"] = "draft"
+	owner("PUT", "assets/"+uid, decision, 400)
+	decision["ApprovalState"] = "rejected"
+	decision["BrandID"] = brand.BrandUID
+	owner("PUT", "assets/"+uid, decision, 400)
+	delete(decision, "BrandID")
+	shared := owner("PUT", "assets/"+uid, decision, 200)
+	require.True(t, shared.Get("History.0.SharedWithAgent").Bool())
+	require.NotContains(t, shared.Raw, designer.id)
+	reply := call(designer, status, read)
+	require.Equal(t, decision["ChangeNote"], reply.Get("feedback").String())
+	require.NotContains(t, reply.Raw, "private brief")
+	require.NotContains(t, reply.Raw, "Internal decision")
+	require.NotContains(t, reply.Raw, "rails.svg")
+	deny(peer, status, read)
+	// A later private decision on the same version supersedes shared feedback.
+	owner("PUT", "assets/"+uid, map[string]any{"Version": 1, "ApprovalState": "in_review"}, 200)
+	owner("PUT", "assets/"+uid, map[string]any{"Version": 1, "ApprovalState": "rejected", "ChangeNote": "Private."}, 200)
+	require.False(t, call(designer, status, read).Get("feedback").Exists())
 	// The granted MCP audience does not give access to the owner's REST session.
 	req := httptest.NewRequest("GET", site+"/api/v1/assets/"+uid, nil)
 	header.SetAuthorization(req, designer.token)
@@ -176,18 +226,34 @@ func TestAgentReviewFlow(t *testing.T) {
 	require.Contains(t, []int{http.StatusUnauthorized, http.StatusForbidden}, w.Code)
 	deny(limited, "create_asset_version", version)
 	st.Features.DisableAssetVersioning = true
+	require.False(t, call(designer, status, read).Get("can_revise").Bool())
 	deny(designer, "create_asset_version", version)
 	st.Features.DisableAssetVersioning = false
 	revised := call(designer, "create_asset_version", version)
 	require.EqualValues(t, 2, revised.Get("version").Int())
+	deny(designer, status, read)
+	decision["Version"] = 2
+	owner("PUT", "assets/"+uid, decision, 409)
 	deny(designer, "create_asset_version", version)
 	owner("PUT", "assets/"+uid, map[string]any{"Version": 1, "ApprovalState": "approved"}, 409)
-	owner("PUT", "assets/"+uid, map[string]any{"Version": 2, "ApprovalState": "approved", "License": "Use on the brand website only."}, 200)
+	owner("PUT", "assets/"+uid, map[string]any{"Version": 2, "ApprovalState": "in_review", "License": "Use on the brand website only."}, 200)
+	decision["ReviewVersionUID"] = revised.Get("version_uid").String()
+	decision["ApprovalState"] = "approved"
+	decision["ChangeNote"] = "Clear space looks good."
+	owner("PUT", "assets/"+uid, decision, 200)
 	require.NoError(t, db.Model(brand).Update("logo_asset_id", uid).Error)
 	require.Equal(t, uid, call(designer, "get_brand_kit", kit).Get("logo.uid").String())
 	require.Contains(t, call(designer, "get_asset", map[string]any{"uid": uid}).Get("usage_terms").String(), "website")
 	deny(designer, "download_asset", read)
 	read["version_uid"] = revised.Get("version_uid").String()
+	accepted := call(designer, status, read)
+	require.Equal(t, "approved", accepted.Get("approval_state").String())
+	require.False(t, accepted.Get("can_revise").Bool())
+	require.Equal(t, decision["ChangeNote"], accepted.Get("feedback").String())
+	// A download audit entry is not a new review decision.
+	owner("GET", "assets/"+uid+"/download", nil, 200)
+	require.Equal(t, decision["ChangeNote"], call(designer, status, read).Get("feedback").String())
+	deny(peer, status, read)
 	deny(outsider, "download_asset", read)
 	deny(reader, "download_asset", read)
 	deny(limited, "download_asset", read)
@@ -200,10 +266,31 @@ func TestAgentReviewFlow(t *testing.T) {
 	version["data_base64"], version["sha256"] = encode(logo), hash(logo)
 	deny(designer, "create_asset_version", version)
 	require.NoError(t, db.Model(&entity.Asset{}).Where("asset_uid = ?", uid).Update("expires_at", "2001-01-01").Error)
+	deny(designer, status, read)
 	deny(designer, "download_asset", read)
 	var events []entity.AgentActivity
 	require.NoError(t, db.Where("client_uid = ? AND asset_uid = ? AND outcome = ?", designer.id, uid, "allowed").Find(&events).Error)
 	require.GreaterOrEqual(t, len(events), 4)
+	var queries int64
+	require.NoError(t, db.Model(&entity.AgentActivity{}).Where("client_uid = ? AND asset_uid = ? AND action = ? AND outcome = ?", designer.id, uid, status, "allowed").Count(&queries).Error)
+	require.Greater(t, queries, int64(0))
+	// Disconnect after opening Review. A stale checkbox cannot share with a
+	// disconnected client, and reviewers can still make a private decision.
+	orphan := call(peer, "upload_asset", map[string]any{"file_name": "additional.svg", "title": "New option", "sha256": hash(logo), "data_base64": encode(logo)})
+	otherUID := orphan.Get("uid").String()
+	t.Cleanup(func() {
+		db.Unscoped().Where("asset_id = ?", otherUID).Delete(&entity.AssetVersion{})
+		db.Where("asset_id = ?", otherUID).Delete(&entity.AssetEvent{})
+		db.Unscoped().Where("asset_uid = ?", otherUID).Delete(&entity.Asset{})
+	})
+	otherPath := "assets/" + otherUID
+	require.NotEmpty(t, owner("GET", otherPath, nil, 200).Get("ReviewAgent").String())
+	require.Positive(t, entity.DeleteClientGrants(peer.id))
+	require.False(t, owner("GET", otherPath, nil, 200).Get("ReviewAgent").Exists())
+	owner("PUT", otherPath, map[string]any{"Version": 1, "ApprovalState": "rejected", "ShareWithAgent": true, "ReviewVersionUID": orphan.Get("version_uid").String(), "ChangeNote": "Sender left."}, 403)
+	owner("PUT", otherPath, map[string]any{"Version": 1, "ApprovalState": "rejected", "ChangeNote": "Private."}, 200)
+	require.NoError(t, db.Model(&entity.Asset{}).Where("asset_uid = ?", uid).Update("expires_at", "").Error)
 	require.NoError(t, db.Model(&entity.AgentPolicy{}).Where("client_uid = ?", designer.id).Update("disabled", true).Error)
 	deny(designer, "get_brand_kit", kit)
+	deny(designer, status, read)
 }

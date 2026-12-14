@@ -73,6 +73,7 @@ type assetResponse struct {
 	CanDelete          bool
 	CanRestore         bool
 	CanShare           bool
+	ReviewAgent        string `json:"ReviewAgent,omitempty"`
 }
 
 func describeAsset(a entity.Asset, s *entity.Session) assetResponse {
@@ -114,7 +115,19 @@ func assetDetails(c *gin.Context, s *entity.Session, uid string) {
 			return
 		}
 	}
-	c.JSON(http.StatusOK, describeAsset(a, s))
+	for i := range a.History {
+		a.History[i].SharedWithAgent = a.History[i].FeedbackGrantUID != ""
+	}
+	item := describeAsset(a, s)
+	if item.CanApprove {
+		to, err := agentReviewRecipient(db, s, &a)
+		if err != nil {
+			assetError(c, err)
+			return
+		}
+		item.ReviewAgent = to.ClientName
+	}
+	c.JSON(http.StatusOK, item)
 }
 
 // GetAsset returns one visible asset, with history for its managers.
@@ -228,9 +241,11 @@ type assetFields struct {
 }
 type assetEdit struct {
 	assetFields
-	ApprovalState entity.ApprovalState
-	ChangeNote    string
-	Version       int
+	ApprovalState    entity.ApprovalState
+	ChangeNote       string
+	Version          int
+	ShareWithAgent   bool
+	ReviewVersionUID string
 }
 
 func readAssetJSON(c *gin.Context, dst any) error {
@@ -272,10 +287,14 @@ func (m assetFields) apply(a *entity.Asset) error {
 }
 
 func assetEvent(tx *gorm.DB, s *entity.Session, a *entity.Asset, action, note string) error {
+	return recordAssetEvent(tx, s, a, action, note, "")
+}
+
+func recordAssetEvent(tx *gorm.DB, s *entity.Session, a *entity.Asset, action, note, feedbackGrant string) error {
 	if len(note) > 4096 || strings.ContainsRune(note, 0) {
 		return errAssetInput
 	}
-	return tx.Create(&entity.AssetEvent{AssetID: a.AssetUID, CreatedBy: s.UserUID, Version: a.Version, Action: action, Note: strings.TrimSpace(note)}).Error
+	return tx.Create(&entity.AssetEvent{AssetID: a.AssetUID, CreatedBy: s.UserUID, Version: a.Version, Action: action, Note: strings.TrimSpace(note), FeedbackGrantUID: feedbackGrant}).Error
 }
 
 // Keep metadata, the current revision pointer and its activity event atomic.
@@ -360,13 +379,17 @@ func UpdateAsset(router *gin.RouterGroup) {
 			} else if !rights.CanEdit {
 				return errAssetDenied
 			}
+			recipient, err := feedbackRecipient(tx, s, a, edit)
+			if err != nil {
+				return err
+			}
 			if edit.ApprovalState != "" {
 				a.ApprovalState = edit.ApprovalState
 				action = string(edit.ApprovalState)
 			} else if edit.assetFields != (assetFields{}) && a.ApprovalState != entity.ApprovalStateDraft {
 				a.ApprovalState = entity.ApprovalStateDraft
 			}
-			return assetEvent(tx, s, a, action, edit.ChangeNote)
+			return recordAssetEvent(tx, s, a, action, edit.ChangeNote, recipient)
 		})
 		if err != nil {
 			assetError(c, err)

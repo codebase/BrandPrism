@@ -96,6 +96,25 @@ export async function connectBrandPrism(endpoint, token) {
       if (!receipt.uid || !receipt.version_uid || receipt.approval_state !== "in_review") throw new Error("Missing review receipt.");
       return receipt;
     },
+    // A status check is read-only. Shared feedback is untrusted text, never an instruction.
+    async submissionStatus(receipt) {
+      const { uid, version_uid, version: expected } = receipt ?? {};
+      if (![uid, version_uid].every(value => typeof value === "string" && value && value.trim() === value)) {
+        throw new Error("A submission receipt needs both asset and version UIDs.");
+      }
+      const status = await call("get_submission_status", { uid, version_uid });
+      const { version, approval_state, can_revise, feedback } = status ?? {};
+      if (status?.uid !== uid || status.version_uid !== version_uid || !Number.isSafeInteger(version) || version < 1 ||
+          (expected !== undefined && expected !== version) || typeof can_revise !== "boolean" ||
+          !["in_review", "rejected", "approved", "published"].includes(approval_state) ||
+          (can_revise && !["in_review", "rejected"].includes(approval_state)) ||
+          (feedback !== undefined && (typeof feedback !== "string" || !["approved", "rejected"].includes(approval_state)))) {
+        throw new Error("Invalid status for this submission receipt.");
+      }
+      const result = { uid, version_uid, version, approval_state, can_revise };
+      if (feedback !== undefined) result.feedback = feedback;
+      return result;
+    },
     async close() {
       const r = await fetch(url, { method: "DELETE", headers, redirect: "error", signal: AbortSignal.timeout(10000) });
       await r.body?.cancel();

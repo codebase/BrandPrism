@@ -69,12 +69,19 @@
           <label>{{ $gettext("Review Note") }}
             <textarea v-model="reviewNote" name="ReviewNote" rows="4" maxlength="4096" :placeholder="$gettext('Add feedback for this version')"></textarea>
           </label>
+          <label v-if="reviewAgent" class="share-note">
+            <input v-model="shareWithAgent" name="ShareWithAgent" type="checkbox" autocomplete="off" aria-labelledby="share-note-title" aria-describedby="share-note-help" />
+            <span>
+              <bdi id="share-note-title">{{ $gettext("Share this note with %{agent}", { agent: reviewAgent }) }}</bdi>
+              <small id="share-note-help">{{ $gettext("Private by default. Check to share only this note when you approve or reject this version.") }}</small>
+            </span>
+          </label>
           <div class="actions">
             <button v-if="editable && ['draft','rejected'].includes(asset.ApprovalState)" type="button" class="action-muted submit-review" :disabled="hasExpired" @click="decide('in_review')">
               {{ $gettext("Submit for Review") }}
             </button>
             <button v-if="editable && asset.ApprovalState !== 'draft'" type="button" class="action-muted" @click="decide('draft')">{{ $gettext("Return to Draft") }}</button>
-            <template v-if="asset.CanApprove && !hasExpired">
+            <template v-if="canApprove">
               <button type="button" class="action-muted reject" @click="decide('rejected')">{{ $gettext("Reject") }}</button>
               <button type="button" class="action-filled approve" @click="decide('approved')">{{ $gettext("Approve") }}</button>
             </template>
@@ -124,6 +131,7 @@
           <strong>{{ actions[event.Action] || event.Action }} · v{{ event.Version }}</strong>
           <small>{{ date(event.CreatedAt) }} · {{ event.CreatedBy }}</small>
           <p v-if="event.Note">{{ event.Note }}</p>
+          <small v-if="event.SharedWithAgent" class="shared-note">{{ $gettext("Note shared with agent") }}</small>
         </article>
       </template>
     </div>
@@ -154,7 +162,7 @@ export default {
   data() {
     return {
       form: metadata(this.asset), section: "details", states: assetStates(),
-      restore: null, replacement: null, confirmed: false, changeNote: "", reviewNote: "",
+      restore: null, replacement: null, confirmed: false, changeNote: "", reviewNote: "", shareWithAgent: false,
       preview: "", error: "", notice: "", busy: false, discard: false,
     };
   },
@@ -175,6 +183,17 @@ export default {
     hasExpired() {
       return expired(this.asset);
     },
+    canApprove() {
+      return this.asset.CanApprove === true && !this.hasExpired && !this.$config.values.readonly;
+    },
+    // reviewAgent names only the recipient authorized for this version.
+    reviewAgent() {
+      const name = this.asset.ReviewAgent;
+      if (!this.canApprove || !this.asset.VersionUID || this.dirty || !this.reviewNote.trim() || typeof name !== "string") {
+        return "";
+      }
+      return $util.stripBidiControls(name).trim();
+    },
     canDownload() {
       return this.asset.CanDownload && !this.hasExpired;
     },
@@ -186,7 +205,7 @@ export default {
     },
     tabs() {
       const items = [{ id: "details", label: this.$gettext("Details") }];
-      if (this.editable || this.asset.CanApprove) {
+      if (this.editable || this.canApprove) {
         items.push({ id: "review", label: this.$gettext("Review") });
       }
       if (this.asset.Versions?.length || this.asset.History?.length) {
@@ -214,6 +233,17 @@ export default {
     },
   },
   watch: {
+    // A new recipient, revised note or different version needs a fresh choice.
+    reviewAgent() {
+      this.shareWithAgent = false;
+    },
+    reviewNote() {
+      this.shareWithAgent = false;
+    },
+    "asset.VersionUID"() {
+      this.reviewNote = "";
+      this.shareWithAgent = false;
+    },
     asset(value) {
       this.form = metadata(value);
       this.clearPreview();
@@ -227,6 +257,7 @@ export default {
       this.$refs.dialog.scrollTop = 0;
     },
     section() {
+      this.shareWithAgent = false;
       this.restore = null;
       this.replacement = null;
       this.confirmed = false;
@@ -297,8 +328,19 @@ export default {
         this.run((signal) => updateAsset(this.asset, this.changes, signal));
       }
     },
+    // decide consumes the opt-in once and pins it to the reviewed revision.
     decide(state) {
-      this.run((signal) => updateAsset(this.asset, { ApprovalState: state, ChangeNote: this.reviewNote }, signal));
+      const decision = state === "approved" || state === "rejected";
+      if (this.busy || this.dirty || this.section !== "review" || (decision ? !this.canApprove : !this.editable)) {
+        return;
+      }
+      const changes = { ApprovalState: state, ChangeNote: this.reviewNote };
+      if (decision && this.shareWithAgent && this.reviewAgent) {
+        changes.ShareWithAgent = true;
+        changes.ReviewVersionUID = this.asset.VersionUID;
+      }
+      this.shareWithAgent = false;
+      this.run((signal) => updateAsset(this.asset, changes, signal));
     },
     selectReplacement(event) {
       this.replacement = event.target.files[0];
@@ -425,6 +467,18 @@ dd { text-align: end; }
 }
 .confirm-overwrite { display: flex; align-items: center; gap: 9px; cursor: pointer; }
 .confirm-overwrite input { appearance: auto; width: 17px; height: 17px; min-height: 0; flex: none; }
+.share-note {
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  min-height: 44px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  cursor: pointer;
+  font-size: 14px;
+}
+.share-note input { appearance: auto; width: 18px; height: 18px; min-height: 0; margin-top: 2px; padding: 0; }
+.share-note small { font-weight: 400; }
 article { padding: 13px 0; border-bottom: 1px solid var(--divider); }
 article .actions, article p { margin-top: 8px; }
 @media (pointer: coarse) {
