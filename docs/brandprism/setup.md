@@ -2,7 +2,7 @@
 
 This developer preview starts with an empty SQLite library at [127.0.0.1:2342](http://127.0.0.1:2342/). The [public demo](https://brandprism.app/library/browse?view=cards) uses a separate read-only sample library. Use sample files and a single trusted team. These launchers use HTTP on loopback. Keep the app off the public internet.
 
-Choose the [prebuilt release](#docker-compose) for a new library using the pinned preview. [Build from source](#build-from-source) for the current brand kit editor and **Settings → Agents**. To [connect an agent](#connect-an-agent) to an existing installation, check its version first.
+Choose the [prebuilt release](#docker-compose) for saved brand kits, guided agent setup and review. [Build from source](#build-from-source) for development. To [connect an agent](#connect-an-agent) to an existing installation, check its version first.
 
 ## Docker Compose
 
@@ -20,7 +20,7 @@ The guide asks before starting the pinned release and offers a first task. For u
 
 **Already using the first preview?** The original quick installer saved only the Compose file and library volume. For a running installation, `node scripts/brandprism.mjs update` can recognize the exact original file, verify the image and volume, and register the existing library. For a stopped installation, run `node scripts/brandprism.mjs install --yes` first to verify and start it. If the manager reports an unknown file or volume, preserve the installation and check its origin before proceeding.
 
-For the optional [Brand Setup guide](#brand-setup), use a current source build.
+After upgrading, open [Brand Setup](#brand-setup) to prepare the library and connect an agent.
 
 Before loading a new image, the manager checks the generated Compose file and image archive against the published release's checksums. It verifies the loaded Docker image ID, container volume, password mode, health and denial of anonymous photo and asset access. Keep the adjacent `brandprism.json` file with your installation. It tracks image versions and the names of the current and recovery volumes. It contains no password.
 
@@ -42,7 +42,7 @@ Automatic updates are off by default. `watch` checks the [public release catalog
 
 Schedule downtime and allow room for another copy of the entire library on the Docker disk. Pause client writes. Backups and upgrades briefly stop the server and copy the stopped volume to a separate volume, including accounts, credentials, database, configuration, originals and every retained version. A helper using the verified app image mounts the source read-only with networking disabled and compares the copy byte for byte. Keep an independent, encrypted off-machine backup of the full stopped volume and its matching installation files as well. Local snapshots share the host's failure risks.
 
-**Check image support before relying on a snapshot.** The pinned `v0.1.0-preview.1` image lacks the offline access reset command. The manager considers the bundled, installed, target and recorded previous releases. It excludes the first preview even under a different tag, then verifies the newest eligible image ID before downtime. A compatible previous image can reset a copy of an older database after a rollback without migrating it. If only the first preview is available, restore and rollback stop before taking the app offline. Keep the snapshot until a reviewed image supports recovery. Never start a historical volume directly.
+**Check image support before relying on a snapshot.** The older `v0.1.0-preview.1` image lacks the offline access reset command. The manager considers the bundled, installed, target and recorded previous releases. It excludes the first preview even under a different tag, then verifies the newest eligible image ID before downtime. A compatible previous image can reset a copy of an older database after a rollback without migrating it. If only the first preview is available, restore and rollback stop before taking the app offline. Keep the snapshot until a reviewed image supports recovery. Never start a historical volume directly.
 
 After a successful historical switch, the manager also saves the verified reset image reference in `brandprism.json`. Keep that file, image and matching archive. They allow another restore even when all remaining recovery points predate the reset command.
 
@@ -79,7 +79,7 @@ irm https://brandprism.app/install.ps1 | iex
 
 ### Manual install
 
-1. Check the Docker engine with `docker version --format '{{.Server.Os}}/{{.Server.Arch}}'`. From [v0.1.0-preview.1](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.1) download `compose.yaml`, `SHA256SUMS` and the matching image into a new private folder. Choose `brandprism-linux-amd64.tar.gz` for `linux/amd64` or `brandprism-linux-arm64.tar.gz` for `linux/arm64`.
+1. Check the Docker engine with `docker version --format '{{.Server.Os}}/{{.Server.Arch}}'`. From [v0.1.0-preview.2](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.2) download `compose.yaml`, `SHA256SUMS` and the matching image into a new private folder. Choose `brandprism-linux-amd64.tar.gz` for `linux/amd64` or `brandprism-linux-arm64.tar.gz` for `linux/arm64`.
 2. Compare the SHA-256 of both `compose.yaml` and the downloaded archive with their entries in `SHA256SUMS`. Use `shasum -a 256 FILE` on macOS, `sha256sum FILE` on Linux or `Get-FileHash FILE -Algorithm SHA256` in PowerShell, replacing `FILE` with each filename. Stop on any mismatch.
 3. Inspect the Compose file. Check for a `brandprism-local` image with a 64-character tag derived from the multi-platform image digest, `pull_policy: never`, a loopback port, a named volume and password authentication. If Docker already has a `brandprism-local` project or `brandprism-local_library` volume, locate the existing installation before continuing.
 4. From that folder, run `docker load -i brandprism-linux-amd64.tar.gz` for x86-64 or `docker load -i brandprism-linux-arm64.tar.gz` for ARM64. Confirm the loaded tag matches the Compose file. Then validate and start the library.
@@ -179,7 +179,7 @@ All local launchers use password authentication, session-bound previews and a se
 
 ## Brand Setup
 
-On a [current source build](#build-from-source), an empty library offers a setup guide to unrestricted administrators who can edit kits and upload files. Open **Settings → General → Brand Setup** to replay it, even after dismissal. The pinned `v0.1.0-preview.1` image lacks this guide.
+On preview 2 or a [current source build](#build-from-source), an empty library offers a setup guide to unrestricted administrators who can edit kits and upload files. Open **Settings → General → Brand Setup** to replay it, even after dismissal. The older `v0.1.0-preview.1` image lacks this guide.
 
 1. Save a kit with your brand’s colors, typography and guidelines, or select an existing brand. Progress is specific to that saved brand. If a link is stale, choose the intended kit again.
 2. From the saved kit, choose **Add a logo**. Check **Uploads go to** in **Managed Files** before uploading an image or vector. Record the actual **Usage Rights** and any expiry, save and have a person approve the current version. If you edit the rights, review and approve the file again. Choose **Official Logo** in **Edit Kit** and save the kit. The guide checks for an approved or published, unexpired logo from this brand with recorded terms.
@@ -199,7 +199,7 @@ For a read-only check of any running local installation, run `node scripts/brand
 {"ok":true,"url":"http://127.0.0.1:2342/","reachable":true,"operational":true,"private":true,"anonymousPhotosStatus":401,"anonymousAssetsStatus":401,"capabilities":{"guidedAgents":1,"assetReview":1}}
 ```
 
-A healthy pinned first preview can return `ok: true` from `status` without advertising these capabilities. The source launcher requires both numeric flags and successful privacy checks. The flags describe server support. A human still chooses the brand, grants permissions and approves submissions.
+A healthy first preview can return `ok: true` from `status` without advertising these capabilities. The source launcher requires both numeric flags and successful privacy checks. The flags describe server support. A human still chooses the brand, grants permissions and approves submissions.
 
 The native `doctor` command also returns JSON. Check `checks` for required tools and `media` for optional FFmpeg and ExifTool versions. Run `node --test scripts/test/brandprism-local.test.mjs` to exercise isolation, credential permissions and the health checks without starting the application.
 
@@ -207,7 +207,7 @@ The native `doctor` command also returns JSON. Check `checks` for required tools
 
 For optional AI image generation, follow the [AI Power Grid campaign guide](grid.md) after connecting your agent. A separate generation key and explicit cost ceiling are required for paid jobs.
 
-**Use a [current source build](#build-from-source) for Settings → Agents.** The pinned `v0.1.0-preview.1` installer, including `node scripts/brandprism.mjs install`, supports only the earlier [catalog-wide DAM lookups](#catalog-wide-metadata-access). The public demo has no MCP endpoint. Local `photoprism mcp serve` over stdio offers static reference tools only.
+**Use preview 2 or a current source build for Settings → Agents.** The earlier preview 1 supports [catalog-wide DAM lookups](#catalog-wide-metadata-access). The public demo has no MCP endpoint. Local `photoprism mcp serve` over stdio offers static reference tools only.
 
 ### Prepare the Brand
 
@@ -240,7 +240,7 @@ Use a client that supports Streamable HTTP, a pre-registered OAuth client ID and
 
 1. Get the exact callback URL from your client. Check the host, port and path. Use HTTPS or a loopback callback without credentials, query parameters or a fragment.
 2. As an unrestricted super administrator, open **Settings → Agents** over HTTPS or loopback. Settings, MCP and OAuth apps must be enabled. Choose **Add Agent** if the form is closed. Enter **Agent Name**, select one **Brand Kit**, paste the **OAuth Callback URL** and grant only the options needed below.
-3. Choose **Register Agent**. Copy **Server URL**, **Client ID** and **Scopes** into your MCP client. Leave the client secret empty. Confirm the callback matches. The default local endpoint is `http://127.0.0.1:2342/api/v1/mcp`. Discovery is available at `/.well-known/oauth-protected-resource/api/v1/mcp` and `/.well-known/oauth-authorization-server`.
+3. Choose **Register Agent**. [Export the connection profile](#export-a-connection-profile) or copy **Server URL**, **Client ID** and **Scopes** into your MCP client. Leave the client secret empty. Confirm the callback matches. The default local endpoint is `http://127.0.0.1:2342/api/v1/mcp`. Discovery is available at `/.well-known/oauth-protected-resource/api/v1/mcp` and `/.well-known/oauth-authorization-server`.
 4. Start the connection. The owner signs in with MCP enabled, checks the client identity, brand and requested permissions, then consents in the browser. Keep passwords and tokens out of chat, logs, command arguments and URLs. Check `tools/list` before use.
 
 | Permission | OAuth scopes | What the agent can do |
@@ -253,6 +253,23 @@ Use a client that supports Streamable HTTP, a pre-registered OAuth client ID and
 | Add versions to this agent’s own unapproved submissions | Same as asset read, with submission enabled | Revise this client’s latest submission while in review or rejected, with version history enabled. |
 
 File permissions are enforced separately on the server. Adding a scope to a request cannot enable a transfer. A saved brand limits this registered client’s DAM access. General library filters do not isolate human users.
+
+### Export a Connection Profile
+
+To use [OpenCode v2](https://opencode.ai/docs/mcp-servers/) or the BrandPrism connection checker, choose **Use local callback** during registration. This selects `http://127.0.0.1:19876/callback`. Merge the generated `brandprism` entry under `mcp.servers` in your OpenCode config or choose **Download JSON**. Keep the file private. It contains the library address and public client ID, without a password or access token. Other clients can use their own exact callback and the manual fields.
+
+For a connection check, run the first command below with Node.js 24.15+ in the matching checkout. Open the displayed private link on the same machine, check the site, brand and permissions and approve in the browser. The second command watches selected topics until you press Ctrl+C or the session ends. Remove any topics outside your grant. Use a dedicated registration per client and export a fresh profile after changing permissions.
+
+```sh
+node scripts/brandprism-connect.mjs /path/to/brandprism.json
+node scripts/brandprism-connect.mjs /path/to/brandprism.json --watch=brief,review,asset,rights
+```
+
+The checker holds tokens in memory. A new run requires consent and starts with the currently visible records. It polls every 30 seconds after draining each page. For resumable monitoring, keep the signed cursor in your own client. See [agent tools](../../internal/mcp/README.md#follow-changes).
+
+### Review the Right Revision
+
+For each design send the exact kit revision in `expected_kit_revision` and, when a shared brief was used, the campaign UID and `expected_brief_revision`. Include each declared source version. Stale pins stop the transfer. The reviewer can distinguish a pinned kit from the kit recorded at submission and see warnings for changed kit or brief revisions in Managed Files. An omitted brief pin means the brief revision is unknown. Warnings leave review decisions to the owner.
 
 ### Try a Homepage Review
 

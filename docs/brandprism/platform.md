@@ -269,7 +269,12 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 
 ### MCP Tools
 
-**Settings → Agents** starts with read access to one brand’s identity (`mcp brands`). Add `assets` to read approved materials, resolve the logo and list campaigns. Brief access, download, submission and revision each require additional permission on the client. See the [setup guide](setup.md#connect-an-agent) and [tool contract](../../internal/mcp/README.md#brandprism-access). The pinned `v0.1.0-preview.1` installer has only the [catalog-wide DAM metadata tools](setup.md#catalog-wide-metadata-access).
+- [x] Export [connection settings](../../frontend/src/common/agent-profile.mjs) for one registered client and [verify consent](../../scripts/brandprism-connect.mjs).
+- [x] [Follow authorized changes](../../internal/mcp/tool_watch_events.go) to briefs, reviews, files and rights through a polling subscription.
+- [x] [Rank concepts in visual metadata](../../internal/mcp/tool_asset_visual.go) and fetch [small PNGs](../../internal/mcp/tool_asset_preview.go) with download permission.
+- [x] [Compare kit and brief revisions](../../internal/api/asset_submission.go) for each submitted design.
+
+**Settings → Agents** starts with read access to one brand’s identity (`mcp brands`). Add `assets` to read approved materials, resolve the logo and list campaigns. Brief access, download, submission and revision each require additional permission on the client. See the [setup guide](setup.md#connect-an-agent) and [tool contract](../../internal/mcp/README.md#brandprism-access). The older `v0.1.0-preview.1` installer has only the [catalog-wide DAM metadata tools](setup.md#catalog-wide-metadata-access).
 
 - [x] [Register an agent for one brand](../../frontend/tests/vitest/page/settings/agents.test.js#L75) and [deny another brand’s kit](../../internal/api/mcp_files_test.go#L171).
 - [x] [Rotate the client ID on permission changes](../../frontend/tests/vitest/page/settings/agents.test.js#L353) and disable the old registration.

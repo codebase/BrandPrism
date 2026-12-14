@@ -2,11 +2,11 @@
 
 # BrandPrism
 
-**Your brand, in one place.** BrandPrism is a free, self-hosted digital asset library for creative teams. Keep logos, photos, videos and templates together. Find a file by color, media type or keyword, compare versions and share the approved one.
+**BrandPrism is the shared brand library for humans and AI agents.** Self-host it for free. Give each agent one brand, the approved artwork and a brief. Review drafts and request changes before anything goes live. Keep logos, photos, videos and templates together. Find a file by color, media type or keyword, compare versions and share the approved one.
 
 [Open the live demo](https://brandprism.app/library) · [Install BrandPrism](https://brandprism.app/install) · [Connect an agent](#connect-an-agent) · [Website](https://brandprism.app/) · [Feature roadmap](docs/brandprism/README.md) · [Contribute](CONTRIBUTING.md)
 
-> **Developer preview.** BrandPrism is an independent project built on [PhotoPrism](https://github.com/photoprism/photoprism). Use sample data on a private network with one trusted team per installation. Library filters organize files. Use a registered agent in the source build to restrict MCP access to one saved brand.
+> **Developer preview.** BrandPrism is an independent project built on [PhotoPrism](https://github.com/photoprism/photoprism). Use sample data on a private network with one trusted team per installation. Library filters organize files. Use a registered agent to restrict MCP access to one saved brand.
 
 ## Explore the Library
 
@@ -26,7 +26,7 @@ Looking for a coastal campaign photo? Open **All Assets**, choose **Image**, the
 | Organize | Use PhotoPrism albums, favorites, labels and optional image classification. |
 | Brand | Preview logos, copy colors, try typefaces, edit SVG templates and download the BrandPrism brand or press kit. |
 | Managed Files | Upload documents, artwork and video. Edit tags, usage rights, brands and campaigns across selected files. |
-| Brand kits and agents (source build) | Save your identity, connect a client to one brand and send new graphics to a human reviewer. |
+| Brand kits and agents | Save your identity, connect a client to one brand and send new graphics to a human reviewer. |
 | Review | Submit drafts, approve or reject versions, revoke expiring links and download approved files as a ZIP. |
 
 ### Try a real approval
@@ -39,7 +39,7 @@ Sign in to [your local library](docs/brandprism/setup.md). Open **All Assets →
 
 Open [Logos](https://brandprism.app/library/brand/logos) to compare the four versions of the Rails logo and download a transparent SVG or PNG. Try your headline in **Fonts**, copy a swatch from **Colors** or open a layout from **Templates**. [Brand Kits](https://brandprism.app/library/brand/kits) packages the artwork, CSS and usage guidelines in one ZIP. The [press kit](https://brandprism.app/library/brand/press) includes logos, guidelines and a short product description.
 
-In a private [source build](#build-from-source), create a [saved brand kit](docs/brandprism/setup.md#prepare-the-brand) for your team. Select it in the sidebar’s brand pages to compare approved logos, copy colors, download CSS or read the same guidelines your [agents](#connect-an-agent) use. **Download Kit** packages the saved identity, available approved logos and their usage terms. The public demo uses bundled BrandPrism examples.
+In your private library, create a [saved brand kit](docs/brandprism/setup.md#prepare-the-brand) for your team. Select it in the sidebar’s brand pages to compare approved logos, copy colors, download CSS or read the same guidelines your [agents](#connect-an-agent) use. **Download Kit** packages the saved identity, available approved logos and their usage terms. The public demo uses bundled BrandPrism examples.
 
 ## Try the Demo
 
@@ -63,9 +63,9 @@ The [38-area feature inventory](docs/brandprism/README.md) separates verified be
 
 ## Run Locally
 
-For the new brand editor and **Settings → Agents**, [build from source](#build-from-source). The following installers provide the pinned **v0.1.0-preview.1** preview.
+The **v0.1.0-preview.2** installers include saved brand kits, **Settings → Agents** and human review. [Upgrade an existing preview](docs/brandprism/setup.md#guided-install--maintenance) with the release manager. Keep the original Compose file and volume.
 
-Use Docker with Compose v2 and Linux containers on macOS, Windows or Linux. The [installer](https://brandprism.app/install) detects your Docker engine's architecture, verifies the x86-64 or ARM64 image archive from the [public GitHub release](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.1) and loads it into Docker. Your library starts empty. No registry login is required.
+Use Docker with Compose v2 and Linux containers on macOS, Windows or Linux. The [installer](https://brandprism.app/install) detects your Docker engine's architecture, verifies the x86-64 or ARM64 image archive from the [public GitHub release](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.2) and loads it into Docker. Your library starts empty. No registry login is required.
 
 Review the [shell script](https://brandprism.app/install.sh) or [PowerShell script](https://brandprism.app/install.ps1) before running it. For a manual install without executing a remote script, follow the [Compose instructions](docs/brandprism/setup.md#docker-compose).
 
@@ -83,7 +83,7 @@ irm https://brandprism.app/install.ps1 | iex
 
 ### Build from source
 
-For the current brand editor, guided agent connections and asset review, use Git, Node.js 24.15+ and a local Docker engine with Compose v2. From an existing checkout, run just the last command.
+For development, use Git, Node.js 24.15+ and a local Docker engine with Compose v2. From an existing checkout, run just the last command.
 
 ```sh
 git clone https://github.com/codebase/BrandPrism.git brandprism-source
@@ -93,7 +93,7 @@ node scripts/brandprism-source.mjs --yes
 
 The source project has its own volume and no automatic updates. Both projects default to port 2342. To keep the pinned release running, [set `BRANDPRISM_PORT`](docs/brandprism/setup.md#build-from-source) to a free port before launching. If the matching source app is already running, the launcher performs a read-only check.
 
-On success, open the returned `setupURL` and follow the [private sign-in steps](docs/brandprism/setup.md#build-from-source). The [health check](docs/brandprism/setup.md#agent-checks) reports `"capabilities":{"guidedAgents":1,"assetReview":1}` on a verified current build. The pinned first preview omits those flags.
+On success, open the returned `setupURL` and follow the [private sign-in steps](docs/brandprism/setup.md#build-from-source). The [health check](docs/brandprism/setup.md#agent-checks) reports `"capabilities":{"guidedAgents":1,"assetReview":1}` on a verified current build. The older first preview omits those flags.
 
 For manual checks, use `docker compose -p brandprism -f compose.brandprism.yaml ps`. The default Compose file starts the upstream development environment with test credentials.
 
@@ -103,7 +103,7 @@ Sign in as an unrestricted administrator and open **Settings → Backup**. Enter
 
 ### Connect an Agent
 
-[Build from source](docs/brandprism/setup.md#build-from-source) for **Settings → Agents**. [Register a client](docs/brandprism/setup.md#connect-an-agent) for one saved brand and approve the connection in your browser. Choose whether it can read approved asset details, download files, submit work or revise its own unapproved submissions. Check its activity and review new files before publication.
+Open **Settings → Agents** in your private library. [Register a client](docs/brandprism/setup.md#connect-an-agent) for one saved brand and approve the connection in your browser. Choose whether it can read approved asset details, download files, submit work or revise its own unapproved submissions. Check its activity and review new files before publication.
 
 Give your agent the [checkout skill](skills/brandprism/SKILL.md) or [discovery guide](scripts/llms.txt). With the brand kit and approved materials in place, try this request.
 
@@ -111,7 +111,13 @@ Give your agent the [checkout skill](skills/brandprism/SKILL.md) or [discovery g
 
 Open the submission in [Managed Files](docs/brandprism/setup.md#check-the-artwork-and-its-sources). Choose **Preview File** to inspect the artwork beside the review panel on desktop. Expand **Agent-reported sources** to check the version and usage rights of each declared input. BrandPrism flags changes to those files or terms when you reopen the review.
 
-The **v0.1.0-preview.1** [installer](https://brandprism.app/install) and [downloadable skill](https://brandprism.app/brandprism-skill.zip) cover the earlier [catalog-wide metadata tools](docs/brandprism/setup.md#catalog-wide-metadata-access). The public demo has no MCP endpoint. See the [MCP tool contract](internal/mcp/README.md#brandprism-access) for the current permissions and transfer helper.
+**Follow a campaign.** [Export your connection profile](docs/brandprism/setup.md#export-a-connection-profile), then run the following from a matching checkout with Node.js 24.15+ and grant access in your browser.
+
+```sh
+node scripts/brandprism-connect.mjs /path/to/brandprism.json --watch=brief,review,asset,rights
+```
+
+Choose only topics your agent can read. The [MCP guide](internal/mcp/README.md#brandprism-access) covers concept search, previews, permissions and revision checks. The [downloadable skill](https://brandprism.app/brandprism-skill.zip) matches the prebuilt release. The public demo has no MCP endpoint.
 
 ### Focused Tests
 

@@ -37,6 +37,11 @@ test("installers, checksums and portable agent skill agree with the actual downl
   if (release.version === "v0.1.0-preview.1") {
     assert.equal(hash("SHA256SUMS"), "277c672dc22116ab93882acede7de2b1ffbbd86297051ac54583c14e6776e2ab");
   }
+  if (release.version === "v0.1.0-preview.2") {
+    assert.deepEqual(read("SKILL.md"), Buffer.from(readFileSync(new URL("../skills/brandprism/SKILL.md", import.meta.url), "utf8").replaceAll("\r\n", "\n")));
+    assert.deepEqual(read("llms.txt"), Buffer.from(readFileSync(new URL("llms.txt", import.meta.url), "utf8").replaceAll("\r\n", "\n")));
+    assert.ok(read("SKILL.md").includes(release.version) && read("llms.txt").includes(release.version));
+  }
   for (const file of ["compose.yaml", "SKILL.md", "brandprism-skill.zip", "llms.txt", "install.sh", "install.ps1"]) {
     assert.ok(sums.includes(hash(file) + "  " + file));
   }

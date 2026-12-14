@@ -1,6 +1,6 @@
 ## PhotoPrism MCP Server
 
-**Last Updated:** December 13, 2026
+**Last Updated:** December 14, 2026
 
 ### Current Capabilities
 
@@ -34,11 +34,28 @@
   - `list_brands` and `get_brand_kit` for saved identities
   - `list_campaigns` and `get_campaign_brief` for authorized managed agents
   - `search_assets`, `get_asset` and `list_asset_versions` for approved or published records, rendition metadata and revision history
+  - `watch_events` for changes visible to an authorized managed agent and `preview_asset` for permitted image thumbnails
   - `download_asset`, `upload_asset`, `get_submission_status` and `create_asset_version` for explicitly authorized BrandPrism agents when `Options.Files` is configured
+
+### Find and Preview Artwork
+
+For a managed client with asset access, pass `visual_query` to `search_assets`, for example `{"visual_query":"quiet beach","type":"image","limit":5}`. The local ranker uses concept groups, synonyms and PhotoPrism classification terms across approved titles, keywords and captions. It supports up to 12 concepts and ranks matching visuals before paging. Results depend on descriptive metadata. The search does not send images to a service or compute image embeddings.
+
+With download permission and originals enabled, pass `uid` and the record’s `current_version_uid` as `version_uid` to `preview_asset`. The response includes a native MCP PNG image up to 128 pixels on each side plus dimensions and an optional dominant color. Use `await client.preview(asset)` in the [Node helper](../../scripts/brandprism-mcp.mjs) to get a verified PNG buffer as `data`. JPEG, PNG, GIF and WebP files are eligible. Recheck usage terms, required credit and the exact version before reusing artwork.
+
+### Follow Changes
+
+Call `watch_events` with asset access. Supply `topics` or omit it for all allowed topics. Use `asset` for changed approved or published files and `rights` for eligible files with 30 days or less remaining. The `brief` topic requires shared campaign brief access. The `review` topic requires submission permission and covers this agent’s own current approved or rejected submissions. Retrieve shared notes separately with `get_submission_status`.
+
+The first poll gives a snapshot. Save `next_cursor` after each page and pass it as `cursor` with the same topics, including after empty pages. While `truncated` is true, fetch the next page immediately. Otherwise wait between polls. Each cursor is signed, bound to this grant, brand and topics, and expires after 90 days. A new authorization requires a new snapshot. The feed coalesces changes into the latest visible state through the prior complete second. It is unsuitable as an audit log. The [connection checker](../../scripts/brandprism-connect.mjs) provides a foreground subscriber.
+
+### Pin the Design Context
+
+For `upload_asset` and `create_asset_version`, send `expected_kit_revision` from `get_brand_kit.revision` on every chunk. Include `campaign_uid` and `expected_brief_revision` whenever the design follows a shared brief. The server checks supplied revisions at commit and stores each design’s references. Without a kit pin the server records the kit at submission. An omitted brief pin stays unknown. A later change flags the design for reviewers without automatically changing its approval state.
 
 ### BrandPrism Access
 
-Use a **current source build** and the [checkout skill](../../skills/brandprism/SKILL.md). An unrestricted administrator with MCP enabled [registers a client](../../docs/brandprism/setup.md#connect-an-agent) in **Settings → Agents** for one saved brand. Use the exact callback URL, assigned client ID and scopes with OAuth authorization code and PKCE (S256) over Streamable HTTP. Leave the secret blank. The owner signs in and approves in the browser. The agent's brand and action permissions are stored on the server. Inspect `tools/list` after connecting. Each call is authorized independently of discovery.
+Use **preview 2 or a current source build** and the [checkout skill](../../skills/brandprism/SKILL.md). An unrestricted administrator with MCP enabled [registers a client](../../docs/brandprism/setup.md#connect-an-agent) in **Settings → Agents** for one saved brand. Use the exact callback URL, assigned client ID and scopes with OAuth authorization code and PKCE (S256) over Streamable HTTP. Leave the secret blank. The owner signs in and approves in the browser. The agent's brand and action permissions are stored on the server. Inspect `tools/list` after connecting. Each call is authorized independently of discovery.
 
 | Guided connection | Tools | Fields and limits |
 | --- | --- | --- |
@@ -56,7 +73,7 @@ Use `search_assets` with optional `query`, `brand_id`, `campaign_id`, `project_i
 
 Each logo variant pairs a `name` with an `asset` summary in saved order. Use `asset.uid` with `get_asset` to check the current version and usage terms. A variant and its name disappear if the current image or vector lacks a matching version, moves to another brand, expires, is deleted or loses approved or published status. Read the kit again before use because asset eligibility can change independently of the kit revision.
 
-**Earlier registrations.** The pinned `v0.1.0-preview.1` and [manual CLI OAuth registration](../../docs/brandprism/setup.md#catalog-wide-metadata-access) provide catalog-wide metadata access. `mcp brands` exposes brand identifiers, names and the two base colors. `mcp assets` reads eligible asset metadata and history. Both scopes together can resolve the designated primary logo. These clients lack a brand policy, kit revision, named palette, logo variants, guidelines, typography, campaign listing, usage terms and file tools. Search filters cannot isolate a client. Keep `photos`, `places` and `people` out of a DAM-only grant. The public demo has no MCP endpoint. Public-mode PhotoPrism and stdio expose static references only.
+**Earlier registrations.** The older `v0.1.0-preview.1` and [manual CLI OAuth registration](../../docs/brandprism/setup.md#catalog-wide-metadata-access) provide catalog-wide metadata access. `mcp brands` exposes brand identifiers, names and the two base colors. `mcp assets` reads eligible asset metadata and history. Both scopes together can resolve the designated primary logo. These clients lack a brand policy, kit revision, named palette, logo variants, guidelines, typography, campaign listing, usage terms and file tools. Search filters cannot isolate a client. Keep `photos`, `places` and `people` out of a DAM-only grant. The public demo has no MCP endpoint. Public-mode PhotoPrism and stdio expose static references only.
 
 #### Check usage rights
 

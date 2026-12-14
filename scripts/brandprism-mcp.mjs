@@ -1,6 +1,7 @@
 // Dependency-free client for the BrandPrism Streamable HTTP endpoint.
 // The host OAuth client obtains consent and keeps credentials out of tool output.
 import { createHash } from "node:crypto";
+import { crc32 } from "node:zlib";
 import { basename } from "node:path";
 import { readFile, stat, writeFile } from "node:fs/promises";
 
@@ -9,6 +10,40 @@ const maxUpload = 32 * 1024 * 1024;
 const sha = (data) => createHash("sha256").update(data).digest("hex");
 const validUID = value => typeof value === "string" && value.length > 0 && value.trim() === value;
 const validRevision = value => Number.isSafeInteger(value) && value > 0;
+
+// previewBody bounds the entire decoded HTTP response, including JSON and SSE framing.
+async function previewBody(response) {
+  const chunks = [];
+  let length = 0;
+  if (!response.body) throw new Error("Missing asset preview.");
+  for await (const chunk of response.body) {
+    length += chunk.byteLength;
+    if (length > 2 * chunkSize) throw new Error("Asset preview response exceeds 256 KiB.");
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks, length).toString("utf8");
+}
+
+// previewPNG checks the thumbnail envelope and chunk integrity without decompressing image data.
+function previewPNG(encoded, width, height) {
+  const error = new Error("Invalid asset preview PNG.");
+  if (typeof encoded !== "string" || encoded.length > Math.ceil(chunkSize / 3) * 4) throw error;
+  const data = Buffer.from(encoded, "base64");
+  if (data.length > chunkSize || data.length < 57 || data.toString("base64") !== encoded ||
+      data.toString("hex", 0, 16) !== "89504e470d0a1a0a0000000d49484452" ||
+      data.readUInt32BE(16) !== width || data.readUInt32BE(20) !== height) throw error;
+  let pixels = false;
+  for (let offset = 8; offset + 12 <= data.length;) {
+    const length = data.readUInt32BE(offset), end = offset + 8 + length;
+    if (end + 4 > data.length || crc32(data.subarray(offset + 4, end)) !== data.readUInt32BE(end)) throw error;
+    const type = data.toString("latin1", offset + 4, offset + 8);
+    if (type === "IEND" && pixels && !length && end + 4 === data.length) return data;
+    if (offset !== 8 && !["PLTE", "tRNS", "IDAT"].includes(type)) throw error;
+    if (type === "IDAT" && length) pixels = true;
+    offset = end + 4;
+  }
+  throw error;
+}
 
 // sourcePins copies only the exact input versions before any asynchronous work.
 function sourcePins(input, target, prior) {
@@ -40,7 +75,7 @@ export async function connectBrandPrism(endpoint, token) {
   if (!token) throw new Error("Authorize the app before connecting.");
   const headers = { Accept: "application/json, text/event-stream", "Content-Type": "application/json", Authorization: "Bearer " + token };
   let serial = 0;
-  async function rpc(method, params, notify = false) {
+  async function rpc(method, params, notify = false, readBody = response => response.text()) {
     const id = notify ? undefined : ++serial;
     const response = await fetch(url, {
       method: "POST", headers, redirect: "error", signal: AbortSignal.timeout(45000),
@@ -54,7 +89,7 @@ export async function connectBrandPrism(endpoint, token) {
     }
     if (notify) { await response.body?.cancel(); return; }
     // One JSON-RPC response, delivered as JSON or an SSE data frame.
-    const body = await response.text();
+    const body = await readBody(response);
     const frames = body.trimStart().startsWith("{") ? [body] :
       body.split(/\r?\n/).filter((s) => s.startsWith("data:")).map((s) => s.slice(5).trim()).filter(Boolean);
     let reply;
@@ -113,6 +148,25 @@ export async function connectBrandPrism(endpoint, token) {
     call,
     reviewBatchTarget,
     async tools() { return (await listTools()).map(tool => tool.name); },
+    // Return only the requested revision and its small inline PNG. Never follow URLs or write files.
+    async preview(asset) {
+      const { uid, current_version_uid: version_uid } = asset ?? {};
+      if (!validUID(uid) || !/^a[a-zA-Z0-9]{15}$/.test(uid) || !validUID(version_uid) || !/^v[a-zA-Z0-9]{15}$/.test(version_uid)) {
+        throw new Error("Choose a current asset with uid and current_version_uid.");
+      }
+      const { content, structuredContent: meta } = await rpc("tools/call",
+        { name: "preview_asset", arguments: { uid, version_uid } }, false, previewBody);
+      const { width, height, mime_type, dominant_color } = meta ?? {};
+      if (meta?.uid !== uid || meta.version_uid !== version_uid || mime_type !== "image/png" ||
+          !Number.isInteger(width) || width < 1 || width > 128 || !Number.isInteger(height) || height < 1 || height > 128 ||
+          (dominant_color !== undefined && (typeof dominant_color !== "string" || !/^[a-z]{1,16}$/.test(dominant_color))) ||
+          !Array.isArray(content) || content.length !== 1 || content[0]?.type !== "image" || content[0].mimeType !== mime_type) {
+        throw new Error("Invalid asset preview metadata or content.");
+      }
+      const result = { uid, version_uid, mime_type, width, height, data: previewPNG(content[0].data, width, height) };
+      if (dominant_color !== undefined) result.dominant_color = dominant_color;
+      return result;
+    },
     async download(asset, destination) {
       const { uid, current_version_uid: version, size_bytes: size } = asset;
       if (!uid || !version || !Number.isSafeInteger(size) || size < 1 || size > 128 * 1024 * 1024) {
