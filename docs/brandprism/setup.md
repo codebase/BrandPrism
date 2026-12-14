@@ -146,6 +146,8 @@ The native `doctor` command also returns JSON. Check `checks` for required tools
 
 ## Connect an Agent
 
+For optional AI image generation, follow the [AI Power Grid campaign guide](grid.md) after connecting your agent. A separate generation key and explicit cost ceiling are required for paid jobs.
+
 **Use a [current source build](#build-from-source) for Settings → Agents.** The pinned `v0.1.0-preview.1` installer, including `node scripts/brandprism.mjs install`, supports only the earlier [catalog-wide DAM lookups](#catalog-wide-metadata-access). The public demo has no MCP endpoint. Local `photoprism mcp serve` over stdio offers static reference tools only.
 
 ### Prepare the Brand

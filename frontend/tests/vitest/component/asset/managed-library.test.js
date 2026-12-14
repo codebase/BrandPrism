@@ -110,6 +110,30 @@ describe("managed asset library", () => {
     expect(wrapper.get("[role=status]").text()).toContain("1 uploaded");
   });
 
+  it("shows the active revision's AI model and keeps generation details private", async () => {
+    const active = { ...row.Versions[0], AIGenerated: true, AIModel: "MOSS Image", AIPrompt: "private-prompt", CreatedBy: "private-agent", SourceVersionID: "private-source" };
+    list = [{ ...row, Versions: [row.Versions[1], active] }];
+    await render();
+    await wrapper.get(".file-open").trigger("click");
+    await flushPromises();
+    expect(wrapper.get(".managed-inspector dl").text()).toContain("AI-generated with MOSS Image");
+    expect(wrapper.get(".managed-inspector").html()).not.toContain("private-");
+    await wrapper.get("[data-tab=history]").trigger("click");
+    const [human, generated] = wrapper.findAll(".managed-inspector article");
+    expect(human.text()).not.toContain("AI-generated");
+    expect(generated.text()).toContain("AI-generated with MOSS Image");
+    expect(wrapper.get(".managed-inspector").html()).not.toContain("private-");
+  });
+
+  it("keeps a generated revision without a model in history only when the current file is human-made", async () => {
+    list = [{ ...row, Versions: [{ ...row.Versions[1], AIGenerated: true }, row.Versions[0]] }];
+    await render();
+    await openHistory();
+    expect(wrapper.get(".managed-inspector article small:last-of-type").text()).toBe("AI-generated");
+    await wrapper.get("[data-tab=details]").trigger("click");
+    expect(wrapper.get(".managed-inspector dl").text()).not.toContain("Origin");
+  });
+
   it("sends only changed metadata and the current revision", async () => {
     await render();
     await wrapper.get(".file-open").trigger("click");

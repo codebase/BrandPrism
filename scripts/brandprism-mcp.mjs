@@ -81,7 +81,9 @@ export async function connectBrandPrism(endpoint, token) {
       if (data.length !== info.size) throw new Error("File changed while reading.");
       const { title, campaign_uid, uid, expected_version_uid, ai_model } = fields;
       if (Boolean(uid) !== Boolean(expected_version_uid)) throw new Error("A revision needs both asset and version UIDs.");
-      const metadata = { title, campaign_uid, uid, expected_version_uid, ai_model, file_name: basename(file), sha256: sha(data) };
+      const digest = sha(data);
+      if (fields.expected_sha256 !== undefined && fields.expected_sha256 !== digest) throw new Error("Selected file changed before submission.");
+      const metadata = { title, campaign_uid, uid, expected_version_uid, ai_model, file_name: basename(file), sha256: digest };
       let receipt;
       for (let offset = 0; offset < data.length; offset += chunkSize) {
         const more = offset + chunkSize < data.length;

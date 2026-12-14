@@ -43,6 +43,10 @@ For a request such as “Redesign the BrandPrism homepage and send the graphics 
 6. For a requested revision, use `create_asset_version` with this same client's receipt `uid` and latest `version_uid` as `expected_version_uid`. Version history must be on. Only this client’s own unexpired work in review or rejected can be revised. If the version has changed, stop and reconcile with the owner. Propose a separate new asset for changes to approved work.
 7. Report source UIDs and revisions, local draft paths, remaining questions and each review receipt. Hand off to a human in **Managed Files → Review**. Submissions stay out of approved searches until approved. Do not approve, publish, share, deploy or delete as part of review.
 
+## Optional Grid Image Generation
+
+When requested, use the [Grid campaign workflow](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/grid.md) from the current checkout. Confirm that the worker is ready, the prompt is safe to share, the exact model is online and the quoted batch fits the authorized budget. Keep Grid and MCP credentials in separate local processes. Submit once with an explicit total ceiling. On timeout, collect by the saved reference. Never retry a charge automatically. Inspect the verified options, send only the selected file for human review, and report its source model, actual charge and receipt. Distinguish a saved batch from a new generation.
+
 ## Earlier Metadata Connections
 
 Use an existing [catalog-wide registration](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#catalog-wide-metadata-access) only when the owner explicitly intends that access. `mcp brands` reads names and colors. `mcp assets` reads approved or published records and version history. Both scopes allow following a designated logo. A search filter does not restrict the client's catalog access. These grants cannot download or submit files.

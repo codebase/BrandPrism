@@ -53,6 +53,10 @@
           </template>
         </fieldset>
         <dl>
+          <template v-if="currentVersion?.AIGenerated">
+            <dt>{{ $gettext("Origin") }}</dt>
+            <dd><bdi>{{ generationLabel(currentVersion) }}</bdi></dd>
+          </template>
           <dt>{{ $gettext("Owner") }}</dt><dd>{{ asset.CreatedBy }}</dd>
           <dt>{{ $gettext("Updated") }}</dt><dd>{{ date(asset.UpdatedAt) }}</dd>
           <dt>{{ $gettext("Asset ID") }}</dt><dd>{{ asset.UID }}</dd>
@@ -100,6 +104,7 @@
         <article v-for="version in asset.Versions" :key="version.UID">
           <strong>v{{ version.VersionNumber }} · <bdi>{{ version.FileName }}</bdi></strong>
           <small>{{ size(version.FileSize) }} · {{ date(version.CreatedAt) }}</small>
+          <small v-if="version.AIGenerated"><bdi>{{ generationLabel(version) }}</bdi></small>
           <p v-if="version.ChangeNote">{{ version.ChangeNote }}</p>
           <div v-if="version.UID !== asset.VersionUID && (canDownloadHistory || asset.CanRestore)" class="actions">
             <button v-if="canDownloadHistory" type="button" class="action-muted download-history" :disabled="busy" @click="download(version)">{{ $gettext("Download") }}</button>
@@ -154,6 +159,10 @@ export default {
     };
   },
   computed: {
+    // currentVersion matches the active revision even when history is reordered or partial.
+    currentVersion() {
+      return this.asset.VersionUID && this.asset.Versions?.find((version) => version.UID === this.asset.VersionUID);
+    },
     versioningOff() {
       return versioningDisabled(this.$config);
     },
@@ -237,6 +246,11 @@ export default {
     this.clearPreview();
   },
   methods: {
+    // generationLabel includes only the public model name for generated versions.
+    generationLabel(version) {
+      const model = version.AIModel?.trim();
+      return model ? this.$gettext("AI-generated with %{model}", { model }) : this.$gettext("AI-generated");
+    },
     campaignsFor,
     changeBrand(uid) {
       if (uid !== this.form.BrandID && campaignsFor(this.brands, this.form.BrandID).some((item) => item.UID === this.form.CampaignID)) {

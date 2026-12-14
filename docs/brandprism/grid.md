@@ -1,0 +1,50 @@
+# Generate campaign options with AI Power Grid
+
+Use the [local Grid client](../../scripts/brandprism-grid.mjs) from a current BrandPrism checkout with Node.js 24.15 or newer. The client separates a paid generation from a read-only result check and a BrandPrism submission. It only sends the prompt and generation settings to Grid. Keep confidential briefs, originals and credentials out of prompts.
+
+## Prepare the brief
+
+1. Connect the [agent](setup.md#connect-an-agent), retrieve the brand kit and choose a saved campaign. Follow the guidelines. Confirm the intended use and get permission to send a nonconfidential prompt to the provider.
+2. Check the [Grid API reference](https://aipowergrid.io/docs/api-client-reference) for model availability, the exact model ID, supported size and current estimate. A historical rate or an installed model does not guarantee capacity. Obtain an explicit spending limit before submitting.
+3. Store inputs and results outside the checkout in a private working directory. Supply credentials through a trusted launcher. Keep the Grid generation key separate from the MCP access token. Do not put either in arguments, prompts, browser code or chat.
+
+Here is an example of a four-option `brief.json`. The 40,000 micro-USD ceiling applies to the entire job and is equivalent to $0.04. This is an example limit. Confirm the quote separately. The client omits the seed so the provider can choose a different seed for each option.
+
+```json
+{
+  "model": "MOSS Image SFT BF16",
+  "size": "1024x1024",
+  "prompt": "Studio photograph of a fan of translucent glass color swatches on white, precise rounded edges, soft side light, generous clear space, no text or logos.",
+  "n": 4,
+  "max_cost_micro_usd": 40000
+}
+```
+
+## Generate once and collect
+
+With `AIPG_API_KEY` available only to the local generation client, use a new directory under an existing private parent. Replace the example paths with paths appropriate to your operating system. **Only the first command submits a billable job.**
+
+```sh
+node scripts/brandprism-grid.mjs generate /private/work/batch-01 /private/work/brief.json --confirm-cost
+node scripts/brandprism-grid.mjs collect /private/work/batch-01
+```
+
+The first command records a client reference before sending a request. If the connection fails, run only `collect` against the original directory. It asks for a result by job ID or client reference. If pending, wait and check again. A missing response can still represent a paid job. Investigate the saved reference before creating a different directory. Collection requires the expected model, cost within the cap, matching count, approved HTTPS media origins and a matching SHA-256 for every WebP. The client stores local proofs without signed URLs or the prompt.
+
+## Select one for review
+
+Inspect the options locally and check for visual defects, unsuitable content and third-party marks. Create a `selection.json` with a title and the campaign UID from the kit. Omit `campaign_uid` for an uncategorized submission.
+
+```json
+{ "title": "Launch campaign artwork", "campaign_uid": "REPLACE_WITH_SAVED_CAMPAIGN_UID" }
+```
+
+Use an MCP client authorized to submit to this brand. Provide its endpoint and access token through `BRANDPRISM_MCP_ENDPOINT` and `BRANDPRISM_MCP_TOKEN`. The Grid generation key is unnecessary for this step. The following command selects option 2.
+
+```sh
+node scripts/brandprism-grid.mjs review /private/work/batch-01 2 /private/work/selection.json
+```
+
+The chosen image enters **Managed Files → In Review** with model attribution in Details and version history. The other options stay local. A marker prevents accidental duplicate submissions. If interrupted, check the activity log and library before retrying. A revision uses only `uid` and `expected_version_uid` from the prior receipt. It requires version permission, versioning enabled, and the same agent's own pending or rejected file. A human must approve any release. The provider attribution is a client declaration. Keep the local job receipt for verification.
+
+Run offline tests with `node --test scripts/test/brandprism-grid.test.mjs scripts/test/brandprism-mcp.test.mjs`. The tests use local fixtures and mocked network calls.

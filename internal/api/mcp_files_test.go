@@ -160,7 +160,14 @@ func TestAgentReviewFlow(t *testing.T) {
 	version := map[string]any{"uid": uid, "expected_version_uid": read["version_uid"], "file_name": "logo.svg", "sha256": hash(second), "data_base64": encode(second)}
 	deny(outsider, "create_asset_version", version)
 	deny(peer, "create_asset_version", version)
-	require.False(t, owner("GET", "assets/"+uid, nil, 200).Get("CanShare").Bool())
+	require.NoError(t, db.Model(&entity.AssetVersion{}).Where("asset_id = ?", uid).Updates(map[string]any{
+		"AIGenerated": true, "AIModel": "AI Power Grid · MOSS Image", "AIPrompt": "private brief",
+	}).Error)
+	detail := owner("GET", "assets/"+uid, nil, 200)
+	require.False(t, detail.Get("CanShare").Bool())
+	require.True(t, detail.Get("Versions.0.AIGenerated").Bool())
+	require.Equal(t, "AI Power Grid · MOSS Image", detail.Get("Versions.0.AIModel").String())
+	require.NotContains(t, detail.Raw, "private brief")
 	// The granted MCP audience does not give access to the owner's REST session.
 	req := httptest.NewRequest("GET", site+"/api/v1/assets/"+uid, nil)
 	header.SetAuthorization(req, designer.token)

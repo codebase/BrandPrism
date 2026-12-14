@@ -104,7 +104,8 @@ func assetDetails(c *gin.Context, s *entity.Session, uid string) {
 		return
 	}
 	if assetHistoryAllowed(s, &a) {
-		if err := db.Where("asset_id = ?", uid).Order("version_number DESC").Find(&a.Versions).Error; err != nil {
+		// The model is useful provenance. The original prompt may include a private brief.
+		if err := db.Omit("AIPrompt").Where("asset_id = ?", uid).Order("version_number DESC").Find(&a.Versions).Error; err != nil {
 			assetError(c, err)
 			return
 		}
