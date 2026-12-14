@@ -25,6 +25,7 @@ Sections 1–12 cover how teams bring files into BrandPrism, find them and keep 
 
 ### Viewing & Managing Files
 
+- [x] Show [small previews in Managed Files](../../frontend/src/component/asset/managed-thumbnail.vue) as rows enter view. The [server checks download rights](../../internal/api/assets_test.go#L348) for the current version and returns a thumbnail for supported images. Other files keep their type icon.
 - [ ] Set custom thumbnails.
 - [x] Browse a [grid of media cards](../../frontend/src/page/photos.vue#L88).
 - [x] Switch to list or mosaic view with the [view selector](../../frontend/tests/vitest/component/photo/toolbar.test.js).
@@ -75,7 +76,7 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 
 - [ ] Drag files into the library to upload them.
 - [x] [Upload several files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L112) and retain successful uploads when one fails.
-- [x] [Copy an indexed original into a managed revision](../../internal/api/assets_test.go#L343) that survives changes to the indexed file.
+- [x] [Copy an indexed original into a managed revision](../../internal/api/assets_test.go#L403) that survives changes to the indexed file.
 - [x] Open [an existing linked record](../../frontend/tests/vitest/component/asset/managed-library.test.js#L95) instead of creating another copy.
 - [ ] Upload entire folders and preserve their hierarchy.
 - [ ] Support large file transfers.
@@ -140,7 +141,7 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 - [ ] Search across historical logo versions.
 - [ ] Filter by location.
 - [ ] Filter by visible objects.
-- [x] [Combine keywords, brand and campaign](../../internal/api/assets_test.go#L133) in a managed asset search.
+- [x] [Combine keywords, brand and campaign](../../internal/api/assets_test.go#L193) in a managed asset search.
 - [ ] Filter by verified usage rights, including territory and date.
 
 ### Search Experience
@@ -347,7 +348,7 @@ All assistant operations must respect the requesting user’s permissions. [Exte
 
 ### Actions & Drafts
 
-- [x] [Submit work for human review](../../internal/api/mcp_files_test.go#L115) through an authorized external agent.
+- [x] [Submit work for human review](../../internal/api/mcp_files_test.go#L151) through an authorized external agent.
 - [x] [Check the current submission receipt](../../scripts/test/brandprism-mcp.test.mjs#L102) without acting on feedback. A revision needs a separate request.
 - [ ] Build a collection from a request.
 - [ ] Organize folders.
@@ -443,10 +444,10 @@ The [asset lifecycle test](../../internal/entity/asset_test.go) exercises versio
 - [ ] Retain full version history without an application-defined revision limit.
 - [x] Keep [version history enabled by default](../../internal/config/customize/feature.go#L40) with [a switch in Settings](../../frontend/src/page/settings/content.vue#L10).
 - [x] Require [explicit overwrite confirmation](../../frontend/tests/vitest/component/asset/managed-library.test.js#L288) when versioning is off.
-- [x] [Upload a new version and reject stale replacements](../../internal/api/assets_test.go#L152).
-- [x] [Restore a previous version](../../internal/api/assets_test.go#L158) as a new draft with a reference to its source revision.
+- [x] [Upload a new version and reject stale replacements](../../internal/api/assets_test.go#L212).
+- [x] [Restore a previous version](../../internal/api/assets_test.go#L219) as a new draft with a reference to its source revision.
 - [ ] Distinguish major and minor revisions.
-- [x] Attach [a change note to a revision](../../internal/api/assets_test.go#L140) when submitting for review.
+- [x] Attach [a change note to a revision](../../internal/api/assets_test.go#L200) when submitting for review.
 - [ ] Compare two versions.
 - [ ] Highlight changes with a visual difference overlay.
 - [ ] Compare before and after with a slider.
@@ -458,7 +459,7 @@ The [asset lifecycle test](../../internal/entity/asset_test.go) exercises versio
 - [ ] Lock a version against changes.
 - [ ] Check files out for editing and back in on return.
 - [ ] Designate a master asset.
-- [x] [Preserve the prior bytes](../../internal/api/assets_test.go#L152) when uploading a revision with versioning enabled.
+- [x] [Preserve the prior bytes](../../internal/api/assets_test.go#L212) when uploading a revision with versioning enabled.
 - [ ] Browse a full parent and child version tree.
 - [ ] Trace derived assets back to their sources.
 - [ ] Branch creative variations.

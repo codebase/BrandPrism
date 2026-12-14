@@ -241,7 +241,7 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 
 ### API & Developer Tools
 
-- [x] Expose [managed file upload, metadata, review, download and revision operations](../../internal/api/assets_test.go#L117) through REST.
+- [x] Expose [managed file upload, metadata, review, download and revision operations](../../internal/api/assets_test.go#L177) through REST.
 - [ ] Query linked assets through GraphQL.
 - [x] Run an [authenticated MCP server](../../internal/mcp/server.go) with read tools and optional agent submissions.
 - [ ] Issue, rotate and revoke API keys.
@@ -276,7 +276,7 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 - [x] [Inspect agent activity and revoke access](../../internal/api/agents_test.go#L119).
 - [x] Search [approved or published brand assets](../../internal/mcp/tool_assets_test.go).
 - [x] Retrieve [brand guidelines and typography](../../internal/mcp/tool_brands.go#L120).
-- [x] Retrieve the [designated logo record](../../internal/mcp/tool_brands.go#L132) when approved or published and visible to the caller.
+- [x] Retrieve the [designated logo record](../../internal/mcp/tool_brands.go#L134) when approved or published and visible to the caller.
 - [x] Retrieve [saved brand colors](../../internal/mcp/tool_assets_test.go#L82).
 - [x] Find approved images by filtering [`search_assets` by type and approval state](../../internal/mcp/tool_assets.go#L143).
 - [x] Retrieve [recorded terms and expiry](../../internal/mcp/tool_asset_details.go).
@@ -369,7 +369,7 @@ These are proposed controls for evaluation. No certification or compliance deter
 - [ ] Flag potentially sensitive data for review.
 - [ ] Scan incoming files for malware.
 - [ ] Apply data loss prevention policies.
-- [x] [Block original file downloads](../../internal/api/assets_test.go#L149) when disabled in library settings.
+- [x] [Block original file downloads](../../internal/api/assets_test.go#L209) when disabled in library settings.
 - [ ] Configure distinct download policies for individual groups.
 - [ ] Control external sharing by policy.
 - [ ] Restrict which AI providers may process assets.
@@ -402,7 +402,7 @@ These are proposed controls for evaluation. No certification or compliance deter
 ### Reliability & Scale
 
 - [ ] Back up the metadata database.
-- [x] Export [supported originals, sidecars and library metadata](../../internal/api/backup_archive.go#L42) in a [password-protected ZIP](../../internal/api/backup_library_test.go#L53).
+- [x] Export [supported originals, sidecars and library metadata](../../internal/api/backup_archive.go#L42) in a [password-protected ZIP](../../internal/api/backup_library_test.go#L54).
 - [x] Include [retained managed revisions](../../internal/api/backup_managed_test.go#L57) in the export.
 - [ ] Recover a library to a selected point in time.
 - [ ] Verify file integrity against stored checksums.

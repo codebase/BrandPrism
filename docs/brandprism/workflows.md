@@ -130,22 +130,22 @@ The public endpoints return JSON. A visitor-facing portal and its publication wo
 
 ## 16. User & Permission Management
 
-The [managed asset role tests](../../internal/api/assets_test.go#L380) show which roles currently have access. A name in the [role registry](../../internal/auth/acl/roles.go) alone grants no managed asset permissions.
+The [managed asset role tests](../../internal/api/assets_test.go#L440) show which roles currently have access. A name in the [role registry](../../internal/auth/acl/roles.go) alone grants no managed asset permissions.
 
 ### Role Templates
 
 - [ ] Give a super administrator explicit authority over deployment-wide settings.
 - [ ] Limit an organization administrator to the assigned organization.
 - [ ] Let a brand administrator manage a brand’s settings and membership.
-- [x] Grant asset administrators [managed asset creation and review permissions](../../internal/api/assets_test.go#L385).
+- [x] Grant asset administrators [managed asset creation and review permissions](../../internal/api/assets_test.go#L445).
 - [ ] Let a brand manager maintain identity rules and brand kits.
 - [ ] Give a creative director oversight of campaign reviews.
 - [ ] Let a designer edit creative files and submit versions.
-- [x] Let contributors [upload drafts and submit their own work](../../internal/api/assets_test.go#L195) without approval or sharing privileges.
+- [x] Let contributors [upload drafts and submit their own work](../../internal/api/assets_test.go#L255) without approval or sharing privileges.
 - [ ] Limit a contributor’s uploads to assigned brands or projects.
 - [ ] Give a photographer access to assigned shoots and submissions.
 - [ ] Allow a reviewer to annotate assigned proofs.
-- [x] Let reviewers [approve or reject submitted work](../../internal/api/assets_test.go#L211).
+- [x] Let reviewers [approve or reject submitted work](../../internal/api/assets_test.go#L271).
 - [ ] Let a legal reviewer evaluate rights and required disclosures.
 - [ ] Give marketing users access to authorized campaign content.
 - [ ] Give sales users access to approved collateral.
@@ -161,7 +161,7 @@ The [managed asset role tests](../../internal/api/assets_test.go#L380) show whic
 - [ ] Assign users to groups.
 - [ ] Manage department-level groups.
 - [x] Enforce [server-side managed asset permissions](../../internal/api/assets.go#L79) for viewing, editing, approval, sharing and download.
-- [x] Hide [a contributor’s drafts](../../internal/api/assets_test.go#L199) from other contributors and reviewers.
+- [x] Hide [a contributor’s drafts](../../internal/api/assets_test.go#L259) from other contributors and reviewers.
 - [ ] Evaluate access rules against user and resource attributes.
 - [ ] Set folder-level permissions.
 - [ ] Restrict access to individual collections.
@@ -184,10 +184,10 @@ The [managed asset role tests](../../internal/api/assets_test.go#L380) show whic
 
 - [x] Default a newly created DAM asset record to [Draft](../../internal/entity/asset_test.go) in the database.
 - [ ] Mark an asset as In progress while a contributor edits it.
-- [x] Submit the [current revision for review](../../internal/api/assets_test.go#L140).
+- [x] Submit the [current revision for review](../../internal/api/assets_test.go#L200).
 - [ ] Return a version with Changes requested and the required edits.
-- [x] Mark an accepted version as [Approved](../../internal/api/assets_test.go#L143).
-- [x] [Reject a version and retain the reviewer’s note](../../internal/api/assets_test.go#L217).
+- [x] Mark an accepted version as [Approved](../../internal/api/assets_test.go#L203).
+- [x] [Reject a version and retain the reviewer’s note](../../internal/api/assets_test.go#L277).
 - [ ] Schedule an approved version for future publication.
 - [ ] Mark the released version as Published.
 - [ ] Add a distinct Expired lifecycle state when permitted use ends.
@@ -219,7 +219,7 @@ The [managed asset role tests](../../internal/api/assets_test.go#L380) show whic
 - [x] Show the [decision, user, date and version](../../frontend/src/component/asset/managed-inspector.vue#L129) in the file’s activity history.
 - [ ] Capture electronic sign-off against the reviewed version.
 - [ ] Expire approval after a specified interval.
-- [x] [Require renewed approval](../../internal/api/assets_test.go#L152) for a replacement file.
+- [x] [Require renewed approval](../../internal/api/assets_test.go#L212) for a replacement file.
 - [ ] Publish automatically after all required approvals and rights checks pass.
 
 ## 18. Creative Proofing
@@ -318,9 +318,9 @@ The [asset download handler](../../internal/api/assets_download.go) includes ini
 
 ### Export Controls
 
-- [x] Download the [original file when permitted](../../internal/api/assets_test.go#L145).
+- [x] Download the [original file when permitted](../../internal/api/assets_test.go#L205).
 - [ ] Enter custom image dimensions.
-- [x] Download a [small JPEG rendition through the API](../../internal/api/assets_test.go#L365).
+- [x] Download a [small JPEG rendition through the API](../../internal/api/assets_test.go#L425).
 - [ ] Choose from multiple preset sizes in the interface.
 - [ ] Specify a custom aspect ratio.
 - [ ] Convert the file format on export.
@@ -450,7 +450,7 @@ These initial preset values are editable product targets. Dimensions are width �
 ### Enforcement & Review
 
 - [ ] Schedule renewal reminders.
-- [x] Block [managed downloads and approval after expiry](../../internal/api/assets_test.go#L163).
+- [x] Block [managed downloads and approval after expiry](../../internal/api/assets_test.go#L223).
 - [x] Block [expired asset share links](../../internal/api/asset_links_test.go#L116).
 - [ ] Unpublish content when rights expire.
 - [ ] Evaluate verified territory, purpose and channel restrictions before download.
