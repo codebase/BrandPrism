@@ -55,7 +55,7 @@ export function versioningDisabled(config) {
 }
 
 export async function uploadAsset(file, options = {}) {
-  const { asset, note, signal, onUploadProgress, replaceCurrent } = options;
+  const { asset, brandID, note, signal, onUploadProgress, replaceCurrent } = options;
   const form = new FormData();
   form.append("file", file);
   if (asset) {
@@ -66,6 +66,8 @@ export async function uploadAsset(file, options = {}) {
     if (note) {
       form.append("ChangeNote", note);
     }
+  } else if (brandID) {
+    form.append("BrandID", brandID);
   }
   const url = asset ? recordPath(asset) + "/versions" : "assets";
   const { data } = await $api.post(url, form, { signal, onUploadProgress });
@@ -98,12 +100,16 @@ export function fileName(value) {
 
 export async function assetBlob(asset, signal, version = null, approved = false) {
   const historical = version && version.UID !== asset.VersionUID;
-  if (!asset.CanDownload || expired(asset) || (historical && !asset.CanDownloadHistory) || (approved && asset.ApprovalState !== "approved")) {
+  if (!asset.CanDownload || expired(asset) || (historical && !asset.CanDownloadHistory) ||
+    (approved && (historical || !["approved", "published"].includes(asset.ApprovalState)))) {
     throw new Error("Asset unavailable for download");
   }
   const params = { version: version?.UID || asset.VersionUID };
   if (approved) {
     params.approved = true;
+    if (asset.ApprovalState === "published") {
+      params.allow_published = true;
+    }
   }
   const { data } = await $api.get(recordPath(asset) + "/download", { params, signal, responseType: "blob" });
   return data;

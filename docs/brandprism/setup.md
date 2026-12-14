@@ -20,7 +20,7 @@ The guide asks before starting the pinned release and offers a first task. For u
 
 **Already using the first preview?** The original quick installer saved only the Compose file and library volume. For a running installation, `node scripts/brandprism.mjs update` can recognize the exact original file, verify the image and volume, and register the existing library. For a stopped installation, run `node scripts/brandprism.mjs install --yes` first to verify and start it. If the manager reports an unknown file or volume, preserve the installation and check its origin before proceeding.
 
-**First sign-in on a new build.** The empty library offers shortcuts to create a brand kit, add a file and connect an agent where permitted. These steps are optional. Dismissing the guide affects only your account in this browser. Find the same tools later in **Brand Kits**, **Managed Files** and **Settings → Agents**.
+For the optional [Brand Setup guide](#brand-setup), use a current source build.
 
 Before loading a new image, the manager checks the generated Compose file and image archive against the published release's checksums. It verifies the loaded Docker image ID, container volume, password mode, health and denial of anonymous photo and asset access. Keep the adjacent `brandprism.json` file with your installation. It tracks image versions and the names of the current and recovery volumes. It contains no password.
 
@@ -146,6 +146,16 @@ node scripts/brandprism-local.mjs start
 The first start installs missing dependencies, builds the client and server if needed and runs the app in the foreground. The private directory `.local/brandprism/` holds the SQLite library, originals and the initial `admin-password` file. Read that file privately to sign in as **admin**. Stop the server with Ctrl+C. After a source change, run `node scripts/brandprism-local.mjs setup` to rebuild without starting. If the lockfile changed, run `npm ci --ignore-scripts --no-audit --no-fund` before rebuilding.
 
 All local launchers use password authentication, session-bound previews and a separate private data directory. WebDAV and optional AI classification are disabled. If the launcher reports an ownership problem or configuration override, review the indicated file and back up existing data before changing anything.
+
+## Brand Setup
+
+On a [current source build](#build-from-source), an empty library offers a setup guide to unrestricted administrators who can edit kits and upload files. Open **Settings → General → Brand Setup** to replay it, even after dismissal. The pinned `v0.1.0-preview.1` image lacks this guide.
+
+1. Save a kit with your brand’s colors, typography and guidelines, or select an existing brand. Progress is specific to that saved brand. If a link is stale, choose the intended kit again.
+2. From the saved kit, choose **Add a logo**. Check **Uploads go to** in **Managed Files** before uploading an image or vector. Record the actual **Usage Rights** and any expiry, save and have a person approve the current version. If you edit the rights, review and approve the file again. Choose **Official Logo** in **Edit Kit** and save the kit. The guide checks for an approved or published, unexpired logo from this brand with recorded terms.
+3. If offered, use **Settings → Agents** to register a client for this brand with only the permissions it needs. Start OAuth in the client. The owner reviews the brand and permissions in the browser before choosing **Allow**. Use **Check connection** to verify consent. Registration alone leaves this step pending.
+
+Use **Back to setup** to check progress and **Finish Setup** when complete. Dismissal applies only to your account in this browser. You can skip connecting an agent by dismissing the guide.
 
 ## Agent Checks
 

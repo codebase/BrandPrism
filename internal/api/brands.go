@@ -114,8 +114,11 @@ func validateAssetRelations(tx *gorm.DB, a *entity.Asset) error {
 	return nil
 }
 
+// The picker, the official mark and named variants all require the same
+// current revision. An asset with a missing version cannot supply a logo.
 func kitLogos(db *gorm.DB) *gorm.DB {
 	return db.Model(&entity.Asset{}).
+		Where("EXISTS (SELECT 1 FROM asset_versions AS av WHERE av.asset_id = assets.asset_uid AND av.version_uid = assets.version_uid AND av.version_number = assets.version)").
 		Where("version > 0 AND approval_state IN ?", []entity.ApprovalState{entity.ApprovalStateApproved, entity.ApprovalStatePublished}).
 		Where("asset_type IN ?", []entity.AssetType{entity.AssetTypeImage, entity.AssetTypeVector}).
 		Where("(expires_at = '' OR expires_at >= ?)", assetDate())

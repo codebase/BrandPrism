@@ -1,5 +1,8 @@
 <template>
   <section class="p-tab p-settings-agents" aria-labelledby="agents-title">
+    <router-link v-if="setupQuery" :to="backToSetup" class="back-to-setup">
+      <i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ $gettext("Back to setup") }}
+    </router-link>
     <header class="bar">
       <h1 id="agents-title">{{ $gettext("Agents") }}</h1>
       <div v-if="eligible && secure && !form" class="controls">
@@ -43,6 +46,9 @@
                   <option value="" disabled>{{ $gettext("Select a Brand") }}</option>
                   <option v-for="brand in brands" :key="brand.UID" :value="brand.UID">{{ brand.Name }} · {{ brand.Slug }}</option>
                 </select>
+                <span v-if="setupQuery && !editing && !form.brandUID" class="agent-caption kit-prompt">
+                  {{ $gettext("Choose a saved brand kit to continue setup.") }}
+                </span>
               </label>
             </div>
             <label>{{ $gettext("OAuth Callback URL") }}
@@ -78,7 +84,7 @@
             <div v-if="current === item.clientUID" class="details">
               <template v-if="!item.disabled">
                 <h3>{{ item.connected ? $gettext("Connection Details") : $gettext("Connect Your Client") }}</h3>
-                <p>{{ $gettext("Add a Streamable HTTP server in your client. Choose OAuth with PKCE, enter these settings and sign in to approve. Leave the client secret empty.") }}</p>
+                <p>{{ $gettext("Add a Streamable HTTP server in your MCP client. Choose OAuth with PKCE, enter these settings and leave the client secret empty.") }}</p>
                 <dl>
                   <div v-for="field in connection(item)" :key="field.label" class="setting">
                     <dt>{{ field.label }}</dt>
@@ -89,6 +95,12 @@
                   </div>
                 </dl>
                 <p v-if="local" class="agent-caption">{{ $gettext("This loopback address is reachable only from a client on this computer.") }}</p>
+                <div v-if="!item.connected && enabled" class="authorization">
+                  <p>{{ $gettext("Start the connection in your client. When BrandPrism opens, review the brand and permissions. Choose Allow only if you started the request and agree to that access.") }}</p>
+                  <button type="button" class="check-connection" :disabled="busy" @click="checkConnection(item)">
+                    {{ $gettext("Check connection") }}
+                  </button>
+                </div>
                 <div class="bar">
                   <h3>{{ $gettext("Permissions") }}</h3>
                   <button v-if="canRegister" type="button" class="edit" :disabled="busy" @click="edit(item)">{{ $gettext("Edit Access") }}</button>
@@ -144,10 +156,10 @@ export function canManageAgents(config, session, staticDemo) {
 
 const pageSize = 100;
 const eventsPerPage = 8;
-async function list(path, signal) {
+async function list(path, signal, filters = {}) {
   const rows = [];
   for (;;) {
-    const { data } = await api.get(path, { params: { count: pageSize, offset: rows.length }, signal });
+    const { data } = await api.get(path, { params: { ...filters, count: pageSize, offset: rows.length }, signal });
     if (!Array.isArray(data)) {
       throw new Error("Invalid response");
     }
@@ -162,13 +174,33 @@ export default {
   name: "PSettingsAgents",
   data() {
     return {
-      agents: [], brands: [], events: [], more: false, loaded: false, form: null, editing: "",
+      agents: [], brands: [], events: [], more: false, loaded: false, form: null, editing: "", setupChoice: "",
       current: "", confirm: false, error: "", notice: "", request: null, secure: secureOrigin(window.location),
     };
   },
   computed: {
     eligible() {
       return canManageAgents(this.$config, this.$session, this.$staticDemo);
+    },
+    setupQuery() {
+      const route = this.$route;
+      return route?.name === "settings_agents" && route.query?.setup === "guide" ? route.query : null;
+    },
+    initialBrandUID() {
+      if (!this.setupQuery) {
+        return this.brands.length === 1 ? this.brands[0].UID : "";
+      }
+      // A stale guide link must never silently grant access to a different kit.
+      const uid = this.setupChoice || this.setupQuery.brand;
+      return typeof uid === "string" && this.brands.some((b) => b.UID === uid) ? uid : "";
+    },
+    backToSetup() {
+      const query = { setup: "guide" };
+      const uid = this.form && !this.editing ? this.form.brandUID : this.initialBrandUID;
+      if (uid && this.brands.some((b) => b.UID === uid)) {
+        query.brand = uid;
+      }
+      return { name: "browse", query };
     },
     local() {
       return secureOrigin({ hostname: window.location.hostname, protocol: "http:" });
@@ -195,6 +227,18 @@ export default {
         { key: "submit", label: this.$gettext("Submit assets and read decisions and shared notes on its own submissions"), locked: !this.form?.assets },
         { key: "version", label: this.$gettext("Add versions to this agent’s own unapproved submissions"), locked: !this.form?.submit },
       ];
+    },
+  },
+  watch: {
+    setupQuery(next, previous) {
+      if (next && previous && next.brand === previous.brand) {
+        return;
+      }
+      this.setupChoice = "";
+      if (this.form && !this.editing) {
+        // Never carry the previous kit’s draft permissions into a new setup.
+        this.edit();
+      }
     },
   },
   mounted() {
@@ -249,7 +293,7 @@ export default {
       this.editing = item?.clientUID || "";
       this.form = {
         name: item?.name || "", callback: item?.callback || "",
-        brandUID: item?.brandUID || (this.brands.length === 1 ? this.brands[0].UID : ""),
+        brandUID: item ? item.brandUID : this.initialBrandUID,
         assets: !!item?.assets, briefs: !!item?.assets && item.briefs === true,
         download: !!item?.download, submit: !!item?.submit, version: !!item?.version,
       };
@@ -276,11 +320,13 @@ export default {
         const { data } = this.editing
           ? await api.patch(path, access, { signal })
           : await api.post("agents", { name, callback, brandUID, ...access }, { signal });
-        if (!data?.clientUID) {
-          throw new Error("Missing client ID");
+        if (!data?.clientUID || data.brandUID !== brandUID) {
+          throw new Error("Unexpected agent registration");
         }
         if (this.editing) {
           this.disable(this.editing);
+        } else if (this.setupQuery) {
+          this.setupChoice = brandUID;
         }
         this.agents.unshift(data);
         this.cancel();
@@ -288,6 +334,21 @@ export default {
         this.notice = this.$gettext("Agent registered. Complete authorization in your client.");
         this.events = [{ action: "register", outcome: "allowed", createdAt: data.createdAt }];
         this.more = false;
+      });
+    },
+    // Consent happens in the browser. Only the server can confirm an active grant.
+    checkConnection(item) {
+      return this.run(async (signal) => {
+        const agents = await list("agents", signal, { brand_uid: item.brandUID });
+        const latest = agents.find((row) => row.clientUID === item.clientUID && row.brandUID === item.brandUID);
+        if (!latest || typeof latest.connected !== "boolean") {
+          throw new Error("Unknown agent");
+        }
+        item.disabled = !!latest.disabled;
+        item.connected = !item.disabled && latest.connected;
+        if (!item.disabled) {
+          this.notice = item.connected ? this.$gettext("Connection confirmed.") : this.$gettext("Still waiting for approval in BrandPrism.");
+        }
       });
     },
     disable(uid) {
@@ -403,6 +464,11 @@ h2 { font-size: 22px; }
 h3 { font-size: 17px; }
 p { margin-top: 7px; color: var(--faint); }
 .agent-caption, time, small, .state { font-size: 13px; color: var(--faint); }
+.back-to-setup { display: inline-flex; align-items: center; min-height: 36px; margin-bottom: 8px; color: var(--faint); font-size: 14px; text-decoration: none; }
+.back-to-setup:hover, .back-to-setup:focus-visible { color: var(--ink); }
+.back-to-setup i { font-size: 18px; }
+.authorization { margin-top: 16px; }
+.check-connection { margin-top: 10px; }
 .notice { color: rgb(var(--v-theme-primary)); }
 .agent-warning { padding: 12px 14px; border-radius: 12px; background: rgb(228 144 8 / 0.12); color: var(--ink); }
 .bar, .controls, .summary, .permission { display: flex; gap: 10px; align-items: center; }
@@ -412,7 +478,7 @@ p { margin-top: 7px; color: var(--faint); }
 .panel { padding: clamp(18px, 3vw, 26px); }
 .agent + .agent { margin-top: 10px; }
 fieldset { margin-top: 18px; border: 0; min-width: 0; }
-.fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-bottom: 16px; }
+.fields { display: grid; align-items: start; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-bottom: 16px; }
 label { display: grid; min-width: 0; font-size: 14px; font-weight: 560; gap: 6px; }
 button, input, select, .agent-primary { color: inherit; font: inherit; }
 input:not([type=checkbox]), select { width: 100%; border-radius: 10px; font-size: 15px; font-weight: 400; background: var(--fill); padding: 11px 13px; color: inherit; min-width: 0; }

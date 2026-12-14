@@ -39,7 +39,7 @@
       </p-scroll>
 
       <p-photo-clipboard v-if="!$staticDemo" :context="context" :refresh="refresh"></p-photo-clipboard>
-      <library-setup v-if="offerSetup" :has-media="results.length > 0" @hide="setupHidden = true" />
+      <library-setup v-if="offerSetup" :key="$route.fullPath" :has-media="results.length > 0" @hide="hideSetup" />
 
       <section v-if="matchingFiles.length" class="file-results" aria-labelledby="files-heading">
         <div class="results-heading">
@@ -280,9 +280,12 @@ export default {
   computed: {
     // offerSetup limits the guide to a successful, unfiltered library visit.
     offerSetup() {
+      const query = this.$route.query;
+      const guide = query.setup === "guide";
       return !this.setupHidden && this.isLibrary && !this.managedOpen && !this.loading &&
-        (this.complete || this.results.length > 0) && Object.keys(this.$route.query).every(key => ["view", "order", "reverse"].includes(key)) &&
-        canOfferSetup(this.$config, this.$session, this.$staticDemo, this.results.length > 0);
+        (this.complete || this.results.length > 0) && Object.keys(query).every(key =>
+        ["view", "order", "reverse"].includes(key) || (guide && ["setup", "brand"].includes(key))) &&
+        canOfferSetup(this.$config, this.$session, this.$staticDemo, this.results.length > 0, guide);
     },
     canManage() {
       return this.isLibrary && !this.$staticDemo && !this.$config.values.public && this.$config.allow("assets", "search");
@@ -338,6 +341,9 @@ export default {
         return;
       }
       this.inspecting = -1;
+      if (this.$route.query.setup === "guide") {
+        this.setupHidden = false;
+      }
       if (this.managedOpen) {
         return;
       }
@@ -471,9 +477,21 @@ export default {
         this.$router.replace({ query });
       }
     },
+    hideSetup() {
+      this.setupHidden = true;
+      if (this.$route.query.setup === "guide") {
+        const query = { ...this.$route.query };
+        delete query.setup;
+        delete query.brand;
+        this.$router.replace({ query });
+      }
+    },
     closeManaged() {
       const query = { ...this.$route.query };
-      for (const key of ["panel", "files", "brand", "campaign", "status"]) {
+      if (query.setup !== "guide") {
+        delete query.brand;
+      }
+      for (const key of ["panel", "files", "campaign", "status", "asset"]) {
         delete query[key];
       }
       this.$router.replace({ query });

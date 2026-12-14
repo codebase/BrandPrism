@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mount, flushPromises } from "@vue/test-utils";
+import { reactive } from "vue";
+import { mount, flushPromises, RouterLinkStub } from "@vue/test-utils";
 import $api from "common/api";
 import saveAs from "file-saver";
 import { assetBlob, assetFilters, approvedKit, archiveLimit, eligibleForKit, expired, fileName, updateAsset, uploadAsset } from "common/managed-assets";
@@ -40,15 +41,16 @@ describe("managed asset library", () => {
     return wrapper.get("[name=ReviewNote]");
   }
 
-  async function render({ props = {}, allow = true, readonly = false, demo = false, publicMode = false, features = {} } = {}) {
+  async function render({ props = {}, allow = true, readonly = false, demo = false, publicMode = false, features = {}, mocks = {} } = {}) {
     wrapper = mount(ManagedLibrary, {
       props,
       global: {
         mocks: {
           $staticDemo: demo,
           $config: { values: { public: publicMode, readonly }, allow: () => allow, getSettings: () => ({ features }) },
+          ...mocks,
         },
-        stubs: { ManagedLinks: true },
+        stubs: { ManagedLinks: true, RouterLink: RouterLinkStub },
       },
     });
     await flushPromises();
@@ -90,6 +92,178 @@ describe("managed asset library", () => {
     await wrapper.get(".search-tools").trigger("submit");
     expect(wrapper.emitted("filter")[0][0].q).toBe("packaging");
     expect(assetFilters({ q: [], status: "unknown", brand: null })).toEqual({ q: "", status: "", brand: "", campaign: "" });
+  });
+
+  describe("guided brand uploads", () => {
+    const logo = { ...approved, UID: "a000000000000001", Type: "vector", License: "Owned by the studio" };
+    const kits = [{ UID: "Other", Name: "Other Studio" }, { UID: row.BrandID, Name: "North Studio" }];
+    const drop = (...files) => wrapper.get(".managed-library").trigger("drop", { dataTransfer: { files } });
+    const file = new File(["logo"], "logo.svg");
+
+    async function guide({ brand = row.BrandID, asset, detail = logo, admin = true, canView = true } = {}) {
+      const route = reactive({ query: { panel: "managed", setup: "guide", brand, asset } });
+      get.mockImplementation(async (path) => ({ data: path === "brands" ? kits : path === "assets" ? list : detail }));
+      await render({ mocks: {
+        $route: route,
+        $config: {
+          values: {}, feature: () => true, allow: (resource, action) => canView || resource !== "assets" || action !== "view",
+          isPublic: () => false, isDemo: () => false, isPortal: () => false, insufficientStorage: () => false,
+        },
+        $session: { user: { UID: "owner" }, isAdmin: () => admin, isAuthenticated: () => true, hasScope: () => false },
+      } });
+      return route;
+    }
+
+    it("pins a named saved brand for all new files and keeps the destination when clearing filters", async () => {
+      list = [];
+      await guide();
+      expect(wrapper.get(".setup-row").text()).toContain("North Studio");
+      expect(wrapper.getComponent(RouterLinkStub).props("to")).toEqual({ name: "browse", query: { setup: "guide", brand: row.BrandID } });
+      expect(get.mock.calls[0][0]).toBe("brands");
+      expect(get.mock.calls[1][1].params.brand_id).toBe(row.BrandID);
+      await wrapper.get("[name=q]").setValue("search");
+      await wrapper.get(".search-tools .clear").trigger("click");
+      await wrapper.get(".search-tools").trigger("submit");
+      expect(wrapper.emitted("filter")[0][0]).toMatchObject({ brand: row.BrandID, q: "" });
+      await drop(file, file);
+      await flushPromises();
+      expect(post).toHaveBeenCalledTimes(2);
+      for (const [path, form] of post.mock.calls) {
+        expect(path).toBe("assets");
+        expect([...form.keys()]).toEqual(["file", "BrandID"]);
+        expect(form.get("BrandID")).toBe(row.BrandID);
+      }
+      expect(put).not.toHaveBeenCalled();
+    });
+
+    it.each(["unknown", "", ["Spectrum"]])("does not infer a fallback brand for %j", async brand => {
+      await guide({ brand, asset: logo.UID });
+      expect(wrapper.getComponent(RouterLinkStub).props("to")).toEqual({ name: "browse", query: { setup: "guide" } });
+      expect(wrapper.find(".upload, .setup-row, dialog").exists()).toBe(false);
+      await drop(file);
+      expect(get.mock.calls.map(([path]) => path)).toEqual(["brands"]);
+      expect(post).not.toHaveBeenCalled();
+    });
+
+    it("stops a batch when the destination changes and never retargets a pending file", async () => {
+      const route = await guide();
+      const pending = Promise.withResolvers();
+      post.mockReturnValueOnce(pending.promise);
+      await drop(file, file);
+      expect(post.mock.calls[0][1].get("BrandID")).toBe(row.BrandID);
+      route.query.brand = "Other";
+      await flushPromises();
+      expect(post.mock.calls[0][2].signal.aborted).toBe(true);
+      pending.resolve({ data: row });
+      await flushPromises();
+      await drop(file);
+      expect(wrapper.find(".upload, dialog, .setup-row").exists()).toBe(false);
+      expect(post).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not drop the brand assignment when setup ends during a native file picker", async () => {
+      const route = await guide();
+      await wrapper.get(".upload").trigger("click");
+      delete route.query.setup;
+      await flushPromises();
+      const input = wrapper.get("input[type=file]");
+      Object.defineProperty(input.element, "files", { value: [file] });
+      await input.trigger("change");
+      expect(post).not.toHaveBeenCalled();
+    });
+
+    it("discards a late permission-checked detail after a destination change", async () => {
+      const route = await guide();
+      const pending = Promise.withResolvers();
+      get.mockReturnValueOnce(pending.promise);
+      route.query.asset = logo.UID;
+      await flushPromises();
+      expect(get.mock.lastCall[0]).toBe("assets/" + logo.UID);
+      route.query.brand = "Other";
+      await flushPromises();
+      expect(get.mock.lastCall[1].signal.aborted).toBe(true);
+      pending.resolve({ data: logo });
+      await flushPromises();
+      expect(wrapper.find("dialog, .setup-action").exists()).toBe(false);
+    });
+
+    it("opens an off-page file by visible detail and offers a return to the same kit", async () => {
+      list = [];
+      await guide({ asset: logo.UID });
+      expect(get.mock.calls.map(([path]) => path)).toContain("assets/" + logo.UID);
+      expect(wrapper.get("dialog h2").text()).toBe(logo.Title);
+      await wrapper.get('dialog button[aria-label="Close"]').trigger("click");
+      expect(wrapper.get(".setup-row").getComponent(RouterLinkStub).props("to")).toEqual({
+        name: "brand_kits", query: { setup: "guide", brand: row.BrandID, choose: "logo" },
+      });
+      expect(put).not.toHaveBeenCalled();
+      expect(post).not.toHaveBeenCalled();
+    });
+
+    it.each([{ UID: "other" }, { BrandID: "Other" }, { DeletedAt: "2020-02-01" }, { VersionUID: "" }])(
+      "rejects unavailable or mismatched file details (%o)", async change => {
+        list = [];
+        await guide({ asset: logo.UID, detail: { ...logo, ...change, Title: "Hidden file" } });
+        expect(wrapper.find("dialog, .setup-action").exists()).toBe(false);
+        expect(wrapper.text()).not.toContain("Hidden file");
+      }
+    );
+
+    it.each([{ admin: false }, { canView: false }, { asset: ".." }, { asset: [logo.UID] }])(
+      "does not follow ineligible or malformed deep links (%o)", async options => {
+        await guide({ asset: logo.UID, ...options });
+        expect(get.mock.calls.every(([path]) => ["assets", "brands"].includes(path))).toBe(true);
+        expect(wrapper.find("dialog").exists()).toBe(false);
+        if (options.admin === false) {
+          expect(wrapper.find(".setup-row, .setup-back").exists()).toBe(false);
+        }
+      }
+    );
+
+    it("lets the owner enter missing usage terms without changing the file", async () => {
+      list = [{ ...logo, License: " " }];
+      await guide({ detail: list[0] });
+      expect(wrapper.get(".setup-action").text()).toContain("Add usage rights");
+      await wrapper.get(".setup-action").trigger("click");
+      await flushPromises();
+      expect(wrapper.find("dialog [name=License]").exists()).toBe(true);
+      expect(put).not.toHaveBeenCalled();
+      expect(post).not.toHaveBeenCalled();
+    });
+
+    it("offers logo selection only for an eligible current revision", async () => {
+      list = [
+        { ...logo, ApprovalState: "draft" }, { ...logo, UID: "b", Type: "document" },
+        { ...logo, UID: "c", ExpiresAt: "2000-01-01" }, { ...logo, UID: "d", BrandID: "Other" },
+      ];
+      await guide();
+      expect(wrapper.find(".setup-action").exists()).toBe(false);
+      list = [{ ...logo, ApprovalState: "published" }];
+      await wrapper.vm.load();
+      expect(wrapper.get(".setup-action").text()).toContain("Choose official logo");
+    });
+
+    it("keeps ordinary filters and version uploads independent of setup", async () => {
+      await render({ props: { query: { brand: row.BrandID } } });
+      await drop(file);
+      await flushPromises();
+      expect(post.mock.calls[0][1].has("BrandID")).toBe(false);
+      await uploadAsset(file, { asset: row, brandID: row.BrandID });
+      expect(post.mock.lastCall[0]).toBe("assets/asset1/versions");
+      expect(post.mock.lastCall[1].has("BrandID")).toBe(false);
+    });
+  });
+
+  it("allows permitted published previews without relaxing rights, history or ZIP rules", async () => {
+    const published = { ...approved, ApprovalState: "published" };
+    expect(eligibleForKit([published])).toBe(false);
+    for (const item of [{ ...published, CanDownload: false }, { ...published, ExpiresAt: "2000-01-01" }, row]) {
+      await expect(assetBlob(item, undefined, null, true)).rejects.toThrow();
+    }
+    await expect(assetBlob({ ...published, CanDownloadHistory: true }, undefined, row.Versions[1], true)).rejects.toThrow();
+    expect(get).not.toHaveBeenCalled();
+    await assetBlob(published, undefined, null, true);
+    expect(get.mock.lastCall[1].params).toEqual({ version: row.VersionUID, approved: true, allow_published: true });
   });
 
   it("opens an indexed asset if it is already linked and never posts another record", async () => {

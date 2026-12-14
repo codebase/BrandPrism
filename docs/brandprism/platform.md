@@ -245,7 +245,7 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 - [ ] Query linked assets through GraphQL.
 - [x] Run an [authenticated MCP server](../../internal/mcp/server.go) with read tools and optional agent submissions.
 - [ ] Issue, rotate and revoke API keys.
-- [x] Guide an agent through [OAuth registration](../../frontend/tests/vitest/page/settings/agents.test.js#L71) and verify [S256 PKCE](../../internal/auth/oauth/pkce_test.go#L31).
+- [x] Guide an agent through [OAuth registration](../../frontend/tests/vitest/page/settings/agents.test.js#L75) and verify [S256 PKCE](../../internal/auth/oauth/pkce_test.go#L31).
 - [x] Display [the assigned brand and requested actions at consent](../../frontend/tests/vitest/page/auth/consent.test.js#L88) and require the `mcp` scope.
 - [ ] Scope service accounts to required resources.
 - [ ] Subscribe to outbound webhooks.
@@ -271,9 +271,9 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 
 **Settings → Agents** starts with read access to one brand’s identity (`mcp brands`). Add `assets` to read approved materials, resolve the logo and list campaigns. Brief access, download, submission and revision each require additional permission on the client. See the [setup guide](setup.md#connect-an-agent) and [tool contract](../../internal/mcp/README.md#brandprism-access). The pinned `v0.1.0-preview.1` installer has only the [catalog-wide DAM metadata tools](setup.md#catalog-wide-metadata-access).
 
-- [x] [Register an agent for one brand](../../frontend/tests/vitest/page/settings/agents.test.js#L71) and [deny another brand’s kit](../../internal/api/mcp_files_test.go#L127).
-- [x] [Rotate the client ID on permission changes](../../frontend/tests/vitest/page/settings/agents.test.js#L135) and disable the old registration.
-- [x] [Inspect agent activity and revoke access](../../internal/api/agents_test.go#L127).
+- [x] [Register an agent for one brand](../../frontend/tests/vitest/page/settings/agents.test.js#L75) and [deny another brand’s kit](../../internal/api/mcp_files_test.go#L127).
+- [x] [Rotate the client ID on permission changes](../../frontend/tests/vitest/page/settings/agents.test.js#L250) and disable the old registration.
+- [x] [Inspect agent activity and revoke access](../../internal/api/agents_test.go#L130).
 - [x] Search [approved or published brand assets](../../internal/mcp/tool_assets_test.go).
 - [x] Retrieve [brand guidelines and typography](../../internal/mcp/tool_brands.go#L181).
 - [x] Retrieve the [designated logo record](../../internal/mcp/tool_brands.go#L198) when approved or published and visible to the caller.
@@ -372,7 +372,7 @@ These are proposed controls for evaluation. No certification or compliance deter
 - [ ] Flag potentially sensitive data for review.
 - [ ] Scan incoming files for malware.
 - [ ] Apply data loss prevention policies.
-- [x] [Block original file downloads](../../internal/api/assets_test.go#L209) when disabled in library settings.
+- [x] [Block original file downloads](../../internal/api/assets_test.go#L217) when disabled in library settings.
 - [ ] Configure distinct download policies for individual groups.
 - [ ] Control external sharing by policy.
 - [ ] Restrict which AI providers may process assets.
@@ -466,8 +466,9 @@ These are proposed controls for evaluation. No certification or compliance deter
 - [ ] Choose visible table columns.
 - [ ] Check contrast, focus visibility and accessible controls across workflows.
 - [ ] Verify screen reader support for core tasks.
-- [x] Guide owners through [brand setup, file uploads, agent connections and imports](../../frontend/tests/vitest/component/asset/library-setup.test.js#L54).
-- [x] Track [setup progress and per-user dismissal](../../frontend/tests/vitest/component/asset/library-setup.test.js#L104) and hide agent setup when MCP is disabled.
+- [x] Guide owners through [saving a kit and uploading a logo](../../frontend/tests/vitest/component/asset/library-setup.test.js#L56), [recording usage rights](../../frontend/tests/vitest/component/asset/library-setup.test.js#L194) and [confirming agent consent](../../frontend/tests/vitest/component/asset/library-setup.test.js#L218).
+- [x] Reopen [Brand Setup](setup.md#brand-setup) from Settings and [choose the brand to check](../../frontend/tests/vitest/component/asset/library-setup.test.js#L155).
+- [x] Track [setup progress and per-user dismissal](../../frontend/tests/vitest/component/asset/library-setup.test.js#L107) and hide agent setup when MCP is disabled.
 - [x] Offer [interactive first-run choices](../../scripts/test/brandprism-release.test.mjs#L279) in the installer.
 - [ ] Offer onboarding tutorials for other roles.
 - [ ] Offer contextual help at the point of use.

@@ -132,6 +132,7 @@ func describeAgent(policy entity.AgentPolicy, client *entity.Client, connected b
 
 // @Summary List managed OAuth clients
 // @Tags Agents
+// @Param brand_uid query string false "Filter managed clients by their saved brand"
 // @Param count query int false "Page size (1–1000)" default(100)
 // @Param offset query int false "Start index" default(0)
 // @Router /api/v1/agents [get]
@@ -141,7 +142,15 @@ func listAgents(c *gin.Context) {
 		return
 	}
 	var policies []entity.AgentPolicy
-	if err := entity.Db().Order("disabled ASC, created_at DESC, client_uid").Limit(count).Offset(offset).Find(&policies).Error; err != nil {
+	db := entity.Db().WithContext(c.Request.Context())
+	if uid, provided := c.GetQuery("brand_uid"); provided {
+		if !rnd.IsUID(uid, entity.BrandUID) {
+			AbortBadRequest(c)
+			return
+		}
+		db = db.Where("brand_uid = ?", uid)
+	}
+	if err := db.Order("disabled ASC, created_at DESC, client_uid").Limit(count).Offset(offset).Find(&policies).Error; err != nil {
 		AbortUnexpectedError(c)
 		return
 	}

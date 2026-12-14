@@ -204,6 +204,14 @@ func TestManagedAssetLifecycle(t *testing.T) {
 	assert.Equal(t, entity.ApprovalStateApproved, a.ApprovalState)
 	r = send("GET", path+"/download?approved=true&version="+first, "")
 	assert.Equal(t, "version-one", r.Body.String())
+	setState := func(state entity.ApprovalState) {
+		require.NoError(t, entity.Db().Model(&entity.Asset{}).Where("asset_uid = ?", a.AssetUID).Update("approval_state", state).Error)
+	}
+	setState(entity.ApprovalStatePublished)
+	assert.Equal(t, 409, send("GET", path+"/download?approved=true&version="+first, "").Code)
+	assert.Equal(t, "version-one", send("GET", path+"/download?approved=true&allow_published=true&version="+first, "").Body.String())
+	assert.Equal(t, 409, send("GET", path+"/download?approved=true&allow_published=true&version=stale", "").Code)
+	setState(entity.ApprovalStateApproved)
 	assert.Equal(t, "application/octet-stream", r.Header().Get("Content-Type"))
 	assert.Contains(t, r.Header().Get("Content-Disposition"), "attachment")
 	st.Download.Originals = false

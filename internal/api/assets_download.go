@@ -21,8 +21,8 @@ import (
 	"github.com/photoprism/photoprism/internal/thumb"
 )
 
-// Version IDs are always resolved within the selected asset. An approved
-// export must still refer to its current, approved revision at download time.
+// Version IDs are always resolved within the selected asset. Approved exports
+// require current approval. Logo previews can also accept published revisions.
 func downloadableAsset(c *gin.Context, s *entity.Session) (*entity.Asset, *entity.AssetVersion, error) {
 	var a entity.Asset
 	db := entity.Db()
@@ -33,8 +33,11 @@ func downloadableAsset(c *gin.Context, s *entity.Session) (*entity.Asset, *entit
 		return nil, nil, errAssetDenied
 	}
 	id := c.DefaultQuery("version", a.VersionUID)
-	if c.Query("approved") == "true" && (a.ApprovalState != entity.ApprovalStateApproved || id != a.VersionUID) {
-		return nil, nil, errAssetConflict
+	if c.Query("approved") == "true" {
+		published := c.Query("allow_published") == "true" && a.ApprovalState == entity.ApprovalStatePublished
+		if id != a.VersionUID || (a.ApprovalState != entity.ApprovalStateApproved && !published) {
+			return nil, nil, errAssetConflict
+		}
 	}
 	if id != a.VersionUID && !assetManager(s) {
 		return nil, nil, errAssetDenied
@@ -107,6 +110,7 @@ func renderAsset(src io.ReadSeeker, v *entity.AssetVersion, preset entity.Rendit
 // @Param uid path string true "Asset UID"
 // @Param version query string false "Version UID, defaults to current"
 // @Param approved query bool false "Require current approval"
+// @Param allow_published query bool false "Also accept published files when checking current approval"
 // @Param size query string false "small, medium, large for JPEG/PNG, or full"
 // @Success 200 {file} application/octet-stream
 // @Router /api/v1/assets/{uid}/download [get]

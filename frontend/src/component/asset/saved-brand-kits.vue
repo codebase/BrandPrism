@@ -1,5 +1,8 @@
 <template>
   <section class="saved-kits" :aria-label="$gettext('Saved brand kits')" :aria-busy="loading || busy">
+    <router-link v-if="setupMode && !loading && !busy" class="setup-back" :to="setupRoute()">
+      <i aria-hidden="true" class="mdi mdi-arrow-left"></i>{{ $gettext("Back to setup") }}
+    </router-link>
     <p v-if="loading" role="status">{{ $gettext("Loading brand kits…") }}</p>
     <div v-else-if="failed" class="row">
       <p role="alert">{{ $gettext("Could not load brand kits.") }}</p>
@@ -7,7 +10,8 @@
     </div>
     <template v-else>
       <header v-if="brands.length && !draft" class="row">
-        <select v-if="brands.length > 1" v-model="selected" class="switch-kit" :aria-label="$gettext('Select brand')" :disabled="busy">
+        <select v-if="brands.length > 1 || !current" v-model="selected" class="switch-kit" :aria-label="$gettext('Select brand')" :disabled="busy">
+          <option v-if="!current" value="" disabled>{{ $gettext("Select a Brand Kit") }}</option>
           <option v-for="b in brands" :key="b.UID" :value="b.UID">{{ b.Name }}</option>
         </select>
         <h2 v-else><bdi>{{ current?.Name }}</bdi></h2>
@@ -15,17 +19,21 @@
           <button v-if="canCreate" type="button" class="new-kit kit-secondary" :disabled="busy || editingCampaign" @click="edit(null)">
             <i class="mdi mdi-plus" aria-hidden="true"></i>{{ $gettext("New Brand") }}
           </button>
-          <button v-if="canEdit" type="button" class="edit-kit kit-primary" :disabled="busy || editingCampaign" @click="edit(current)">{{ $gettext("Edit Kit") }}</button>
+          <button v-if="canEdit && current" type="button" class="edit-kit kit-primary" :disabled="busy || editingCampaign" @click="edit(current)">{{ $gettext("Edit Kit") }}</button>
         </div>
       </header>
       <p v-if="error" class="feedback" role="alert">{{ error }}</p>
-      <div v-else-if="notice" class="feedback row">
-        <span role="status">{{ notice }}</span>
-        <router-link v-if="canEdit && $route?.query?.setup === 'first'" class="kit-secondary" :to="{ name: 'browse' }">
-          {{ $gettext("Continue Setup") }} <i class="mdi mdi-arrow-right" aria-hidden="true"></i>
+      <p v-else-if="notice" class="feedback" role="status">{{ notice }}</p>
+      <p v-if="setupMode === 'guide' && !current && !draft && $route.query.brand !== undefined" class="feedback" role="status">
+        {{ $gettext("That brand kit is unavailable.") }}
+      </p>
+      <div v-if="setupMode && current && !current.LogoAssetID && !draft && !adding && !editingCampaign" class="setup-next row">
+        <p>{{ $gettext("Upload your logo in Managed Files, add usage rights and submit it for review. After approval, choose it under Official Logo in Edit Kit.") }}</p>
+        <router-link class="setup-logo kit-secondary" :to="setupRoute(true)">
+          {{ $gettext("Add a logo") }} <i class="mdi mdi-arrow-right" aria-hidden="true"></i>
         </router-link>
       </div>
-      <section v-if="!current && !draft" class="start-kit">
+      <section v-if="!brands.length && !draft" class="start-kit">
         <img :src="mark" width="44" height="44" alt="" />
         <h2>{{ $gettext("Your brand identity") }}</h2>
         <p>{{ $gettext("Keep logos, colors, typography and guidelines together for your team and connected agents.") }}</p>
@@ -58,7 +66,7 @@
               </label>
             </div>
             <label v-if="draft.UID">{{ $gettext("Official Logo") }}
-              <select v-model="draft.LogoAssetID" name="LogoAssetID">
+              <select ref="logo" v-model="draft.LogoAssetID" name="LogoAssetID" :aria-busy="finding">
                 <option value="">{{ $gettext("No logo selected") }}</option>
                 <option v-if="draft.LogoAssetID && !options.some((o) => o.UID === draft.LogoAssetID)" :value="draft.LogoAssetID">{{ $gettext("Current logo") }}</option>
                 <option v-for="asset in options" :key="asset.UID" :value="asset.UID" :disabled="logoTaken(asset.UID)">{{ asset.Title || asset.FileName }} · v{{ asset.Version }}</option>
@@ -103,7 +111,7 @@
             </div>
           </div>
           <small v-if="listError(group)" role="status">{{ listError(group) }}</small>
-          <button v-if="!group.palette && more" type="button" class="kit-secondary" :disabled="finding" @click="loadLogos">{{ $gettext("Load More Logos") }}</button>
+          <button v-if="!group.palette && more" type="button" class="kit-secondary" :disabled="finding" @click="loadLogos()">{{ $gettext("Load More Logos") }}</button>
         </fieldset>
       </form>
       <template v-else-if="current">
@@ -193,6 +201,7 @@ import api from "common/api";
 import mark from "../../../../assets/static/icons/logo.svg?url";
 import { assetBlob, expired, recordPath } from "common/managed-assets";
 import { brandPath, savedBrands } from "common/saved-brands";
+import { approvedLogo, canGuideSetup } from "common/library-setup";
 import CampaignDetail from "component/asset/campaign-detail.vue";
 
 const fields = ["Name", "PrimaryColor", "SecondaryColor", "Typography", "Guidelines", "LogoAssetID"];
@@ -224,6 +233,10 @@ export default {
   computed: {
     current() {
       return this.brands.find((item) => item.UID === this.selected);
+    },
+    setupMode() {
+      const mode = this.$route?.query?.setup;
+      return (mode === "first" || mode === "guide") && canGuideSetup(this.$config, this.$session, this.$staticDemo) ? mode : "";
     },
     canEdit() {
       return !this.$config.values.readonly && this.$config.feature("edit") && this.$config.allow("brands", "update");
@@ -260,6 +273,14 @@ export default {
     },
   },
   watch: {
+    "$route.query"(query, old) {
+      if (!this.setupMode || this.loading || this.failed || this.draft || this.busy || this.adding || this.editingCampaign) {
+        return;
+      }
+      if (["setup", "brand", "choose"].some(key => query[key] !== old?.[key])) {
+        this.selectKit();
+      }
+    },
     selected() {
       this.expanded = "";
       this.editingCampaign = false;
@@ -346,15 +367,43 @@ export default {
       }
       return { name: "browse", query };
     },
+    // Setup follows the operator's current selection, never a stale URL value.
+    setupRoute(managed = false) {
+      const query = { setup: "guide" };
+      if (this.current) {
+        query.brand = this.current.UID;
+      }
+      if (managed) {
+        query.panel = "managed";
+      }
+      return { name: "browse", query };
+    },
+    // Only a single exact UID may lead directly to the logo picker.
+    selectKit() {
+      if (this.setupMode === "guide") {
+        const { brand, choose } = this.$route.query;
+        const target = typeof brand === "string" && this.brands.find(item => item.UID === brand);
+        this.selected = target?.UID || "";
+        if (target && choose === "logo" && this.canEdit) {
+          this.edit(target, true);
+        }
+        return;
+      }
+      this.selected = this.current?.UID || this.brands[0]?.UID || "";
+      if (!this.selected && this.canCreate && this.setupMode === "first") {
+        this.edit(null);
+      }
+    },
     async load() {
       this.loading = true;
       this.failed = false;
       try {
-        this.brands = await savedBrands(this.controller.signal);
-        this.selected = this.brands[0]?.UID || "";
-        if (!this.selected && this.canCreate && this.$route?.query?.setup === "first") {
-          this.edit(null);
+        const brands = await savedBrands(this.controller.signal);
+        if (this.controller.signal.aborted) {
+          return;
         }
+        this.brands = brands.filter(item => item?.UID && item.Name && !item.DeletedAt);
+        this.selectKit();
       } catch {
         this.failed = true;
       } finally {
@@ -381,8 +430,7 @@ export default {
       const { signal } = this.logoRequest;
       try {
         const { data } = await api.get(recordPath({ UID: uid }), { signal });
-        if (signal.aborted || data.UID !== uid || data.BrandID !== this.selected || data.ApprovalState !== "approved" ||
-          !["image", "vector"].includes(data.Type) || expired(data)) {
+        if (signal.aborted || data.UID !== uid || !approvedLogo(data, this.selected)) {
           return;
         }
         this.logoName = data.Title || data.FileName;
@@ -399,19 +447,18 @@ export default {
         // Keep the brand name visible if downloads are disabled or the file changes.
       }
     },
-    async loadLogos() {
+    async loadLogos(focusLogo = false) {
       this.choicesRequest?.abort();
       this.choicesRequest = new AbortController();
       const { signal } = this.choicesRequest;
       this.finding = true;
       try {
-        const params = { count: 100, offset: this.offset, approval_state: "approved", brand_id: this.selected };
+        const params = { count: 100, offset: this.offset, kit_logo: true, brand_id: this.selected };
         const { data } = await api.get("assets", { params, signal });
         if (signal.aborted) {
           return;
         }
-        this.options.push(...data.filter((item) => item.BrandID === this.selected &&
-          ["image", "vector"].includes(item.Type) && item.ApprovalState === "approved" && !expired(item)));
+        this.options.push(...data.filter(item => approvedLogo(item, this.selected)));
         this.offset += data.length;
         this.more = data.length === params.count;
       } catch {
@@ -421,10 +468,16 @@ export default {
       } finally {
         if (!signal.aborted) {
           this.finding = false;
+          if (focusLogo) {
+            await this.$nextTick();
+            if (!signal.aborted && this.setupMode === "guide" && !this.$el.contains(document.activeElement)) {
+              this.$refs.logo?.focus();
+            }
+          }
         }
       }
     },
-    edit(brand) {
+    edit(brand, focusLogo = false) {
       if (this.busy || this.editingCampaign || !(brand ? this.canEdit : this.canCreate)) {
         return;
       }
@@ -440,9 +493,11 @@ export default {
       this.offset = 0;
       this.more = false;
       if (brand) {
-        this.loadLogos();
+        this.loadLogos(focusLogo);
       }
-      this.$nextTick(() => this.$refs.name?.focus());
+      if (!focusLogo) {
+        this.$nextTick(() => this.$refs.name?.focus());
+      }
     },
     cancel() {
       this.choicesRequest?.abort();
@@ -480,7 +535,9 @@ export default {
           this.selected = data.UID;
           await this.$nextTick();
         }
-        this.notice = this.$gettext("Brand kit saved.");
+        this.notice = this.setupMode && data.LogoAssetID
+          ? this.$gettext("Brand kit saved. Return to setup for your next step.")
+          : this.$gettext("Brand kit saved.");
       } catch (err) {
         this.error = err.response?.status === 409
           ? this.$gettext("This name is in use or someone updated the kit. Check the name or reload the page.")
@@ -554,6 +611,10 @@ button, .saved-kits a {
 }
 button.kit-primary { background: rgb(var(--v-theme-on-background)); color: rgb(var(--v-theme-background)); }
 .kit-secondary { background: var(--soft); }
+.saved-kits a.setup-back { padding: 0; margin-bottom: 10px; color: var(--muted); }
+.setup-next { margin-block: 16px; padding: 12px 16px; border-radius: 16px; background: var(--soft); }
+.setup-next p { flex: 1 1 300px; margin: 0; font-size: 14px; }
+.saved-kits a.setup-logo { background: rgb(var(--v-theme-surface)); }
 button:disabled { opacity: .55; }
 button:hover, a:hover { opacity: .8; }
 :is(button, input, select, textarea, a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

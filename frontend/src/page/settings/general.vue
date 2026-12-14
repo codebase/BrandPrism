@@ -1,5 +1,10 @@
 <template>
   <div class="p-tab p-settings-general py-2">
+    <router-link v-if="offerSetup" class="setup-link" :to="{ name: 'browse', query: { setup: 'guide' } }">
+      <i class="mdi mdi-check-circle-outline" aria-hidden="true"></i>
+      {{ $gettext("Brand Setup") }}
+      <i class="mdi mdi-chevron-right" aria-hidden="true"></i>
+    </router-link>
     <v-form ref="form" validate-on="invalid-input" class="p-form-settings" accept-charset="UTF-8" @submit.prevent="onChange">
       <v-card flat tile class="mt-0 px-1 bg-background">
         <v-card-title class="pb-2 text-subtitle-2">
@@ -552,6 +557,7 @@
 
 <script>
 import Settings from "model/settings";
+import { canGuideSetup } from "common/library-setup";
 import * as options from "options/options";
 import * as themes from "options/themes";
 import PAboutFooter from "component/about/footer.vue";
@@ -585,6 +591,11 @@ export default {
         sponsor: false,
       },
     };
+  },
+  computed: {
+    offerSetup() {
+      return canGuideSetup(this.$config, this.$session, this.$staticDemo);
+    },
   },
   created() {
     this.load();
@@ -691,3 +702,24 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.setup-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 8px 20px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(var(--v-theme-on-surface), .045);
+  color: inherit;
+  font-size: 15px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.setup-link i { font-size: 19px; }
+.setup-link i:last-child { margin-inline-start: auto; opacity: .55; }
+.setup-link:hover { background: rgba(var(--v-theme-on-surface), .08); }
+.setup-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+</style>

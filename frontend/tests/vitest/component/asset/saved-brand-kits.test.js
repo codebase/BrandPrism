@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
+import { reactive } from "vue";
 import api from "common/api";
 import { canReadBrands, savedBrands } from "common/saved-brands";
 import BrandField from "component/asset/brand-field.vue";
@@ -16,6 +17,7 @@ describe("Saved brand kits", () => {
   const Palette = [{ Name: "Sea", Hex: "#AACCEE" }, { Name: "Ink", Hex: "#131923" }];
   const LogoVariants = [{ Name: "Wide", AssetID: "wide" }, { Name: "Inverse", AssetID: "inverse" }];
   const image = { UID: "wide", BrandID: "studio", Type: "image", ApprovalState: "approved", VersionUID: "v2", CanDownload: true, MimeType: "image/png", FileSize: 4 };
+  const other = { ...kit, UID: "north", Name: "North" };
 
   beforeEach(() => {
     get = vi.spyOn(api, "get").mockResolvedValue({ data: [] });
@@ -28,12 +30,20 @@ describe("Saved brand kits", () => {
     vi.restoreAllMocks();
   });
 
-  async function render(brands = [], readonly = false) {
+  async function render(brands = [], { readonly = false, query = {}, scoped = false } = {}) {
     get.mockResolvedValueOnce({ data: brands });
     wrapper = mount(SavedBrandKits, {
+      attachTo: document.body,
       global: {
         stubs: { RouterLink: RouterLinkStub },
-        mocks: { $config: { values: { readonly }, allow: () => true, feature: () => true }, $util: { copyText } },
+        mocks: {
+          $config: {
+            values: { readonly }, allow: () => true, feature: () => true, insufficientStorage: () => false,
+            isPublic: () => false, isDemo: () => false, isPortal: () => false,
+          },
+          $session: { user: { UID: "owner" }, isAdmin: () => true, isAuthenticated: () => true, hasScope: () => scoped },
+          $route: reactive({ query }), $staticDemo: false, $util: { copyText },
+        },
       },
     });
     await flushPromises();
@@ -72,9 +82,112 @@ describe("Saved brand kits", () => {
     expect(wrapper.findAllComponents(RouterLinkStub).at(-1).props("to").query).toEqual({ panel: "managed", brand: "studio", campaign: "campaign" });
   });
 
+  it("returns to setup and opens Managed Files with the newly saved brand", async () => {
+    await render([], { query: { setup: "first" } });
+    expect(wrapper.getComponent(".setup-back").props("to")).toEqual({ name: "browse", query: { setup: "guide" } });
+    await wrapper.get("[name=Name]").setValue(kit.Name);
+    post.mockResolvedValueOnce({ data: kit });
+    await wrapper.get(".editor").trigger("submit");
+    await flushPromises();
+    expect(wrapper.getComponent(".setup-back").props("to")).toEqual({ name: "browse", query: { setup: "guide", brand: kit.UID } });
+    expect(wrapper.getComponent(".setup-logo").props("to")).toEqual({
+      name: "browse", query: { setup: "guide", panel: "managed", brand: kit.UID },
+    });
+    expect(wrapper.get(".setup-next").text()).toContain("Official Logo");
+  });
+
+  it("preselects a guided kit without opening the form and follows manual changes", async () => {
+    await render([other, kit], { query: { setup: "guide", brand: kit.UID } });
+    expect(wrapper.get(".switch-kit").element.value).toBe(kit.UID);
+    expect(wrapper.find(".editor").exists()).toBe(false);
+    expect(get).toHaveBeenCalledTimes(1);
+    await wrapper.get(".switch-kit").setValue(other.UID);
+    await wrapper.get(".edit-kit").trigger("click");
+    expect(wrapper.get("[name=Name]").element.value).toBe(other.Name);
+    await wrapper.get("[name=Typography]").setValue("System");
+    put.mockResolvedValueOnce({ data: { ...other, Typography: "System" } });
+    await wrapper.get(".editor").trigger("submit");
+    await flushPromises();
+    expect(put).toHaveBeenCalledWith("brands/north", { Revision: 2, Typography: "System" }, expect.anything());
+    expect(wrapper.getComponent(".setup-back").props("to").query.brand).toBe(other.UID);
+    expect(wrapper.getComponent(".setup-logo").props("to").query.brand).toBe(other.UID);
+  });
+
+  it("follows a new setup link without replacing an open draft or stealing focus", async () => {
+    await render([other, kit], { query: { setup: "guide", brand: kit.UID } });
+    const choices = Promise.withResolvers();
+    get.mockReturnValueOnce(choices.promise);
+    wrapper.vm.$route.query = { setup: "guide", brand: other.UID, choose: "logo" };
+    await flushPromises();
+    const input = wrapper.get("[name=Name]");
+    input.element.focus();
+    await input.setValue("My draft");
+    wrapper.vm.$route.query = { setup: "guide", brand: kit.UID };
+    choices.resolve({ data: [] });
+    await flushPromises();
+    expect(document.activeElement).toBe(input.element);
+    expect(input.element.value).toBe("My draft");
+    expect(wrapper.getComponent(".setup-back").props("to").query.brand).toBe(other.UID);
+    await wrapper.get(".editor .buttons button[type=button]").trigger("click");
+    expect(wrapper.find(".editor").exists()).toBe(false);
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it.each([["unknown", "gone"], ["deleted", "missing"], ["empty", ""], ["missing", undefined], ["ambiguous", ["studio", "north"]]])(
+    "does not fall back to a different kit when the setup selection is %s", async (_, brand) => {
+      await render([{ ...kit, LogoAssetID: image.UID }, { ...other, UID: "missing", DeletedAt: "2026-01-01" }],
+        { query: { setup: "guide", brand, choose: "logo" } });
+      expect(wrapper.find(".editor, .edit-kit, .summary, .setup-logo").exists()).toBe(false);
+      expect(wrapper.getComponent(".setup-back").props("to").query).toEqual({ setup: "guide" });
+      expect(get).toHaveBeenCalledTimes(1);
+      await wrapper.get(".switch-kit").setValue(kit.UID);
+      expect(wrapper.find(".editor").exists()).toBe(false);
+      expect(wrapper.getComponent(".setup-back").props("to").query.brand).toBe(kit.UID);
+      expect(put).not.toHaveBeenCalled();
+    }
+  );
+
+  it("waits for eligible logo choices before focusing a requested picker, then saves the selected file", async () => {
+    const choices = Promise.withResolvers();
+    get.mockReturnValue(choices.promise);
+    await render([other, kit], { query: { setup: "guide", brand: kit.UID, choose: "logo" } });
+    const select = wrapper.get("[name=LogoAssetID]");
+    expect(select.attributes("aria-busy")).toBe("true");
+    expect(get).toHaveBeenLastCalledWith("assets", expect.objectContaining({
+      params: { count: 100, offset: 0, kit_logo: true, brand_id: kit.UID },
+    }));
+    const published = { ...image, UID: "published", Type: "vector", ApprovalState: "published", Title: "Mark", CanDownload: false };
+    choices.resolve({ data: [image, published, { ...image, UID: "missing", VersionUID: "" }, { ...image, UID: "removed", DeletedAt: "2026-01-01" }] });
+    await flushPromises();
+    expect(document.activeElement).toBe(select.element);
+    expect(select.findAll("option").map(o => o.element.value)).toEqual(["", image.UID, published.UID]);
+    expect(put).not.toHaveBeenCalled();
+    await select.setValue(published.UID);
+    put.mockResolvedValueOnce({ data: { ...kit, LogoAssetID: published.UID } });
+    get.mockResolvedValueOnce({ data: published });
+    await wrapper.get(".editor").trigger("submit");
+    await flushPromises();
+    expect(put).toHaveBeenCalledWith("brands/studio", { Revision: 2, LogoAssetID: published.UID }, expect.anything());
+    expect(wrapper.get(".summary dd").text()).toBe("Mark");
+    expect(wrapper.find(".setup-logo, .editor").exists()).toBe(false);
+    expect(wrapper.getComponent(".setup-back").props("to").query.brand).toBe(kit.UID);
+  });
+
+  it.each([
+    { query: { brand: "studio", choose: "logo" } },
+    { query: { setup: "guide", brand: "studio", choose: "logo" }, readonly: true },
+    { query: { setup: "guide", brand: "studio", choose: "logo" }, scoped: true },
+  ])("avoids setup controls and automatic edits outside an eligible setup flow", async options => {
+    await render([kit], options);
+    expect(wrapper.find(".setup-back, .setup-logo, .editor").exists()).toBe(false);
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(post).not.toHaveBeenCalled();
+    expect(put).not.toHaveBeenCalled();
+  });
+
   it("saves only changes and restricts official logo choices to current approved images of this brand", async () => {
     await render([kit]);
-    const image = { UID: "image", Type: "vector", BrandID: "studio", ApprovalState: "approved", Version: 1, Title: "Wordmark" };
+    const image = { UID: "image", Type: "vector", BrandID: "studio", ApprovalState: "approved", Version: 1, VersionUID: "v1", Title: "Wordmark" };
     get.mockResolvedValueOnce({ data: [image, { ...image, BrandID: "other" }, { ...image, Type: "document" }, { ...image, ApprovalState: "draft" }, { ...image, ExpiresAt: "2001-05-10" }] });
     await wrapper.get(".edit-kit").trigger("click");
     await flushPromises();
@@ -194,7 +307,7 @@ describe("Saved brand kits", () => {
       static createObjectURL = () => "blob:private";
       static revokeObjectURL = revoke;
     });
-    await render([{ ...kit, LogoVariants }], true);
+    await render([{ ...kit, LogoVariants }], { readonly: true });
     expect(get).toHaveBeenCalledTimes(1);
     const [wide, inverse] = wrapper.findAll(".logo-choices button");
     get.mockResolvedValueOnce({ data: image }).mockResolvedValueOnce({ data: new Blob(["logo"]) });
@@ -236,7 +349,7 @@ describe("Saved brand kits", () => {
   });
 
   it("hides editing controls in a read-only library", async () => {
-    await render([kit], true);
+    await render([kit], { readonly: true });
     expect(wrapper.text()).toContain(kit.Guidelines);
     expect(wrapper.find(".edit-kit,.new-kit,.new-campaign").exists()).toBe(false);
     expect(put).not.toHaveBeenCalled();

@@ -37,6 +37,12 @@ For an authorized [encrypted export](https://github.com/codebase/BrandPrism/blob
 
 If given a private, extracted copy of the inner ZIP, run `node scripts/brandprism-verify.mjs "<directory-containing-manifest.json>"` from the checkout. Report the exit code, counts and whether the optional records were present. Check the expected scope with the owner. Verification covers the managed inventory. Archive origin and ordinary media require separate checks. Stop on discrepancies. Never upload extracted files, restore rights or re-enable sharing on the strength of a checksum alone.
 
+## Guide Brand Setup
+
+Current source builds offer **Settings → General → Brand Setup** to eligible administrators, including after dismissal. The pinned first preview lacks this guide. Confirm the intended saved kit and the **Uploads go to** destination in **Managed Files**. If the brand is missing or ambiguous, have the owner select it. Never guess a replacement.
+
+Use actual license terms and expiry dates. Guide the owner to record **Usage Rights** and obtain human approval for the current version. Leave the official logo choice and browser consent to the owner. **Check connection** only reads status. Count the agent step only for a connected, enabled client on this brand. Use **Back to setup** to verify progress without broadening access.
+
 ## Connect to a Saved Brand
 
 Use the **current source build** for Settings → Agents, guidelines and transfers. The pinned `v0.1.0-preview.1` installer provides catalog-wide metadata only. When the task requires agent permissions, use the source path above for a requested new installation. Preserve any existing server, data volume and port assignments. Never silently switch to a broader grant or a different library.

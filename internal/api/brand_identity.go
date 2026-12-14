@@ -32,12 +32,6 @@ func kitLabel(raw string, seen map[string]bool) (string, error) {
 	return label, nil
 }
 
-// variantLogos checks the live version as well as the managed record. A
-// missing, deleted, expired or replaced revision must never supply a mark.
-func variantLogos(db *gorm.DB) *gorm.DB {
-	return kitLogos(db).Where("EXISTS (SELECT 1 FROM asset_versions AS av WHERE av.asset_id = assets.asset_uid AND av.version_uid = assets.version_uid AND av.version_number = assets.version)")
-}
-
 // attachKitVariants retains the editor's order and never discloses a name
 // or UID for an ineligible variant. Bound query size even on large kit pages.
 func attachKitVariants(db *gorm.DB, brands []entity.Brand, out []savedBrand) error {
@@ -53,7 +47,7 @@ func attachKitVariants(db *gorm.DB, brands []entity.Brand, out []savedBrand) err
 	owners := make(map[string]string, len(ids))
 	for chunk := range slices.Chunk(ids, 500) {
 		var rows []entity.Asset
-		if err := variantLogos(db).Select("asset_uid, brand_id").Where("asset_uid IN ?", chunk).Find(&rows).Error; err != nil {
+		if err := kitLogos(db).Select("asset_uid, brand_id").Where("asset_uid IN ?", chunk).Find(&rows).Error; err != nil {
 			return err
 		}
 		for _, a := range rows {
@@ -114,7 +108,7 @@ func (fields brandChanges) applyIdentity(tx *gorm.DB, b *entity.Brand) error {
 	}
 	if len(ids) > 0 {
 		var rows []entity.Asset
-		if err := variantLogos(tx).Select("asset_uid").Clauses(clause.Locking{Strength: "UPDATE"}).
+		if err := kitLogos(tx).Select("asset_uid").Clauses(clause.Locking{Strength: "UPDATE"}).
 			Where("brand_id = ? AND asset_uid IN ?", b.BrandUID, ids).Order("asset_uid").Find(&rows).Error; err != nil {
 			return err
 		}

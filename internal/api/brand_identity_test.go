@@ -22,6 +22,7 @@ func TestBrandKitIdentity(t *testing.T) {
 	t.Cleanup(func() { conf.Settings().Features.Edit = edit })
 	conf.Settings().Features.Edit = true
 	Brands(router)
+	SearchAssets(router)
 	GetPublicBrandKit(router)
 	token := AuthenticateAdmin(app, router)
 	require.NotEmpty(t, token)
@@ -83,6 +84,14 @@ func TestBrandKitIdentity(t *testing.T) {
 	official, alt, other := asset(), asset(), asset()
 	alt.ApprovalState = entity.ApprovalStatePublished
 	require.NoError(t, alt.Save())
+	const picker = "/api/v1/assets?kit_logo=true"
+	request("GET", picker, nil, 400)
+	request("GET", picker+"&brand_id=legacy", nil, 400)
+	request("GET", "/api/v1/assets?kit_logo=invalid", nil, 400)
+	list := func() string { return string(request("GET", picker+"&brand_id="+kit.UID, nil, 200)) }
+	require.Contains(t, list(), alt.AssetUID)
+	require.Contains(t, list(), official.AssetUID)
+	require.JSONEq(t, "[]", string(request("GET", picker+"&brand_id="+rnd.GenerateUID(entity.BrandUID), nil, 200)))
 	variants := []entity.BrandLogo{{Name: "For dark surfaces", AssetID: alt.AssetUID}, {Name: "Small format", AssetID: other.AssetUID}}
 	request("PUT", path, body{"LogoVariants": variants}, 400)
 	for _, bad := range [][]entity.BrandLogo{
@@ -119,6 +128,8 @@ func TestBrandKitIdentity(t *testing.T) {
 		*alt = before
 		invalidate(alt)
 		require.NoError(t, alt.Save())
+		require.NotContains(t, list(), alt.AssetUID)
+		require.Contains(t, list(), official.AssetUID)
 		for _, route := range []string{path, root + "?count=1000"} {
 			result := string(request("GET", route, nil, 200))
 			require.Contains(t, result, variants[1].AssetID)

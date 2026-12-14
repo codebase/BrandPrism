@@ -108,6 +108,12 @@ func TestSavedBrandKit(t *testing.T) {
 	send("PUT", path, logo, 400)
 	asset.ExpiresAt = ""
 	require.NoError(t, asset.Save())
+	// A referenced revision must actually exist, even for the primary mark.
+	send("PUT", path, logo, 400)
+	version := entity.NewAssetVersion(asset.AssetUID, 1)
+	version.VersionUID = asset.VersionUID
+	require.NoError(t, version.Create())
+	t.Cleanup(func() { entity.UnscopedDb().Delete(version) })
 	send("PUT", root+"/"+another.UID, logo, 400)
 	var updated savedBrand
 	require.NoError(t, json.Unmarshal(send("PUT", path, logo, 200), &updated))

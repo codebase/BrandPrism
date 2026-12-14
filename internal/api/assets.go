@@ -155,6 +155,7 @@ func GetAsset(router *gin.RouterGroup) {
 // @Param approval_state query string false "Approval status"
 // @Param photo_uid query string false "Linked photo"
 // @Param type query string false "File type"
+// @Param kit_logo query bool false "Only current, eligible marks for the specified brand_id"
 // @Param count query int false "Maximum results (1-1000)" default(100)
 // @Param offset query int false "Offset (>=0)" default(0)
 // @Success 200 {array} assetResponse
@@ -172,6 +173,15 @@ func SearchAssets(router *gin.RouterGroup) {
 			return
 		}
 		q := visibleAssets(entity.Db(), s)
+		if logo, ok := c.GetQuery("kit_logo"); ok {
+			if (logo != "true" && logo != "false") || (logo == "true" && !rnd.IsUID(c.Query("brand_id"), entity.BrandUID)) {
+				assetError(c, errAssetInput)
+				return
+			}
+			if logo == "true" {
+				q = kitLogos(q)
+			}
+		}
 		for key, column := range map[string]string{"brand_id": "brand_id", "campaign_id": "campaign_id", "type": "asset_type", "approval_state": "approval_state", "photo_uid": "photo_uid"} {
 			if value := c.Query(key); value != "" {
 				q = q.Where(column+" = ?", value)

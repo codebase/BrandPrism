@@ -95,6 +95,9 @@ func TestAgentSettings(t *testing.T) {
 	}
 	a := registered(call("POST", path, withBriefs))
 	require.True(t, a.Briefs)
+	require.Equal(t, http.StatusBadRequest, call("GET", path+"?brand_uid=invalid", "").Code)
+	require.JSONEq(t, "[]", call("GET", path+"?brand_uid="+rnd.GenerateUID(entity.BrandUID), "").Body.String())
+	require.Contains(t, call("GET", path+"?count=1&brand_uid="+brand.BrandUID, "").Body.String(), a.ClientUID)
 	require.ElementsMatch(t, []string{"mcp", "brands", "assets"}, strings.Fields(a.Scopes))
 	require.True(t, a.Download && a.Submit && a.Version)
 	agentURL := path + "/" + a.ClientUID

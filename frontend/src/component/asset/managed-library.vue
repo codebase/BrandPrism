@@ -6,17 +6,34 @@
     @dragleave.self="dragging = false"
     @drop.prevent.stop="drop"
   >
-    <button type="button" class="back-link" @click="$emit('close')">
+    <router-link v-if="guiding" class="back-link setup-back" :to="{ name: 'browse', query: setupQuery }">
+      <i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ $gettext("Back to setup") }}
+    </router-link>
+    <button v-else type="button" class="back-link" @click="$emit('close')">
       <i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ $gettext("Asset Library") }}
     </button>
     <header>
       <h1>{{ $gettext("Managed Files") }}</h1>
       <input ref="upload" type="file" multiple hidden @change="picked" />
-      <button v-if="canCreate" type="button" class="action-filled upload" :disabled="!!busy" @click="$refs.upload.click()">
+      <button v-if="canCreate" type="button" class="action-filled upload" :disabled="!!busy" @click="chooseUpload">
         <i class="mdi mdi-upload-outline" aria-hidden="true"></i>{{ $gettext("Upload") }}
       </button>
     </header>
     <template v-if="allowed">
+      <div v-if="setupBrand" class="setup-row">
+        <span>{{ $gettext("Uploads go to") }} <bdi>{{ setupBrand.Name }}</bdi></span>
+        <router-link v-if="canChooseLogo" class="setup-action" :to="{ name: 'brand_kits', query: { ...setupQuery, choose: 'logo' } }">
+          {{ $gettext("Choose official logo") }} <i class="mdi mdi-arrow-right" aria-hidden="true"></i>
+        </router-link>
+        <button v-else-if="needsRights" class="setup-action" type="button" :disabled="!!busy"
+          :aria-label="$gettext('Add usage rights for %{name}', { name: needsRights.Title || needsRights.FileName })"
+          @click="inspect(needsRights, true)">
+          {{ $gettext("Add usage rights") }} <i class="mdi mdi-arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p v-else-if="guiding" class="message" role="status">
+        {{ catalogReady ? $gettext("This brand is unavailable. Return to setup to choose a saved brand.") : $gettext("Checking the selected brand…") }}
+      </p>
       <p v-if="versioningOff && (canCreate || files.some(item => item.CanRestore))" class="message policy">
         {{ $gettext("Versioning is off. Replacements overwrite the current file. Previously saved versions remain available.") }}
       </p>
@@ -28,7 +45,7 @@
         </div>
         <button type="button" class="action-muted link-asset" :disabled="!!busy" @click="link">{{ $gettext("Add to Managed Files") }}</button>
       </div>
-      <form class="search-tools" role="search" @submit.prevent="applyFilters()">
+      <form v-if="!guiding || setupBrand" class="search-tools" role="search" @submit.prevent="applyFilters()">
         <label class="search-field">
           <i aria-hidden="true" class="mdi mdi-magnify"></i>
           <input v-model="filters.q" name="q" type="search" :aria-label="$gettext('Search managed files')" :placeholder="$gettext('Search names and tags')" />
@@ -39,7 +56,7 @@
             <option v-for="(title, value) in states" :key="value" :value="value">{{ title }}</option>
           </select>
         </span>
-        <brand-field :model-value="filters.brand" :items="brands" search name="brand" :placeholder="$gettext('Brand')" :label="$gettext('Brand')" @update:model-value="changeBrand(filters, $event)" />
+        <brand-field v-if="!guiding" :model-value="filters.brand" :items="brands" search name="brand" :placeholder="$gettext('Brand')" :label="$gettext('Brand')" @update:model-value="changeBrand(filters, $event)" />
         <brand-field v-model="filters.campaign" :items="campaignsFor(brands, filters.brand)" search name="campaign" :placeholder="$gettext('Campaign')" :label="$gettext('Campaign')" />
         <button v-if="hasFilters" type="button" class="clear" @click="reset">{{ $gettext("Clear Filters") }}</button>
       </form>
@@ -96,10 +113,11 @@
           </button>
         </div>
       </div>
-      <div v-else-if="!loading && !error" class="empty">
+      <div v-else-if="!loading && !error && (!guiding || setupBrand)" class="empty">
         <i :class="['mdi', hasFilters ? 'mdi-magnify' : 'mdi-folder-plus-outline']" aria-hidden="true"></i>
         <h2>{{ hasFilters ? $gettext("No matching files") : $gettext("No managed files yet") }}</h2>
         <p v-if="hasFilters">{{ $gettext("Try a different name, tag or filter.") }}</p>
+        <p v-else-if="setupBrand">{{ $gettext("Drop an image or vector here to add your logo.") }}</p>
         <p v-else-if="canCreate">{{ versioningOff ? $gettext("Drop files here to review work and build kits.") : $gettext("Drop files here to track versions, review work and build kits.") }}</p>
         <p v-else>{{ $gettext("Files shared with you will appear here.") }}</p>
       </div>
@@ -119,6 +137,7 @@ import $util from "common/util";
 import ManagedInspector from "./managed-inspector.vue";
 import ManagedThumbnail from "./managed-thumbnail.vue";
 import BrandField from "./brand-field.vue";
+import { canGuideSetup, logoReady } from "common/library-setup";
 import { campaignsFor, canReadBrands, savedBrands, savedName } from "common/saved-brands";
 import {
   approvedKit, archiveLimit, assetError, assetFilters, assetStates, eligibleForKit, expired,
@@ -134,8 +153,16 @@ export default {
   },
   emits: ["close", "filter"],
   data() {
+    const filters = assetFilters(this.query);
+    const route = this.$route?.query;
+    // Pin the destination for this visit, including while a file picker or upload is open.
+    const setupUID = route?.setup === "guide" && typeof route.brand === "string" ? route.brand : "";
+    if (setupUID && !filters.brand && canGuideSetup(this.$config, this.$session, this.$staticDemo)) {
+      filters.brand = setupUID;
+    }
     return {
-      filters: assetFilters(this.query), states: assetStates(), files: [], checked: [], active: null,
+      setupUID, catalogReady: false, setupFile: null,
+      filters, states: assetStates(), files: [], checked: [], active: null,
       loading: false, more: false, linked: false, checkingPhoto: false, dragging: false,
       error: "", notice: "", busy: "", progress: null, operation: null, request: null,
       editing: false, bulk: { brand: "", campaign: "", tags: "" },
@@ -149,14 +176,45 @@ export default {
     allowed() {
       return !this.$staticDemo && !this.$config.values.public && this.$config.allow("assets", "search");
     },
+    guiding() {
+      return this.$route?.query?.setup === "guide" && this.allowed && canGuideSetup(this.$config, this.$session, this.$staticDemo);
+    },
+    setupBrand() {
+      if (!this.guiding || !this.setupUID || this.setupUID !== this.$route?.query?.brand || this.filters.brand !== this.setupUID) {
+        return null;
+      }
+      return this.brands.find(item => item.UID === this.setupUID && item.Name && !item.DeletedAt) || null;
+    },
+    setupQuery() {
+      return this.setupBrand ? { setup: "guide", brand: this.setupBrand.UID } : { setup: "guide" };
+    },
+    // A guide may link to a visible revision outside the first page of results.
+    setupAsset() {
+      const uid = this.$route?.query?.asset;
+      return this.setupBrand && this.$config.allow("assets", "view") && typeof uid === "string" && /^a[a-zA-Z0-9]{15}$/.test(uid) ? uid : "";
+    },
+    setupFiles() {
+      return this.setupFile && !this.files.some(a => a.UID === this.setupFile.UID) ? [this.setupFile, ...this.files] : this.files;
+    },
+    canChooseLogo() {
+      return !!this.setupBrand && this.setupFiles.some(item => logoReady(item, this.setupBrand.UID, this.$config));
+    },
+    needsRights() {
+      if (!this.setupBrand || !this.$config.allow("assets", "view") || !this.$config.allow("assets", "update")) {
+        return null;
+      }
+      return this.setupFiles.find(item => item.BrandID === this.setupBrand.UID && item.CanEdit && item.VersionUID &&
+        ["image", "vector"].includes(item.Type) && !item.DeletedAt && !expired(item) && !item.License?.trim());
+    },
     canCreate() {
-      return this.allowed && !this.$config.values.readonly && this.$config.allow("assets", "create") && this.$config.feature?.("upload") !== false;
+      return this.allowed && (!this.guiding || !!this.setupBrand) && !this.$config.values.readonly &&
+        this.$config.allow("assets", "create") && this.$config.feature?.("upload") !== false;
     },
     canLink() {
-      return this.canCreate && this.$config.allow("photos", "download") && this.$config.feature?.("download") !== false && this.$config.getSettings?.()?.download?.originals !== false;
+      return this.canCreate && !this.guiding && this.$config.allow("photos", "download") && this.$config.feature?.("download") !== false && this.$config.getSettings?.()?.download?.originals !== false;
     },
     hasFilters() {
-      return Object.values(this.filters).some(Boolean);
+      return Object.entries(this.filters).some(([key, value]) => value && (!this.guiding || key !== "brand"));
     },
     selected() {
       return this.files.filter((asset) => this.checked.includes(asset.UID));
@@ -175,6 +233,26 @@ export default {
     },
   },
   watch: {
+    setupBrand(brand) {
+      this.detail?.abort();
+      this.active = this.setupFile = null;
+      if (brand) {
+        this.load();
+      } else {
+        this.operation?.abort();
+        this.request?.abort();
+        this.loading = this.more = false;
+        this.files = [];
+        this.deselect();
+      }
+    },
+    setupAsset(uid) {
+      this.detail?.abort();
+      this.active = this.setupFile = null;
+      if (uid) {
+        this.inspect({ UID: uid }, true);
+      }
+    },
     photo() {
       this.checkLinked();
     },
@@ -187,8 +265,10 @@ export default {
     },
   },
   mounted() {
-    this.load();
-    this.checkLinked();
+    if (!this.guiding) {
+      this.load();
+      this.checkLinked();
+    }
     this.loadBrands();
   },
   beforeUnmount() {
@@ -214,9 +294,11 @@ export default {
           this.brands = brands;
         }
       } catch {
-        if (!this.disposed) {
+        if (!this.disposed && !this.guiding) {
           this.notice = this.$gettext("Saved brands could not be loaded. Text labels are still available.");
         }
+      } finally {
+        this.catalogReady = true;
       }
     },
     changeBrand(fields, uid) {
@@ -241,6 +323,9 @@ export default {
     },
     applyFilters() {
       clearTimeout(this.timer);
+      if (this.guiding && !this.setupBrand) {
+        return;
+      }
       this.$emit("filter", assetFilters(this.filters));
       this.deselect();
       this.notice = "";
@@ -248,10 +333,10 @@ export default {
       this.load();
     },
     reset() {
-      this.filters = assetFilters();
+      this.filters = assetFilters(this.guiding ? { brand: this.setupUID } : {});
     },
     async load(append = false) {
-      if (this.disposed || !this.allowed) {
+      if (this.disposed || !this.allowed || (this.guiding && !this.setupBrand)) {
         return;
       }
       this.request?.abort();
@@ -282,7 +367,7 @@ export default {
     async checkLinked() {
       this.lookup?.abort();
       this.linked = false;
-      if (!this.allowed || !this.photo?.UID) {
+      if (!this.allowed || this.guiding || !this.photo?.UID) {
         return;
       }
       const request = new AbortController();
@@ -304,7 +389,11 @@ export default {
         }
       }
     },
-    async inspect(item) {
+    async inspect(item, focusRights = false) {
+      const brandID = this.setupBrand?.UID;
+      if (this.guiding && !brandID) {
+        return;
+      }
       this.detail?.abort();
       const request = new AbortController();
       this.detail = request;
@@ -312,7 +401,18 @@ export default {
       try {
         const { data } = await $api.get(recordPath(item), { signal: request.signal });
         if (!request.signal.aborted) {
+          if (brandID) {
+            if (brandID !== this.setupBrand?.UID || data?.UID !== item.UID || data.BrandID !== brandID || data.DeletedAt || !data.VersionUID) {
+              this.error = this.$gettext("This file is unavailable for the selected brand.");
+              return;
+            }
+            this.setupFile = data;
+          }
           this.active = data;
+          if (focusRights && data.CanEdit && !data.License?.trim()) {
+            await this.$nextTick();
+            this.$el.querySelector(".managed-inspector [name=License]")?.focus();
+          }
         }
       } catch (error) {
         if (!request.signal.aborted) {
@@ -350,6 +450,9 @@ export default {
       });
     },
     changed(asset) {
+      if (this.guiding) {
+        this.setupFile = asset?.BrandID === this.setupBrand?.UID ? asset : null;
+      }
       this.active = asset;
       this.deselect();
       this.load();
@@ -358,9 +461,18 @@ export default {
       this.dragging = false;
       this.upload(event.dataTransfer.files);
     },
+    chooseUpload() {
+      this.pickerBrand = this.setupBrand?.UID || "";
+      this.$refs.upload.click();
+    },
     picked(event) {
       const files = Array.from(event.target.files);
       event.target.value = "";
+      const destination = this.pickerBrand;
+      this.pickerBrand = undefined;
+      if (destination !== undefined && destination !== (this.setupBrand?.UID || "")) {
+        return;
+      }
       this.upload(files);
     },
     upload(input) {
@@ -368,17 +480,22 @@ export default {
         return;
       }
       const files = Array.from(input);
+      const brandID = this.setupBrand?.UID;
+      if (brandID) {
+        this.detail?.abort();
+      }
       return this.run(this.$gettext("Uploading…"), async (signal) => {
         const failures = [];
         let last;
         for (const [index, file] of files.entries()) {
-          if (signal.aborted) {
+          if (signal.aborted || brandID !== this.setupBrand?.UID || !this.canCreate) {
+            this.operation?.abort();
             break;
           }
           this.busy = this.$gettext("Uploading %{i} of %{total}", { i: index + 1, total: files.length });
           this.progress = 0;
           try {
-            last = await uploadAsset(file, { signal, onUploadProgress: ({ progress }) => {
+            last = await uploadAsset(file, { brandID, signal, onUploadProgress: ({ progress }) => {
               this.progress = progress ?? null;
             } });
           } catch (error) {
@@ -389,7 +506,7 @@ export default {
         }
         this.error = failures.join(" · ");
         this.notice = signal.aborted ? this.$gettext("Upload canceled. Completed files have been kept.") : this.$gettext("%{n} uploaded", { n: files.length - failures.length });
-        if (files.length === 1 && last) {
+        if (files.length === 1 && last && (!brandID || (last.BrandID === brandID && brandID === this.setupBrand?.UID))) {
           this.active = last;
         }
         this.deselect();
@@ -498,6 +615,11 @@ button:disabled { opacity: 0.55; cursor: default; }
 .mdi { font-size: 19px; }
 header { justify-content: space-between; flex-wrap: wrap; margin: 12px 0 24px; }
 .back-link, .clear, .details { color: var(--subtle); }
+.setup-back, .setup-action { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; font-size: 14px; font-weight: 550; text-decoration: none; }
+.setup-row { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--subtle); font-size: 14px; margin: -10px 0 16px; }
+.setup-row bdi { font-weight: 600; overflow-wrap: anywhere; color: rgb(var(--v-theme-on-background)); }
+.setup-action { color: rgb(var(--v-theme-primary)); }
+.setup-action .mdi { font-size: 16px; }
 .action-filled, .action-muted { padding-inline: 15px; }
 .action-filled { color: rgb(var(--v-theme-background)); background: rgb(var(--v-theme-on-background)); }
 .action-muted { background: var(--soft); }
