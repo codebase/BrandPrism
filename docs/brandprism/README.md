@@ -10,8 +10,8 @@ The 38 areas below cover current features and long-term ideas. **Checked** means
 
 1. [Save a brand kit](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L53) with colors, typography and guidelines. Create a campaign and choose an [eligible logo from the same brand](../../internal/api/brands_test.go#L103).
 2. [Assign a managed file](../../frontend/tests/vitest/component/asset/managed-library.test.js#L387), record its terms and expiry, then [review the current version](../../internal/api/assets_test.go#L200). A brand filter organizes this shared library. Human access depends on role, ownership and review state.
-3. In [Settings → Agents](setup.md#connect-an-agent), register a client for one brand. [Consent](../../frontend/tests/vitest/page/auth/consent.test.js#L88) covers the requested actions. A permitted agent can retrieve the identity, download approved materials and [submit new work for review](../../internal/api/mcp_files_test.go#L151).
-4. [Check the decision](setup.md#check-a-review-decision) using the submission receipt. The agent can see [only feedback deliberately shared with it](../../internal/api/mcp_files_test.go#L189). Ask before revising and check that the agent still has permission.
+3. In [Settings → Agents](setup.md#connect-an-agent), register a client for one brand. [Consent](../../frontend/tests/vitest/page/auth/consent.test.js#L88) covers the requested actions. A permitted agent can retrieve the identity, download approved materials and [submit new work for review](../../internal/api/mcp_files_test.go#L177).
+4. [Check the decision](setup.md#check-a-review-decision) using the submission receipt. The agent can see [only feedback deliberately shared with it](../../internal/api/mcp_files_test.go#L215). Ask before revising and check that the agent still has permission.
 
 The optional [Grid helper](grid.md) has [offline tests](../../scripts/test/brandprism-grid.test.mjs#L37) for selecting one candidate from a batch. They use simulated provider responses.
 

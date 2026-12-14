@@ -51,9 +51,12 @@ func TestAgentReviewFlow(t *testing.T) {
 	require.NoError(t, brand.Create())
 	require.NoError(t, other.Create())
 	t.Cleanup(func() { db.Unscoped().Delete(brand); db.Unscoped().Delete(other) })
-	campaign := &entity.Campaign{BrandID: brand.BrandUID, CampaignName: "Homepage", Slug: "homepage"}
+	campaign := &entity.Campaign{BrandID: brand.BrandUID, CampaignName: "Homepage", Slug: "homepage", Brief: "Use the Rails mark.", ShareBrief: true}
 	require.NoError(t, db.Create(campaign).Error)
 	t.Cleanup(func() { db.Unscoped().Delete(campaign) })
+	alternate := &entity.Campaign{BrandID: brand.BrandUID, CampaignName: "Store", Slug: "store", Brief: "For retail.", ShareBrief: true}
+	require.NoError(t, db.Create(alternate).Error)
+	t.Cleanup(func() { db.Unscoped().Delete(alternate) })
 	owner := func(method, path string, data map[string]any, want int) gjson.Result {
 		t.Helper()
 		body, e := json.Marshal(data)
@@ -70,7 +73,7 @@ func TestAgentReviewFlow(t *testing.T) {
 	type agent struct{ id, token, session string }
 	register := func(b *entity.Brand, allow bool, scopes ...string) agent {
 		t.Helper()
-		result := owner("POST", "agents", map[string]any{"name": "Creative review " + b.BrandSlug, "brandUID": b.BrandUID, "callback": testAppCallback, "assets": true, "download": allow, "submit": allow, "version": allow}, http.StatusCreated)
+		result := owner("POST", "agents", map[string]any{"name": "Creative review " + b.BrandSlug, "brandUID": b.BrandUID, "callback": testAppCallback, "assets": true, "briefs": allow && len(scopes) == 0, "download": allow, "submit": allow, "version": allow}, http.StatusCreated)
 		id := result.Get("clientUID").String()
 		require.NotEmpty(t, id)
 		t.Cleanup(func() {
@@ -127,7 +130,11 @@ func TestAgentReviewFlow(t *testing.T) {
 	deny(outsider, "get_brand_kit", kit)
 	brief := call(designer, "get_brand_kit", kit)
 	require.Equal(t, brand.Guidelines, brief.Get("guidelines").String())
-	require.Equal(t, campaign.CampaignUID, brief.Get("campaigns.0.uid").String())
+	require.Contains(t, brief.Get("campaigns.#.uid").Raw, campaign.CampaignUID)
+	require.NotContains(t, brief.Raw, campaign.Brief)
+	briefArgs := map[string]any{"campaign_uid": campaign.CampaignUID}
+	sharedBrief := call(designer, "get_campaign_brief", briefArgs)
+	require.EqualValues(t, 1, sharedBrief.Get("revision").Uint())
 	logo, e := os.ReadFile("../../assets/static/icons/logo.svg")
 	require.NoError(t, e)
 	hash := func(data []byte) string { h := sha256.Sum256(data); return hex.EncodeToString(h[:]) }
@@ -139,6 +146,7 @@ func TestAgentReviewFlow(t *testing.T) {
 	deny(designer, "upload_asset", map[string]any{"file_name": "preview.png", "title": "Preview", "sha256": hash(disguised), "data_base64": encode(disguised)})
 	deny(designer, "upload_asset", map[string]any{"file_name": "rails.jpg", "title": "Wrong extension", "sha256": hash(logo), "data_base64": encode(logo)})
 	deny(outsider, "upload_asset", input)
+	input["expected_brief_revision"] = sharedBrief.Get("revision").Uint()
 	input["more"] = true
 	input["data_base64"] = encode(logo[:13])
 	first := call(designer, "upload_asset", input)
@@ -148,6 +156,24 @@ func TestAgentReviewFlow(t *testing.T) {
 	input["more"] = false
 	input["data_base64"] = encode(logo[13:])
 	deny(outsider, "upload_asset", input)
+	// An edit after the first chunk invalidates the transfer, even when
+	// the updated instructions are also shared with the agent.
+	require.NoError(t, db.Model(campaign).Updates(map[string]any{"revision": 2, "brief": "Use Rails on white."}).Error)
+	deny(designer, "upload_asset", input)
+	var saved int64
+	require.NoError(t, db.Model(&entity.Asset{}).Where("brand_id = ?", brand.BrandUID).Count(&saved).Error)
+	require.Zero(t, saved)
+	delete(input, "upload_id")
+	delete(input, "offset")
+	input["expected_brief_revision"] = call(designer, "get_campaign_brief", briefArgs).Get("revision").Uint()
+	input["data_base64"] = encode(logo)
+	require.NoError(t, db.Model(campaign).Update("share_brief", false).Error)
+	deny(designer, "upload_asset", input)
+	require.NoError(t, db.Model(campaign).Update("share_brief", true).Error)
+	input["more"], input["data_base64"] = true, encode(logo[:13])
+	first = call(designer, "upload_asset", input)
+	input["upload_id"], input["offset"] = first.Get("upload_id").String(), first.Get("next_offset").Int()
+	input["more"], input["data_base64"] = false, encode(logo[13:])
 	receipt := call(designer, "upload_asset", input)
 	uid := receipt.Get("uid").String()
 	require.Equal(t, "in_review", receipt.Get("approval_state").String())
@@ -229,6 +255,13 @@ func TestAgentReviewFlow(t *testing.T) {
 	require.False(t, call(designer, status, read).Get("can_revise").Bool())
 	deny(designer, "create_asset_version", version)
 	st.Features.DisableAssetVersioning = false
+	// A revision cannot use the shared brief of another campaign, even
+	// within the same brand, or proceed against a superseded brief.
+	version["campaign_uid"], version["expected_brief_revision"] = alternate.CampaignUID, 1
+	deny(designer, "create_asset_version", version)
+	version["campaign_uid"] = campaign.CampaignUID
+	deny(designer, "create_asset_version", version)
+	version["expected_brief_revision"] = input["expected_brief_revision"]
 	revised := call(designer, "create_asset_version", version)
 	require.EqualValues(t, 2, revised.Get("version").Int())
 	deny(designer, status, read)

@@ -67,13 +67,14 @@ type AgentChunk struct {
 }
 
 type AgentSubmission struct {
-	FileName           string `json:"file_name" jsonschema:"plain filename with extension"`
-	SHA256             string `json:"sha256" jsonschema:"lowercase SHA-256 of the complete file"`
-	Title              string `json:"title,omitempty" jsonschema:"title for a new asset"`
-	CampaignUID        string `json:"campaign_uid,omitempty" jsonschema:"existing campaign UID from this kit, for a new asset only"`
-	UID                string `json:"uid,omitempty" jsonschema:"agent-created asset UID, for version creation only"`
-	ExpectedVersionUID string `json:"expected_version_uid,omitempty" jsonschema:"exact pending version to supersede, for version creation only"`
-	AIModel            string `json:"ai_model,omitempty" jsonschema:"model name only for generated artwork, omit for other work"`
+	FileName              string `json:"file_name" jsonschema:"plain filename with extension"`
+	SHA256                string `json:"sha256" jsonschema:"lowercase SHA-256 of the complete file"`
+	Title                 string `json:"title,omitempty" jsonschema:"title for a new asset"`
+	CampaignUID           string `json:"campaign_uid,omitempty" jsonschema:"existing campaign for a new asset, or the unchanged campaign when checking a brief on a revision"`
+	ExpectedBriefRevision uint   `json:"expected_brief_revision,omitempty" jsonschema:"positive revision from the shared campaign brief, requires campaign_uid and brief access, omit or use zero for no brief check"`
+	UID                   string `json:"uid,omitempty" jsonschema:"agent-created asset UID, for version creation only"`
+	ExpectedVersionUID    string `json:"expected_version_uid,omitempty" jsonschema:"exact pending version to supersede, for version creation only"`
+	AIModel               string `json:"ai_model,omitempty" jsonschema:"model name only for generated artwork, omit for other work"`
 }
 type agentUpload struct {
 	AgentSubmission
@@ -199,18 +200,34 @@ func registerAgentFiles(server *sdkmcp.Server, files AgentFiles) {
 	register := func(name string, action acl.Permission, description string, version bool) {
 		no := false
 		AddTool(server, ToolAccess{Resource: acl.ResourceAssets, Action: action}, &sdkmcp.Tool{
-			Name: name, Description: description + " Up to 32 MiB total. Send 128 KiB chunks with identical metadata, upload_id and next_offset as offset. Set more until the final chunk. Never approves, publishes or overwrites.",
+			Name: name, Description: description + " For work based on a shared brief, include campaign_uid and expected_brief_revision on every chunk. This cannot change an existing asset's campaign. Up to 32 MiB total. Send 128 KiB chunks with identical metadata, upload_id and next_offset as offset. Set more until the final chunk. Never approves, publishes or overwrites.",
 			Annotations: &sdkmcp.ToolAnnotations{ReadOnlyHint: false, DestructiveHint: &no, OpenWorldHint: &no},
 		}, func(ctx context.Context, req *sdkmcp.CallToolRequest, in agentUpload) (*sdkmcp.CallToolResult, AgentReceipt, error) {
 			p, s := agentPolicy(ctx), RequestSession(req)
 			if s == nil || !s.IsOAuthApp() || p == nil || !agentPermits(p, name) {
 				return nil, AgentReceipt{}, errAgentAccess
 			}
-			if version {
-				if !rnd.IsUID(in.UID, entity.AssetUID) || !rnd.IsUID(in.ExpectedVersionUID, entity.AssetVersionUID) || in.CampaignUID != "" || in.Title != "" {
+			if in.CampaignUID != "" && !rnd.IsUID(in.CampaignUID, entity.CampaignUID) {
+				return nil, AgentReceipt{}, errAgentTransfer
+			}
+			if in.ExpectedBriefRevision > 0 {
+				if in.CampaignUID == "" {
 					return nil, AgentReceipt{}, errAgentTransfer
 				}
-			} else if in.UID != "" || in.ExpectedVersionUID != "" || in.CampaignUID != "" && !rnd.IsUID(in.CampaignUID, entity.CampaignUID) {
+				// Check brief permissions on every chunk. Submit verifies the
+				// campaign, sharing and revision in the same transaction as the file.
+				decision, _ := authorizeToolAccess(s, campaignBriefTool)
+				if decision != ToolAllowed || !agentPermits(p, campaignBriefTool) || campaignReader(ctx, req) == nil {
+					return nil, AgentReceipt{}, errAgentAccess
+				}
+			} else if version && in.CampaignUID != "" {
+				return nil, AgentReceipt{}, errAgentTransfer
+			}
+			if version {
+				if !rnd.IsUID(in.UID, entity.AssetUID) || !rnd.IsUID(in.ExpectedVersionUID, entity.AssetVersionUID) || in.Title != "" {
+					return nil, AgentReceipt{}, errAgentTransfer
+				}
+			} else if in.UID != "" || in.ExpectedVersionUID != "" {
 				return nil, AgentReceipt{}, errAgentTransfer
 			}
 			if len(in.Title) > 255 || len(in.FileName) > 255 || in.FileName == "" || len(in.AIModel) > 100 || !utf8.ValidString(in.AIModel) || strings.ContainsAny(in.AIModel+in.FileName, "\x00\r\n") || len(in.SHA256) != 64 || len(in.Data) > base64.StdEncoding.EncodedLen(AgentChunkBytes) {

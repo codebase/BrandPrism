@@ -23,7 +23,7 @@ var Rules = ACL{
 		RoleReviewer:    {ActionView: true},
 	},
 	ResourceCampaigns: Roles{
-		RoleAdmin:       {ActionView: true, AccessAll: true, ActionCreate: true},
+		RoleAdmin:       {ActionView: true, AccessAll: true, ActionCreate: true, ActionUpdate: true},
 		RoleAssetAdmin:  {ActionView: true},
 		RoleContributor: {ActionView: true},
 		RoleReviewer:    {ActionView: true},

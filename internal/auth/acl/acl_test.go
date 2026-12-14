@@ -9,7 +9,7 @@ import (
 func TestACL_Allow(t *testing.T) {
 	t.Run("BrandEditor", func(t *testing.T) {
 		assert.True(t, Rules.AllowAll(ResourceBrands, RoleAdmin, Permissions{ActionView, AccessAll, ActionCreate, ActionUpdate}))
-		assert.True(t, Rules.AllowAll(ResourceCampaigns, RoleAdmin, Permissions{ActionView, ActionCreate}))
+		assert.True(t, Rules.AllowAll(ResourceCampaigns, RoleAdmin, Permissions{ActionView, ActionCreate, ActionUpdate}))
 		for _, perm := range []Permission{FullAccess, ActionSearch, ActionDelete, ActionManage, ActionShare, ActionDownload, ActionApprove, ActionPublish} {
 			assert.False(t, Rules.Allow(ResourceBrands, RoleAdmin, perm), perm)
 		}

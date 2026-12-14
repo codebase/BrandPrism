@@ -65,6 +65,8 @@ var LibraryToolNames = []string{
 	"list_labels",
 	"list_brands",
 	"get_brand_kit",
+	listCampaignsTool,
+	campaignBriefTool,
 	"search_assets",
 	"get_asset",
 	"list_asset_versions",

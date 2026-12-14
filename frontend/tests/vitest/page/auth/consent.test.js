@@ -92,12 +92,30 @@ describe("page/auth/consent", () => {
     await flushPromises();
     const description = wrapper.vm.scopeLabel({ name: "assets", available: true });
     expect(description).toContain("Download approved files");
+    expect(description).not.toContain("campaign briefs");
     expect(description).toContain("human review");
     expect(description).toContain("notes shared with this agent");
     expect(description).not.toContain("Add versions");
     expect(description).not.toContain("excluded");
     expect(wrapper.vm.scopeLabel({ name: "brands", available: true })).toContain("guidelines");
     expect(wrapper.text()).toContain("BrandPrism");
+  });
+
+  it("discloses shared campaign briefs under asset access without adding a scope", async () => {
+    const agent = { brandName: "BrandPrism", brandUID: "brand-one", briefs: true };
+    const scopes = ["mcp", "brands", "assets"].map((name) => ({ name, available: true }));
+    Mock.onPost("api/v1/oauth/consent").reply(200, { ...consentResponse, scopes, agent });
+    const { wrapper } = mountConsent();
+    await flushPromises();
+    expect(wrapper.vm.selected).toEqual(["mcp", "brands", "assets"]);
+    const description = wrapper.vm.scopeLabel(scopes[2]);
+    expect(description).toContain("Read campaign names.");
+    expect(description).toContain("Read campaign briefs and due dates shared with agents.");
+    expect(description).not.toContain("Download approved files");
+    expect(description).not.toContain("Submit new files");
+    expect(wrapper.vm.scopeLabel(scopes[1])).not.toContain("campaign briefs");
+    wrapper.vm.selected = ["mcp", "assets"];
+    expect(wrapper.vm.scopeLabel(scopes[2])).not.toContain("campaign");
   });
 
   it("approves the selected scopes and follows the redirect", async () => {

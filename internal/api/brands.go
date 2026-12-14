@@ -70,6 +70,8 @@ func Brands(router *gin.RouterGroup) {
 	group.POST("", createSavedBrand)
 	group.PUT("/:uid", updateSavedBrand)
 	group.POST("/:uid/campaigns", createBrandCampaign)
+	group.GET("/:uid/campaigns/:campaign", getBrandCampaign)
+	group.PUT("/:uid/campaigns/:campaign", updateBrandCampaign)
 }
 
 func brandEditorSession(c *gin.Context, action acl.Permission) *entity.Session {
@@ -157,7 +159,7 @@ func describeBrands(db *gorm.DB, rows []entity.Brand) ([]savedBrand, error) {
 		}
 	}
 	var campaigns []entity.Campaign
-	if err := db.Where("brand_id IN ?", ids).Order("campaign_name, campaign_uid").Find(&campaigns).Error; err != nil {
+	if err := db.Select("campaign_uid, brand_id, campaign_name, revision").Where("brand_id IN ?", ids).Order("campaign_name, campaign_uid").Find(&campaigns).Error; err != nil {
 		return nil, err
 	}
 	for _, campaign := range campaigns {
@@ -381,7 +383,7 @@ func createBrandCampaign(c *gin.Context) {
 		return
 	}
 	name := strings.TrimSpace(in.Name)
-	if name == "" || name == "-" || len(name) > 160 || strings.ContainsAny(name, "\n\r\x00") {
+	if !validCampaignName(name) {
 		assetError(c, errAssetInput)
 		return
 	}

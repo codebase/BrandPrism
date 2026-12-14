@@ -557,10 +557,12 @@ func (c *Config) MigrateDb(runFailed bool, ids []string) (err error) {
 	needsMigration := version.NeedsMigration() || !migrator.HasTable(&entity.AssetEvent{}) || !migrator.HasTable(&entity.AssetLink{}) ||
 		!migrator.HasColumn(&entity.AssetEvent{}, "FeedbackGrantUID") ||
 		!migrator.HasTable(&entity.Campaign{}) || !migrator.HasColumn(&entity.Brand{}, "Typography") ||
+		!migrator.HasColumn(&entity.Campaign{}, "Revision") || !migrator.HasColumn(&entity.Campaign{}, "Brief") ||
+		!migrator.HasColumn(&entity.Campaign{}, "DueDate") || !migrator.HasColumn(&entity.Campaign{}, "ShareBrief") ||
 		!migrator.HasColumn(&entity.Brand{}, "Guidelines") || !migrator.HasColumn(&entity.Brand{}, "PublicKit") ||
 		!migrator.HasColumn(&entity.Brand{}, "Palette") || !migrator.HasColumn(&entity.Brand{}, "LogoVariants") ||
 		!migrator.HasColumn(&entity.Brand{}, "Revision") || !migrator.HasColumn(&entity.Client{}, "ManagedAgent") ||
-		!migrator.HasTable(&entity.AgentPolicy{}) || !migrator.HasTable(&entity.AgentActivity{})
+		!migrator.HasTable(&entity.AgentPolicy{}) || !migrator.HasColumn(&entity.AgentPolicy{}, "Briefs") || !migrator.HasTable(&entity.AgentActivity{})
 	opt := migrate.Opt(needsMigration, runFailed, ids)
 
 	// Record the version as migrated only once its schema was, so the next start migrates it again.

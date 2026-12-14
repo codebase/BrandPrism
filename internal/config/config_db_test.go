@@ -761,6 +761,10 @@ func TestConfig_MigrateDbSchema(t *testing.T) {
 	assert.True(t, c.Db().Migrator().HasColumn(&entity.AssetEvent{}, "feedback_grant_uid"))
 	assert.True(t, c.Db().Migrator().HasColumn(&entity.Brand{}, "palette"))
 	assert.True(t, c.Db().Migrator().HasColumn(&entity.Brand{}, "logo_variants"))
+	for _, field := range []string{"brief", "share_brief", "due_date", "revision"} {
+		assert.True(t, c.Db().Migrator().HasColumn(&entity.Campaign{}, field), field)
+	}
+	assert.True(t, c.Db().Migrator().HasColumn(&entity.AgentPolicy{}, "briefs"))
 	assert.True(t, c.Db().Migrator().HasTable(&entity.AssetLink{}))
 	assert.True(t, c.Db().Migrator().HasColumn(&entity.Asset{}, "version_uid"))
 	assert.True(t, c.Db().Migrator().HasColumn(&entity.AssetVersion{}, "file_name"))

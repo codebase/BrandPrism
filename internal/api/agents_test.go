@@ -51,13 +51,16 @@ func TestAgentSettings(t *testing.T) {
 	call := func(method, route, body string) *httptest.ResponseRecorder {
 		return request(method, route, body, admin, site)
 	}
-	body := `{"name":"Test Designer","callback":"` + testAppCallback + `","brandUID":"` + brand.BrandUID + `","assets":true,"download":true,"submit":true,"version":true}`
+	clientFields := `{"name":"Test Designer","callback":"` + testAppCallback + `","brandUID":"` + brand.BrandUID + `"`
+	body := clientFields + `,"assets":true,"download":true,"submit":true,"version":true}`
+	withBriefs := clientFields + `,"assets":true,"briefs":true,"download":true,"submit":true,"version":true}`
 	require.Equal(t, http.StatusUnauthorized, request("GET", path, "", "", "").Code)
 	require.Equal(t, http.StatusForbidden, request("POST", path, body, admin, "https://other.example.org").Code)
 	require.Equal(t, http.StatusNotFound, call("DELETE", path+"/"+other.ClientUID, "").Code)
 	require.False(t, entity.FindClientByUID(other.ClientUID).Disabled())
 	require.Equal(t, http.StatusBadRequest, call("GET", path+"?count=1001", "").Code)
 	for _, invalid := range []string{
+		clientFields + `,"briefs":true}`,
 		strings.Replace(body, testAppCallback, "http://example.net/callback", 1),
 		strings.Replace(body, testAppCallback, "https://example.net/callback?secret=hi", 1),
 		strings.Replace(body, `"assets":true`, `"assets":false`, 1),
@@ -90,7 +93,8 @@ func TestAgentSettings(t *testing.T) {
 		require.True(t, client.ManagedAgent)
 		return item
 	}
-	a := registered(call("POST", path, body))
+	a := registered(call("POST", path, withBriefs))
+	require.True(t, a.Briefs)
 	require.ElementsMatch(t, []string{"mcp", "brands", "assets"}, strings.Fields(a.Scopes))
 	require.True(t, a.Download && a.Submit && a.Version)
 	agentURL := path + "/" + a.ClientUID
@@ -107,7 +111,11 @@ func TestAgentSettings(t *testing.T) {
 	require.Equal(t, brand.BrandUID, info.Get("brandUID").String())
 	require.Equal(t, brand.BrandName, info.Get("brandName").String())
 	require.True(t, info.Get("download").Bool() && info.Get("submit").Bool() && info.Get("version").Bool())
-	require.False(t, consent("mcp brands").Get("download").Bool())
+	require.True(t, info.Get("briefs").Bool())
+	kit := consent("mcp brands")
+	require.False(t, kit.Get("download").Bool())
+	require.False(t, kit.Get("briefs").Bool())
+	require.False(t, consent("mcp assets").Get("briefs").Bool())
 	token, _ := appTokens(t, app, conf, admin, a.ClientUID, []string{"assets", "brands", "mcp"})
 	require.NotEmpty(t, token)
 	require.NotEqual(t, http.StatusOK, request("GET", path, "", token, site).Code)
@@ -121,7 +129,9 @@ func TestAgentSettings(t *testing.T) {
 	require.Equal(t, http.StatusOK, w.Code)
 	require.Equal(t, "get_brand_kit", gjson.Get(w.Body.String(), "0.action").String())
 	require.False(t, gjson.Get(w.Body.String(), "1").Exists())
+	require.Equal(t, http.StatusBadRequest, call("PATCH", agentURL, `{"briefs":true}`).Code)
 	replacement := registered(call("PATCH", agentURL, `{"assets":false}`))
+	require.False(t, replacement.Briefs)
 	require.NotEqual(t, a.ClientUID, replacement.ClientUID)
 	require.ElementsMatch(t, []string{"mcp", "brands"}, strings.Fields(replacement.Scopes))
 	require.True(t, entity.FindClientByUID(a.ClientUID).Disabled())
@@ -129,6 +139,17 @@ func TestAgentSettings(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, grants)
 	require.Equal(t, http.StatusNotFound, call("PATCH", agentURL, `{"assets":true}`).Code)
+	t.Run("BriefsRequireExplicitOptInOnEveryRotation", func(t *testing.T) {
+		original := registered(call("POST", path, body))
+		require.False(t, original.Briefs)
+		enabled := registered(call("PATCH", path+"/"+original.ClientUID, `{"assets":true,"briefs":true}`))
+		require.True(t, enabled.Briefs)
+		require.False(t, enabled.Download || enabled.Submit || enabled.Version)
+		require.ElementsMatch(t, strings.Fields(original.Scopes), strings.Fields(enabled.Scopes))
+		updated := registered(call("PATCH", path+"/"+enabled.ClientUID, `{"assets":true}`))
+		require.False(t, updated.Briefs)
+		require.True(t, entity.FindClientByUID(enabled.ClientUID).Disabled())
+	})
 	t.Run("MissingPolicyDeniesExistingAndNewGrants", func(t *testing.T) {
 		// Only true legacy registrations may continue without a policy.
 		p, err := entity.FindAgentPolicy(other.ClientUID)

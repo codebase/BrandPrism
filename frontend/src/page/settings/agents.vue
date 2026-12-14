@@ -190,6 +190,7 @@ export default {
     permissions() {
       return [
         { key: "assets", label: this.$gettext("Read approved asset details and version history") },
+        { key: "briefs", label: this.$gettext("Read campaign briefs and due dates shared with agents"), locked: !this.form?.assets },
         { key: "download", label: this.$gettext("Download approved files"), locked: !this.form?.assets },
         { key: "submit", label: this.$gettext("Submit assets and read decisions and shared notes on its own submissions"), locked: !this.form?.assets },
         { key: "version", label: this.$gettext("Add versions to this agent’s own unapproved submissions"), locked: !this.form?.submit },
@@ -249,13 +250,15 @@ export default {
       this.form = {
         name: item?.name || "", callback: item?.callback || "",
         brandUID: item?.brandUID || (this.brands.length === 1 ? this.brands[0].UID : ""),
-        assets: !!item?.assets, download: !!item?.download, submit: !!item?.submit, version: !!item?.version,
+        assets: !!item?.assets, briefs: !!item?.assets && item.briefs === true,
+        download: !!item?.download, submit: !!item?.submit, version: !!item?.version,
       };
       this.$nextTick(() => this.$refs.name?.focus());
     },
     toggle(key, value) {
       this.form[key] = value;
       if (!this.form.assets) {
+        this.form.briefs = false;
         this.form.download = false;
         this.form.submit = false;
       }
@@ -354,6 +357,7 @@ export default {
       const labels = {
         register: this.$gettext("Agent registered"), disable: this.$gettext("Agent disabled"),
         list_brands: this.$gettext("Listed brands"), get_brand_kit: this.$gettext("Read brand kit"),
+        list_campaigns: this.$gettext("Listed campaigns"), get_campaign_brief: this.$gettext("Read campaign brief"),
         search_assets: this.$gettext("Searched assets"), get_asset: this.$gettext("Read asset"),
         list_asset_versions: this.$gettext("Read versions"), download_asset: this.$gettext("Downloaded asset"),
         upload_asset: this.$gettext("Submitted asset"), create_asset_version: this.$gettext("Submitted version"),

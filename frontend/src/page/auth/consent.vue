@@ -186,7 +186,13 @@ export default {
       if (agent) {
         labels.mcp = this.$gettext("Use BrandPrism tools in this app");
         labels.brands = this.$gettext("Read the brand kit, colors, typography and guidelines.");
-        const permissions = [this.$gettext("Read campaign names, approved or published asset records, version history and AI model details.")];
+        const permissions = [this.$gettext("Read approved or published asset records, version history and AI model details.")];
+        if (this.selected.includes("brands")) {
+          permissions.push(this.$gettext("Read campaign names."));
+          if (agent.briefs) {
+            permissions.push(this.$gettext("Read campaign briefs and due dates shared with agents."));
+          }
+        }
         if (agent.download) {
           permissions.push(this.$gettext("Download approved files."));
         }

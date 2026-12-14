@@ -226,7 +226,8 @@ func TestAddTool(t *testing.T) {
 func TestNewLibraryServer(t *testing.T) {
 	server := NewLibraryServer(&sdkmcp.Implementation{Name: "photoprism-mcp", Version: "test"}, "ce", Options{})
 	session := connectAuthorized(t, server, testUserSession(acl.RoleAdmin, 0, ""))
-	assert.ElementsMatch(t, append(append([]string{}, ToolNames...), LibraryToolNames...), toolNames(t, session))
+	accountTools := slices.DeleteFunc(slices.Clone(LibraryToolNames), isCampaignTool)
+	assert.ElementsMatch(t, slices.Concat(ToolNames, accountTools), toolNames(t, session))
 }
 
 func TestRegisterLibraryTools(t *testing.T) {
@@ -452,7 +453,8 @@ func TestAuthorizeTools(t *testing.T) {
 
 	t.Run("Admin", func(t *testing.T) {
 		session := connectAuthorized(t, newServer(), testUserSession(acl.RoleAdmin, 0, ""))
-		assert.ElementsMatch(t, append(append(append([]string{}, ToolNames...), LibraryToolNames...), testSearchLabels, testManageSettings), toolNames(t, session))
+		accountTools := slices.DeleteFunc(slices.Clone(LibraryToolNames), isCampaignTool)
+		assert.ElementsMatch(t, append(slices.Concat(ToolNames, accountTools), testSearchLabels, testManageSettings), toolNames(t, session))
 		assert.False(t, call(t, session, testManageSettings).IsError)
 		assert.False(t, call(t, session, testSearchLabels).IsError)
 		assert.False(t, call(t, session, "list_thumbnail_sizes").IsError)

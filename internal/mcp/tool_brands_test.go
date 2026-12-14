@@ -16,8 +16,13 @@ import (
 	"github.com/photoprism/photoprism/pkg/rnd"
 )
 
-// A nil policy represents an earlier OAuth registration with no brand binding.
 func brandKitSession(t *testing.T, server *sdkmcp.Server, policy *entity.AgentPolicy, scope string) *sdkmcp.ClientSession {
+	t.Helper()
+	return connectAuthorized(t, server, brandKitToken(t, policy, scope))
+}
+
+// A nil policy represents an earlier OAuth registration with no brand binding.
+func brandKitToken(t *testing.T, policy *entity.AgentPolicy, scope string) *entity.Session {
 	t.Helper()
 	user := testUserSession(acl.RoleAdmin, 1, "").GetUser()
 	frm := form.NewClient()
@@ -38,7 +43,7 @@ func brandKitSession(t *testing.T, server *sdkmcp.Server, policy *entity.AgentPo
 	grant := &entity.Grant{UserUID: user.UserUID, ClientID: client.ClientUID, Scope: scope, RefreshHash: "test"}
 	require.NoError(t, grant.Create())
 	t.Cleanup(func() { require.NoError(t, grant.Delete()) })
-	return connectAuthorized(t, server, oauth.NewAccessToken(grant, user, authn.GrantAuthorizationCode))
+	return oauth.NewAccessToken(grant, user, authn.GrantAuthorizationCode)
 }
 
 func TestDAMBrandKitAgent(t *testing.T) {

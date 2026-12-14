@@ -137,7 +137,7 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 - [ ] Filter by mood.
 - [ ] Filter by visual style.
 - [ ] Find a product across assets.
-- [x] Retrieve [the brand’s designated logo](../../internal/mcp/tool_brands.go#L205) through MCP when eligible.
+- [x] Retrieve [the brand’s designated logo](../../internal/mcp/tool_brands.go#L198) through MCP when eligible.
 - [ ] Search across historical logo versions.
 - [ ] Filter by location.
 - [ ] Filter by visible objects.
@@ -348,7 +348,7 @@ All assistant operations must respect the requesting user’s permissions. [Exte
 
 ### Actions & Drafts
 
-- [x] [Submit work for human review](../../internal/api/mcp_files_test.go#L151) through an authorized external agent.
+- [x] [Submit work for human review](../../internal/api/mcp_files_test.go#L177) through an authorized external agent.
 - [x] [Check the current submission receipt](../../scripts/test/brandprism-mcp.test.mjs#L102) without acting on feedback. A revision needs a separate request.
 - [ ] Build a collection from a request.
 - [ ] Organize folders.

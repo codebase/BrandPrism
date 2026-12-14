@@ -26,7 +26,7 @@ Saved brands and campaigns organize one shared library. [Human visibility](../..
 
 ### Brand Settings
 
-- [x] [Limit a guided agent to one saved brand](../../frontend/tests/vitest/page/settings/agents.test.js#L70) and choose its actions.
+- [x] [Limit a guided agent to one saved brand](../../frontend/tests/vitest/page/settings/agents.test.js#L71) and choose its actions.
 - [ ] Configure human membership and permissions separately for each brand.
 - [ ] Define brand-specific metadata fields and defaults.
 - [ ] Assign review workflows by brand.
@@ -220,7 +220,7 @@ The [managed asset role tests](../../internal/api/assets_test.go#L440) show whic
 - [ ] Let a guest approve only the version shared for review.
 - [x] Add [a decision note](../../frontend/tests/vitest/component/asset/managed-library.test.js#L159) and opt in to sharing it with the submitting agent. Notes stay private from agents by default.
 - [x] [Reset sharing consent](../../frontend/tests/vitest/component/asset/managed-library.test.js#L194) when the note, recipient or revision changes.
-- [x] Supersede [previously shared feedback](../../internal/api/mcp_files_test.go#L217) when the latest decision is private.
+- [x] Supersede [previously shared feedback](../../internal/api/mcp_files_test.go#L243) when the latest decision is private.
 - [x] Show the [decision, user, date and version](../../frontend/src/component/asset/managed-inspector.vue#L129) in the file’s activity history.
 - [ ] Capture electronic sign-off against the reviewed version.
 - [ ] Expire approval after a specified interval.
@@ -258,13 +258,14 @@ The [managed asset role tests](../../internal/api/assets_test.go#L440) show whic
 - [ ] Create and maintain projects.
 - [x] [Create a campaign within a brand](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L53) and [link managed files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L387) to it.
 - [x] Reject [saved campaigns from another brand](../../internal/api/brands_test.go#L85) while preserving legacy text labels.
-- [ ] Write and share creative briefs.
+- [x] [Rename a campaign and save a team brief or due date](../../internal/api/brand_campaign_test.go) under **Brand Kits → Details → Edit Campaign**. The brief allows up to 4,096 characters.
+- [x] [Share a brief and due date with authorized agents](setup.md#set-up-a-campaign-brief). Sharing starts off. Editing the name, brief or date clears the checkbox. Agents need [separate access to briefs and assets](../../internal/mcp/tool_campaigns_test.go).
 - [ ] Request an existing asset through a form.
 - [ ] Collect new creative work requests through an intake form.
 - [ ] Break tasks into subtasks.
 - [ ] Assign work to individuals or teams.
 - [ ] Set priorities.
-- [ ] Track due dates.
+- [ ] Track due dates for individual tasks.
 - [ ] Define task dependencies.
 - [ ] Mark project milestones.
 - [ ] Move work across a Kanban board.
@@ -277,7 +278,8 @@ The [managed asset role tests](../../internal/api/assets_test.go#L440) show whic
 - [ ] Allocate production resources to tasks.
 - [ ] Track each expected deliverable.
 - [ ] See the approval state of each deliverable.
-- [ ] Report production status by campaign.
+- [x] [Show file counts by approval state](../../internal/api/brand_campaign_test.go) in campaign details. Each team member sees counts for the files they can access.
+- [ ] Report production status across campaigns.
 - [ ] Compare workload across team members.
 - [ ] Schedule campaign publishing by channel.
 - [ ] Generate an editable project brief with AI.
@@ -294,7 +296,7 @@ The [managed asset role tests](../../internal/api/assets_test.go#L440) show whic
 - [ ] Send selected events to Slack.
 - [ ] Send selected events to Microsoft Teams.
 - [x] Record [per-asset activity](../../internal/api/assets.go#L293) with the acting user, action, note and revision.
-- [x] Inspect [activity for a registered agent](../../internal/api/agents_test.go#L119).
+- [x] Inspect [activity for a registered agent](../../internal/api/agents_test.go#L127).
 - [ ] Browse a chronological feed across the library.
 - [ ] Follow a single asset.
 - [ ] Follow a folder.

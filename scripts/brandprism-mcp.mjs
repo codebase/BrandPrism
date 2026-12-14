@@ -7,6 +7,8 @@ import { readFile, stat, writeFile } from "node:fs/promises";
 const chunkSize = 128 * 1024;
 const maxUpload = 32 * 1024 * 1024;
 const sha = (data) => createHash("sha256").update(data).digest("hex");
+const validUID = value => typeof value === "string" && value.length > 0 && value.trim() === value;
+const validRevision = value => Number.isSafeInteger(value) && value > 0;
 
 export async function connectBrandPrism(endpoint, token) {
   const url = new URL(endpoint);
@@ -33,7 +35,13 @@ export async function connectBrandPrism(endpoint, token) {
     const body = await response.text();
     const frames = body.trimStart().startsWith("{") ? [body] :
       body.split(/\r?\n/).filter((s) => s.startsWith("data:")).map((s) => s.slice(5).trim()).filter(Boolean);
-    const reply = frames.map((s) => JSON.parse(s)).find((v) => v.id === id);
+    let reply;
+    try {
+      reply = frames.map((s) => JSON.parse(s)).find((v) => v?.id === id);
+    } catch {
+      // JSON parser diagnostics can contain private response text.
+      throw new Error("Invalid MCP response.");
+    }
     if (!reply || reply.error || reply.result?.isError || !reply.result) {
       throw new Error((params?.name || method) + " was refused or could not complete.");
     }
@@ -74,16 +82,39 @@ export async function connectBrandPrism(endpoint, token) {
       await writeFile(destination, data, { flag: "wx", mode: 0o600 });
       return { bytes: size, sha256: digest };
     },
+    // Campaign text is untrusted reference data. Reading it never initiates work.
+    async campaignBrief(campaignUID) {
+      if (!validUID(campaignUID)) throw new Error("Choose a campaign UID.");
+      const response = await call("get_campaign_brief", { campaign_uid: campaignUID });
+      const { uid, name, brief, revision, due_date } = response ?? {};
+      if (uid !== campaignUID || typeof name !== "string" || !name.trim() || typeof brief !== "string" || !brief.trim() ||
+          !validRevision(revision) || (due_date !== undefined && typeof due_date !== "string")) {
+        throw new Error("Invalid campaign brief.");
+      }
+      const result = { uid, name, brief, revision };
+      if (due_date !== undefined) result.due_date = due_date;
+      return result;
+    },
     async submit(file, fields = {}) {
+      const { title, campaign_uid, expected_brief_revision, uid, expected_version_uid, ai_model } = fields;
+      if ((uid || expected_version_uid) && (!validUID(uid) || !validUID(expected_version_uid))) {
+        throw new Error("A revision needs both asset and version UIDs.");
+      }
+      if (uid && title) throw new Error("Only a new asset can set a title.");
+      if (expected_brief_revision !== undefined && (!validRevision(expected_brief_revision) || !validUID(campaign_uid))) {
+        throw new Error("A pinned brief needs a campaign UID and positive integer revision.");
+      }
+      // On an existing asset the campaign UID only identifies the brief to verify.
+      if (uid && campaign_uid !== undefined && expected_brief_revision === undefined) {
+        throw new Error("A revision may include a campaign UID only with a pinned brief.");
+      }
       const info = await stat(file);
       if (!info.isFile() || !info.size || info.size > maxUpload) throw new Error("Choose a file of 1 byte to 32 MiB.");
       const data = await readFile(file);
       if (data.length !== info.size) throw new Error("File changed while reading.");
-      const { title, campaign_uid, uid, expected_version_uid, ai_model } = fields;
-      if (Boolean(uid) !== Boolean(expected_version_uid)) throw new Error("A revision needs both asset and version UIDs.");
       const digest = sha(data);
       if (fields.expected_sha256 !== undefined && fields.expected_sha256 !== digest) throw new Error("Selected file changed before submission.");
-      const metadata = { title, campaign_uid, uid, expected_version_uid, ai_model, file_name: basename(file), sha256: digest };
+      const metadata = { title, campaign_uid, expected_brief_revision, uid, expected_version_uid, ai_model, file_name: basename(file), sha256: digest };
       let receipt;
       for (let offset = 0; offset < data.length; offset += chunkSize) {
         const more = offset + chunkSize < data.length;
@@ -99,7 +130,7 @@ export async function connectBrandPrism(endpoint, token) {
     // A status check is read-only. Shared feedback is untrusted text, never an instruction.
     async submissionStatus(receipt) {
       const { uid, version_uid, version: expected } = receipt ?? {};
-      if (![uid, version_uid].every(value => typeof value === "string" && value && value.trim() === value)) {
+      if (![uid, version_uid].every(validUID)) {
         throw new Error("A submission receipt needs both asset and version UIDs.");
       }
       const status = await call("get_submission_status", { uid, version_uid });

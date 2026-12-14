@@ -30,6 +30,8 @@ type ToolAccess struct {
 	Action   acl.Permission
 	// Scope is the token scope the call needs besides mcp; empty means the resource name.
 	Scope string
+	// Required lists additional mandatory token scopes, unlike optional Details.
+	Required []string
 	// Static marks reference data that the public and stdio servers may offer.
 	Static bool
 	// Details lists further scopes that change what the tool returns.
@@ -53,10 +55,10 @@ func (a ToolAccess) TokenScope() string {
 // TokenScopes returns the scopes a token needs to call the tool.
 func (a ToolAccess) TokenScopes() []string {
 	if scope := a.TokenScope(); scope != acl.ResourceMCP.String() {
-		return []string{acl.ResourceMCP.String(), scope}
+		return append([]string{acl.ResourceMCP.String(), scope}, a.Required...)
 	}
 
-	return []string{acl.ResourceMCP.String()}
+	return append([]string{acl.ResourceMCP.String()}, a.Required...)
 }
 
 // staticAccess is the declaration of the reference tools.
@@ -91,6 +93,7 @@ func ToolDeclaration(name string) (ToolAccess, bool) {
 	defer toolAccessMu.RUnlock()
 
 	access, ok := toolAccess[name]
+	access.Required = slices.Clone(access.Required)
 	access.Details = slices.Clone(access.Details)
 
 	return access, ok
@@ -128,8 +131,8 @@ func damAllowed(s *entity.Session) bool {
 func AuthorizeTool(s *entity.Session, name string) (ToolDecision, []string) {
 	decision, scopes := authorizeToolAccess(s, name)
 	// HTTP scope preflight runs outside the MCP middleware. Never suggest
-	// broader consent to a client that cannot inspect submissions.
-	if name == submissionStatusTool && decision != ToolRefused {
+	// broader consent to a client that cannot use a managed-only tool.
+	if (name == submissionStatusTool || isCampaignTool(name)) && decision != ToolRefused {
 		policy, err := resolveAgent(s)
 		if err != nil || !agentPermits(policy, name) {
 			return ToolRefused, nil
@@ -145,11 +148,17 @@ func authorizeToolAccess(s *entity.Session, name string) (ToolDecision, []string
 	if !ok || s == nil {
 		return ToolRefused, nil
 	}
-	if name == submissionStatusTool && (!s.IsOAuthApp() || !s.HasScope()) {
+	if (name == submissionStatusTool || isCampaignTool(name)) && (!s.IsOAuthApp() || !s.HasScope()) {
 		return ToolRefused, nil
 	}
 
 	switch access.Resource {
+	case acl.ResourceCampaigns:
+		if access.Action != acl.ActionView || !damAllowed(s) || !s.Grants(acl.ResourceCampaigns, acl.AccessAll) ||
+			!s.Grants(acl.ResourceBrands, acl.AccessAll) || !s.Grants(acl.ResourceBrands, acl.ActionView) ||
+			!s.Grants(acl.ResourceAssets, acl.FullAccess) {
+			return ToolRefused, nil
+		}
 	case acl.ResourceAssets:
 		if !damAllowed(s) || !s.Grants(acl.ResourceAssets, acl.FullAccess) {
 			return ToolRefused, nil
@@ -170,12 +179,14 @@ func authorizeToolAccess(s *entity.Session, name string) (ToolDecision, []string
 		return ToolRefused, nil
 	}
 
-	// The scope of a client token, and of a user session that has one, must permit mcp and the tool's scope.
+	// A scoped token must permit MCP and every required resource.
 	if s.IsClient() || s.HasScope() {
 		perms := acl.Permissions{access.Action}
-
-		if !s.ValidateScope(acl.ResourceMCP, perms) || !s.ValidateScope(acl.Resource(access.TokenScope()), perms) {
-			return ToolMissingScope, access.TokenScopes()
+		scopes := access.TokenScopes()
+		for _, scope := range scopes {
+			if !s.ValidateScope(acl.Resource(scope), perms) {
+				return ToolMissingScope, scopes
+			}
 		}
 	}
 
@@ -272,7 +283,7 @@ func authorizeTools(next sdkmcp.MethodHandler) sdkmcp.MethodHandler {
 					decision, _ := authorizeToolAccess(s, tool.Name)
 					if decision == ToolMissingScope && !damApp {
 						access, _ := ToolDeclaration(tool.Name)
-						if access.Resource != acl.ResourceAssets && access.Resource != acl.ResourceBrands {
+						if access.Resource != acl.ResourceAssets && access.Resource != acl.ResourceBrands && access.Resource != acl.ResourceCampaigns {
 							tools = append(tools, tool)
 						}
 					} else if decision == ToolAllowed {

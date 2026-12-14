@@ -121,20 +121,27 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 	}
 	commit := func() error {
 		return entity.Db().WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-			// Revalidate at commit time. A disabled app cannot finish a pending transfer.
-			var grant entity.Grant
-			if err := tx.Where("grant_uid = ? AND user_uid = ? AND client_id = ?", s.AuthID, s.UserUID, p.ClientUID).Take(&grant).Error; err != nil {
-				return err
-			}
+			// Match the policy and client lock order used when disabling an agent.
+			lock := clause.Locking{Strength: "UPDATE"}
 			var current entity.AgentPolicy
-			if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("client_uid = ? AND brand_uid = ?", p.ClientUID, p.BrandUID).Take(&current).Error; err != nil {
+			if err := tx.Clauses(lock).Where("client_uid = ? AND brand_uid = ?", p.ClientUID, p.BrandUID).Take(&current).Error; err != nil {
 				return err
 			}
 			if current.Disabled || !current.Submit || !current.Assets || updating && !current.Version {
 				return errAssetDenied
 			}
+			var client entity.Client
+			if err := tx.Clauses(lock).Select("client_uid, managed_agent, auth_enabled, auth_method, auth_scope, deleted_at").
+				Where("client_uid = ?", p.ClientUID).Take(&client).Error; err != nil {
+				return errAssetDenied
+			}
+			var grant entity.Grant
+			if err := tx.Clauses(lock).Select("grant_uid, user_uid, client_id, scope").
+				Where("grant_uid = ? AND user_uid = ? AND client_id = ?", s.AuthID, s.UserUID, p.ClientUID).Take(&grant).Error; err != nil || !mcp.ValidManagedGrant(&client, &grant, s) {
+				return errAssetDenied
+			}
 			if updating {
-				if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("asset_uid = ? AND brand_id = ? AND version_uid = ?", in.UID, p.BrandUID, in.ExpectedVersionUID).Take(a).Error; err != nil {
+				if err := tx.Clauses(lock).Where("asset_uid = ? AND brand_id = ? AND version_uid = ?", in.UID, p.BrandUID, in.ExpectedVersionUID).Take(a).Error; err != nil {
 					return err
 				}
 				if a.CreatedBy != s.UserUID || assetExpired(a) || a.FileHash == v.FileHash || a.ApprovalState != entity.ApprovalStateReview && a.ApprovalState != entity.ApprovalStateRejected {
@@ -155,6 +162,23 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 			}
 			if err := validateAssetRelations(tx, a); err != nil {
 				return err
+			}
+			if in.ExpectedBriefRevision > 0 {
+				// The brief may change while bytes are in flight. Lock the exact
+				// shared revision until the review item and its history are saved.
+				view := acl.Permissions{acl.ActionView}
+				if !current.Briefs || in.CampaignUID == "" || a.CampaignID != in.CampaignUID || a.BrandID != current.BrandUID ||
+					!s.ValidateScope(acl.ResourceBrands, view) || !s.ValidateScope(acl.ResourceAssets, view) {
+					return errAssetDenied
+				}
+				var campaign entity.Campaign
+				if err := tx.Clauses(lock).Select("campaign_uid").
+					Where("campaign_uid = ? AND brand_id = ? AND revision = ? AND share_brief = ? AND TRIM(brief) <> ''",
+						in.CampaignUID, a.BrandID, in.ExpectedBriefRevision, true).Take(&campaign).Error; err != nil {
+					return errAssetDenied
+				}
+			} else if updating && in.CampaignUID != "" {
+				return errAssetDenied
 			}
 			a.ApprovalState = entity.ApprovalStateReview
 			if updating {

@@ -55,6 +55,7 @@ type OAuthConsentResponse struct {
 type oauthAgentConsent struct {
 	BrandUID  string `json:"brandUID"`
 	BrandName string `json:"brandName"`
+	Briefs    bool   `json:"briefs,omitempty"`
 	Download  bool   `json:"download"`
 	Submit    bool   `json:"submit"`
 	Version   bool   `json:"version"`
@@ -81,7 +82,11 @@ func grantAgentConsent(c *gin.Context, s *entity.Session, clientID string, scope
 		return nil, false
 	}
 	files := p.Assets && slices.Contains(scopes, "assets")
-	return &oauthAgentConsent{BrandUID: p.BrandUID, BrandName: brand.BrandName, Download: files && p.Download, Submit: files && p.Submit, Version: files && p.Submit && p.Version}, true
+	briefs := files && p.Briefs && slices.Contains(scopes, "brands")
+	return &oauthAgentConsent{
+		BrandUID: p.BrandUID, BrandName: brand.BrandName, Briefs: briefs,
+		Download: files && p.Download, Submit: files && p.Submit, Version: files && p.Submit && p.Version,
+	}, true
 }
 
 // OAuthConsentRedirect contains the URL the browser follows to return to the app.

@@ -15,6 +15,7 @@ type AgentPolicy struct {
 	ClientUID string    `gorm:"column:client_uid;type:bytes;size:42;primaryKey;autoIncrement:false" json:"clientUID"`
 	BrandUID  string    `gorm:"column:brand_uid;type:bytes;size:42;index" json:"brandUID"`
 	Assets    bool      `json:"assets"`
+	Briefs    bool      `gorm:"default:false" json:"briefs"`
 	Download  bool      `json:"download"`
 	Submit    bool      `json:"submit"`
 	Version   bool      `json:"version"`
@@ -93,7 +94,7 @@ func SaveAgentRegistration(client *Client, policy *AgentPolicy, retire string) e
 			return err
 		}
 		if !client.IsApp() || !rnd.IsUID(policy.BrandUID, BrandUID) ||
-			!policy.Assets && (policy.Download || policy.Submit) || policy.Version && !policy.Submit {
+			!policy.Assets && (policy.Briefs || policy.Download || policy.Submit) || policy.Version && !policy.Submit {
 			return errors.New("invalid agent permissions")
 		}
 	}

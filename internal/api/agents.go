@@ -24,6 +24,7 @@ import (
 
 type agentAccess struct {
 	Assets   bool `json:"assets"`
+	Briefs   bool `json:"briefs"`
 	Download bool `json:"download"`
 	Submit   bool `json:"submit"`
 	Version  bool `json:"version"`
@@ -247,7 +248,7 @@ func saveAgent(c *gin.Context, in agentRegistration, retire string) {
 	name := strings.TrimSpace(in.Name)
 	callback := strings.TrimSpace(in.Callback)
 	if name == "" || utf8.RuneCountInString(name) > 80 || clean.Name(name) != name || !rnd.IsUID(in.BrandUID, entity.BrandUID) ||
-		strings.ContainsAny(callback, "?#") || (!in.Assets && (in.Download || in.Submit)) || (in.Version && !in.Submit) {
+		strings.ContainsAny(callback, "?#") || (!in.Assets && (in.Briefs || in.Download || in.Submit)) || (in.Version && !in.Submit) {
 		AbortBadRequest(c)
 		return
 	}
@@ -264,7 +265,10 @@ func saveAgent(c *gin.Context, in agentRegistration, retire string) {
 		return
 	}
 	client := entity.NewClient().SetFormValues(frm)
-	policy := &entity.AgentPolicy{BrandUID: in.BrandUID, Assets: in.Assets, Download: in.Download, Submit: in.Submit, Version: in.Version}
+	policy := &entity.AgentPolicy{
+		BrandUID: in.BrandUID, Assets: in.Assets, Briefs: in.Briefs,
+		Download: in.Download, Submit: in.Submit, Version: in.Version,
+	}
 	if err := entity.SaveAgentRegistration(client, policy, retire); err != nil {
 		agentRegistrationError(c, err)
 		return

@@ -12,10 +12,10 @@
         </select>
         <h2 v-else><bdi>{{ current?.Name }}</bdi></h2>
         <div class="buttons">
-          <button v-if="canCreate" type="button" class="new-kit kit-secondary" :disabled="busy" @click="edit(null)">
+          <button v-if="canCreate" type="button" class="new-kit kit-secondary" :disabled="busy || editingCampaign" @click="edit(null)">
             <i class="mdi mdi-plus" aria-hidden="true"></i>{{ $gettext("New Brand") }}
           </button>
-          <button v-if="canEdit" type="button" class="edit-kit kit-primary" :disabled="busy" @click="edit(current)">{{ $gettext("Edit Kit") }}</button>
+          <button v-if="canEdit" type="button" class="edit-kit kit-primary" :disabled="busy || editingCampaign" @click="edit(current)">{{ $gettext("Edit Kit") }}</button>
         </div>
       </header>
       <p v-if="error" class="feedback" role="alert">{{ error }}</p>
@@ -151,7 +151,7 @@
         <section class="campaigns">
           <div class="row">
             <h3>{{ $gettext("Campaigns") }}</h3>
-            <button v-if="canEdit && !adding" type="button" class="kit-secondary new-campaign" @click="openCampaign">
+            <button v-if="canEdit && !adding && $config.allow('campaigns', 'create')" type="button" class="kit-secondary new-campaign" :disabled="editingCampaign" @click="openCampaign">
               <i class="mdi mdi-plus" aria-hidden="true"></i>{{ $gettext("New Campaign") }}
             </button>
           </div>
@@ -160,11 +160,27 @@
             <button type="button" class="kit-secondary" :disabled="busy" @click="adding = false">{{ $gettext("Cancel") }}</button>
             <button type="submit" class="kit-primary" :disabled="busy || !campaign.trim()">{{ $gettext("Create") }}</button>
           </form>
-          <nav v-if="current.Campaigns?.length" :aria-label="$gettext('Campaign files')">
-            <router-link v-for="entry in current.Campaigns" :key="entry.UID" :to="filesRoute(entry.UID)">
-              <bdi>{{ entry.Name }}</bdi><i class="mdi mdi-chevron-right" aria-hidden="true"></i>
-            </router-link>
-          </nav>
+          <ul v-if="current.Campaigns?.length" class="campaign-list">
+            <li v-for="entry in current.Campaigns" :key="entry.UID">
+              <div class="campaign-row">
+                <router-link class="campaign-files" :to="filesRoute(entry.UID)" :aria-label="$gettext('View Files for %{name}', { name: entry.Name })">
+                  <bdi>{{ entry.Name }}</bdi><i class="mdi mdi-chevron-right" aria-hidden="true"></i>
+                </router-link>
+                <button
+                  v-if="$config.allow('campaigns', 'view')" type="button" class="campaign-details kit-secondary"
+                  :aria-label="$gettext('Details for %{name}', { name: entry.Name })" :aria-expanded="expanded === entry.UID"
+                  :disabled="editingCampaign || busy" @click="expanded = expanded === entry.UID ? '' : entry.UID"
+                >
+                  {{ $gettext("Details") }}<i class="mdi" :class="expanded === entry.UID ? 'mdi-chevron-up' : 'mdi-chevron-down'" aria-hidden="true"></i>
+                </button>
+              </div>
+              <campaign-detail
+                v-if="expanded === entry.UID && $config.allow('campaigns', 'view')" :brand="selected" :campaign="entry.UID"
+                :editable="canEdit && !adding && $config.allow('campaigns', 'update')" :files-route="filesRoute(entry.UID)"
+                @editing="editingCampaign = $event" @summary="updateCampaign(entry, $event)"
+              />
+            </li>
+          </ul>
           <small v-else-if="!adding">{{ $gettext("No campaigns yet.") }}</small>
         </section>
       </template>
@@ -177,6 +193,7 @@ import api from "common/api";
 import mark from "../../../../assets/static/icons/logo.svg?url";
 import { assetBlob, expired, recordPath } from "common/managed-assets";
 import { brandPath, savedBrands } from "common/saved-brands";
+import CampaignDetail from "component/asset/campaign-detail.vue";
 
 const fields = ["Name", "PrimaryColor", "SecondaryColor", "Typography", "Guidelines", "LogoAssetID"];
 const hexColor = /^#[0-9a-f]{6}$/i;
@@ -195,9 +212,11 @@ function entries(brand, key) {
 
 export default {
   name: "SavedBrandKits",
+  components: { CampaignDetail },
   data() {
     return {
       mark, brands: [], selected: "", draft: null, options: [], campaign: "", adding: false,
+      expanded: "", editingCampaign: false,
       loading: true, failed: false, busy: false, error: "", notice: "",
       preview: "", logoName: "", variant: null, charcoal: false, more: false, offset: 0, finding: false,
     };
@@ -242,6 +261,9 @@ export default {
   },
   watch: {
     selected() {
+      this.expanded = "";
+      this.editingCampaign = false;
+      this.campaign = "";
       this.adding = false;
       this.error = "";
       this.notice = "";
@@ -403,9 +425,10 @@ export default {
       }
     },
     edit(brand) {
-      if (this.busy || !(brand ? this.canEdit : this.canCreate)) {
+      if (this.busy || this.editingCampaign || !(brand ? this.canEdit : this.canCreate)) {
         return;
       }
+      this.expanded = "";
       this.draft = { ...brand, ...Object.fromEntries(fields.map((field) => [field, brand?.[field] || ""])) };
       for (const key of ["Palette", "LogoVariants"]) {
         this.draft[key] = entries(brand, key).map(item => ({ ...item, key: Symbol() }));
@@ -466,6 +489,11 @@ export default {
         this.busy = false;
       }
     },
+    // Only list metadata belongs in the kit. The open panel owns the brief and file counts.
+    updateCampaign(entry, { Name, Revision }) {
+      entry.Name = Name;
+      entry.Revision = Revision;
+    },
     openCampaign() {
       this.notice = "";
       this.error = "";
@@ -481,7 +509,8 @@ export default {
       this.error = "";
       try {
         const { data } = await api.post(brandPath(this.selected) + "/campaigns", { Name: this.campaign.trim() }, { signal: this.controller.signal });
-        (this.current.Campaigns ??= []).push(data);
+        const { UID, BrandID, Name, Revision } = data;
+        (this.current.Campaigns ??= []).push({ UID, BrandID, Name, Revision });
         this.adding = false;
         this.notice = this.$gettext("Campaign created.");
       } catch (err) {
@@ -508,9 +537,9 @@ export default {
 h2, h3 { margin: 0; font-weight: 620; letter-spacing: -.035em; line-height: 1.22; }
 h2 { font-size: 24px; }
 h3 { font-size: 19px; }
-.buttons, .row, .campaign-form, .colors, .color-control, nav, .logo-choices { display: flex; gap: 10px; align-items: center; }
+.buttons, .row, .campaign-form, .colors, .color-control, .campaign-row, .logo-choices { display: flex; gap: 10px; align-items: center; }
 .row { justify-content: space-between; flex-wrap: wrap; gap: 14px; }
-.buttons, nav, .campaign-form { flex-wrap: wrap; }
+.buttons, .campaign-form { flex-wrap: wrap; }
 button, .saved-kits a {
   display: inline-flex;
   justify-content: center;
@@ -524,7 +553,7 @@ button, .saved-kits a {
   gap: 5px;
 }
 button.kit-primary { background: rgb(var(--v-theme-on-background)); color: rgb(var(--v-theme-background)); }
-.kit-secondary, nav a { background: var(--soft); }
+.kit-secondary { background: var(--soft); }
 button:disabled { opacity: .55; }
 button:hover, a:hover { opacity: .8; }
 :is(button, input, select, textarea, a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
@@ -564,7 +593,13 @@ dt, small { font-size: 13px; color: var(--muted); font-weight: 460; }
 dd { margin: 4px 0 18px; white-space: pre-wrap; max-height: 230px; overflow: auto; }
 .saved-kits dl a { padding: 0; }
 .campaigns { border-top: 1px solid var(--line); padding-top: 15px; }
-.campaigns small, nav, .campaign-form { display: flex; margin-top: 10px; }
+.campaigns small, .campaign-form { display: flex; margin-top: 10px; }
+.campaign-list { margin: 10px 0 0; padding: 0; list-style: none; }
+.campaign-list li + li { border-top: 1px solid var(--line); }
+.campaign-row { justify-content: space-between; padding-block: 9px; }
+.saved-kits a.campaign-files { min-width: 0; text-align: start; padding: 0; font-size: 16px; }
+.campaign-files i { color: var(--muted); }
+.campaign-details { font-size: 13px; padding: 0 12px; flex-shrink: 0; max-width: 52%; }
 .campaign-form input { flex: 1 1 230px; }
 .stack, .stack label { display: grid; align-content: start; gap: 15px; min-width: 0; }
 .stack label { font-size: 13px; font-weight: 570; gap: 6px; }

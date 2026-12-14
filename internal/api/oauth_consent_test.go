@@ -8,11 +8,30 @@ import (
 
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"github.com/tidwall/gjson"
 	"golang.org/x/time/rate"
 
 	"github.com/photoprism/photoprism/internal/server/limiter"
 	"github.com/photoprism/photoprism/pkg/rnd"
 )
+
+func TestOAuthConsentCatalogClient(t *testing.T) {
+	app, router, conf, client := prepareAppFlowTest(t, "mcp brands assets")
+	q := testAuthorizeQuery(conf, client.ClientUID)
+	q.Set("scope", "mcp brands assets")
+	id := authorizeRequestID(t, app, q)
+	admin := AuthenticateAdmin(app, router)
+	deleteSessionOnCleanup(t, admin)
+	r := AuthenticatedRequestWithBody(app, http.MethodPost, "/api/v1/oauth/consent", `{"request":"`+id+`"}`, admin)
+	require.Equal(t, http.StatusOK, r.Code, r.Body.String())
+	require.False(t, gjson.Get(r.Body.String(), "agent").Exists())
+	names := make([]string, 0, 3)
+	for _, scope := range gjson.Get(r.Body.String(), "scopes").Array() {
+		names = append(names, scope.Get("name").String())
+	}
+	require.ElementsMatch(t, []string{"mcp", "brands", "assets"}, names)
+}
 
 func TestOAuthConsentRequest_HeaderToken(t *testing.T) {
 	app, router, _, _ := prepareAppFlowTest(t, "mcp")

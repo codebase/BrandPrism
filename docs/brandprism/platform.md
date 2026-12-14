@@ -245,7 +245,7 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 - [ ] Query linked assets through GraphQL.
 - [x] Run an [authenticated MCP server](../../internal/mcp/server.go) with read tools and optional agent submissions.
 - [ ] Issue, rotate and revoke API keys.
-- [x] Guide an agent through [OAuth registration](../../frontend/tests/vitest/page/settings/agents.test.js#L70) and verify [S256 PKCE](../../internal/auth/oauth/pkce_test.go#L31).
+- [x] Guide an agent through [OAuth registration](../../frontend/tests/vitest/page/settings/agents.test.js#L71) and verify [S256 PKCE](../../internal/auth/oauth/pkce_test.go#L31).
 - [x] Display [the assigned brand and requested actions at consent](../../frontend/tests/vitest/page/auth/consent.test.js#L88) and require the `mcp` scope.
 - [ ] Scope service accounts to required resources.
 - [ ] Subscribe to outbound webhooks.
@@ -269,27 +269,30 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 
 ### MCP Tools
 
-**Settings → Agents** starts with read access to one brand’s identity (`mcp brands`). Add `assets` to read approved materials, resolve the logo and list campaigns. Download, submission and revision each require additional permission on the client. See the [setup guide](setup.md#connect-an-agent) and [tool contract](../../internal/mcp/README.md#brandprism-access). The pinned `v0.1.0-preview.1` installer has only the [catalog-wide DAM metadata tools](setup.md#catalog-wide-metadata-access).
+**Settings → Agents** starts with read access to one brand’s identity (`mcp brands`). Add `assets` to read approved materials, resolve the logo and list campaigns. Brief access, download, submission and revision each require additional permission on the client. See the [setup guide](setup.md#connect-an-agent) and [tool contract](../../internal/mcp/README.md#brandprism-access). The pinned `v0.1.0-preview.1` installer has only the [catalog-wide DAM metadata tools](setup.md#catalog-wide-metadata-access).
 
-- [x] [Register an agent for one brand](../../frontend/tests/vitest/page/settings/agents.test.js#L70) and [deny another brand’s kit](../../internal/api/mcp_files_test.go#L124).
-- [x] [Rotate the client ID on permission changes](../../frontend/tests/vitest/page/settings/agents.test.js#L95) and disable the old registration.
-- [x] [Inspect agent activity and revoke access](../../internal/api/agents_test.go#L119).
+- [x] [Register an agent for one brand](../../frontend/tests/vitest/page/settings/agents.test.js#L71) and [deny another brand’s kit](../../internal/api/mcp_files_test.go#L127).
+- [x] [Rotate the client ID on permission changes](../../frontend/tests/vitest/page/settings/agents.test.js#L135) and disable the old registration.
+- [x] [Inspect agent activity and revoke access](../../internal/api/agents_test.go#L127).
 - [x] Search [approved or published brand assets](../../internal/mcp/tool_assets_test.go).
-- [x] Retrieve [brand guidelines and typography](../../internal/mcp/tool_brands.go#L185).
-- [x] Retrieve the [designated logo record](../../internal/mcp/tool_brands.go#L205) when approved or published and visible to the caller.
+- [x] Retrieve [brand guidelines and typography](../../internal/mcp/tool_brands.go#L181).
+- [x] Retrieve the [designated logo record](../../internal/mcp/tool_brands.go#L198) when approved or published and visible to the caller.
 - [x] Retrieve [saved brand colors](../../internal/mcp/tool_assets_test.go#L82).
 - [x] Find approved images by filtering [`search_assets` by type and approval state](../../internal/mcp/tool_assets.go#L143).
 - [x] Retrieve [recorded terms and expiry](../../internal/mcp/tool_asset_details.go).
 - [ ] Determine whether a specific use complies with the recorded rights.
 - [x] Download [eligible current originals](../../internal/api/mcp_files.go) with explicit permission.
-- [x] [Upload a new asset](../../internal/api/mcp_files_test.go#L135) and record [a supplied model label](../../internal/api/mcp_files.go#L107) for generated work.
+- [x] [Upload a new asset](../../internal/api/mcp_files_test.go#L142) and record [a supplied model label](../../internal/api/mcp_files.go#L107) for generated work.
 - [x] [Check a submission receipt](../../internal/api/mcp_submission_status.go#L91) with `get_submission_status`. This requires the same client, user, brand and current revision, active submission access and valid rights.
-- [x] Return [only feedback explicitly shared for the current decision](../../internal/api/mcp_files_test.go#L189). The [helper](../../scripts/test/brandprism-mcp.test.mjs#L102) treats the text as data and takes no further action.
-- [x] [Revise the same agent’s current submission](../../internal/api/mcp_files.go#L133) while in review or rejected, with versioning and revision access enabled.
+- [x] Return [only feedback explicitly shared for the current decision](../../internal/api/mcp_files_test.go#L215). The [helper](../../scripts/test/brandprism-mcp.test.mjs#L102) treats the text as data and takes no further action.
+- [x] [Revise the same agent’s current submission](../../internal/api/mcp_files.go#L130) while in review or rejected, with versioning and revision access enabled.
 - [ ] Create a collection.
 - [ ] Generate a scoped download link.
 - [x] Request [human review](../../internal/api/mcp_files_test.go) with each submission or revision.
 - [x] Filter [campaign materials by saved campaign UID](../../internal/mcp/tool_assets.go#L132).
+- [x] [Page through campaign names and UIDs](../../internal/mcp/tool_campaigns_test.go) with `list_campaigns` when the kit’s first 100 entries are insufficient.
+- [x] Read an [explicitly shared brief](../../internal/mcp/README.md#campaigns) with `get_campaign_brief`. The managed agent needs both `assets` and `briefs` permissions and the `mcp brands assets` scopes. The campaign’s sharing setting controls access to its brief and optional due date.
+- [x] [Reject stale transfers](../../internal/api/mcp_files_test.go#L159) when the agent supplies `expected_brief_revision` and the shared brief changes during an upload.
 - [ ] Check a design against brand guidelines.
 - [x] Retrieve [version lineage, AI status and model names](../../internal/mcp/tool_asset_details_test.go).
 

@@ -13,12 +13,13 @@ const registered = {
 const event = { clientUID: registered.clientUID, action: "get_asset", createdAt: registered.createdAt, assetUID: "example-asset", outcome: "allowed" };
 
 describe("Agent settings", () => {
-  let wrapper, get, post, patch, revoke, brands, agents;
+  let wrapper, get, post, patch, revoke, brands, agents, activity;
   beforeEach(() => {
     brands = [brand];
     agents = [];
+    activity = [event];
     get = vi.spyOn(api, "get").mockImplementation((path) => Promise.resolve({
-      data: path === "agents" ? agents : path === "brands" ? brands : [event],
+      data: path === "agents" ? agents : path === "brands" ? brands : activity,
     }));
     post = vi.spyOn(api, "post").mockResolvedValue({ data: { ...registered } });
     patch = vi.spyOn(api, "patch").mockResolvedValue({ data: { ...registered, download: false, clientUID: "client-two" } });
@@ -72,11 +73,16 @@ describe("Agent settings", () => {
     expect(wrapper.get("[name=brandUID]").element.value).toBe(brand.UID);
     expect(wrapper.get("[name=assets]").element.checked).toBe(false);
     expect(wrapper.get("[name=download]").element.disabled).toBe(true);
+    expect(wrapper.get("[name=briefs]").element.disabled).toBe(true);
+    expect(wrapper.get("[name=briefs]").element.checked).toBe(false);
     await enter();
     for (const key of ["assets", "download", "submit", "version"]) {
       await wrapper.get("[name=" + key + "]").setValue(true);
     }
+    expect(wrapper.get("[name=briefs]").element.checked).toBe(false);
+    await wrapper.get("[name=briefs]").setValue(true);
     await wrapper.get("[name=assets]").setValue(false);
+    expect(wrapper.get("[name=briefs]").element.checked).toBe(false);
     expect(wrapper.get("[name=download]").element.checked).toBe(false);
     expect(wrapper.get("[name=version]").element.checked).toBe(false);
     for (const key of ["assets", "download", "submit", "version"]) {
@@ -85,11 +91,45 @@ describe("Agent settings", () => {
     await wrapper.get("form").trigger("submit");
     await flushPromises();
     expect(post).toHaveBeenCalledWith("agents", {
-      name: registered.name, callback, brandUID: brand.UID, assets: true, download: true, submit: true, version: true,
+      name: registered.name, callback, brandUID: brand.UID, assets: true, briefs: false, download: true, submit: true, version: true,
     }, expect.any(Object));
     expect(wrapper.text()).toContain("Awaiting Consent");
     expect(wrapper.text()).toContain("PKCE");
     expect(wrapper.findAll(".setting dd").map((v) => v.text())).toEqual([registered.endpoint, registered.clientUID, registered.scopes, callback]);
+  });
+
+  it("registers brief access separately from downloads and submissions and keeps the existing scopes", async () => {
+    post.mockResolvedValueOnce({ data: { ...registered, briefs: true, download: false, submit: false, version: false } });
+    await render();
+    await enter();
+    await wrapper.get("[name=assets]").setValue(true);
+    await wrapper.get("[name=briefs]").setValue(true);
+    await wrapper.get("form").trigger("submit");
+    await flushPromises();
+    expect(post).toHaveBeenCalledWith("agents", {
+      name: registered.name, callback, brandUID: brand.UID, assets: true, briefs: true, download: false, submit: false, version: false,
+    }, expect.any(Object));
+    expect(wrapper.get(".details").text()).toContain("Read campaign briefs and due dates shared with agents");
+    expect(wrapper.get(".details").text()).not.toContain("Download approved files");
+    expect(wrapper.findAll(".setting dd")[2].text()).toBe("mcp brands assets");
+  });
+
+  it("shows campaign activity and lets the owner remove a previous brief grant", async () => {
+    agents = [{ ...registered, briefs: true }];
+    activity = ["list_campaigns", "get_campaign_brief"].map((action) => ({ ...event, action }));
+    await render();
+    await wrapper.get(".summary").trigger("click");
+    await flushPromises();
+    expect(wrapper.get(".activity").text()).toContain("Listed campaigns");
+    expect(wrapper.get(".activity").text()).toContain("Read campaign brief");
+    await wrapper.get(".edit").trigger("click");
+    expect(wrapper.get("[name=briefs]").element.checked).toBe(true);
+    await wrapper.get("[name=briefs]").setValue(false);
+    await wrapper.get("form").trigger("submit");
+    await flushPromises();
+    expect(patch).toHaveBeenCalledWith("agents/client-one", {
+      assets: true, briefs: false, download: true, submit: true, version: true,
+    }, expect.any(Object));
   });
 
   it("rotates the ID on permission changes and displays the old registration as disabled", async () => {
@@ -101,11 +141,13 @@ describe("Agent settings", () => {
     await wrapper.get(".edit").trigger("click");
     expect(wrapper.text()).toContain("revokes");
     expect(wrapper.get("[name=brandUID]").element.disabled).toBe(true);
+    expect(wrapper.get("[name=briefs]").element.checked).toBe(false);
+    await wrapper.get("[name=briefs]").setValue(true);
     await wrapper.get("[name=download]").setValue(false);
     await wrapper.get("form").trigger("submit");
     await flushPromises();
     expect(patch).toHaveBeenCalledWith("agents/client-one", {
-      assets: true, download: false, submit: true, version: true,
+      assets: true, briefs: true, download: false, submit: true, version: true,
     }, expect.any(Object));
     expect(wrapper.text()).toContain("client-two");
     expect(wrapper.get("article.disabled").text()).toContain("Disabled");
