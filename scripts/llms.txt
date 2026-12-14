@@ -4,8 +4,11 @@
 
 ## Install on this computer
 
+- [Guided install and maintenance](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#guided-install--maintenance) — With Node 24.15+ and Docker, run `node scripts/brandprism.mjs install --yes` in a public checkout outside ~/BrandPrism for a verified, noninteractive prebuilt installation. Run `node scripts/brandprism.mjs status` to check it. Backups and updates pause the app for a cold copy. Automatic updates require explicit opt-in. Confirm any rollback or restore with the owner.
+- [Current checkout skill](https://github.com/codebase/BrandPrism/blob/main/skills/brandprism/SKILL.md) — Use the matching checkout for features that have not shipped in the prebuilt release.
+
 - [Install guide](https://brandprism.app/install) — Docker Compose v2 or newer with Linux containers on macOS, Windows or Linux.
-- [Agent skill](https://brandprism.app/SKILL.md) — Instructions for a local install, privacy checks and authorized lookups. [Download the skill ZIP](https://brandprism.app/brandprism-skill.zip).
+- [Pinned preview skill](https://brandprism.app/SKILL.md) — Local installation, privacy checks and authorized metadata lookups. [Download the matching skill ZIP](https://brandprism.app/brandprism-skill.zip).
 - [Public release](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.1) — Match the Docker engine to brandprism-linux-amd64.tar.gz or brandprism-linux-arm64.tar.gz. Inspect the [Compose file](https://brandprism.app/compose.yaml) and verify both downloads against SHA256SUMS. Use docker load -i with the verified archive before starting Compose. No registry login is required.
 - [Setup and recovery](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md) — Private sign-in, health checks, native builds, backup and restore.
 - [Source repository](https://github.com/codebase/BrandPrism) — In a checkout always specify compose.brandprism.yaml. The default Compose file there contains upstream test credentials.
@@ -14,5 +17,7 @@ Keep the library on loopback at http://127.0.0.1:2342/ and preserve existing vol
 
 ## Connect to a private library
 
-- [MCP authorization](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#connect-an-agent) — Streamable HTTP at /api/v1/mcp on the user's installation. Use an owner-registered OAuth client with PKCE and explicit owner consent. The public demo has no MCP endpoint.
-- [Read-only DAM tools](https://github.com/codebase/BrandPrism/blob/main/internal/mcp/README.md#brandprism-access) — Use mcp brands for names and colors, mcp assets for approved or published asset metadata and versions, or mcp brands assets to follow a designated logo. These catalog-wide grants require an unrestricted administrator with MCP enabled. They exclude file downloads and writes.
+- [Current source build](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#build-from-source) — Required for Settings → Agents, saved guidelines and file transfers. The pinned v0.1.0-preview.1 installer and earlier CLI registrations support catalog-wide DAM metadata only. The public demo has no MCP endpoint.
+- [Register an agent](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#connect-an-agent) — The owner selects one brand, an exact callback URL and permissions. Use Streamable HTTP at /api/v1/mcp with the assigned client ID, OAuth authorization code with PKCE (S256) and browser consent. Use HTTPS or loopback. Keep credentials private.
+- [MCP tools](https://github.com/codebase/BrandPrism/blob/main/internal/mcp/README.md#brandprism-access) — Check tools/list. Use `mcp brands` for list_brands and get_brand_kit. Use `mcp brands assets` for the official logo, campaigns, approved or published asset details, terms and version history. Verify usage rights separately.
+- [Transfer helper](https://github.com/codebase/BrandPrism/blob/main/scripts/brandprism-mcp.mjs) — Download, submit and revise require separate permissions. Save the asset and version UIDs for human review. Agents can revise only their own latest unapproved submissions while in review or rejected. They cannot approve, publish or delete.

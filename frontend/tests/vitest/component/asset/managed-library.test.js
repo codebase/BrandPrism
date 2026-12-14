@@ -46,7 +46,7 @@ describe("managed asset library", () => {
 
   beforeEach(() => {
     list = [row];
-    get = vi.spyOn($api, "get").mockImplementation(async (url) => ({ data: url === "assets" ? list : list[0] }));
+    get = vi.spyOn($api, "get").mockImplementation(async (url) => ({ data: url === "assets" ? list : url === "brands" ? [] : list[0] }));
     post = vi.spyOn($api, "post").mockResolvedValue({ data: row });
     put = vi.spyOn($api, "put").mockImplementation(async (_, changes) => ({ data: { ...row, ...changes } }));
     dialogs.showModal = vi.fn();
@@ -253,12 +253,33 @@ describe("managed asset library", () => {
     expect(wrapper.text()).toContain("expired");
   });
 
+  it("uses saved brand names and clears an old linked campaign when changing brands", async () => {
+    const brands = [
+      { UID: "Spectrum", Name: "North Studio", Campaigns: [{ UID: "Launch", Name: "Spring" }] },
+      { UID: "Cloud", Name: "South Studio", Campaigns: [{ UID: "Fall", Name: "Autumn" }] },
+    ];
+    get.mockImplementation(async (url) => ({ data: url === "brands" ? brands : url === "assets" ? list : list[0] }));
+    await render();
+    expect(wrapper.get(".classification bdi").text()).toBe("North Studio");
+    await wrapper.get(".file-open").trigger("click");
+    await flushPromises();
+    expect(wrapper.get("[name=CampaignID]").element.value).toBe("Launch");
+    await wrapper.get("[name=BrandID]").setValue("Cloud");
+    expect(wrapper.get("[name=CampaignID]").element.value).toBe("");
+    expect(wrapper.get("[name=CampaignID]").text()).toContain("Autumn");
+    expect(wrapper.get("[name=CampaignID]").text()).not.toContain("Spring");
+    await wrapper.get("[name=CampaignID]").setValue("Fall");
+    await wrapper.get(".managed-inspector form").trigger("submit");
+    await flushPromises();
+    expect(put.mock.calls[0][1]).toMatchObject({ BrandID: "Cloud", CampaignID: "Fall" });
+  });
+
   it("merges tags and changes only explicit fields in a batch", async () => {
     list = [row, { ...row, UID: "asset2", Keywords: "logo" }];
     await render();
     await wrapper.get(".column-labels input").setValue(true);
     await wrapper.get(".actions .action-muted").trigger("click");
-    await wrapper.get(".bulk input:last-of-type").setValue("print, ad");
+    await wrapper.get(".bulk > input:last-of-type").setValue("print, ad");
     await wrapper.get(".bulk").trigger("submit");
     await flushPromises();
     expect(put.mock.calls.map(([, data]) => data)).toEqual([
@@ -274,7 +295,7 @@ describe("managed asset library", () => {
     await wrapper.get(".column-labels input").setValue(true);
     await wrapper.get(".export-kit").trigger("click");
     await flushPromises();
-    expect(get.mock.calls.slice(1).map(([,config]) => config.params)).toEqual([{ version: "ver2", approved: true }, { version: "ver3", approved: true }]);
+    expect(get.mock.calls.filter(([url]) => url.endsWith("/download")).map(([,config]) => config.params)).toEqual([{ version: "ver2", approved: true }, { version: "ver3", approved: true }]);
     expect(saveAs).toHaveBeenCalledWith(expect.objectContaining({ type: "application/zip" }), "Spectrum-kit.zip");
   });
 
@@ -285,7 +306,7 @@ describe("managed asset library", () => {
     await wrapper.get(".actions .action-muted").trigger("click");
     expect(wrapper.get(".bulk small").text()).toContain("share links");
     await wrapper.get(".bulk input:first-of-type").setValue("Spectrum");
-    await wrapper.get(".bulk input:last-of-type").setValue("logo");
+    await wrapper.get(".bulk > input:last-of-type").setValue("logo");
     await wrapper.get(".bulk").trigger("submit");
     await flushPromises();
     expect(put).not.toHaveBeenCalled();

@@ -1,0 +1,455 @@
+<template>
+  <section class="p-tab p-settings-agents" aria-labelledby="agents-title">
+    <header class="bar">
+      <h1 id="agents-title">{{ $gettext("Agents") }}</h1>
+      <div v-if="eligible && secure && !form" class="controls">
+        <button type="button" class="refresh" :aria-label="$gettext('Refresh')" :disabled="busy" @click="load">
+          <i class="mdi mdi-refresh" aria-hidden="true"></i>
+        </button>
+        <button v-if="canRegister && agents.length" type="button" class="agent-primary new-agent" :disabled="busy" @click="edit()">
+          <i class="mdi mdi-plus" aria-hidden="true"></i> {{ $gettext("Add Agent") }}
+        </button>
+      </div>
+    </header>
+    <p v-if="!eligible">{{ $gettext("Only an unrestricted owner can manage agents.") }}</p>
+    <p v-else-if="!secure">{{ $gettext("Open BrandPrism over HTTPS or on localhost to manage agents.") }}</p>
+    <template v-else>
+      <p>{{ $gettext("Connect an MCP client to one brand. You choose what it can read, download or submit for review.") }}</p>
+      <p v-if="error" class="agent-warning" role="alert">{{ error }}</p>
+      <p v-if="notice" role="status" class="notice">{{ notice }}</p>
+      <p v-if="!loaded && busy" role="status">{{ $gettext("Loading agents…") }}</p>
+      <template v-if="loaded">
+        <div v-if="!enabled" class="panel">
+          <h2>{{ $gettext("Registration Unavailable") }}</h2>
+          <p>{{ $gettext("New agents require an editable library with MCP and OAuth apps enabled.") }}</p>
+        </div>
+        <div v-else-if="!brands.length" class="panel">
+          <h2>{{ $gettext("Start With a Brand Kit") }}</h2>
+          <p>{{ $gettext("Save a brand and choose its official logo and colors before connecting an agent.") }}</p>
+          <router-link to="/brand/kits" class="agent-primary new-kit">{{ $gettext("Open Brand Kits") }}</router-link>
+        </div>
+        <form v-if="form && canRegister" class="panel" autocomplete="off" @submit.prevent="save">
+          <h2>{{ editing ? $gettext("Edit Permissions") : $gettext("Add Agent") }}</h2>
+          <p v-if="editing" class="agent-warning">
+            {{ $gettext("Saving changes revokes the current connection. Use the new client ID to authorize this agent again.") }}
+          </p>
+          <fieldset :disabled="busy">
+            <div class="fields">
+              <label>{{ $gettext("Agent Name") }}
+                <input ref="name" v-model.trim="form.name" name="name" maxlength="80" placeholder="Codex" required :disabled="!!editing" />
+              </label>
+              <label>{{ $gettext("Brand Kit") }}
+                <select v-model="form.brandUID" name="brandUID" required :disabled="!!editing">
+                  <option value="" disabled>{{ $gettext("Select a Brand") }}</option>
+                  <option v-for="brand in brands" :key="brand.UID" :value="brand.UID">{{ brand.Name }} · {{ brand.Slug }}</option>
+                </select>
+              </label>
+            </div>
+            <label>{{ $gettext("OAuth Callback URL") }}
+              <input v-model.trim="form.callback" name="callback" inputmode="url" required :disabled="!!editing"
+                placeholder="http://127.0.0.1:…/callback" spellcheck="false" aria-describedby="callback-help" />
+            </label>
+            <p id="callback-help" class="agent-caption">{{ $gettext("Paste the redirect URI from your MCP client. Use the exact address without query parameters, fragments or credentials.") }}</p>
+            <h3>{{ $gettext("Permissions") }}</h3>
+            <p>{{ $gettext("Brand kit access includes the name, colors, typography and guidelines.") }}</p>
+            <label v-for="permission in permissions" :key="permission.key" class="permission">
+              <input type="checkbox" :name="permission.key" :checked="form[permission.key]" :disabled="permission.locked"
+                @change="toggle(permission.key, $event.target.checked)" />
+              <span>{{ permission.label }}</span>
+            </label>
+            <p class="agent-caption">{{ $gettext("An agent cannot approve, publish or delete files.") }}</p>
+            <footer class="controls">
+              <button v-if="agents.length" type="button" @click="cancel">{{ $gettext("Cancel") }}</button>
+              <button type="submit" class="agent-primary save" :disabled="!valid">{{ editing ? $gettext("Save and Reconnect") : $gettext("Register Agent") }}</button>
+            </footer>
+          </fieldset>
+        </form>
+        <template v-if="!form">
+          <article v-for="item in agents" :key="item.clientUID" class="agent" :class="{ disabled: item.disabled }">
+            <button type="button" class="summary" :aria-expanded="current === item.clientUID" :disabled="busy" @click="open(item)">
+              <span class="agent-icon"><i class="mdi mdi-connection" aria-hidden="true"></i></span>
+              <span class="identity">
+                <strong>{{ item.name || item.clientUID }}</strong>
+                <span>{{ brandName(item) }}</span>
+              </span>
+              <span class="state" :class="{ connected: item.connected }">{{ status(item) }}</span>
+              <i class="mdi" :class="current === item.clientUID ? 'mdi-chevron-up' : 'mdi-chevron-down'" aria-hidden="true"></i>
+            </button>
+            <div v-if="current === item.clientUID" class="details">
+              <template v-if="!item.disabled">
+                <h3>{{ item.connected ? $gettext("Connection Details") : $gettext("Connect Your Client") }}</h3>
+                <p>{{ $gettext("Add a Streamable HTTP server in your client. Choose OAuth with PKCE, enter these settings and sign in to approve. Leave the client secret empty.") }}</p>
+                <dl>
+                  <div v-for="field in connection(item)" :key="field.label" class="setting">
+                    <dt>{{ field.label }}</dt>
+                    <dd>{{ field.value }}</dd>
+                    <button type="button" :title="field.copy" :aria-label="field.copy" @click="copy(field.value)">
+                      <i class="mdi mdi-content-copy" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </dl>
+                <p v-if="local" class="agent-caption">{{ $gettext("This loopback address is reachable only from a client on this computer.") }}</p>
+                <div class="bar">
+                  <h3>{{ $gettext("Permissions") }}</h3>
+                  <button v-if="canRegister" type="button" class="edit" :disabled="busy" @click="edit(item)">{{ $gettext("Edit Access") }}</button>
+                </div>
+                <p>{{ grants(item) }}</p>
+                <p class="agent-caption">{{ $gettext("Files submitted by an agent always need human review.") }}</p>
+              </template>
+              <div class="bar">
+                <h3>{{ $gettext("Recent Activity") }}</h3>
+                <button type="button" :disabled="busy" @click="activity(item)">{{ $gettext("Refresh Activity") }}</button>
+              </div>
+              <p v-if="!events.length && !busy">{{ $gettext("No activity yet.") }}</p>
+              <ol class="activity">
+                <li v-for="(record, index) in events" :key="index">
+                  <span>{{ action(record.action) }}
+                    <small v-if="record.assetUID">{{ record.assetUID }} {{ record.versionUID }}</small>
+                  </span>
+                  <small>{{ outcome(record.outcome) }}</small>
+                  <time :datetime="record.createdAt">{{ date(record.createdAt) }}</time>
+                </li>
+              </ol>
+              <button v-if="more" type="button" :disabled="busy" @click="activity(item, true)">{{ $gettext("Show Older Activity") }}</button>
+              <footer v-if="!item.disabled">
+                <div v-if="confirm" class="revoke">
+                  <p>{{ $gettext("This permanently disables the client ID and revokes access for everyone using it.") }}</p>
+                  <div class="controls">
+                    <button type="button" :disabled="busy" @click="confirm = false">{{ $gettext("Cancel") }}</button>
+                    <button type="button" class="danger confirm" :disabled="busy" @click="revoke(item)">{{ $gettext("Revoke Access") }}</button>
+                  </div>
+                </div>
+                <button v-else type="button" class="danger disable" :disabled="busy" @click="confirm = true">{{ $gettext("Disable Agent") }}</button>
+              </footer>
+            </div>
+          </article>
+        </template>
+      </template>
+    </template>
+  </section>
+</template>
+
+<script>
+import api from "common/api";
+import { secureOrigin } from "page/settings/backup.vue";
+
+export function canManageAgents(config, session, staticDemo) {
+  return Boolean(
+    !staticDemo && !config.isPublic() && !config.isDemo() && !config.isPortal() &&
+    session.isSuperAdmin() && !session.hasScope() && session.isAuthenticated() && !session.user?.BasePath &&
+    ["local", "default", "ldap", "oidc"].includes(session.getProvider()) &&
+    config.values.disable?.settings === false && config.feature("settings") && config.allow("config", "manage")
+  );
+}
+
+const pageSize = 100;
+const eventsPerPage = 8;
+async function list(path, signal) {
+  const rows = [];
+  for (;;) {
+    const { data } = await api.get(path, { params: { count: pageSize, offset: rows.length }, signal });
+    if (!Array.isArray(data)) {
+      throw new Error("Invalid response");
+    }
+    rows.push(...data);
+    if (data.length < pageSize) {
+      return rows;
+    }
+  }
+}
+
+export default {
+  name: "PSettingsAgents",
+  data() {
+    return {
+      agents: [], brands: [], events: [], more: false, loaded: false, form: null, editing: "",
+      current: "", confirm: false, error: "", notice: "", request: null, secure: secureOrigin(window.location),
+    };
+  },
+  computed: {
+    eligible() {
+      return canManageAgents(this.$config, this.$session, this.$staticDemo);
+    },
+    local() {
+      return secureOrigin({ hostname: window.location.hostname, protocol: "http:" });
+    },
+    busy() {
+      return !!this.request;
+    },
+    enabled() {
+      const config = this.$config.values;
+      return this.eligible && this.secure && !config.readonly && !config.disable?.mcp && config.oauthApps !== false;
+    },
+    canRegister() {
+      return this.enabled && this.brands.length > 0;
+    },
+    valid() {
+      const f = this.form;
+      return this.canRegister && !!f?.name && !!f.callback && this.brands.some((b) => b.UID === f.brandUID);
+    },
+    permissions() {
+      return [
+        { key: "assets", label: this.$gettext("Read approved asset details and version history") },
+        { key: "download", label: this.$gettext("Download approved files"), locked: !this.form?.assets },
+        { key: "submit", label: this.$gettext("Submit new assets for review"), locked: !this.form?.assets },
+        { key: "version", label: this.$gettext("Add versions to this agent’s own unapproved submissions"), locked: !this.form?.submit },
+      ];
+    },
+  },
+  mounted() {
+    this.load();
+  },
+  beforeUnmount() {
+    this.request?.abort();
+  },
+  methods: {
+    async run(fn) {
+      if (!this.eligible || !this.secure || this.request) {
+        return;
+      }
+      const request = new AbortController();
+      this.request = request;
+      this.error = "";
+      this.notice = "";
+      try {
+        await fn(request.signal);
+      } catch (e) {
+        if (!request.signal.aborted) {
+          this.error = e.response?.status === 400
+            ? this.$gettext("Check your agent name, callback URL and permissions.")
+            : this.$gettext("Could not update agent settings. Refresh and try again.");
+        }
+      } finally {
+        this.request = null;
+      }
+    },
+    load() {
+      return this.run(async (signal) => {
+        const [agents, brands] = await Promise.all([list("agents", signal), list("brands", signal)]);
+        this.agents = agents;
+        this.brands = brands;
+        this.loaded = true;
+        this.cancel();
+        if (!agents.length && this.canRegister) {
+          this.edit();
+        }
+      });
+    },
+    cancel() {
+      this.form = null;
+      this.editing = "";
+      this.current = "";
+      this.confirm = false;
+      this.notice = "";
+      this.error = "";
+    },
+    edit(item) {
+      this.cancel();
+      this.editing = item?.clientUID || "";
+      this.form = {
+        name: item?.name || "", callback: item?.callback || "",
+        brandUID: item?.brandUID || (this.brands.length === 1 ? this.brands[0].UID : ""),
+        assets: !!item?.assets, download: !!item?.download, submit: !!item?.submit, version: !!item?.version,
+      };
+      this.$nextTick(() => this.$refs.name?.focus());
+    },
+    toggle(key, value) {
+      this.form[key] = value;
+      if (!this.form.assets) {
+        this.form.download = false;
+        this.form.submit = false;
+      }
+      if (!this.form.submit) {
+        this.form.version = false;
+      }
+    },
+    save() {
+      if (!this.valid) {
+        return;
+      }
+      return this.run(async (signal) => {
+        const { name, callback, brandUID, ...access } = this.form;
+        const path = "agents/" + encodeURIComponent(this.editing);
+        const { data } = this.editing
+          ? await api.patch(path, access, { signal })
+          : await api.post("agents", { name, callback, brandUID, ...access }, { signal });
+        if (!data?.clientUID) {
+          throw new Error("Missing client ID");
+        }
+        if (this.editing) {
+          this.disable(this.editing);
+        }
+        this.agents.unshift(data);
+        this.cancel();
+        this.current = data.clientUID;
+        this.notice = this.$gettext("Agent registered. Complete authorization in your client.");
+        this.events = [{ action: "register", outcome: "allowed", createdAt: data.createdAt }];
+        this.more = false;
+      });
+    },
+    disable(uid) {
+      const item = this.agents.find((row) => row.clientUID === uid);
+      if (item) {
+        item.disabled = true;
+        item.connected = false;
+      }
+    },
+    revoke(item) {
+      if (!this.confirm || this.current !== item.clientUID || item.disabled) {
+        return;
+      }
+      return this.run(async (signal) => {
+        await api.delete("agents/" + encodeURIComponent(item.clientUID), { signal });
+        this.disable(item.clientUID);
+        this.cancel();
+        this.notice = this.$gettext("Access revoked.");
+      });
+    },
+    open(item) {
+      this.confirm = false;
+      this.current = this.current === item.clientUID ? "" : item.clientUID;
+      this.events = [];
+      this.more = false;
+      if (this.current) {
+        this.activity(item);
+      }
+    },
+    activity(item, append = false) {
+      return this.run(async (signal) => {
+        const params = { count: eventsPerPage + 1, offset: append ? this.events.length : 0 };
+        const { data } = await api.get("agents/" + encodeURIComponent(item.clientUID) + "/activity", { params, signal });
+        this.more = data.length > eventsPerPage;
+        this.events = [...(append ? this.events : []), ...data.slice(0, eventsPerPage)];
+      });
+    },
+    brandName(item) {
+      return this.brands.find((brand) => brand.UID === item.brandUID)?.Name || item.brandUID;
+    },
+    status(item) {
+      if (item.disabled) {
+        return this.$gettext("Disabled");
+      }
+      return item.connected ? this.$gettext("Connected") : this.$gettext("Awaiting Consent");
+    },
+    grants(item) {
+      return [this.$gettext("Read brand kit"), ...this.permissions.filter((p) => item[p.key]).map((p) => p.label)].join(" · ");
+    },
+    connection(item) {
+      return [
+        { label: this.$gettext("Server URL"), value: item.endpoint, copy: this.$gettext("Copy Server URL") },
+        { label: this.$gettext("Client ID"), value: item.clientUID, copy: this.$gettext("Copy Client ID") },
+        { label: this.$gettext("Scopes"), value: item.scopes, copy: this.$gettext("Copy Scopes") },
+        { label: this.$gettext("Callback URL"), value: item.callback, copy: this.$gettext("Copy Callback URL") },
+      ];
+    },
+    async copy(value) {
+      try {
+        await navigator.clipboard.writeText(value);
+        this.notice = this.$gettext("Copied to clipboard.");
+      } catch {
+        this.notice = this.$gettext("Select the value and copy it manually.");
+      }
+    },
+    action(key) {
+      const labels = {
+        register: this.$gettext("Agent registered"), disable: this.$gettext("Agent disabled"),
+        list_brands: this.$gettext("Listed brands"), get_brand_kit: this.$gettext("Read brand kit"),
+        search_assets: this.$gettext("Searched assets"), get_asset: this.$gettext("Read asset"),
+        list_asset_versions: this.$gettext("Read versions"), download_asset: this.$gettext("Downloaded asset"),
+        upload_asset: this.$gettext("Submitted asset"), create_asset_version: this.$gettext("Submitted version"),
+      };
+      return labels[key] || key;
+    },
+    outcome(value) {
+      if (value === "allowed") {
+        return this.$gettext("Allowed");
+      }
+      if (value === "denied") {
+        return this.$gettext("Denied");
+      }
+      return this.$gettext("Failed");
+    },
+    date(value) {
+      return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    },
+  },
+};
+</script>
+
+<style scoped>
+.p-settings-agents {
+  --ink: rgb(var(--v-theme-on-background));
+  --faint: rgb(var(--v-theme-on-background) / 0.65);
+  --rule: rgb(var(--v-theme-on-background) / 0.11);
+  --fill: rgb(var(--v-theme-on-background) / 0.055);
+  --paper: rgb(var(--v-theme-background));
+  max-width: 784px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 58px) clamp(16px, 4vw, 42px) 96px;
+  color: var(--ink);
+  font: 400 15px/1.47 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, dl, dd, ol { margin: 0; }
+h1, h2, h3, strong { color: var(--ink); font-weight: 630; letter-spacing: -0.035em; line-height: 1.2; }
+h1 { font-size: clamp(30px, 4vw, 38px); }
+h2 { font-size: 22px; }
+h3 { font-size: 17px; }
+p { margin-top: 7px; color: var(--faint); }
+.agent-caption, time, small, .state { font-size: 13px; color: var(--faint); }
+.notice { color: rgb(var(--v-theme-primary)); }
+.agent-warning { padding: 12px 14px; border-radius: 12px; background: rgb(228 144 8 / 0.12); color: var(--ink); }
+.bar, .controls, .summary, .permission { display: flex; gap: 10px; align-items: center; }
+.bar { justify-content: space-between; flex-wrap: wrap; }
+.controls { justify-content: flex-end; }
+.panel, .agent { margin-top: 20px; border: 1px solid var(--rule); border-radius: 19px; }
+.panel { padding: clamp(18px, 3vw, 26px); }
+.agent + .agent { margin-top: 10px; }
+fieldset { margin-top: 18px; border: 0; min-width: 0; }
+.fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-bottom: 16px; }
+label { display: grid; min-width: 0; font-size: 14px; font-weight: 560; gap: 6px; }
+button, input, select, .agent-primary { color: inherit; font: inherit; }
+input:not([type=checkbox]), select { width: 100%; border-radius: 10px; font-size: 15px; font-weight: 400; background: var(--fill); padding: 11px 13px; color: inherit; min-width: 0; }
+select { appearance: auto; }
+option { background: var(--paper); color: var(--ink); }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ink); }
+button, a.agent-primary { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 38px; background: var(--fill); font-size: 14px; font-weight: 550; border-radius: 11px; padding: 6px 14px; text-decoration: none; }
+button:not(:disabled), select:not(:disabled), .permission:has(input:enabled) { cursor: pointer; }
+button:disabled, .permission:has(input:disabled) { opacity: 0.53; }
+.agent-primary { color: var(--paper) !important; background: var(--ink) !important; }
+.new-kit, form h3, footer, .details .bar { margin-top: 22px; }
+.permission { min-height: 32px; font-weight: 450; }
+.permission:first-of-type, p + .permission { margin-top: 10px; }
+.permission span { flex: 1; }
+.refresh, .setting button { font-size: 19px; width: 38px; padding: 0; }
+.summary { width: 100%; justify-content: flex-start; background: transparent; text-align: start; padding: 18px; gap: 12px; border-radius: 18px; }
+.agent-icon { flex-shrink: 0; display: grid; place-items: center; border-radius: 13px; width: 42px; height: 42px; font-size: 23px; background: var(--fill); }
+.identity { display: grid; flex: 1; min-width: 0; font-weight: 400; color: var(--faint); }
+.identity strong { font-size: 17px; }
+.state { font-weight: 500; }
+.state.connected { color: #19814b; }
+.disabled .identity { opacity: 0.65; }
+.details { border-top: 1px solid var(--rule); padding: 20px; }
+dl { margin: 16px 0 8px; }
+.setting, .activity li { display: grid; align-items: center; gap: 12px; border-bottom: 1px solid var(--rule); padding: 9px 0; }
+.setting { grid-template-columns: 95px minmax(0, 1fr) auto; }
+dt { color: var(--faint); font-size: 14px; }
+dd { font: 13px/1.45 ui-monospace, monospace; user-select: all; }
+.setting button { background: transparent; font-size: 16px; }
+.activity { padding: 0; list-style: none; margin-top: 6px; font-size: 14px; }
+.activity li { grid-template-columns: minmax(0, 1fr) auto auto; }
+.activity small { display: block; }
+.danger { color: #cc4032; background: rgb(230 77 56 / 0.09); }
+.revoke .controls { margin-top: 12px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .fields { grid-template-columns: minmax(0,1fr); }
+  .agent-icon { display: none; }
+  .summary, .details { padding: 14px; }
+  input:not([type=checkbox]), select { font-size: 16px; }
+  .activity li, .setting { grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; }
+  .setting button { grid-column: 2; grid-row: 1/3; }
+  .activity time { grid-column: 1/-1; }
+}
+</style>

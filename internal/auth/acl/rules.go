@@ -10,14 +10,23 @@ var Rules = ACL{
 	// Draft resources must not fall through to ResourceDefault. All active
 	// managed-file actions, including approvals and renditions, use ResourceAssets.
 	ResourceCollections: Roles{},
-	ResourceCampaigns:   Roles{},
 	ResourceProjects:    Roles{},
 	ResourceApprovals:   Roles{},
 	ResourceRenditions:  Roles{},
 	ResourcePublic:      Roles{},
-	// Brand kit tools require only the view permission. File access is separate.
+	// Browser users can select saved kits. Only administrators edit them.
+	// Scoped MCP access is authorized separately from these browser routes.
 	ResourceBrands: Roles{
-		RoleAdmin: GrantViewAll,
+		RoleAdmin:       {ActionView: true, AccessAll: true, AccessOwn: true, ActionCreate: true, ActionUpdate: true},
+		RoleAssetAdmin:  {ActionView: true},
+		RoleContributor: {ActionView: true},
+		RoleReviewer:    {ActionView: true},
+	},
+	ResourceCampaigns: Roles{
+		RoleAdmin:       {ActionView: true, AccessAll: true, ActionCreate: true},
+		RoleAssetAdmin:  {ActionView: true},
+		RoleContributor: {ActionView: true},
+		RoleReviewer:    {ActionView: true},
 	},
 	ResourceAssets: Roles{
 		RoleAdmin:      GrantFullAccess,

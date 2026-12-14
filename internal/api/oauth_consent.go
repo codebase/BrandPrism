@@ -43,12 +43,45 @@ type OAuthConsentAccount struct {
 
 // OAuthConsentResponse describes a pending authorization request on the consent page.
 type OAuthConsentResponse struct {
+	Agent     *oauthAgentConsent  `json:"agent,omitempty"`
 	Client    OAuthConsentClient  `json:"client"`
 	Account   OAuthConsentAccount `json:"account"`
 	SiteUrl   string              `json:"siteUrl"`
 	Scopes    []OAuthConsentScope `json:"scopes"`
 	Available bool                `json:"available"`
 	ExpiresAt string              `json:"expiresAt"`
+}
+
+type oauthAgentConsent struct {
+	BrandUID  string `json:"brandUID"`
+	BrandName string `json:"brandName"`
+	Download  bool   `json:"download"`
+	Submit    bool   `json:"submit"`
+	Version   bool   `json:"version"`
+}
+
+// grantAgentConsent fails closed if the registered app was retired or its
+// brand has disappeared. Only eligible owners can see a brand's name.
+func grantAgentConsent(c *gin.Context, s *entity.Session, clientID string, scopes []string) (*oauthAgentConsent, bool) {
+	p, err := entity.FindAgentPolicy(clientID)
+	if err != nil {
+		AbortUnexpectedError(c)
+		return nil, false
+	}
+	if p == nil {
+		return nil, true
+	}
+	if p.Disabled || !s.IsSuperAdmin() || s.HasScope() || s.HasClient() || s.IsApplication() || s.GetUser().GetBasePath() != "" || !s.GetUser().CanUseMCP() {
+		AbortForbidden(c)
+		return nil, false
+	}
+	var brand entity.Brand
+	if err := entity.Db().Select("brand_name").Where("brand_uid = ?", p.BrandUID).First(&brand).Error; err != nil {
+		AbortEntityNotFound(c)
+		return nil, false
+	}
+	files := p.Assets && slices.Contains(scopes, "assets")
+	return &oauthAgentConsent{BrandUID: p.BrandUID, BrandName: brand.BrandName, Download: files && p.Download, Submit: files && p.Submit, Version: files && p.Submit && p.Version}, true
 }
 
 // OAuthConsentRedirect contains the URL the browser follows to return to the app.
@@ -77,6 +110,10 @@ func OAuthConsent(router *gin.RouterGroup) {
 
 		requested := oauth.RequestScopes(m)
 		usable := oauthConsentUsableScopes(s, user, requested)
+		agent, ok := grantAgentConsent(c, s, m.ClientID, usable)
+		if !ok {
+			return
+		}
 		scopes := make([]OAuthConsentScope, 0, len(requested))
 
 		// Scopes that no MCP tool declares are not offered, as they would not change what the app receives.
@@ -89,6 +126,7 @@ func OAuthConsent(router *gin.RouterGroup) {
 		event.AuditInfo([]string{ClientIP(c), "session %s", "oauth2", "client %s", "view consent", status.Succeeded}, s.RefID, clean.Log(m.ClientID))
 
 		c.JSON(http.StatusOK, OAuthConsentResponse{
+			Agent: agent,
 			Client: OAuthConsentClient{
 				ID:     m.ClientID,
 				Name:   m.ClientName,
@@ -128,6 +166,9 @@ func OAuthConsentApprove(router *gin.RouterGroup) {
 
 		clientIp := ClientIP(c)
 		usable := oauthConsentUsableScopes(s, user, oauth.RequestScopes(m))
+		if _, ok := grantAgentConsent(c, s, m.ClientID, frm.Scopes); !ok {
+			return
+		}
 
 		// Approved scopes must include the MCP scope, have been requested, and be usable with the account.
 		if !slices.Contains(frm.Scopes, oauth.DefaultScope) {

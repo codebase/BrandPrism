@@ -74,6 +74,9 @@ var Entities = Tables{
 	AssetVersion{}.TableName():   &AssetVersion{},
 	AssetRendition{}.TableName(): &AssetRendition{},
 	Brand{}.TableName():          &Brand{},
+	Campaign{}.TableName():       &Campaign{},
+	AgentPolicy{}.TableName():    &AgentPolicy{},
+	AgentActivity{}.TableName():  &AgentActivity{},
 	Collection{}.TableName():     &Collection{},
 }
 
@@ -242,6 +245,14 @@ func (list Tables) Migrate(db *gorm.DB, opt migrate.Options) (err error) {
 					panic(err)
 				}
 			}
+		}
+	}
+
+	// Preserve the restriction on clients from builds predating the marker.
+	// This only sets markers. Never clear one when a policy is missing.
+	if opt.AutoMigrate && list["auth_clients"] != nil && list["agent_policies"] != nil {
+		if err := db.Exec("UPDATE auth_clients SET managed_agent = ? WHERE managed_agent = ? AND client_uid IN (SELECT client_uid FROM agent_policies)", true, false).Error; err != nil {
+			return err
 		}
 	}
 

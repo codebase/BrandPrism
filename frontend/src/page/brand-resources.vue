@@ -12,7 +12,13 @@
       <router-link v-if="resultsRoute && !$vuetify.display.mdAndUp" :to="resultsRoute" class="back-results">
         <i aria-hidden="true" class="mdi mdi-chevron-left"></i>{{ $gettext("Back to Results") }}
       </router-link>
-      <header v-if="showLibrary" class="resource-title"><h1>{{ title }}</h1></header>
+      <header v-if="showLibrary || hasBrandKits" class="resource-title">
+        <h1>{{ title }}</h1>
+        <router-link v-if="hasBrandKits && section !== 'kits'" class="open-brands" :to="{ name: 'brand_kits' }">
+          {{ $gettext("Brand Kits") }} <i aria-hidden="true" class="mdi mdi-chevron-right"></i>
+        </router-link>
+      </header>
+      <saved-brand-kits v-if="hasBrandKits && section === 'kits'" />
       <section v-if="canBrowseManaged" class="tagged managed-entry">
         <div class="tagged-heading">
           <div>
@@ -55,7 +61,7 @@
       </section>
       <header class="resource-title">
         <div>
-          <h2 v-if="showLibrary" class="sample-heading">{{ $gettext("BrandPrism Starter Kit") }}</h2>
+          <h2 v-if="showLibrary || hasBrandKits" class="sample-heading">{{ $gettext("BrandPrism Starter Kit") }}</h2>
           <h1 v-else>{{ title }}</h1>
           <p>{{ description }}</p>
         </div>
@@ -137,6 +143,8 @@ import { brandGuidelines, brandSummary, kitArchive } from "common/brand-kit";
 import BrandArtwork from "component/asset/brand-artwork.vue";
 import BrandColors from "component/asset/brand-colors.vue";
 import BrandFonts from "component/asset/brand-fonts.vue";
+import SavedBrandKits from "component/asset/saved-brand-kits.vue";
+import { canReadBrands } from "common/saved-brands";
 import DemoLinks from "component/asset/demo-links.vue";
 
 // Vue Router stores history relative to its base. Restore only library filters,
@@ -157,7 +165,7 @@ function previousResults(back) {
 
 export default {
   name: "PPageBrandResources",
-  components: { BrandArtwork, BrandColors, BrandFonts, DemoLinks },
+  components: { BrandArtwork, BrandColors, BrandFonts, DemoLinks, SavedBrandKits },
   props: {
     section: { type: String, required: true },
     tag: { type: String, required: true },
@@ -175,6 +183,9 @@ export default {
     };
   },
   computed: {
+    hasBrandKits() {
+      return canReadBrands(this.$config, this.$staticDemo);
+    },
     canBrowseManaged() {
       return this.isKit && !this.$staticDemo && !this.$config.values?.public && this.$config.allow("assets", "search");
     },
@@ -295,6 +306,8 @@ export default {
 
 <style src="../css/brand-resources.css"></style>
 <style scoped>
+.open-brands { display: inline-flex; align-items: center; gap: 3px; text-decoration: none; min-height: 42px; }
+.open-brands:hover { text-decoration: underline; }
 .back-results {
   display: inline-flex;
   align-items: center;

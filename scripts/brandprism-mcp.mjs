@@ -1,0 +1,103 @@
+// Dependency-free client for the BrandPrism Streamable HTTP endpoint.
+// The host OAuth client obtains consent and keeps credentials out of tool output.
+import { createHash } from "node:crypto";
+import { basename } from "node:path";
+import { readFile, stat, writeFile } from "node:fs/promises";
+
+const chunkSize = 128 * 1024;
+const maxUpload = 32 * 1024 * 1024;
+const sha = (data) => createHash("sha256").update(data).digest("hex");
+
+export async function connectBrandPrism(endpoint, token) {
+  const url = new URL(endpoint);
+  const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (url.username || url.password || url.search || url.hash || !url.pathname.endsWith("/api/v1/mcp") ||
+      !(url.protocol === "https:" || (loopback && url.protocol === "http:"))) throw new Error("Use a trusted HTTPS or loopback MCP endpoint.");
+  if (!token) throw new Error("Authorize the app before connecting.");
+  const headers = { Accept: "application/json, text/event-stream", "Content-Type": "application/json", Authorization: "Bearer " + token };
+  let serial = 0;
+  async function rpc(method, params, notify = false) {
+    const id = notify ? undefined : ++serial;
+    const response = await fetch(url, {
+      method: "POST", headers, redirect: "error", signal: AbortSignal.timeout(45000),
+      body: JSON.stringify({ jsonrpc: "2.0", method, params, id }),
+    });
+    if (!response.ok) throw new Error(method + " returned HTTP " + response.status);
+    if (method === "initialize") {
+      const session = response.headers.get("mcp-session-id");
+      if (!session) throw new Error("Missing MCP session.");
+      headers["Mcp-Session-Id"] = session;
+    }
+    if (notify) { await response.body?.cancel(); return; }
+    // One JSON-RPC response, delivered as JSON or an SSE data frame.
+    const body = await response.text();
+    const frames = body.trimStart().startsWith("{") ? [body] :
+      body.split(/\r?\n/).filter((s) => s.startsWith("data:")).map((s) => s.slice(5).trim()).filter(Boolean);
+    const reply = frames.map((s) => JSON.parse(s)).find((v) => v.id === id);
+    if (!reply || reply.error || reply.result?.isError || !reply.result) {
+      throw new Error((params?.name || method) + " was refused or could not complete.");
+    }
+    return reply.result;
+  }
+  const init = await rpc("initialize", {
+    protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "brandprism-transfer", version: "1.0" },
+  });
+  headers["MCP-Protocol-Version"] = init.protocolVersion;
+  await rpc("notifications/initialized", {}, true);
+  async function call(name, args = {}) {
+    return (await rpc("tools/call", { name, arguments: args })).structuredContent;
+  }
+  return {
+    call,
+    async tools() { return (await rpc("tools/list", {})).tools.map((tool) => tool.name); },
+    async download(asset, destination) {
+      const { uid, current_version_uid: version, size_bytes: size } = asset;
+      if (!uid || !version || !Number.isSafeInteger(size) || size < 1 || size > 128 * 1024 * 1024) {
+        throw new Error("Choose a current asset up to 128 MiB for this in-memory download.");
+      }
+      const data = Buffer.alloc(size);
+      let offset = 0, digest;
+      while (offset < size) {
+        const part = await call("download_asset", { uid, version_uid: version, offset });
+        const block = Buffer.from(part.data_base64, "base64");
+        digest ??= part.sha256;
+        const end = offset + block.length;
+        if (part.version_uid !== version || part.size_bytes !== size || part.sha256 !== digest || end > size ||
+            !block.length || block.length > chunkSize || (end === size ? part.next_offset : part.next_offset !== end)) {
+          throw new Error("Asset changed or incomplete transfer.");
+        }
+        block.copy(data, offset);
+        offset = end;
+      }
+      if (sha(data) !== digest) throw new Error("Download failed SHA-256 verification.");
+      // The caller picks a new local path. Never use a filename from a response.
+      await writeFile(destination, data, { flag: "wx", mode: 0o600 });
+      return { bytes: size, sha256: digest };
+    },
+    async submit(file, fields = {}) {
+      const info = await stat(file);
+      if (!info.isFile() || !info.size || info.size > maxUpload) throw new Error("Choose a file of 1 byte to 32 MiB.");
+      const data = await readFile(file);
+      if (data.length !== info.size) throw new Error("File changed while reading.");
+      const { title, campaign_uid, uid, expected_version_uid, ai_model } = fields;
+      if (Boolean(uid) !== Boolean(expected_version_uid)) throw new Error("A revision needs both asset and version UIDs.");
+      const metadata = { title, campaign_uid, uid, expected_version_uid, ai_model, file_name: basename(file), sha256: sha(data) };
+      let receipt;
+      for (let offset = 0; offset < data.length; offset += chunkSize) {
+        const more = offset + chunkSize < data.length;
+        const data_base64 = data.subarray(offset, offset + chunkSize).toString("base64");
+        receipt = await call(uid ? "create_asset_version" : "upload_asset", {
+          ...metadata, offset, more, data_base64, upload_id: receipt?.upload_id,
+        });
+        if (more && (!receipt.upload_id || receipt.next_offset !== offset + chunkSize)) throw new Error("Upload interrupted.");
+      }
+      if (!receipt.uid || !receipt.version_uid || receipt.approval_state !== "in_review") throw new Error("Missing review receipt.");
+      return receipt;
+    },
+    async close() {
+      const r = await fetch(url, { method: "DELETE", headers, redirect: "error", signal: AbortSignal.timeout(10000) });
+      await r.body?.cancel();
+      if (!r.ok && r.status !== 404) throw new Error("Could not end MCP session.");
+    },
+  };
+}

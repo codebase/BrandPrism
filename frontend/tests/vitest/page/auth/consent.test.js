@@ -85,6 +85,20 @@ describe("page/auth/consent", () => {
     expect(wrapper.vm.scopeLabel({ name: "people", available: false })).toBe("View people (not available)");
   });
 
+  it("explains brand-specific downloads and submissions when approving an agent", async () => {
+    const agent = { brandName: "BrandPrism", brandUID: "brand-one", download: true, submit: true, version: false };
+    Mock.onPost("api/v1/oauth/consent").reply(200, { ...consentResponse, agent });
+    const { wrapper } = mountConsent();
+    await flushPromises();
+    const description = wrapper.vm.scopeLabel({ name: "assets", available: true });
+    expect(description).toContain("Download approved files");
+    expect(description).toContain("human review");
+    expect(description).not.toContain("Add versions");
+    expect(description).not.toContain("excluded");
+    expect(wrapper.vm.scopeLabel({ name: "brands", available: true })).toContain("guidelines");
+    expect(wrapper.text()).toContain("BrandPrism");
+  });
+
   it("approves the selected scopes and follows the redirect", async () => {
     Mock.onPost("api/v1/oauth/consent").reply(200, consentResponse);
     Mock.onPost("api/v1/oauth/consent/approve", { request: "abc123", scopes: ["mcp"] }).reply(200, {

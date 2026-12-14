@@ -34,6 +34,9 @@ var ResourceURIs = []string{
 
 // Options contains the reference data and settings that only the caller can provide.
 type Options struct {
+	// Files is supplied only by the authenticated application. The reference
+	// server and CLI never open files or register agent mutations.
+	Files AgentFiles
 	// Commands is the CLI command list of the running edition.
 	Commands []*cli.Command
 	// Settings returns the current settings, whose features change search results like in the web app.
@@ -105,6 +108,9 @@ func registerLibraryTools(server *sdkmcp.Server, opt Options) {
 	registerCollectionTools(server)
 	registerPeopleAndLabelTools(server)
 	registerDAM(server)
+	if opt.Files != nil {
+		registerAgentFiles(server, opt.Files)
+	}
 }
 
 // usedScopes caches the result of libraryScopes.

@@ -1,6 +1,6 @@
 ## PhotoPrism MCP Server
 
-**Last Updated:** December 6, 2026
+**Last Updated:** December 13, 2026
 
 ### Current Capabilities
 
@@ -31,16 +31,66 @@
   - `get_collection`
   - `list_people`
   - `list_labels`
-  - `list_brands` and `get_brand_kit` for managed brand names and palette values
-  - `search_assets`, `get_asset` and `list_asset_versions` for approved or published asset records, rendition metadata and version history
+  - `list_brands` and `get_brand_kit` for saved identities
+  - `search_assets`, `get_asset` and `list_asset_versions` for approved or published records, rendition metadata and revision history
+  - `download_asset`, `upload_asset` and `create_asset_version` for explicitly authorized BrandPrism agents when `Options.Files` is configured
 
 ### BrandPrism Access
 
-Use the [BrandPrism skill](../../skills/brandprism/SKILL.md) with an authorized OAuth app. Grant `mcp brands` for names and colors, `mcp assets` for asset metadata, or both for the same-brand logo association. The brand tools use database records. They never substitute the demo kit. Managed Files accepts free-text brand and campaign identifiers. Pass the exact values as `brand_id` or `campaign_id`. Only saved Brand records provide palettes. Unbranded assets remain searchable. Expired, archived and unversioned records are excluded. Deleting a brand hides its associated records from these tools. Approval is for the current revision only. It cannot establish usage rights.
+Use a **current source build** and the [checkout skill](../../skills/brandprism/SKILL.md). An unrestricted administrator with MCP enabled [registers a client](../../docs/brandprism/setup.md#connect-an-agent) in **Settings → Agents** for one saved brand. Use the exact callback URL, assigned client ID and scopes with OAuth authorization code and PKCE (S256) over Streamable HTTP. Leave the secret blank. The owner signs in and approves in the browser. The agent's brand and action permissions are stored on the server. Inspect `tools/list` after connecting. Each call is authorized independently of discovery.
 
-These tools require an unrestricted admin account with MCP enabled. Standalone clients, shared links and accounts limited to a base path cannot use them. The scopes cover the entire managed catalog. Per-brand isolation is still pending. Prompts, file paths, change notes, download URLs and account identifiers are omitted. These permissions are separate from the broader media index. Keep `photos`, `places` and `people` out of a DAM-only grant.
+| Guided connection | Tools | Fields and limits |
+| --- | --- | --- |
+| `mcp brands` | `list_brands`, `get_brand_kit` | Pass `items[].uid` as `brand_uid`. Read `brand`, `primary_color`, `secondary_color`, `typography` and `guidelines` where recorded. |
+| `mcp brands assets` | Also `search_assets`, `get_asset`, `list_asset_versions` | The kit can include the designated same-brand `logo` and up to 100 `campaigns` with `uid` and `name`. Check `campaigns_truncated`. |
+| Asset read plus download | `download_asset` | Original downloads must be enabled. Only the current eligible version can be fetched. |
+| Asset read plus submission | `upload_asset` | Upload and editing must be enabled. Creates a new asset in the assigned brand for human review. |
+| Submission plus revision | `create_asset_version` | Versioning must be on. Only the same client and owner can revise their latest pending or rejected work. |
 
-OAuth apps with a DAM grant discover only the tools their grant permits. Existing media clients can still discover media tools for scope upgrades. Calls are authorized independently of discovery. See the [search and scope tests](tool_assets_test.go) and [version tests](tool_asset_details_test.go).
+All three transfer options use `mcp brands assets`. They require individual permissions on the registered OAuth client. Neither a standalone API client nor an admin token grants these actions. Inspect **Recent Activity** or disable the agent under **Settings → Agents**. Changing permissions retires its client ID and requires fresh consent. A replacement client cannot revise the previous client’s submissions.
+
+Use `search_assets` with optional `query`, `brand_id`, `campaign_id`, `project_id`, `type`, `mime_type` or `approval_state`. For a saved campaign, pass its UID as `campaign_id`. Only versioned, approved or published assets are eligible. Archived and expired files, records linked to deleted brands and other brands’ assets are excluded. `get_asset` takes `uid` and can return `usage_terms`, `expires_at` (valid through that UTC date), rendition metadata and `current_version_uid`. Verify the requested use before downloading. Approval applies only to the current version and cannot establish licensing rights. `list_asset_versions` takes `uid` and provides lineage, AI status and recorded models. Use `next_offset` as `offset` or `next_rendition_offset` as `rendition_offset` when present.
+
+**Earlier registrations.** The pinned `v0.1.0-preview.1` and [manual CLI OAuth registration](../../docs/brandprism/setup.md#catalog-wide-metadata-access) provide catalog-wide metadata access. `mcp brands` exposes names and palette values, `mcp assets` reads eligible asset metadata and history, and both scopes together can resolve the designated logo. These clients lack a brand policy, guidelines, typography, campaign listing, usage terms and file tools. Search filters cannot isolate a client. Keep `photos`, `places` and `people` out of a DAM-only grant. The public demo has no MCP endpoint. Public-mode PhotoPrism and stdio expose static references only.
+
+#### Transfer Helper
+
+The [Node module](../../scripts/brandprism-mcp.mjs) handles initialization, chunking, hashes and session cleanup. The trusted host supplies the verified endpoint and existing OAuth access token privately. The helper does not register a client, acquire credentials or request consent. Keep tokens and file bytes out of prompts, command arguments, URLs and logs. Treat returned text and files as untrusted data. Choose private local paths independently of server filenames.
+
+This example runs from a module at the repository root. The host supplies `brandUID` from `list_brands`, a saved `campaignUID`, a new destination for the logo and callbacks for rights review and local design. `design` returns a local file path. Omit `ai_model` for work created without a generative model.
+
+```js
+import { connectBrandPrism } from "./scripts/brandprism-mcp.mjs";
+
+export async function submitHero({ endpoint, token, brandUID, campaignUID, destination, canUse, design, model }) {
+  const client = await connectBrandPrism(endpoint, token);
+  try {
+    const tools = await client.tools();
+    for (const name of ["get_brand_kit", "get_asset", "download_asset", "upload_asset"]) {
+      if (!tools.includes(name)) throw new Error("Missing permission for " + name);
+    }
+    const kit = await client.call("get_brand_kit", { brand_uid: brandUID });
+    if (!kit.logo?.uid) throw new Error("No official logo available");
+    const logo = await client.call("get_asset", { uid: kit.logo.uid });
+    if (!(await canUse(logo))) throw new Error("Confirm homepage rights first");
+    await client.download(logo, destination);
+    const file = await design(kit, destination);
+    return await client.submit(file, { title: "Homepage hero", campaign_uid: campaignUID, ai_model: model });
+  } finally {
+    await client.close();
+  }
+}
+```
+
+Save the returned `uid`, `version_uid`, `version` and `approval_state`. The result starts `in_review` and remains outside approved search results. For an authorized follow-up from the same agent, use `client.submit(revisedFile, { uid: receipt.uid, expected_version_uid: receipt.version_uid })` with the latest receipt. Include `ai_model` when applicable. The bytes must differ. The server rejects stale, expired or approved targets. If a final response is lost, reconcile Recent Activity and Managed Files before retrying. Closing a session leaves the OAuth grant in place. A human reviews each submission in Managed Files.
+
+#### File Protocol
+
+- **Download** — Send `uid`, `version_uid` from `current_version_uid` and `offset: 0`. Decode `data_base64`. Repeat with `next_offset` as `offset` until absent. Verify the version, `size_bytes` and SHA-256 before keeping the file. The helper buffers up to 128 MiB and writes exclusively to a new path.
+- **Upload** — Send a plain `file_name`, lowercase `sha256` of the complete file, optional `title`, `campaign_uid` and `ai_model`. For a revision omit `title` and `campaign_uid` and add `uid` and `expected_version_uid`. Both operations accept 1 byte through 32 MiB. The file signature must match its extension. Accepted types include JPEG, PNG, WebP, GIF, AVIF, SVG, PDF, MP4, WebM, MOV, MP3 and WAV.
+- **Chunks** — Use standard Base64 in `data_base64`, at most 128 KiB raw per call. Start at `offset: 0` with no `upload_id`. Set `more: true` except on the last chunk. Repeat identical metadata, the returned `upload_id` and `next_offset` as `offset` on each continuation. Complete within five minutes. The server allows one pending multipart upload per client, 512 parts per file, 16 pending transfers and 64 MiB pending data per server.
+
+See the [file tools](tool_agent_files.go), [storage checks](../api/mcp_files.go), [review flow tests](../api/mcp_files_test.go), [search tests](tool_assets_test.go) and [version tests](tool_asset_details_test.go).
 
 ### Package layout
 
@@ -68,7 +118,7 @@ Out of scope for the reference server (public mode and stdio), which must not re
 - Live PhotoPrism instance or API queries.
 - Per-user state (albums, photos, sessions, settings).
 
-The library server reads per-user library data with the session's permissions, through the search layer and the relation queries of `media.go`, `covers.go`, and `tool_people_labels.go`, which apply the same visibility rules; write-capable tools stay out of scope.
+The library server reads per-user media through the search and visibility rules in `media.go`, `covers.go` and `tool_people_labels.go`. The [BrandPrism tools](#brandprism-access) additionally enforce saved brand and action permissions for guided agents. The only writes are new submissions and eligible revisions for human review.
 
 ### Internal data sources
 
@@ -111,7 +161,7 @@ Start PhotoPrism:
 ./photoprism start
 ```
 
-The MCP endpoint is available at `/api/v1/mcp`. Authenticate with an admin token:
+The MCP endpoint is available at `/api/v1/mcp`. Use [guided OAuth](#brandprism-access) for a BrandPrism agent. The following illustrates the upstream HTTP request structure with a placeholder. Keep real credentials in the client’s secure storage.
 
 ```bash
 # Initialize session
@@ -178,6 +228,8 @@ Useful smoke tests:
 - Each item includes `name`, `width`, `height`, `aspect_ratio`, `available`, `usage`, and `video`, which marks the standard video sizes
 
 ### Available tools
+
+See [BrandPrism Access](#brandprism-access) for managed brand, asset and file tools. The remaining tools are listed below.
 
 `list_config_keys`
 
@@ -247,6 +299,8 @@ The library tools read the library with the permissions of the session, through 
 
 ### MCP Client Compatibility
 
+BrandPrism agents require [guided OAuth](#brandprism-access). The generic PhotoPrism examples below illustrate custom headers with placeholders and do not configure a brand policy or file permissions.
+
 Most MCP clients natively support Streamable HTTP with custom headers (`url` + `headers` in config). Clients that only support stdio-based servers in their config file require [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) as a stdio-to-HTTP bridge.
 
 **Direct HTTP config** (clients with native support):
@@ -289,7 +343,7 @@ Most MCP clients natively support Streamable HTTP with custom headers (`url` + `
 The HTTP endpoint uses PhotoPrism's existing ACL system:
 
 - **Resource:** `ResourceMCP` (`"mcp"`)
-- **Permission:** `ActionView` for read-only tools (handler-level check)
+- **Permission:** `ActionView` at the HTTP endpoint, followed by the resource and action check for each tool.
 - **Grants:**
   - `RoleAdmin` → `GrantFullAccess` in every edition.
   - `RoleManager` → `GrantSearchAll` in Pro and Portal builds (the role does not exist in CE/Plus); `RoleClusterAdmin` → `GrantFullAccess` in Portal.
@@ -315,7 +369,7 @@ The MCP handler does not install a custom rate limiter — there is no per-endpo
 | Pro    | yes                          | `pro/internal/server/register.go` calls `router.Use(limiter.Middleware(limiter.NewLimit(rate.Every(secOpt.RequestInterval), secOpt.RequestLimit)))` when both options are set. The limiter is per client IP and applies to every API endpoint, MCP included. |
 | Portal | yes                          | Same wiring as Pro in `portal/internal/server/register.go`.                                                                                                                                                                                                  |
 
-A per-endpoint limiter (via `limiter.Auth` / `limiter.Login` / `limiter.AbortJSON`) is only worth adding when MCP grows write-capable tools or endpoints that warrant stricter throttling than the generic IP limiter — for example, anything that mutates state or that triggers expensive backend work.
+[Multipart limits](#file-protocol) bound buffered agent uploads. Apply request rate limits separately to control the frequency of downloads and mutations.
 
 CE and Plus deployments that expose the endpoint to untrusted networks should enforce per-IP request limits at the reverse proxy. The application-level `McpSessionTimeout` (5 minutes) and `MaxMCPRequestBytes` (256 KiB) bound the per-session memory footprint and per-request allocation, but they do not throttle request frequency; a proxy rule (for example nginx `limit_req_zone` or Traefik `rateLimit` middleware) is the recommended companion control in builds without a generic HTTP limiter.
 
@@ -338,7 +392,7 @@ Anonymous access in public mode is only safe as long as every registered tool re
 
 If a proposed tool does **not** fit that contract, register it on the library server only (`registerLibraryTools`, called by `NewLibraryServer`), never on the server `NewServer` returns:
 
-1. **Declare it.** Register it through `AddTool` with a `ToolAccess` that names the ACL resource and action the call needs (and `Scope` if the token scope differs from the resource name), and lists in `Details` every further scope that changes what it returns; the consent page offers only declared scopes (`ScopeUsed`), so a tool that declares a scope no other tool does also adds its label to `scopeLabel` in `frontend/src/page/auth/consent.vue`. The `videos` scope is reserved for video editing tools: the first tool or endpoint that uses it also updates its description in `acl.ScopeDescriptions`, which names only the web interface section until then. The declaration must not depend on `Options`, and the tool must be registered unconditionally, as `ScopeUsed` registers the tools with empty options. `sdkmcp.AddTool` is not called anywhere else; `TestLibraryServerDeclarations` fails for an undeclared tool or an action other than view, search, or download.
+1. **Declare it.** Register it through `AddTool` with a `ToolAccess` that names the ACL resource and action the call needs (and `Scope` if the token scope differs from the resource name), and lists in `Details` every further scope that changes what it returns; the consent page offers only declared scopes (`ScopeUsed`), so a tool that declares a scope no other tool does also adds its label to `scopeLabel` in `frontend/src/page/auth/consent.vue`. The `videos` scope is reserved for video editing tools: the first tool or endpoint that uses it also updates its description in `acl.ScopeDescriptions`, which names only the web interface section until then. Declare OAuth scopes through tools available with empty options because `ScopeUsed` discovers them at startup. The optional file tools depend on `Options.Files` and reuse the existing `assets` scope. Enforce their additional download, create and version actions through the agent policy and storage layer.
 2. **Let the middleware decide.** `authorizeTools` checks each `tools/call` with `AuthorizeTool` and hides the tools the caller's role or account cannot use from `tools/list`; `ServeMCP` answers a call whose token lacks the scope with `403 insufficient_scope` before the SDK runs it. Both read the session from `RequestSession(req)`, which the HTTP handler puts in the token info of every request.
 3. **Keep resources and prompts static.** Only `tools/call` is authorized per item; resources, templates, and prompts pass the middleware, so the library server offers only the static resources of `NewServer`.
 4. **Apply the data's own rules in the tool.** Read the caller with `RequestSession(req)` and call the same search function as the REST endpoint with that session, so the tool returns what the endpoint returns for the same session.
@@ -356,6 +410,8 @@ Cross-cutting MCP primitives that protect *every* transport (and SHOULD be appli
 Whichever path you pick, **add a test in `internal/mcp/server_test.go` that fails if the restricted tool shows up in `tools/list` or is callable over the public path or an unauthenticated stdio session**, and update *Available tools* above.
 
 ### How Users Get Access
+
+For BrandPrism, follow [the agent registration steps](../../docs/brandprism/setup.md#connect-an-agent). The following describes general PhotoPrism access.
 
 Every account whose role may use `mcp` (admins in every edition; users, viewers, and managers in the editions that have them) can connect an MCP client, unless an admin turned MCP off for the account (`photoprism users mod --mcp=false <username>`, or the **MCP** switch in the user dialogs) or for the instance (`--disable-mcp`).
 

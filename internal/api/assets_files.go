@@ -417,6 +417,9 @@ func CreateAsset(router *gin.RouterGroup) {
 			return
 		}
 		err = entity.Db().Transaction(func(tx *gorm.DB) error {
+			if e := validateAssetRelations(tx, a); e != nil {
+				return e
+			}
 			if a.PhotoUID != nil {
 				var n int64
 				if e := tx.Model(&entity.Asset{}).Where("photo_uid = ?", *a.PhotoUID).Count(&n).Error; e != nil {

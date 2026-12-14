@@ -1,0 +1,185 @@
+package api
+
+import (
+	"bufio"
+	"context"
+	"encoding/base64"
+	"errors"
+	"io"
+	"path/filepath"
+	"strings"
+
+	"github.com/gabriel-vasile/mimetype"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+
+	"github.com/photoprism/photoprism/internal/auth/acl"
+	"github.com/photoprism/photoprism/internal/entity"
+	"github.com/photoprism/photoprism/internal/mcp"
+	"github.com/photoprism/photoprism/internal/photoprism/get"
+	"github.com/photoprism/photoprism/pkg/clean"
+)
+
+// The HTTP transport uses the same immutable blob store, session permissions
+// and human approval workflow as Managed Files. No URL or path is issued.
+type managedAgentFiles struct{}
+
+var errAgentFile = errors.New("file unavailable or access denied")
+var errAgentSubmit = errors.New("submission unavailable, check brand, file type, access and current revision")
+
+// Signature matching is an admission check. Files remain untrusted and still
+// require human review. Never serve submitted active content inline.
+func agentFileMatches(name string, header []byte) bool {
+	typ := mimetype.Detect(header)
+	switch ext := strings.ToLower(filepath.Ext(name)); ext {
+	case ".jpeg":
+		return typ.Is("image/jpeg")
+	case ".png":
+		return typ.Is("image/png") || typ.Is("image/apng")
+	case ".jpg", ".webp", ".gif", ".avif", ".svg", ".pdf", ".mp4", ".webm", ".mov", ".mp3", ".wav":
+		return typ.Extension() == ext
+	default:
+		return false
+	}
+}
+
+func (managedAgentFiles) Read(ctx context.Context, s *entity.Session, p *entity.AgentPolicy, in mcp.AgentRead) (mcp.AgentChunk, error) {
+	var out mcp.AgentChunk
+	conf := get.Config()
+	if conf.Public() || conf.Portal() || !conf.Settings().DownloadEnabled() || !conf.Settings().Download.Originals || !assetGrant(s, acl.ActionDownload) || in.Offset < 0 {
+		return out, errAgentFile
+	}
+	var v entity.AssetVersion
+	db := entity.Db().WithContext(ctx)
+	err := db.Table("asset_versions as v").Select("v.*").
+		Joins("JOIN assets a ON a.asset_uid = v.asset_id AND a.version_uid = v.version_uid AND a.version = v.version_number").
+		Joins("JOIN brands b ON b.brand_uid = a.brand_id AND b.deleted_at IS NULL").
+		Joins("JOIN agent_policies p ON p.brand_uid = b.brand_uid AND p.client_uid = ? AND p.disabled = ? AND p.download = ? AND p.assets = ?", p.ClientUID, false, true, true).
+		Where("a.deleted_at IS NULL AND a.asset_uid = ? AND a.brand_id = ? AND v.version_uid = ?", in.UID, p.BrandUID, in.VersionUID).
+		Where("a.approval_state IN ? AND (a.expires_at = '' OR a.expires_at >= ?)", []entity.ApprovalState{entity.ApprovalStateApproved, entity.ApprovalStatePublished}, assetDate()).
+		Where("a.file_size = v.file_size AND a.file_hash = v.file_hash AND a.file_name = v.file_name").Take(&v).Error
+	if err != nil || in.Offset >= v.FileSize || len(v.FileHash) != 64 || !clean.PortableName(v.FileName) {
+		return out, errAgentFile
+	}
+	file, err := assetBlob(&v)
+	if err != nil {
+		return out, errAgentFile
+	}
+	defer file.Close()
+	buf := make([]byte, min(v.FileSize-in.Offset, mcp.AgentChunkBytes))
+	if _, err = file.ReadAt(buf, in.Offset); err != nil {
+		return out, errAgentFile
+	}
+	out = mcp.AgentChunk{FileName: v.FileName, MimeType: v.MimeType, Size: v.FileSize, SHA256: v.FileHash, VersionUID: v.VersionUID, Data: base64.StdEncoding.EncodeToString(buf)}
+	if next := in.Offset + int64(len(buf)); next < v.FileSize {
+		out.Next = next
+	}
+	return out, nil
+}
+
+func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entity.AgentPolicy, in mcp.AgentSubmission, reader io.Reader) (mcp.AgentReceipt, error) {
+	var out mcp.AgentReceipt
+	conf := get.Config()
+	updating := in.UID != ""
+	if conf.ReadOnly() || conf.Public() || conf.Portal() || !conf.Settings().Features.Upload || !featureEdit.Enabled() ||
+		!assetGrant(s, acl.ActionCreate) || updating && (!assetGrant(s, acl.ActionVersion) || conf.Settings().Features.DisableAssetVersioning) {
+		return out, errAgentSubmit
+	}
+	// Classify the bytes independently of the supplied name. Peek preserves the
+	// original stream, including the header, for the immutable blob and digest.
+	buf := bufio.NewReaderSize(reader, 8192)
+	header, peekErr := buf.Peek(8192)
+	if (peekErr != nil && peekErr != io.EOF) || !agentFileMatches(in.FileName, header) {
+		return out, errAgentSubmit
+	}
+	a := entity.NewAsset(entity.AssetTypeOther)
+	a.BrandID = p.BrandUID
+	a.CreatedBy = s.UserUID
+	a.UpdatedBy = s.UserUID
+	action := "upload_asset"
+	if updating {
+		a.AssetUID = in.UID
+		action = "create_asset_version"
+	}
+	v := entity.NewAssetVersion(a.AssetUID, 1)
+	v.CreatedBy = s.UserUID
+	v.FileName = in.FileName
+	v.AIModel = strings.TrimSpace(in.AIModel)
+	v.AIGenerated = v.AIModel != ""
+	v.ChangeNote = "Submitted for human review by " + s.GetClientName()
+	cleanup, err := saveAssetBlob(v, buf, "")
+	if err != nil {
+		return out, errAgentSubmit
+	}
+	defer func() {
+		if cleanup != nil {
+			cleanup()
+		}
+	}()
+	if v.FileHash != in.SHA256 {
+		return out, errAgentSubmit
+	}
+	commit := func() error {
+		return entity.Db().WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+			// Revalidate at commit time. A disabled app cannot finish a pending transfer.
+			var grant entity.Grant
+			if err := tx.Where("grant_uid = ? AND user_uid = ? AND client_id = ?", s.AuthID, s.UserUID, p.ClientUID).Take(&grant).Error; err != nil {
+				return err
+			}
+			var current entity.AgentPolicy
+			if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("client_uid = ? AND brand_uid = ?", p.ClientUID, p.BrandUID).Take(&current).Error; err != nil {
+				return err
+			}
+			if current.Disabled || !current.Submit || !current.Assets || updating && !current.Version {
+				return errAssetDenied
+			}
+			if updating {
+				if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("asset_uid = ? AND brand_id = ? AND version_uid = ?", in.UID, p.BrandUID, in.ExpectedVersionUID).Take(a).Error; err != nil {
+					return err
+				}
+				if a.CreatedBy != s.UserUID || assetExpired(a) || a.FileHash == v.FileHash || a.ApprovalState != entity.ApprovalStateReview && a.ApprovalState != entity.ApprovalStateRejected {
+					return errAssetDenied
+				}
+				var own entity.AgentActivity
+				if err := tx.Where("client_uid = ? AND asset_uid = ? AND version_uid = ? AND outcome = ? AND action IN ?", p.ClientUID, a.AssetUID, a.VersionUID, "allowed", []string{"upload_asset", "create_asset_version"}).Take(&own).Error; err != nil {
+					return err
+				}
+				v.SourceVersionID = a.VersionUID
+				v.VersionNumber = a.Version + 1
+			}
+			currentAssetVersion(a, v)
+			if !updating {
+				if err := (assetFields{Title: &in.Title, CampaignID: &in.CampaignUID}).apply(a); err != nil {
+					return err
+				}
+			}
+			if err := validateAssetRelations(tx, a); err != nil {
+				return err
+			}
+			a.ApprovalState = entity.ApprovalStateReview
+			if updating {
+				if err := revokeAssetLinks(tx, a.AssetUID); err != nil {
+					return err
+				}
+				r := tx.Model(a).Where("version_uid = ? AND approval_state IN ?", in.ExpectedVersionUID, []entity.ApprovalState{entity.ApprovalStateReview, entity.ApprovalStateRejected}).Select("Version", "VersionUID", "ApprovalState", "FileName", "FileHash", "FileSize", "MimeType", "AssetType", "UpdatedBy", "UpdatedAt").Updates(a)
+				if r.Error != nil || r.RowsAffected != 1 {
+					return errAssetConflict
+				}
+			} else if err := tx.Create(a).Error; err != nil {
+				return err
+			}
+			if err := tx.Create(v).Error; err != nil {
+				return err
+			}
+			if err := assetEvent(tx, s, a, action, v.ChangeNote); err != nil {
+				return err
+			}
+			return tx.Create(&entity.AgentActivity{ClientUID: p.ClientUID, Action: action, AssetUID: a.AssetUID, VersionUID: a.VersionUID, Outcome: "allowed"}).Error
+		})
+	}
+	if err = commit(); err != nil {
+		return out, errAgentSubmit
+	}
+	cleanup = nil
+	return mcp.AgentReceipt{UID: a.AssetUID, VersionUID: a.VersionUID, Version: a.Version, State: string(a.ApprovalState)}, nil
+}

@@ -42,6 +42,13 @@ func TestServeMCP_DAMConsent(t *testing.T) {
 	both, _ := appTokens(t, app, conf, admin, client.ClientUID, []string{"assets", "brands", "mcp"})
 	session := mcpInitSession(t, app, both)
 	assert.Equal(t, asset.AssetUID, mcpCallTool(t, app, both, session, "get_brand_kit", args).Get("logo.uid").String())
+	// Re-approval cannot make an incompatible replacement a logo.
+	asset.AssetType = entity.AssetTypeDocument
+	require.NoError(t, asset.Save())
+	assert.False(t, mcpCallTool(t, app, both, session, "get_brand_kit", args).Get("logo").Exists())
+	asset.AssetType = entity.AssetTypeImage
+	require.NoError(t, asset.Save())
+	assert.Equal(t, asset.AssetUID, mcpCallTool(t, app, both, session, "get_brand_kit", args).Get("logo.uid").String())
 	assert.Equal(t, http.StatusForbidden, mcpPost(app, `{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"search_media","arguments":{}}}`, both, session).Code)
 	asset.ApprovalState = entity.ApprovalStateDraft
 	require.NoError(t, asset.Save())

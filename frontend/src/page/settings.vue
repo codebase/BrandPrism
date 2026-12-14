@@ -23,6 +23,7 @@ import General from "page/settings/general.vue";
 import Content from "page/settings/content.vue";
 import Collections from "page/settings/collections.vue";
 import Advanced from "page/settings/advanced.vue";
+import Agents, { canManageAgents } from "page/settings/agents.vue";
 import Backup, { canBackup } from "page/settings/backup.vue";
 import Account from "page/settings/account.vue";
 import { $config } from "app/session";
@@ -106,6 +107,19 @@ export default {
         admin: true,
         demo: true,
         show: $config.allow("config", "manage") && isSuperAdmin,
+      },
+      {
+        name: "settings_agents",
+        component: markRaw(Agents),
+        label: this.$gettext("Agents"),
+        class: "",
+        path: "/settings/agents",
+        icon: "mdi-connection",
+        public: false,
+        portal: false,
+        admin: true,
+        demo: false,
+        show: canManageAgents(this.$config, this.$session, this.$staticDemo),
       },
       {
         name: "settings_backup",

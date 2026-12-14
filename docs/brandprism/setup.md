@@ -2,11 +2,43 @@
 
 This developer preview starts with an empty SQLite library at [127.0.0.1:2342](http://127.0.0.1:2342/). The [public demo](https://brandprism.app/library/browse?view=cards) uses a separate read-only sample library. Use sample files and a single trusted team. These launchers use HTTP on loopback. Keep the app off the public internet.
 
-Choose the [prebuilt release](#docker-compose) for a new library, [build from source](#build-from-source) to work on the code or [connect an agent](#connect-an-agent) to an existing installation.
+Choose the [prebuilt release](#docker-compose) for a new library using the pinned preview. [Build from source](#build-from-source) for the current brand kit editor and **Settings → Agents**. To [connect an agent](#connect-an-agent) to an existing installation, check its version first.
 
 ## Docker Compose
 
 Start Docker with Compose v2 or newer on macOS, Windows or Linux. On Windows select Linux containers in Docker Desktop. Use a local Docker engine. The prebuilt release works without Git, Node.js, Python or a registry account.
+
+### Guided Install & Maintenance
+
+With a [public checkout](https://github.com/codebase/BrandPrism), Node.js 24.15+ and Docker, run one command from the project root on Windows, macOS or Linux. No npm install is required. Keep the checkout separate from the installation directory, for example in `~/brandprism-source`.
+
+```sh
+node scripts/brandprism.mjs install
+```
+
+The guide asks before starting the pinned release and offers a first task. For unattended setup, `node scripts/brandprism.mjs install --yes` returns a JSON result. The [release manager](../../scripts/brandprism.mjs) uses the fixed loopback port 2342, project `brandprism-local` and `~/BrandPrism/compose.yaml`. It can register an existing quick installation with the matching pinned file in that location. Use [Build from Source](#build-from-source) to try code newer than the release.
+
+Before loading a new image, the manager checks the generated Compose file and image archive against the published release's checksums. It verifies the loaded Docker image ID, container volume, password mode, health and denial of anonymous photo and asset access. Keep the adjacent `brandprism.json` file with your installation. It tracks image versions and the names of the current and recovery volumes. It contains no password.
+
+| Task | Command from the public checkout |
+| --- | --- |
+| Check the running version, volume and access | `node scripts/brandprism.mjs status` |
+| Take a full local snapshot | `node scripts/brandprism.mjs backup` |
+| Check and apply a newer public release | `node scripts/brandprism.mjs update` |
+| Opt into automatic updates while the command runs | `node scripts/brandprism.mjs watch` |
+| Switch to a copy of the previous version and its data | `node scripts/brandprism.mjs rollback --confirm` |
+| Switch to a copy of the latest full snapshot | `node scripts/brandprism.mjs restore --confirm` |
+| Recover an interrupted operation | `node scripts/brandprism.mjs recover --confirm` |
+
+Automatic updates are off by default. `watch` checks the [public release catalog](https://github.com/codebase/BrandPrism/blob/main/docker/brandprism/release.json) immediately and then once per day while running. Use Ctrl+C between checks to stop it. The command exits on an error, an update hold, a new major release or a proposed switch from stable to preview. No background service is installed. The manual `update` command can accept those transitions. A successful manual upgrade clears the hold. A release with a changed Compose layout may require a newer reviewed checkout.
+
+#### Recover a Complete Library
+
+Schedule downtime and allow room for another copy of the entire library on the Docker disk. Pause client writes. Backups and upgrades briefly stop the server and copy the stopped volume to a separate volume, including accounts, credentials, database, configuration, originals and every retained version. A helper using the verified app image mounts the source read-only with networking disabled and compares the copy byte for byte. Keep an independent, encrypted off-machine backup of the full stopped volume and its matching installation files as well. Local snapshots share the host's failure risks.
+
+For an upgrade, only the copy receives database migrations. If the new app fails its checks, the installer tries to restart the old image with its original volume and pauses automatic updates. A manual rollback or restore requires `--confirm` because it changes the active data and can bring back earlier passwords, OAuth grants or links. Review access, accounts and recently changed assets before resuming work. Newer changes remain in the old volume. No command deletes a library volume.
+
+Use `status` to record the active volume and the latest backup and rollback names. Older snapshots remain on disk. Keep the corresponding release details with any snapshots you retain. Avoid volume pruning. If interrupted, ensure the maintenance process and its Docker copy have finished before clearing a stale `~/BrandPrism/maintenance.lock`. If the manager reports pending maintenance, use `recover --confirm` to start the recorded original image and data. When the primary volume has disappeared but the local installation files and backup are intact, use `restore --confirm` to start a copy of the backup. If the host itself has failed, recover the matching offline copy. Recheck sign-in, versions and a sample download.
 
 ### Quick install
 
@@ -78,7 +110,7 @@ If the port is in use, set `BRANDPRISM_PORT` before starting the app. In PowerSh
 To reproduce the installer files from source, use Node.js 24.15+ and Info-ZIP (`zip` and `unzip`) on macOS or Linux. The installer tests use a local Docker fixture. Install PowerShell 7 (`pwsh`) to exercise the Windows installer as well.
 
 ```sh
-node --test scripts/installation.test.mjs scripts/test/brandprism-install.test.mjs scripts/test/brandprism-local.test.mjs
+node --test scripts/installation.test.mjs scripts/test/brandprism-install.test.mjs scripts/test/brandprism-local.test.mjs scripts/test/brandprism-release.test.mjs
 mkdir -p build/brandprism-install
 node --input-type=module -e 'import { installationFiles } from "./scripts/installation.mjs"; installationFiles("build/brandprism-install")'
 ```
@@ -100,7 +132,7 @@ All local launchers use password authentication, session-bound previews and a se
 
 ## Agent Checks
 
-Give your agent the [discovery guide](https://brandprism.app/llms.txt) or [skill](../../skills/brandprism/SKILL.md). The [skill ZIP](https://brandprism.app/brandprism-skill.zip) is available for clients that support skill imports. Review its instructions before installing it. Installation alone grants no access to the library.
+For a source build, give your agent the [current discovery guide](../../scripts/llms.txt) or [skill](../../skills/brandprism/SKILL.md). The [published guide](https://brandprism.app/llms.txt) and [skill ZIP](https://brandprism.app/brandprism-skill.zip) describe the corresponding prebuilt release. Review the skill before installing it. Installation alone grants no access to the library.
 
 Agents can run the Compose commands without reading credentials. Wait for a healthy container, then report the URL and how the owner can retrieve the initial password. Never print the password, session cookie or access token in a report.
 
@@ -114,20 +146,52 @@ The native `doctor` command also returns JSON. Check `checks` for required tools
 
 ## Connect an Agent
 
-The local MCP server supports Streamable HTTP and OAuth authorization code with PKCE (S256). Use a client on the same machine that supports a pre-registered client ID. A cloud-only client cannot reach your loopback address. The public demo has no MCP endpoint.
+**Use a [current source build](#build-from-source) for Settings → Agents.** The pinned `v0.1.0-preview.1` installer, including `node scripts/brandprism.mjs install`, supports only the earlier [catalog-wide DAM lookups](#catalog-wide-metadata-access). The public demo has no MCP endpoint. Local `photoprism mcp serve` over stdio offers static reference tools only.
 
-1. Decide what the agent may read. Use `mcp brands` for names and colors, `mcp assets` for unexpired approved or published asset metadata and revision history, or `mcp brands assets` to follow a designated logo to its asset record. These grants apply to the whole catalog. They exclude file downloads and changes to the library.
-2. Get the callback URI from the MCP client's OAuth settings. Check its origin and path. An owner can register a new client from the release install directory with the command below. Replace `CLIENT_CALLBACK_URI` with the client's actual callback and choose the minimum scopes. For a source build, replace `-p brandprism-local -f compose.yaml` with `-f compose.brandprism.yaml`.
+### Prepare the Brand
+
+1. Sign in to a private, writable library as an unrestricted administrator. In **Brand Kits**, choose **Create Brand Kit** or **New Brand**. Save the name, primary and secondary colors, typography and guidelines. Choose **New Campaign** for a project such as the BrandPrism homepage.
+2. Open **All Assets → Managed Files**. Upload the official logo and any reference artwork. Choose the saved **Brand** and, where relevant, its **Campaign**. An old text label with the same name does not link to the saved brand. Record **Usage Rights** and any **Valid Through (UTC)** date. Save and submit the files for human approval.
+3. After approval, return to **Brand Kits → Edit Kit**. Select the approved image or vector under **Official Logo** and choose **Save Kit**. An empty library has no automatic mapping to the demo artwork.
+
+### Register One Client per Agent
+
+Use a client that supports Streamable HTTP, a pre-registered OAuth client ID and authorization code with PKCE (S256). A client on another machine needs a reachable HTTPS server. A cloud-only client cannot reach your loopback address.
+
+1. Get the exact callback URL from your client. Check the host, port and path. Use HTTPS or a loopback callback without credentials, query parameters or a fragment.
+2. As an unrestricted super administrator, open **Settings → Agents** over HTTPS or loopback. Settings, MCP and OAuth apps must be enabled. Choose **Add Agent** if the form is closed. Enter **Agent Name**, select one **Brand Kit**, paste the **OAuth Callback URL** and grant only the options needed below.
+3. Choose **Register Agent**. Copy **Server URL**, **Client ID** and **Scopes** into your MCP client. Leave the client secret empty. Confirm the callback matches. The default local endpoint is `http://127.0.0.1:2342/api/v1/mcp`. Discovery is available at `/.well-known/oauth-protected-resource/api/v1/mcp` and `/.well-known/oauth-authorization-server`.
+4. Start the connection. The owner signs in with MCP enabled, checks the client identity, brand and requested permissions, then consents in the browser. Keep passwords and tokens out of chat, logs, command arguments and URLs. Check `tools/list` before use.
+
+| Permission | OAuth scopes | What the agent can do |
+| --- | --- | --- |
+| Brand kit access | `mcp brands` | Read the assigned brand’s name, colors, typography and guidelines. |
+| Read approved asset details and version history | `mcp brands assets` | Also resolve the official logo, list campaigns and inspect eligible assets, usage terms and versions. |
+| Download approved files | Same as asset read | Fetch the current approved or published file when the library permits downloads of originals. |
+| Submit new assets for review | Same as asset read | Upload a new file into the assigned brand, optionally in one of its saved campaigns. |
+| Add versions to this agent’s own unapproved submissions | Same as asset read, with submission enabled | Revise this client’s latest submission while in review or rejected, with version history enabled. |
+
+File permissions are enforced separately on the server. Adding a scope to a request cannot enable a transfer. A saved brand limits this registered client’s DAM access. General library filters do not isolate human users.
+
+### Try a Homepage Review
+
+Ask the agent to call `list_brands` and `get_brand_kit`, resolve the official `logo.uid` with `get_asset` and use `search_assets` for approved campaign artwork. Check usage terms, expiry and approval for the current revision before using each file. Ask the owner to clarify missing rights. Use the [transfer helper](../../internal/mcp/README.md#transfer-helper) for file bytes.
+
+Submit each new graphic with `upload_asset`. Keep the returned `uid` and `version_uid` for review or an authorized revision. A successful submission returns `in_review` and stays out of approved search results. A human can inspect the latest file in **Managed Files → Review** and approve or reject it. An agent cannot approve, publish, delete or replace approved work.
+
+Inspect **Recent Activity** in **Settings → Agents**. **Disable Agent** revokes the client. **Edit Permissions → Save and Reconnect** replaces its client ID and requires fresh consent. The new client cannot revise submissions belonging to the previous ID. To revoke an individual connection, use **Settings → Account → Connected Apps**.
+
+### Catalog-Wide Metadata Access
+
+Use this earlier registration path only for clients explicitly authorized to read across the entire catalog. The five DAM tools support `mcp brands` for names and colors, `mcp assets` for approved or published metadata and version history, or `mcp brands assets` to follow a designated logo to its asset record. These grants exclude guided agent permissions, file transfers and submissions. Filtering a search by brand cannot restrict the grant.
+
+From the prebuilt install directory, replace `CLIENT_CALLBACK_URI` with the actual client callback and select the minimum scopes. For a source build, use `-f compose.brandprism.yaml` in place of `-p brandprism-local -f compose.yaml`.
 
 ```sh
 docker compose -p brandprism-local -f compose.yaml exec -T app /opt/brandprism/bin/photoprism clients add --name "Local library agent" --redirect-uri "CLIENT_CALLBACK_URI" --scope "mcp brands"
 ```
 
-3. Enter the returned client ID, the same scopes and `http://127.0.0.1:2342/api/v1/mcp` in the client. No client secret is required. Use the library's actual port if different. OAuth discovery is available on that server at `/.well-known/oauth-protected-resource/api/v1/mcp` and `/.well-known/oauth-authorization-server`.
-4. Start the OAuth connection. The owner signs in through the browser as an unrestricted administrator with MCP enabled. Check the app identity and requested permissions before approving. Keep passwords and tokens out of the agent conversation.
-5. Check `tools/list` and try `list_brands` with brand access or `search_assets` with asset access. A new library can return an empty list. If a scope is missing, review the registered scopes and reauthorize only with the owner's consent. Revoke access under **Settings → Account → Connected Apps**.
-
-The [five DAM tools](../../internal/mcp/README.md#brandprism-access) read saved brand and managed asset records. A brand filter cannot isolate one team's data from another. An approval applies to the current revision and does not establish licensing rights.
+Use the returned ID, matching scopes and server URL with the browser consent flow above. Never create a catalog-wide client to work around a missing brand permission.
 
 ## Versions and Storage
 

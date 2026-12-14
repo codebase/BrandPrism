@@ -87,7 +87,7 @@ func describeAsset(a entity.Asset, s *entity.Session) assetResponse {
 		Asset: a, CanEdit: edit, CanDownload: !assetExpired(&a) && download, CanApprove: approve,
 		CanDelete:          write && manager && featureArchive.Enabled() && assetGrant(s, acl.ActionDelete),
 		CanRestore:         edit && assetGrant(s, acl.ActionVersion),
-		CanShare:           write && manager && download && featureShare.Enabled() && assetGrant(s, acl.ActionShare),
+		CanShare:           a.ApprovalState == entity.ApprovalStateApproved && !assetExpired(&a) && write && manager && download && featureShare.Enabled() && assetGrant(s, acl.ActionShare),
 		CanDownloadHistory: manager && download && !assetExpired(&a),
 	}
 }
@@ -342,6 +342,9 @@ func UpdateAsset(router *gin.RouterGroup) {
 					return errAssetDenied
 				}
 				if err := edit.apply(a); err != nil {
+					return err
+				}
+				if err := validateAssetRelations(tx, a); err != nil {
 					return err
 				}
 			}

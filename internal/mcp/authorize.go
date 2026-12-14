@@ -220,27 +220,38 @@ func authorizeTools(next sdkmcp.MethodHandler) sdkmcp.MethodHandler {
 				name = call.Params.Name
 			}
 
-			if decision, _ := AuthorizeTool(s, name); decision != ToolAllowed {
+			policy, policyErr := resolveAgent(s)
+			if decision, _ := AuthorizeTool(s, name); decision != ToolAllowed || policyErr != nil || !agentPermits(policy, name) {
 				// Refused calls of declared tools are audited; calls of undeclared names get the same
 				// result without an audit entry.
 				if _, declared := ToolDeclaration(name); declared && s != nil {
+					if policy != nil {
+						_ = entity.RecordAgentActivity(policy.ClientUID, name, "", "denied")
+					}
 					clientIp := RequestClientIP(req)
 					event.AuditWarn([]string{clientIp, "session %s", "mcp", "call %s", status.Denied}, s.RefID, clean.Log(name))
 				}
 
 				return toolNotAvailable(name), nil
 			}
+			if policy != nil {
+				return agentCall(ctx, next, req, policy, name)
+			}
 		case "tools/list":
 			result, err := next(ctx, method, req)
 
 			if list, ok := result.(*sdkmcp.ListToolsResult); ok && err == nil {
 				s := RequestSession(req)
+				policy, policyErr := resolveAgent(s)
 				tools := make([]*sdkmcp.Tool, 0, len(list.Tools))
 
 				// Show DAM apps only what the user granted. Other clients keep
 				// upstream scope discovery for media, never for ungranted DAM tools.
 				damApp := s != nil && s.IsOAuthApp() && (s.SeesAnyDetail(acl.ResourceAssets) || s.SeesAnyDetail(acl.ResourceBrands))
 				for _, tool := range list.Tools {
+					if policyErr != nil || !agentPermits(policy, tool.Name) {
+						continue
+					}
 					decision, _ := AuthorizeTool(s, tool.Name)
 					if decision == ToolMissingScope && !damApp {
 						access, _ := ToolDeclaration(tool.Name)

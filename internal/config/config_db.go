@@ -553,7 +553,12 @@ func (c *Config) MigrateDb(runFailed bool, ids []string) (err error) {
 	// Automatically migrate database schema only once per release to reduce startup time.
 	version := migrate.FirstOrCreateVersion(c.Db(), migrate.NewVersion(c.Version(), c.versionEdition()))
 	// BrandPrism upgrades can share their upstream PhotoPrism release number.
-	needsMigration := version.NeedsMigration() || !c.Db().Migrator().HasTable(&entity.AssetEvent{}) || !c.Db().Migrator().HasTable(&entity.AssetLink{})
+	migrator := c.Db().Migrator()
+	needsMigration := version.NeedsMigration() || !migrator.HasTable(&entity.AssetEvent{}) || !migrator.HasTable(&entity.AssetLink{}) ||
+		!migrator.HasTable(&entity.Campaign{}) || !migrator.HasColumn(&entity.Brand{}, "Typography") ||
+		!migrator.HasColumn(&entity.Brand{}, "Guidelines") || !migrator.HasColumn(&entity.Brand{}, "PublicKit") ||
+		!migrator.HasColumn(&entity.Brand{}, "Revision") || !migrator.HasColumn(&entity.Client{}, "ManagedAgent") ||
+		!migrator.HasTable(&entity.AgentPolicy{}) || !migrator.HasTable(&entity.AgentActivity{})
 	opt := migrate.Opt(needsMigration, runFailed, ids)
 
 	// Record the version as migrated only once its schema was, so the next start migrates it again.

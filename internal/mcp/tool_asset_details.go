@@ -20,6 +20,7 @@ type GetAssetInput struct {
 // AssetDetails describes one DAM asset and a page of its recorded renditions.
 type AssetDetails struct {
 	AssetSummary
+	UsageTerms          string                  `json:"usage_terms,omitempty" jsonschema:"owner-recorded terms for this asset, not a license determination"`
 	CreatedAt           string                  `json:"created_at"`
 	VersionCount        int64                   `json:"version_count"`
 	Renditions          []AssetRenditionSummary `json:"renditions"`
@@ -84,6 +85,13 @@ func getAsset(ctx context.Context, req *sdkmcp.CallToolRequest, input GetAssetIn
 		AssetSummary: summarizeAsset(asset),
 		CreatedAt:    asset.CreatedAt.UTC().Format(time.RFC3339),
 		Renditions:   []AssetRenditionSummary{},
+	}
+	if agentPolicy(ctx) != nil {
+		var rights entity.Asset
+		if err := managedAssets(ctx).Select("license").Where("asset_uid = ? AND version_uid = ?", asset.AssetUID, asset.VersionUID).Take(&rights).Error; err != nil {
+			return nil, AssetDetails{}, errAssetUnavailable
+		}
+		out.UsageTerms = rights.License
 	}
 	db := entity.Db().WithContext(ctx)
 	if err = db.Model(&entity.AssetVersion{}).Where("asset_id = ?", asset.AssetUID).Count(&out.VersionCount).Error; err != nil {

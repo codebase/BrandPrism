@@ -90,6 +90,16 @@ describe("page/settings redirectToVisibleTab", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  it("shows Agents for unrestricted owners only", () => {
+    const session = { isSuperAdmin: () => true };
+    const tab = "settings_agents";
+    const owner = mountSettings({ tab, session });
+    expect(owner.wrapper.vm.tabs[owner.wrapper.vm.active].path).toBe("/settings/agents");
+    for (const options of [{ session, staticDemo: true }, { session: { ...session, hasScope: () => true } }, {}]) {
+      expect(mountSettings({ tab, ...options }).wrapper.vm.tabs.some((t) => t.name === tab)).toBe(false);
+    }
+  });
+
   it.each([
     { session: { isSuperAdmin: () => false } },
     { session: { isSuperAdmin: () => true, hasScope: () => true } },

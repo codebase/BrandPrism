@@ -69,6 +69,9 @@ type Client struct {
 	CreatedAt    time.Time       `json:"CreatedAt" yaml:"-"`
 	UpdatedAt    time.Time       `json:"UpdatedAt" yaml:"-"`
 	DeletedAt    DeletedAt       `gorm:"index" json:"DeletedAt,omitzero" yaml:"-"`
+
+	// A managed app may never inherit legacy catalog access after a partial restore.
+	ManagedAgent bool `gorm:"column:managed_agent;default:false;<-:create" json:"-" yaml:"ManagedAgent,omitempty"`
 }
 
 // TableName returns the entity table name.

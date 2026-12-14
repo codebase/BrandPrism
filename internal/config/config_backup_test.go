@@ -22,7 +22,9 @@ func TestConfig_BackupBasePath(t *testing.T) {
 	assert.Contains(t, c.BackupBasePath(), "/storage/testdata/backup")
 	path := c.options.BackupPath
 	c.options.BackupPath = "./"
-	assert.Contains(t, c.BackupBasePath(), "/photoprism/internal/config")
+	workingDir, err := os.Getwd()
+	require.NoError(t, err)
+	assert.Equal(t, workingDir, c.BackupBasePath())
 	c.options.BackupPath = path
 }
 

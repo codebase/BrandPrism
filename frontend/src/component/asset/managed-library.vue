@@ -39,8 +39,8 @@
             <option v-for="(title, value) in states" :key="value" :value="value">{{ title }}</option>
           </select>
         </span>
-        <input v-model="filters.brand" type="search" name="brand" :placeholder="$gettext('Brand')" :aria-label="$gettext('Brand')" />
-        <input v-model="filters.campaign" type="search" name="campaign" :placeholder="$gettext('Campaign')" :aria-label="$gettext('Campaign')" />
+        <brand-field :model-value="filters.brand" :items="brands" search name="brand" :placeholder="$gettext('Brand')" :label="$gettext('Brand')" @update:model-value="changeBrand(filters, $event)" />
+        <brand-field v-model="filters.campaign" :items="campaignsFor(brands, filters.brand)" search name="campaign" :placeholder="$gettext('Campaign')" :label="$gettext('Campaign')" />
         <button v-if="hasFilters" type="button" class="clear" @click="reset">{{ $gettext("Clear Filters") }}</button>
       </form>
       <div v-if="busy" class="progress" role="status">
@@ -62,8 +62,8 @@
       </div>
       <form v-if="editing && canBatch" class="bulk" @submit.prevent="saveBatch">
         <small v-if="selected.some(item => item.ApprovalState !== 'draft')">{{ $gettext("Edited files return to Draft and their existing share links stop working.") }}</small>
-        <input v-model.trim="bulk.brand" :placeholder="$gettext('Set brand')" :aria-label="$gettext('Set brand')" maxlength="42" />
-        <input v-model.trim="bulk.campaign" :placeholder="$gettext('Set campaign')" :aria-label="$gettext('Set campaign')" maxlength="42" />
+        <brand-field :model-value="bulk.brand" :items="brands" :placeholder="$gettext('Set brand')" :label="$gettext('Set brand')" @update:model-value="changeBrand(bulk, $event)" />
+        <brand-field v-model="bulk.campaign" :items="campaignsFor(brands, bulk.brand)" :placeholder="$gettext('Set campaign')" :label="$gettext('Set campaign')" />
         <input v-model.trim="bulk.tags" :placeholder="$gettext('Add tags, separated by commas')" :aria-label="$gettext('Add tags')" />
         <button type="submit" class="action-filled" :disabled="!!busy || !Object.values(bulk).some(Boolean)">{{ $gettext("Apply Changes") }}</button>
       </form>
@@ -85,7 +85,10 @@
               <small><bdi>{{ item.FileName }}</bdi> · {{ size(item.FileSize) }}</small>
             </span>
           </button>
-          <span class="classification"><bdi>{{ item.BrandID || "—" }}</bdi><small v-if="item.CampaignID"><bdi>{{ item.CampaignID }}</bdi></small></span>
+          <span class="classification">
+            <bdi>{{ savedName(brands, item.BrandID) || "—" }}</bdi>
+            <small v-if="item.CampaignID"><bdi>{{ savedName(campaignsFor(brands, item.BrandID), item.CampaignID) }}</bdi></small>
+          </span>
           <span class="version">v{{ item.Version }}</span>
           <span class="status" :class="expired(item) ? 'expired' : item.ApprovalState">{{ expired(item) ? $gettext("Expired") : states[item.ApprovalState] }}</span>
           <button type="button" class="details" :disabled="!!busy" :aria-label="$gettext('Details for %{name}', { name: item.Title || item.FileName })" @click="inspect(item)">
@@ -103,7 +106,7 @@
       <div v-if="loading" class="loading" role="status">{{ $gettext("Loading…") }}</div>
       <button v-else-if="more" type="button" class="action-muted load-more" @click="load(true)">{{ $gettext("Load More") }}</button>
       <div v-if="dragging" class="drop-target">{{ $gettext("Drop files to upload") }}</div>
-      <managed-inspector v-if="active" :key="active.UID" :asset="active" @close="active = null" @change="changed" />
+      <managed-inspector v-if="active" :key="active.UID" :brands="brands" :asset="active" @close="active = null" @change="changed" />
     </template>
     <p v-else>{{ $gettext("Sign in with library access to manage files.") }}</p>
   </section>
@@ -114,6 +117,8 @@ import saveAs from "file-saver";
 import $api from "common/api";
 import $util from "common/util";
 import ManagedInspector from "./managed-inspector.vue";
+import BrandField from "./brand-field.vue";
+import { campaignsFor, canReadBrands, savedBrands, savedName } from "common/saved-brands";
 import {
   approvedKit, archiveLimit, assetError, assetFilters, assetStates, eligibleForKit, expired,
   fileName, findAssets, pageSize, recordPath, updateAsset, uploadAsset, versioningDisabled,
@@ -121,7 +126,7 @@ import {
 
 export default {
   name: "ManagedLibrary",
-  components: { ManagedInspector },
+  components: { ManagedInspector, BrandField },
   props: {
     photo: { type: Object, default: null },
     query: { type: Object, default: () => ({}) },
@@ -133,6 +138,7 @@ export default {
       loading: false, more: false, linked: false, checkingPhoto: false, dragging: false,
       error: "", notice: "", busy: "", progress: null, operation: null, request: null,
       editing: false, bulk: { brand: "", campaign: "", tags: "" },
+      brands: [],
     };
   },
   computed: {
@@ -182,6 +188,7 @@ export default {
   mounted() {
     this.load();
     this.checkLinked();
+    this.loadBrands();
   },
   beforeUnmount() {
     this.disposed = true;
@@ -190,8 +197,33 @@ export default {
     this.request?.abort();
     this.lookup?.abort();
     this.detail?.abort();
+    this.catalog?.abort();
   },
   methods: {
+    campaignsFor,
+    savedName,
+    async loadBrands() {
+      if (!this.allowed || !canReadBrands(this.$config, this.$staticDemo)) {
+        return;
+      }
+      this.catalog = new AbortController();
+      try {
+        const brands = await savedBrands(this.catalog.signal);
+        if (!this.disposed) {
+          this.brands = brands;
+        }
+      } catch {
+        if (!this.disposed) {
+          this.notice = this.$gettext("Saved brands could not be loaded. Text labels are still available.");
+        }
+      }
+    },
+    changeBrand(fields, uid) {
+      if (fields.brand !== uid && campaignsFor(this.brands, fields.brand).some((item) => item.UID === fields.campaign)) {
+        fields.campaign = "";
+      }
+      fields.brand = uid;
+    },
     size: $util.formatBytes,
     expired,
     fileIcon(item) {
@@ -382,6 +414,9 @@ export default {
           const updates = {};
           if (brand && brand !== item.BrandID) {
             updates.BrandID = brand;
+            if (campaignsFor(this.brands, item.BrandID).some((entry) => entry.UID === item.CampaignID)) {
+              updates.CampaignID = "";
+            }
           }
           if (campaign && campaign !== item.CampaignID) {
             updates.CampaignID = campaign;
@@ -421,7 +456,7 @@ export default {
         const archive = await approvedKit(items, signal);
         if (!signal.aborted) {
           const brand = items[0].BrandID && items.every((item) => item.BrandID === items[0].BrandID) ? items[0].BrandID : "BrandPrism";
-          saveAs(archive, fileName(brand) + "-kit.zip");
+          saveAs(archive, fileName(savedName(this.brands, brand)) + "-kit.zip");
         }
       });
     },
@@ -470,6 +505,8 @@ header { justify-content: space-between; flex-wrap: wrap; margin: 12px 0 24px; }
 .action-muted { background: var(--soft); }
 .load-more { margin: 16px auto; }
 .search-tools, .bulk { flex-wrap: wrap; margin-block-end: 22px; }
+.brand-field { flex: 1 0 118px; }
+.bulk .brand-field { flex-basis: 158px; }
 .search-tools input, select, .search-field, .bulk input {
   border-radius: 12px;
   min-width: 0;
@@ -548,6 +585,7 @@ input[type=checkbox] { appearance: auto; height: 17px; width: 17px; cursor: poin
   .search-tools input, .search-tools select { font-size: 16px; }
 }
 @container (max-width: 485px) {
+  .search-tools .brand-field { width: 100%; }
   .file-row { grid-template-columns: 23px minmax(0, 1fr) 74px; }
   .details, .column-labels span:last-child, .file-icon { display: none; }
   .search-tools { display: grid; grid-template-columns: 1fr 1fr; }

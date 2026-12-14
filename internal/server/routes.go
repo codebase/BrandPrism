@@ -226,6 +226,7 @@ func registerRoutes(router *gin.Engine, conf *config.Config) {
 	// PHOTOPRISM_DISABLE_MCP if the endpoint is not needed or should not
 	// be exposed (e.g. for security reasons).
 	api.ServeMCP(APIv1)
+	api.Agents(APIv1)
 
 	// Technical Endpoints.
 	api.GetSvg(APIv1)
@@ -239,6 +240,7 @@ func registerRoutes(router *gin.Engine, conf *config.Config) {
 	api.Echo(APIv1)
 
 	// DAM: Assets.
+	api.Brands(APIv1)
 	api.SearchAssets(APIv1)
 	api.GetAsset(APIv1)
 	api.CreateAsset(APIv1)

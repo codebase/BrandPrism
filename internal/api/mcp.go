@@ -77,6 +77,7 @@ func ServeMCP(router *gin.RouterGroup) {
 
 	// Data tools apply the current feature settings, as the web app's search does.
 	opt.Settings = conf.Settings
+	opt.Files = managedAgentFiles{}
 
 	// Public mode gets the reference server, authenticated sessions the library server, whose
 	// middleware authorizes each tool call. Each instance is shared across HTTP requests; the SDK

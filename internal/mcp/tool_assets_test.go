@@ -90,7 +90,13 @@ func TestDAMBrandKit(t *testing.T) {
 	server := NewLibraryServer(&sdkmcp.Implementation{Name: "test"}, "ce", Options{})
 	asApp := func(scope string) *sdkmcp.ClientSession {
 		user := testUserSession(acl.RoleAdmin, 1, "").GetUser()
-		return connectAuthorized(t, server, oauth.NewAccessToken(&entity.Grant{Scope: scope}, user, authn.GrantAuthorizationCode))
+		client := entity.NewClient()
+		require.NoError(t, client.Create())
+		t.Cleanup(func() { require.NoError(t, entity.UnscopedDb().Delete(client).Error) })
+		grant := &entity.Grant{Scope: scope, UserUID: user.UserUID, ClientID: client.ClientUID, RefreshHash: "test"}
+		require.NoError(t, grant.Create())
+		t.Cleanup(func() { require.NoError(t, grant.Delete()) })
+		return connectAuthorized(t, server, oauth.NewAccessToken(grant, user, authn.GrantAuthorizationCode))
 	}
 	readKit := func(session *sdkmcp.ClientSession) brandKit {
 		result, err := session.CallTool(ctx, &sdkmcp.CallToolParams{Name: "get_brand_kit", Arguments: map[string]any{"brand_uid": brand.BrandUID}})

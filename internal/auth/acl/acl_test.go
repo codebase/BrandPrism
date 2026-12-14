@@ -7,12 +7,19 @@ import (
 )
 
 func TestACL_Allow(t *testing.T) {
-	t.Run("BrandReadOnly", func(t *testing.T) {
-		assert.True(t, Rules.AllowAll(ResourceBrands, RoleAdmin, Permissions{ActionView, AccessAll}))
-		for _, perm := range []Permission{FullAccess, ActionSearch, ActionCreate, ActionUpdate, ActionDelete, ActionManage, ActionShare, ActionDownload, ActionApprove, ActionPublish} {
+	t.Run("BrandEditor", func(t *testing.T) {
+		assert.True(t, Rules.AllowAll(ResourceBrands, RoleAdmin, Permissions{ActionView, AccessAll, ActionCreate, ActionUpdate}))
+		assert.True(t, Rules.AllowAll(ResourceCampaigns, RoleAdmin, Permissions{ActionView, ActionCreate}))
+		for _, perm := range []Permission{FullAccess, ActionSearch, ActionDelete, ActionManage, ActionShare, ActionDownload, ActionApprove, ActionPublish} {
 			assert.False(t, Rules.Allow(ResourceBrands, RoleAdmin, perm), perm)
 		}
-		for _, role := range []Role{RoleAssetAdmin, RoleBrandManager, RoleContributor, RoleReviewer, RoleExternalVendor, RoleGuest, RoleVisitor, RoleClient, RoleService, RoleInstance, RolePortal} {
+		for _, role := range []Role{RoleAssetAdmin, RoleContributor, RoleReviewer} {
+			for _, resource := range []Resource{ResourceBrands, ResourceCampaigns} {
+				assert.True(t, Rules.Allow(resource, role, ActionView))
+				assert.False(t, Rules.AllowAny(resource, role, Permissions{AccessAll, ActionCreate, ActionUpdate, ActionManage}))
+			}
+		}
+		for _, role := range []Role{RoleBrandManager, RoleExternalVendor, RoleGuest, RoleVisitor, RoleClient, RoleService, RoleInstance, RolePortal} {
 			assert.False(t, Rules.AllowAny(ResourceBrands, role, Permissions{ActionView, AccessAll}), role)
 		}
 	})

@@ -4,10 +4,67 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 
 	"github.com/photoprism/photoprism/internal/entity"
 	"github.com/photoprism/photoprism/pkg/txt"
 )
+
+// Anonymous responses have an explicit field list. Adding a field to a private
+// entity must never make it public, including in grouped assets and renditions.
+type publicKitBrand struct {
+	BrandUID         string `gorm:"column:brand_uid" json:"UID"`
+	BrandName        string `json:"Name"`
+	BrandSlug        string `json:"Slug"`
+	BrandDescription string `json:"Description,omitempty"`
+	PrimaryColor     string `json:"PrimaryColor,omitempty"`
+	SecondaryColor   string `json:"SecondaryColor,omitempty"`
+}
+
+type publicKitAsset struct {
+	AssetUID   string           `gorm:"column:asset_uid" json:"UID"`
+	AssetType  entity.AssetType `json:"Type"`
+	AssetTitle string           `json:"Title"`
+	MimeType   string
+	FileSize   int64
+}
+
+type publicKitRendition struct {
+	RenditionUID     string `gorm:"column:rendition_uid" json:"UID"`
+	Preset           entity.RenditionPreset
+	MimeType         string
+	FileSize         int64
+	Width, Height    int
+	WatermarkApplied bool
+}
+
+// Versioned files use the managed review and sharing workflow, even if the
+// parent brand has an independently published public kit.
+func publicKitAssets(db *gorm.DB) *gorm.DB {
+	brands := db.Model(&entity.Brand{}).Select("brand_uid").Where("public_kit = ?", true)
+	return db.Model(&entity.Asset{}).Select("asset_uid, asset_title, asset_type, mime_type, file_size").
+		Where("brand_id IN (?) AND version = 0 AND approval_state = ?", brands, entity.ApprovalStatePublished).
+		Where("(expires_at = '' OR expires_at >= ?)", assetDate())
+}
+
+func readPublicKit(c *gin.Context) (*publicKitBrand, []publicKitAsset) {
+	c.Header("Cache-Control", "no-store")
+	slug := txt.Slug(c.Param("slug"))
+	db := entity.Db().WithContext(c.Request.Context())
+	var b publicKitBrand
+	if slug == "" || db.Model(&entity.Brand{}).
+		Select("brand_uid, brand_name, brand_slug, brand_description, primary_color, secondary_color").
+		Where("brand_slug = ? AND public_kit = ?", slug, true).Take(&b).Error != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Brand not found"})
+		return nil, nil
+	}
+	assets := make([]publicKitAsset, 0)
+	if err := publicKitAssets(db).Where("brand_id = ?", b.BrandUID).Order("asset_uid").Limit(50).Find(&assets).Error; err != nil {
+		AbortUnexpectedError(c)
+		return nil, nil
+	}
+	return &b, assets
+}
 
 // GetPublicBrandKit returns the public brand kit page.
 //
@@ -21,22 +78,10 @@ import (
 //	@Router		/api/v1/public/brands/{slug}/kit [get]
 func GetPublicBrandKit(router *gin.RouterGroup) {
 	router.GET("/public/brands/:slug/kit", func(c *gin.Context) {
-		slug := txt.Slug(c.Param("slug"))
-		brand := entity.FindBrandBySlug(slug)
-
+		brand, assets := readPublicKit(c)
 		if brand == nil {
-			c.JSON(http.StatusNotFound, gin.H{
-				"error": "Brand not found",
-			})
 			return
 		}
-
-		// Get published brand assets
-		var assets []entity.Asset
-		entity.Db().Where("brand_id = ? AND version = 0 AND deleted_at IS NULL AND approval_state = ?",
-			brand.BrandUID, entity.ApprovalStatePublished).
-			Limit(50).
-			Find(&assets)
 
 		c.JSON(http.StatusOK, gin.H{
 			"brand":  brand,
@@ -67,22 +112,10 @@ func GetPublicBrandKit(router *gin.RouterGroup) {
 //	@Router		/api/v1/public/brands/{slug}/press [get]
 func GetPublicPressKit(router *gin.RouterGroup) {
 	router.GET("/public/brands/:slug/press", func(c *gin.Context) {
-		slug := txt.Slug(c.Param("slug"))
-		brand := entity.FindBrandBySlug(slug)
-
+		brand, assets := readPublicKit(c)
 		if brand == nil {
-			c.JSON(http.StatusNotFound, gin.H{
-				"error": "Brand not found",
-			})
 			return
 		}
-
-		// Get press assets
-		var assets []entity.Asset
-		entity.Db().Where("brand_id = ? AND version = 0 AND deleted_at IS NULL AND approval_state = ?",
-			brand.BrandUID, entity.ApprovalStatePublished).
-			Limit(50).
-			Find(&assets)
 
 		c.JSON(http.StatusOK, gin.H{
 			"brand":       brand,
@@ -134,19 +167,25 @@ func GetPublicDeck(router *gin.RouterGroup) {
 //	@Router		/api/v1/public/assets/{uid} [get]
 func GetPublicAsset(router *gin.RouterGroup) {
 	router.GET("/public/assets/:uid", func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
 		uid := c.Param("uid")
-		asset := entity.FindAsset(uid)
-
-		if asset == nil || asset.Version != 0 || asset.ApprovalState != entity.ApprovalStatePublished {
+		db := entity.Db().WithContext(c.Request.Context())
+		var asset publicKitAsset
+		if publicKitAssets(db).Where("asset_uid = ?", uid).Take(&asset).Error != nil {
 			c.JSON(http.StatusNotFound, gin.H{
 				"error": "Asset not found or not published",
 			})
 			return
 		}
 
-		// Get renditions
-		var renditions []entity.AssetRendition
-		entity.Db().Where("asset_id = ?", uid).Find(&renditions)
+		renditions := make([]publicKitRendition, 0)
+		if err := db.Model(&entity.AssetRendition{}).
+			Select("rendition_uid, preset, mime_type, file_size, width, height, watermark_applied").
+			Where("asset_id = ? AND (version_id IS NULL OR version_id = '')", uid).
+			Order("rendition_uid").Limit(50).Find(&renditions).Error; err != nil {
+			AbortUnexpectedError(c)
+			return
+		}
 
 		c.JSON(http.StatusOK, gin.H{
 			"asset":      asset,
@@ -162,8 +201,8 @@ func GetPublicAsset(router *gin.RouterGroup) {
 }
 
 // filterAssetsByType filters assets by type.
-func filterAssetsByType(assets []entity.Asset, assetType entity.AssetType) []entity.Asset {
-	var filtered []entity.Asset
+func filterAssetsByType(assets []publicKitAsset, assetType entity.AssetType) []publicKitAsset {
+	filtered := make([]publicKitAsset, 0)
 	for _, asset := range assets {
 		if asset.AssetType == assetType {
 			filtered = append(filtered, asset)

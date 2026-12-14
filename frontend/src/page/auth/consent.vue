@@ -33,6 +33,10 @@
                       {{ $gettext(`Your account does not have the permissions this app requires.`) }}
                     </v-col>
                     <v-col v-else cols="12" class="pb-0 consent-scopes">
+                      <div v-if="request.agent" class="consent-agent mb-3 text-body-2">
+                        <strong>{{ $gettext("Limited to %{brand}", { brand: request.agent.brandName }) }}</strong>
+                        <div class="text-caption text-secondary">{{ request.agent.brandUID }}</div>
+                      </div>
                       <v-checkbox
                         v-for="scope in request.scopes"
                         :key="scope.name"
@@ -177,6 +181,23 @@ export default {
         labels: this.$gettext("View your labels"),
         people: this.$gettext("View people"),
       };
+
+      const agent = this.request?.agent;
+      if (agent) {
+        labels.mcp = this.$gettext("Use BrandPrism tools in this app");
+        labels.brands = this.$gettext("Read the brand kit, colors, typography and guidelines.");
+        const permissions = [this.$gettext("Read campaign names, approved or published asset records, version history and AI model details.")];
+        if (agent.download) {
+          permissions.push(this.$gettext("Download approved files."));
+        }
+        if (agent.submit) {
+          permissions.push(this.$gettext("Submit new files for human review."));
+        }
+        if (agent.version) {
+          permissions.push(this.$gettext("Add versions to this agent’s own unapproved submissions."));
+        }
+        labels.assets = permissions.join(" ");
+      }
 
       const label = labels[scope.name] || scope.name;
 

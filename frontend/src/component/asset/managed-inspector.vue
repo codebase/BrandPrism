@@ -38,8 +38,12 @@
           <label>{{ $gettext("Description") }}<textarea v-model="form.Caption" name="Caption" rows="2" maxlength="8192"></textarea></label>
           <label>{{ $gettext("Tags") }}<input v-model="form.Keywords" name="Keywords" maxlength="4096" :placeholder="$gettext('Separate tags with commas')" /></label>
           <div class="group">
-            <label>{{ $gettext("Brand") }}<input v-model="form.BrandID" name="BrandID" maxlength="42" /></label>
-            <label>{{ $gettext("Campaign") }}<input v-model="form.CampaignID" name="CampaignID" maxlength="42" /></label>
+            <label>{{ $gettext("Brand") }}
+              <brand-field :model-value="form.BrandID" :items="brands" :label="$gettext('Brand')" :placeholder="$gettext('No brand')" name="BrandID" @update:model-value="changeBrand" />
+            </label>
+            <label>{{ $gettext("Campaign") }}
+              <brand-field v-model="form.CampaignID" :items="campaignsFor(brands, form.BrandID)" :label="$gettext('Campaign')" :placeholder="$gettext('No campaign')" name="CampaignID" />
+            </label>
           </div>
           <label>{{ $gettext("Usage Rights") }}<textarea v-model="form.License" name="License" maxlength="4096" rows="2"></textarea></label>
           <label>{{ $gettext("Valid Through (UTC)") }}<input v-model="form.ExpiresAt" name="ExpiresAt" type="date" /></label>
@@ -124,6 +128,8 @@
 <script>
 import saveAs from "file-saver";
 import ManagedLinks from "./managed-links.vue";
+import BrandField from "./brand-field.vue";
+import { campaignsFor } from "common/saved-brands";
 import $util from "common/util";
 import { assetBlob, assetError, assetStates, expired, fileName, restoreAsset, updateAsset, uploadAsset, versioningDisabled } from "common/managed-assets";
 
@@ -134,9 +140,10 @@ function metadata(asset) {
 
 export default {
   name: "ManagedInspector",
-  components: { ManagedLinks },
+  components: { ManagedLinks, BrandField },
   props: {
     asset: { type: Object, required: true },
+    brands: { type: Array, default: () => [] },
   },
   emits: ["change", "close"],
   data() {
@@ -230,6 +237,13 @@ export default {
     this.clearPreview();
   },
   methods: {
+    campaignsFor,
+    changeBrand(uid) {
+      if (uid !== this.form.BrandID && campaignsFor(this.brands, this.form.BrandID).some((item) => item.UID === this.form.CampaignID)) {
+        this.form.CampaignID = "";
+      }
+      this.form.BrandID = uid;
+    },
     size: $util.formatBytes,
     date(value) {
       return value ? new Date(value).toLocaleString() : "—";

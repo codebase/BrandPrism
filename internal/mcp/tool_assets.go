@@ -47,10 +47,14 @@ func summarizeAsset(a *entity.Asset) AssetSummary {
 func managedAssets(ctx context.Context) *gorm.DB {
 	db := entity.Db().WithContext(ctx)
 	removed := db.Unscoped().Model(&entity.Brand{}).Select("1").Where("brands.brand_uid = assets.brand_id AND brands.deleted_at IS NOT NULL")
-	return db.Model(&entity.Asset{}).Select(assetColumns).
+	q := db.Model(&entity.Asset{}).Select(assetColumns).
 		Where("version > 0 AND approval_state IN ?", []entity.ApprovalState{entity.ApprovalStateApproved, entity.ApprovalStatePublished}).
 		Where("(expires_at = '' OR expires_at >= ?)", time.Now().UTC().Format(time.DateOnly)).
 		Where("NOT EXISTS (?)", removed)
+	if p := agentPolicy(ctx); p != nil {
+		q = q.Where("brand_id = ?", p.BrandUID)
+	}
+	return q
 }
 
 func visibleAsset(ctx context.Context, req *sdkmcp.CallToolRequest, uid string) (*entity.Asset, error) {

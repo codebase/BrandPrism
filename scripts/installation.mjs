@@ -79,8 +79,11 @@ export function installationFiles(output) {
     assert.doesNotMatch(script, /__[A-Z0-9_]+__/);
     files.set("install." + ext, script);
   }
-  files.set("llms.txt", read("scripts/llms.txt"));
-  files.set("SKILL.md", Buffer.from(read("skills/brandprism/SKILL.md")));
+  // The first preview shipped before the agent and maintenance workflows.
+  // Rebuild its exact downloads even when the development guides move ahead.
+  const archived = release.version === "v0.1.0-preview.1" && "scripts/release/v0.1.0-preview.1/";
+  files.set("llms.txt", read(archived ? archived + "llms.txt" : "scripts/llms.txt"));
+  files.set("SKILL.md", Buffer.from(read(archived ? archived + "SKILL.md" : "skills/brandprism/SKILL.md")));
   files.set("brandprism-skill.zip", skillArchive(files.get("SKILL.md")));
   for (const [file, bytes] of files) checksums.push(sha256(bytes) + "  " + file);
   files.set("SHA256SUMS", checksums.join("\n") + "\n");

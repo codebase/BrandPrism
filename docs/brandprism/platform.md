@@ -241,9 +241,9 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 
 - [ ] Expose asset operations through a REST API.
 - [ ] Query linked assets through GraphQL.
-- [x] Run an [authenticated, read-only MCP server](../../internal/mcp/server.go) for authorized clients.
+- [x] Run an [authenticated MCP server](../../internal/mcp/server.go) with read tools and optional agent submissions.
 - [ ] Issue, rotate and revoke API keys.
-- [ ] Authorize applications with OAuth 2.0.
+- [x] Authorize [MCP applications with OAuth and PKCE](setup.md#connect-an-agent).
 - [ ] Scope service accounts to required resources.
 - [ ] Subscribe to outbound webhooks.
 - [ ] Sign webhook events for recipient verification.
@@ -266,20 +266,23 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 
 ### MCP Tools
 
-Each tool should respect the requesting user’s brand, asset and action permissions.
+These checks describe the current source build. **Settings → Agents** binds an OAuth client to a saved brand and action permissions. See the [setup guide](setup.md#connect-an-agent) and [tool contract](../../internal/mcp/README.md#brandprism-access). The pinned `v0.1.0-preview.1` installer supports catalog-wide metadata only.
 
+- [x] Register, disable and inspect [agent activity](../../frontend/src/page/settings/agents.vue).
 - [x] Search [approved or published brand assets](../../internal/mcp/tool_assets_test.go).
-- [ ] Retrieve brand guidelines.
+- [x] Retrieve [brand guidelines and typography](../../internal/mcp/tool_brands.go).
 - [x] Retrieve the [designated logo record](../../internal/mcp/tool_brands.go) when approved or published and visible to the caller.
 - [x] Retrieve [saved brand colors](../../internal/mcp/tool_assets_test.go).
-- [ ] Find approved photography.
-- [ ] Check documented usage rights for a specific use.
-- [ ] Upload generated assets.
-- [ ] Create an asset version.
+- [x] Find approved photography by filtering `search_assets` by image type and approval state.
+- [x] Retrieve [recorded terms and expiry](../../internal/mcp/tool_asset_details.go).
+- [ ] Determine whether a specific use complies with the recorded rights.
+- [x] Download [eligible current originals](../../internal/api/mcp_files.go) with explicit permission.
+- [x] [Upload generated assets](../../internal/mcp/tool_agent_files.go) with the model name when known.
+- [x] Create a version of the same agent’s latest pending or rejected submission.
 - [ ] Create a collection.
 - [ ] Generate a scoped download link.
-- [ ] Request approval.
-- [ ] Retrieve campaign materials.
+- [x] Request [human review](../../internal/api/mcp_files_test.go) with each submission or revision.
+- [x] Retrieve campaign materials by saved campaign UID.
 - [ ] Check a design against brand guidelines.
 - [x] Retrieve [version lineage, AI status and model names](../../internal/mcp/tool_asset_details_test.go).
 
@@ -474,6 +477,6 @@ These goals combine capabilities from the other sections. Each requires validati
 - [ ] **AI Rights Assistant** — Cite relevant license terms and send uncertain cases to a human reviewer.
 - [ ] **AI Creative Performance** — Recommend creative approaches using connected campaign results.
 - [ ] **Automated Rebranding** — Locate outdated elements and propose replacement versions for approval.
-- [ ] **AI Agent Access** — Let authorized agents retrieve and manage brand assets through MCP.
+- [x] **AI Agent Access** — [Connect agents](setup.md#connect-an-agent) to one brand, retrieve approved materials and submit work for human review.
 - [ ] **Private AI Models** — Process sensitive assets with models hosted inside the organization’s environment.
 - [ ] **Content Authenticity** — Preserve generation details, edit history, source references and content credentials.

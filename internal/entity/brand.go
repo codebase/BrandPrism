@@ -12,7 +12,7 @@ const (
 	BrandUID = byte('b')
 )
 
-// Brand represents a brand or tenant with its own asset library.
+// Brand is a saved identity in the installation's shared asset library.
 type Brand struct {
 	ID               uint   `gorm:"primaryKey" yaml:"-"`
 	BrandUID         string `gorm:"type:bytes;size:42;uniqueIndex;" json:"UID" yaml:"UID"`
@@ -24,6 +24,11 @@ type Brand struct {
 	PrimaryColor   string `gorm:"type:VARCHAR(20);" json:"PrimaryColor,omitempty" yaml:"PrimaryColor,omitempty"`
 	SecondaryColor string `gorm:"type:VARCHAR(20);" json:"SecondaryColor,omitempty" yaml:"SecondaryColor,omitempty"`
 	LogoAssetID    string `gorm:"type:bytes;size:42;" json:"LogoAssetID,omitempty" yaml:"LogoAssetID,omitempty"`
+	Typography     string `gorm:"type:TEXT;" json:"Typography,omitempty" yaml:"Typography,omitempty"`
+	Guidelines     string `gorm:"type:TEXT;" json:"Guidelines,omitempty" yaml:"Guidelines,omitempty"`
+	// Creating or editing a private kit never publishes it to anonymous visitors.
+	PublicKit bool `gorm:"default:false" json:"-" yaml:"-"`
+	Revision  uint `gorm:"default:1" json:"-" yaml:"-"`
 
 	// Watermarking
 	DefaultWatermarkID string `gorm:"type:bytes;size:42;" json:"DefaultWatermarkID,omitempty" yaml:"DefaultWatermarkID,omitempty"`

@@ -1,0 +1,270 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { manage, manifest, onboarding } from "../brandprism.mjs";
+
+const pinned = JSON.parse(readFileSync(new URL("../../docker/brandprism/release.json", import.meta.url)));
+const first = "brandprism-local_library";
+const sha = text => createHash("sha256").update(text).digest("hex");
+const image = release => "brandprism-local:" + release.index.slice(7);
+const compose = (release, volume = first) => manifest({ release, volume });
+const tag = "v0.1.0-preview.2";
+const archive = "small release fixture";
+const newImage = { id: "sha256:" + "e".repeat(64), sha256: sha(archive) };
+const update = { version: tag, delivery: "archives", index: "sha256:" + "f".repeat(64), amd64: newImage, arm64: newImage };
+const container = "a".repeat(64);
+
+function fixture(t, arch = "amd64") {
+  const home = mkdtempSync(join(tmpdir(), "brandprism-test-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const file = join(home, "compose.yaml");
+  const state = join(home, "brandprism.json");
+  const calls = [];
+  const downloads = [];
+  const volumes = new Map();
+  const images = new Map([[image(pinned), pinned[arch].id]]);
+  const sim = { engine: "unix:///var/run/docker.sock", os: "linux", enabled: false, latest: update, archive };
+  const read = () => JSON.parse(readFileSync(state));
+  const current = () => read().current.volume;
+  const docker = (...args) => {
+    calls.push(args);
+    const [cmd, op] = args;
+    const last = args.at(-1);
+    if (cmd === "context") return sim.engine;
+    if (cmd === "info") return sim.os + "/" + arch;
+    if (cmd === "ps") return op === "-q" ? (sim.busy ? container : "") : sim.enabled ? container : "";
+    if (cmd === "volume") {
+      if (op === "ls") {
+        const name = last.slice("name=^".length, -1);
+        return volumes.has(name) ? name : "";
+      }
+      if (op === "inspect") return sim.driver ?? "local 0";
+      assert.equal(op, "create");
+      assert.ok(!volumes.has(last));
+      volumes.set(last, "");
+      return last;
+    }
+    if (cmd === "image") return images.get(last) ?? "";
+    if (cmd === "load") {
+      assert.equal(readFileSync(last, "utf8"), archive);
+      images.set(image(update), sim.badImage ? "wrong" : newImage.id);
+      return "";
+    }
+    if (cmd === "inspect") return sim.id + " " + sim.volume;
+    if (cmd === "run") {
+      assert.equal(sim.enabled, false, "write activity paused before copying");
+      assert.ok(args.includes("--read-only"));
+      assert.equal(args[args.indexOf("--network") + 1], "none");
+      assert.equal(args[args.indexOf("--user") + 1], "10001:10001");
+      const [source, dest] = args.filter(arg => arg.startsWith("type=volume,"));
+      assert.match(source, /,target=\/before,readonly$/);
+      const name = mount => mount.split("source=")[1].split(",")[0];
+      assert.ok(volumes.get(name(source)));
+      assert.equal(volumes.get(name(dest)), "");
+      if (sim.badCopy) throw new Error("copy failed");
+      volumes.set(name(dest), volumes.get(name(source)));
+      return "";
+    }
+    assert.equal(cmd, "compose");
+    if (op === "version") return "2.38.1";
+    assert.deepEqual(args.slice(1, 5), ["-p", "brandprism-local", "-f", "compose.yaml"]);
+    if (args[5] === "ps") return sim.enabled ? container : "";
+    if (args[5] === "stop") sim.enabled = false;
+    if (args[5] === "up") {
+      const config = readFileSync(file, "utf8");
+      const volume = config.match(/^    name: (brandprism-local_library_\w+)$/m)?.[1] ?? first;
+      if (volume === first && !volumes.has(first)) volumes.set(first, "accounts, originals, database, managed versions");
+      assert.ok(volumes.has(volume));
+      sim.volume = volume;
+      sim.id = images.get(config.match(/^    image: (.+)$/m)[1]);
+      assert.ok(sim.id);
+      sim.enabled = true;
+      if (sim.id === newImage.id) volumes.set(volume, volumes.get(volume) + " migrated");
+    }
+    return "";
+  };
+  const request = async (url, { redirect }) => {
+    assert.equal(redirect, "manual");
+    downloads.push(url);
+    if (sim.redirect) return Response.redirect(sim.redirect);
+    if (url.endsWith("/release.json")) return Response.json(sim.latest);
+    assert.ok(url.startsWith("https://github.com/codebase/BrandPrism/releases/download/" + tag + "/"));
+    const name = "brandprism-linux-" + arch + ".tar.gz";
+    if (url.endsWith("SHA256SUMS")) return new Response(sim.badSums ? "invalid" :
+      sha(compose(update)) + "  compose.yaml\n" + sha(archive) + "  " + name + "\n");
+    assert.ok(url.endsWith(name));
+    return new Response(sim.archive);
+  };
+  const verify = async () => ({ ok: Boolean(sim.enabled && !sim.allFail && !(sim.failUpgrade && sim.id === newImage.id)) });
+  const run = (cmd, confirm = false) => manage(cmd, { home, request, docker, verify, confirm });
+  return { home, file, state, read, current, volumes, calls, downloads, sim, run };
+}
+
+test("first-run onboarding handles cancellation, organization, recovery and agent setup", async () => {
+  for (const [choice, hint] of [["1", /Managed Files/], ["2", /owner authorization/], ["3", /restore-into/]]) {
+    const answers = ["yes", choice];
+    assert.match(await onboarding(() => answers.shift()), hint);
+  }
+  assert.equal(await onboarding(() => "n"), null);
+});
+
+for (const arch of ["amd64", "arm64"]) {
+  test(arch + " install, stop-copy-upgrade, data rollback and automatic update hold", async t => {
+    const f = fixture(t, arch);
+    if (arch === "arm64") f.sim.engine = "npipe:////./pipe/docker_engine";
+    assert.equal((await f.run("install")).version, pinned.version);
+    assert.equal((await f.run("install")).volume, first);
+    assert.equal(f.downloads.length, 0);
+    const original = f.volumes.get(first);
+    const upgraded = await f.run("watch");
+    assert.equal(upgraded.version, tag);
+    assert.equal(upgraded.rollback, first);
+    assert.equal(f.volumes.get(upgraded.volume), original + " migrated");
+    assert.equal(f.volumes.get(first), original);
+    await assert.rejects(f.run("rollback"), /--confirm/);
+    const rollback = await f.run("rollback", true);
+    assert.equal(rollback.version, pinned.version);
+    assert.equal(f.volumes.get(rollback.volume), original);
+    assert.notEqual(rollback.volume, first);
+    assert.equal(rollback.rollback, upgraded.volume);
+    const before = f.downloads.length;
+    assert.equal((await f.run("watch")).automaticUpdatesPaused, true);
+    assert.equal(f.downloads.length, before);
+    assert.ok(f.calls.every(args => !args.includes("down") && !args.includes("exec") && !args.includes("prune")));
+  });
+}
+
+test("a failed migration health check restarts the untouched old data and retains the failed copy", async t => {
+  const f = fixture(t);
+  await f.run("install");
+  f.sim.failUpgrade = true;
+  await assert.rejects(f.run("update"), /Previous image and data are active/);
+  assert.equal(f.current(), first);
+  assert.equal(f.sim.volume, first);
+  assert.equal(f.volumes.size, 2);
+  assert.equal(f.read().hold, true);
+  assert.equal(f.read().pending, undefined);
+  assert.equal((await f.run("status")).version, pinned.version);
+  assert.equal(readFileSync(f.file, "utf8"), compose(pinned));
+});
+
+test("cold backup copies the complete volume, restore keeps the snapshot and recent edits", async t => {
+  const f = fixture(t);
+  await f.run("install");
+  const before = f.volumes.get(first);
+  const result = await f.run("backup");
+  assert.equal(f.volumes.get(result.backup), before);
+  assert.ok(f.sim.enabled);
+  f.volumes.set(first, "more recent data");
+  await assert.rejects(f.run("restore"), /--confirm/);
+  const restored = await f.run("restore", true);
+  assert.equal(f.volumes.get(restored.volume), before);
+  assert.equal(f.volumes.get(restored.rollback), "more recent data");
+  assert.notEqual(restored.volume, result.backup);
+  assert.equal(f.volumes.get(result.backup), before);
+  assert.equal(f.sim.volume, restored.volume);
+});
+
+test("interruption recovery refuses to overwrite an unknown Compose file", async t => {
+  const f = fixture(t);
+  await f.run("install");
+  const before = f.read();
+  const pending = { release: update, volume: first + "_" + "5".repeat(24) };
+  writeFileSync(f.state, JSON.stringify({ ...before, pending }));
+  writeFileSync(f.file, "something else");
+  await assert.rejects(f.run("update"), /Interrupted/);
+  await assert.rejects(f.run("recover", true), /Unexpected interrupted/);
+  writeFileSync(f.file, compose(update, pending.volume));
+  assert.equal((await f.run("recover", true)).volume, first);
+  assert.ok(f.sim.enabled);
+  assert.equal(f.read().pending, undefined);
+});
+
+test("recovery from a missing primary preserves the independent snapshot, even on copy failure", async t => {
+  const f = fixture(t);
+  await f.run("install");
+  const before = f.volumes.get(first);
+  const { backup } = await f.run("backup");
+  f.sim.enabled = false;
+  f.volumes.delete(first);
+  f.sim.badCopy = true;
+  await assert.rejects(f.run("restore", true), /recovery point is retained/);
+  assert.ok(!f.sim.enabled && !f.volumes.has(first));
+  assert.equal(f.volumes.get(backup), before);
+  f.sim.badCopy = false;
+  const result = await f.run("restore", true);
+  assert.equal(f.volumes.get(result.volume), before);
+  assert.equal(f.volumes.get(backup), before);
+  assert.equal(result.rollback, undefined);
+  assert.ok(f.sim.enabled && !f.volumes.has(first));
+});
+
+test("failed install access check stops the app without deleting its data", async t => {
+  const f = fixture(t);
+  f.sim.allFail = true;
+  await assert.rejects(f.run("install"), /private access checks/);
+  assert.equal(f.sim.enabled, false);
+  assert.equal(f.volumes.size, 1);
+  f.sim.allFail = false;
+  assert.equal((await f.run("install")).volume, first);
+});
+
+test("reject archive or manifest changes, unexpected hosts and image conflicts before stopping the server", async t => {
+  for (const setup of [{ badSums: true }, { archive: "wrong" }, { badImage: true }, { redirect: "https://example.org/" },
+    { latest: { ...update, version: "v1.0.0/../" } }]) {
+    const f = fixture(t);
+    await f.run("install");
+    Object.assign(f.sim, setup);
+    await assert.rejects(f.run("update"));
+    assert.ok(!f.calls.some(args => args.includes("stop")));
+    assert.ok(f.sim.enabled);
+    assert.equal(f.volumes.size, 1);
+    assert.ok(!readdirSync(f.home).some(file => file.endsWith(".tar.gz")));
+  }
+});
+
+test("watch never attempts a downgrade or a major release", async t => {
+  const f = fixture(t);
+  await f.run("install");
+  f.sim.latest = { ...update, version: "v0.0.9" };
+  assert.equal((await f.run("watch")).version, pinned.version);
+  f.sim.latest = { ...update, version: "v1.0.0" };
+  await assert.rejects(f.run("watch"), /major/);
+  assert.ok(!f.calls.some(args => args.includes("stop")));
+});
+
+test("invalid or missing data and concurrent writers prevent silent replacement", async t => {
+  const f = fixture(t);
+  await f.run("install");
+  f.sim.busy = true;
+  await assert.rejects(f.run("backup"), /Previous image and data/);
+  assert.equal(f.volumes.size, 1);
+  f.sim.busy = false;
+  f.sim.driver = "local 2";
+  await assert.rejects(f.run("install"), /volume/);
+  f.sim.driver = "local 0";
+  f.volumes.delete(first);
+  await assert.rejects(f.run("install"), /Missing data volume/);
+  assert.equal(f.volumes.size, 0);
+});
+
+test("refuse remote engines, environment overrides, lock collisions and linked manifests", async t => {
+  const f = fixture(t);
+  f.sim.engine = "tcp://example.org";
+  await assert.rejects(f.run("install"), /local Docker context/);
+  assert.equal(existsSync(f.file), false);
+  f.sim.engine = "unix:///var/run/docker.sock";
+  writeFileSync(join(f.home, "maintenance.lock"), "");
+  await assert.rejects(f.run("install"), /running/);
+  rmSync(join(f.home, "maintenance.lock"));
+  writeFileSync(join(f.home, ".env"), "");
+  await assert.rejects(f.run("install"), /\.env/);
+  rmSync(join(f.home, ".env"));
+  if (process.platform !== "win32") {
+    symlinkSync(f.state, f.file);
+    await assert.rejects(f.run("install"), /Unsafe path/);
+  }
+});
