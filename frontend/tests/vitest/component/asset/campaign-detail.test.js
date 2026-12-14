@@ -28,7 +28,10 @@ describe("Campaign details in saved kits", () => {
     wrapper = mount(SavedBrandKits, {
       global: {
         stubs: { RouterLink: RouterLinkStub },
-        mocks: { $config: { values: { readonly, workspace }, allow, feature: () => true } },
+        mocks: {
+          $route: { query: { brand: brand.UID } },
+          $config: { values: { readonly, workspace }, allow, feature: () => true },
+        },
       },
     });
     await flushPromises();

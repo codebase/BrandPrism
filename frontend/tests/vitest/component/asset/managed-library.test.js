@@ -134,7 +134,9 @@ describe("managed asset library", () => {
       const route = reactive({ query: { ...query } });
       let complete;
       get.mockImplementation(url => url === "assets/" + submission
-        ? new Promise(resolve => { complete = resolve; })
+        ? new Promise(resolve => {
+          complete = resolve;
+        })
         : Promise.resolve({ data: [] }));
       await render({ mocks: { $route: route } });
       route.query = { panel: "managed" };
@@ -152,6 +154,144 @@ describe("managed asset library", () => {
     await wrapper.get(".search-tools").trigger("submit");
     expect(wrapper.emitted("filter")[0][0].q).toBe("packaging");
     expect(assetFilters({ q: [], status: "unknown", brand: null })).toEqual({ q: "", status: "", brand: "", campaign: "" });
+  });
+
+  describe("filtered uploads", () => {
+    const north = { UID: "b000000000000001", Name: "North Studio", Campaigns: [{ UID: "c000000000000001", Name: "Spring" }] };
+    const south = { UID: "b000000000000002", Name: "South Studio" };
+    const selected = { brand: north.UID, campaign: north.Campaigns[0].UID };
+    const file = new File(["logo"], "logo.svg");
+    const drop = (...files) => wrapper.get(".managed-library").trigger("drop", { dataTransfer: { files } });
+
+    async function filtered(query, brands = [north, south]) {
+      get.mockImplementation(async path => ({ data: path === "brands" ? await brands : list }));
+      await render({ props: { query } });
+    }
+
+    async function pick() {
+      const input = wrapper.get("input[type=file]");
+      Object.defineProperty(input.element, "files", { value: [file] });
+      await input.trigger("change");
+      await flushPromises();
+    }
+
+    it("names the saved destination and assigns both IDs at creation without a follow-up edit", async () => {
+      await filtered(selected);
+      expect(wrapper.get(".upload-row").text()).toContain("North Studio / Spring");
+      expect(wrapper.find(".setup-action, .setup-back").exists()).toBe(false);
+      post.mockResolvedValueOnce({ data: { ...row, BrandID: selected.brand, CampaignID: selected.campaign } });
+      await wrapper.get(".upload").trigger("click");
+      await pick();
+      expect(post).toHaveBeenCalledTimes(1);
+      const [path, form] = post.mock.calls[0];
+      expect(path).toBe("assets");
+      expect(form.get("BrandID")).toBe(north.UID);
+      expect(form.get("CampaignID")).toBe(selected.campaign);
+      expect(put).not.toHaveBeenCalled();
+      expect(wrapper.find("dialog").exists()).toBe(true);
+    });
+
+    it("clears a previous campaign when switching brands, then clears the destination with the filters", async () => {
+      await filtered(selected);
+      await wrapper.get("[name=brand]").setValue(south.UID);
+      expect(wrapper.get(".upload-row").text()).toContain("South Studio");
+      expect(wrapper.get(".upload-row").text()).not.toContain("Spring");
+      await drop(file, file);
+      await flushPromises();
+      expect(post).toHaveBeenCalledTimes(2);
+      for (const [, form] of post.mock.calls) {
+        expect(form.get("BrandID")).toBe(south.UID);
+        expect(form.has("CampaignID")).toBe(false);
+      }
+      await wrapper.get(".search-tools .clear").trigger("click");
+      expect(wrapper.find(".upload-row").exists()).toBe(false);
+      await drop(file);
+      await flushPromises();
+      expect([...post.mock.lastCall[1].keys()]).toEqual(["file"]);
+    });
+
+    it("never guesses by name or falls back to the only saved kit", async () => {
+      await filtered({ brand: north.Name, campaign: "Spring" }, [north]);
+      expect(wrapper.get(".upload-row").text()).toContain("Text filters");
+      await drop(file);
+      await flushPromises();
+      expect([...post.mock.lastCall[1].keys()]).toEqual(["file"]);
+    });
+
+    it("assigns the known brand alone when the campaign filter is a text label", async () => {
+      await filtered({ brand: north.UID, campaign: "Spring" });
+      expect(wrapper.get(".upload-row").text()).toContain("North Studio · No campaign");
+      await drop(file);
+      await flushPromises();
+      expect(post.mock.lastCall[1].get("BrandID")).toBe(north.UID);
+      expect(post.mock.lastCall[1].has("CampaignID")).toBe(false);
+    });
+
+    it("blocks uploads until a filtered destination resolves", async () => {
+      const pending = Promise.withResolvers();
+      await filtered(selected, pending.promise);
+      expect(wrapper.get(".upload").element.disabled).toBe(true);
+      await drop(file);
+      expect(post).not.toHaveBeenCalled();
+      pending.resolve([north]);
+      await flushPromises();
+      expect(wrapper.get(".upload").element.disabled).toBe(false);
+      expect(wrapper.get(".upload-row").text()).toContain("North Studio / Spring");
+    });
+
+    it.each([
+      { brand: "b000000000000404" }, { brand: south.UID, campaign: selected.campaign }, { campaign: selected.campaign },
+    ])("refuses a missing or unrelated saved destination (%o)", async query => {
+      await filtered(query);
+      expect(wrapper.get(".upload-row").text()).toContain("unavailable");
+      expect(wrapper.get(".upload").element.disabled).toBe(true);
+      await drop(file);
+      expect(post).not.toHaveBeenCalled();
+    });
+
+    it("does not retarget a native file picker when navigation changes the brand", async () => {
+      await filtered(selected);
+      await wrapper.get(".upload").trigger("click");
+      await wrapper.setProps({ query: { brand: south.UID } });
+      await pick();
+      expect(wrapper.get(".upload-row").text()).toContain("South Studio");
+      expect(post).not.toHaveBeenCalled();
+    });
+
+    it("does not upload to a saved ID without access to the brand catalog", async () => {
+      await render({ props: { query: selected }, mocks: {
+        $config: { values: {}, allow: resource => resource !== "brands" },
+      } });
+      expect(get.mock.calls.every(([path]) => path === "assets")).toBe(true);
+      expect(wrapper.get(".upload").element.disabled).toBe(true);
+      await drop(file);
+      expect(post).not.toHaveBeenCalled();
+    });
+
+    it("ignores a late result after switching away from its destination", async () => {
+      await filtered(selected);
+      const pending = Promise.withResolvers();
+      post.mockReturnValueOnce(pending.promise);
+      await drop(file);
+      await wrapper.get("[name=brand]").setValue(south.UID);
+      pending.resolve({ data: { ...row, BrandID: selected.brand, CampaignID: selected.campaign } });
+      await flushPromises();
+      expect(wrapper.find("dialog").exists()).toBe(false);
+    });
+
+    it("stops the remaining batch if the campaign changes during an upload", async () => {
+      await filtered(selected);
+      const pending = Promise.withResolvers();
+      post.mockReturnValueOnce(pending.promise);
+      await drop(file, file);
+      expect(post.mock.calls[0][1].get("CampaignID")).toBe(selected.campaign);
+      await wrapper.get("[name=campaign]").setValue("");
+      expect(post.mock.calls[0][2].signal.aborted).toBe(true);
+      pending.resolve({ data: row });
+      await flushPromises();
+      expect(post).toHaveBeenCalledTimes(1);
+      expect(wrapper.find("dialog").exists()).toBe(false);
+    });
   });
 
   describe("guided brand uploads", () => {
@@ -303,14 +443,15 @@ describe("managed asset library", () => {
       expect(wrapper.get(".setup-action").text()).toContain("Choose official logo");
     });
 
-    it("keeps ordinary filters and version uploads independent of setup", async () => {
+    it("never assigns a free-text label or changes a destination during a version upload", async () => {
       await render({ props: { query: { brand: row.BrandID } } });
       await drop(file);
       await flushPromises();
       expect(post.mock.calls[0][1].has("BrandID")).toBe(false);
-      await uploadAsset(file, { asset: row, brandID: row.BrandID });
+      await uploadAsset(file, { asset: row, brandID: row.BrandID, campaignID: row.CampaignID });
       expect(post.mock.lastCall[0]).toBe("assets/asset1/versions");
       expect(post.mock.lastCall[1].has("BrandID")).toBe(false);
+      expect(post.mock.lastCall[1].has("CampaignID")).toBe(false);
     });
   });
 

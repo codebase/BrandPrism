@@ -10,18 +10,19 @@ Saved brands and campaigns organize one shared library. [Human visibility](../..
 
 - [ ] Manage multiple organizations in one deployment.
 - [x] [Create and edit multiple brand kits](../../internal/api/brands_test.go#L57) in one library. New kits start private.
-- [x] [Preserve unsaved edits](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L357) if someone else updates the kit first.
+- [x] [Preserve unsaved edits](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L529) if someone else updates the kit first.
 - [ ] Represent subsidiaries with their own administrators.
 - [ ] Browse a hierarchy of parent and child brands.
 - [ ] Give each sub-brand its own visual identity.
 - [ ] Maintain regional variants of a brand.
 - [ ] Create a separate workspace for each client.
 - [ ] Let an agency work across assigned client workspaces.
-- [x] Browse [managed files for a selected brand](../../frontend/tests/vitest/component/asset/managed-library.test.js#L148).
+- [x] Browse [managed files for a selected brand](../../frontend/tests/vitest/component/asset/managed-library.test.js#L150).
 - [ ] Maintain an isolated asset library for each brand.
 - [ ] Maintain a global library of shared assets.
 - [ ] Share selected assets between brands with explicit permissions.
-- [ ] Switch the active brand while keeping its identity visible.
+- [x] [Switch saved brands across the brand pages](../../frontend/tests/vitest/component/asset/saved-brand-resources.test.js) and prompt for a selection when a kit is unavailable.
+- [x] [Assign new uploads to the selected saved brand and campaign](../../frontend/tests/vitest/component/asset/managed-library.test.js). Changing destinations cancels a pending file selection.
 - [ ] Isolate tenants across requests, search indexes, storage and caches.
 
 ### Brand Settings
@@ -44,7 +45,7 @@ Saved brands and campaigns organize one shared library. [Human visibility](../..
 
 - [ ] Publish an interactive online brand book.
 - [ ] Reorder sections and assets in a drag-and-drop editor.
-- [x] [Edit written guidelines, typography and primary and secondary colors](../../frontend/src/component/asset/saved-brand-kits.vue#L44).
+- [x] [Edit written guidelines, typography and primary and secondary colors](../../frontend/src/component/asset/saved-brand-kits.vue#L50).
 - [x] Designate an [approved, unexpired logo belonging to the brand](../../internal/api/brands_test.go#L103).
 - [x] Name up to 12 [alternate logos](../../internal/api/brand_identity_test.go) using distinct, approved files from the same brand. Keep the official logo separate.
 - [ ] Illustrate logo placement and usage with layout examples.
@@ -56,8 +57,8 @@ Saved brands and campaigns organize one shared library. [Human visibility](../..
 - [ ] Organize a brand’s swatches into multiple named palettes.
 - [ ] Add RGB, CMYK and Pantone references alongside saved HEX values.
 - [x] Copy a [starter kit color as HEX](../../frontend/tests/vitest/component/asset/brand-panels.test.js#L52).
-- [x] [Copy hex colors from a saved palette](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L204).
-- [x] [Check alternate logos on white or charcoal](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L321) without editing the file.
+- [x] [Copy hex colors from a saved palette](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L250).
+- [x] [Check alternate logos on white or charcoal](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L367) without editing the file.
 - [ ] Define structured type scales and spacing rules.
 - [x] Preview the [two starter kit font stacks](../../frontend/tests/vitest/component/asset/brand-panels.test.js#L69).
 - [ ] Preview custom font families and weights with sample text.
@@ -76,10 +77,13 @@ Saved brands and campaigns organize one shared library. [Human visibility](../..
 - [ ] Maintain approved taglines.
 - [ ] Provide reusable boilerplate copy.
 - [x] Export [starter kit color variables as CSS](../../frontend/tests/vitest/component/asset/brand-panels.test.js#L52).
-- [ ] Export custom design tokens for product teams.
+- [x] [Export a saved brand’s colors as CSS variables](../../frontend/tests/vitest/component/asset/brand-identity.test.js).
+- [ ] Export design tokens for typography and spacing.
 - [x] Copy [CSS declarations for starter kit fonts](../../frontend/tests/vitest/component/asset/brand-panels.test.js#L84).
 - [ ] Generate implementation snippets from a saved brand kit.
-- [x] Package [selected approved revisions in a downloadable ZIP](../../frontend/tests/vitest/component/asset/managed-library.test.js#L773).
+- [x] [Package the saved identity and approved logo originals with usage terms](../../frontend/tests/vitest/common/identity-export.test.js). Recheck versions and rights before completing the archive.
+- [x] Browse [approved templates and press files by brand and exact keyword](../../frontend/tests/vitest/component/asset/brand-files.test.js).
+- [x] Package [selected approved revisions in a downloadable ZIP](../../frontend/tests/vitest/component/asset/managed-library.test.js#L914).
 - [ ] Export a brand book as a PDF.
 - [ ] Keep a version history of guideline changes.
 - [ ] Require approval for changes to published guidelines.
@@ -218,8 +222,8 @@ The [managed asset role tests](../../internal/api/assets_test.go#L643) show whic
 - [ ] Approve multiple eligible versions in one action.
 - [ ] Review and decide from a mobile device.
 - [ ] Let a guest approve only the version shared for review.
-- [x] Add [a decision note](../../frontend/tests/vitest/component/asset/managed-library.test.js#L510) and opt in to sharing it with the submitting agent. Notes stay private from agents by default.
-- [x] [Reset sharing consent](../../frontend/tests/vitest/component/asset/managed-library.test.js#L545) when the note, recipient or revision changes.
+- [x] Add [a decision note](../../frontend/tests/vitest/component/asset/managed-library.test.js#L651) and opt in to sharing it with the submitting agent. Notes stay private from agents by default.
+- [x] [Reset sharing consent](../../frontend/tests/vitest/component/asset/managed-library.test.js#L686) when the note, recipient or revision changes.
 - [x] Supersede [previously shared feedback](../../internal/api/mcp_files_test.go#L435) when the latest decision is private.
 - [x] Show the [decision, user, date and version](../../frontend/src/component/asset/managed-inspector.vue#L162) in the file’s activity history.
 - [ ] Capture electronic sign-off against the reviewed version.
@@ -256,7 +260,7 @@ The [managed asset role tests](../../internal/api/assets_test.go#L643) show whic
 ## 19. Project & Campaign Management
 
 - [ ] Create and maintain projects.
-- [x] [Create a campaign within a brand](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L63) and [link managed files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L738) to it.
+- [x] [Create a campaign within a brand](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L106) and [link managed files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L879) to it.
 - [x] Reject [saved campaigns from another brand](../../internal/api/brands_test.go#L85) while preserving legacy text labels.
 - [x] [Rename a campaign and save a team brief or due date](../../internal/api/brand_campaign_test.go) under **Brand Kits → Details → Edit Campaign**. The brief allows up to 4,096 characters.
 - [x] [Share a brief and due date with authorized agents](setup.md#set-up-a-campaign-brief). Sharing starts off. Editing the name, brief or date clears the checkbox. Agents need [separate access to briefs and assets](../../internal/mcp/tool_campaigns_test.go).
@@ -343,10 +347,10 @@ The [asset download handler](../../internal/api/assets_download.go) includes ini
 - [ ] Strip embedded metadata from an export.
 - [ ] Strip GPS information while retaining other permitted metadata.
 - [ ] Rename downloads with a filename template.
-- [x] Bundle [eligible approved files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L773) into a ZIP and reject expired or unauthorized selections.
+- [x] Bundle [eligible approved files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L914) into a ZIP and reject expired or unauthorized selections.
 - [ ] Download a whole folder.
 - [ ] Download a whole collection.
-- [x] Download a [chosen historical revision](../../frontend/tests/vitest/component/asset/managed-library.test.js#L717) when permitted.
+- [x] Download a [chosen historical revision](../../frontend/tests/vitest/component/asset/managed-library.test.js#L858) when permitted.
 - [ ] Choose a video resolution.
 - [ ] Export an audio-only version.
 - [ ] Save a custom download preset.
@@ -439,7 +443,7 @@ These initial preset values are editable product targets. Dimensions are width �
 - [x] Record the [rights owner](../../frontend/src/component/asset/managed-rights.vue) for a managed asset.
 - [x] Store the [required credit line](../../internal/api/assets_test.go) for reviewers and authorized agents.
 - [ ] Record photographer details.
-- [x] Save [usage terms on each managed asset](../../frontend/tests/vitest/component/asset/managed-library.test.js#L498).
+- [x] Save [usage terms on each managed asset](../../frontend/tests/vitest/component/asset/managed-library.test.js#L639).
 - [ ] Maintain multiple structured license records per asset.
 - [ ] Associate signed license agreements with their assets.
 - [ ] Link model releases to covered assets.
@@ -452,7 +456,7 @@ These initial preset values are editable product targets. Dimensions are width �
 - [ ] Restrict usage by campaign.
 - [ ] Set a relative duration of use from the license start date.
 - [x] Record [license start dates](../../internal/entity/asset_rights.go) in UTC.
-- [x] Set the [last permitted date of use](../../frontend/tests/vitest/component/asset/managed-library.test.js#L498) for a managed asset.
+- [x] Set the [last permitted date of use](../../frontend/tests/vitest/component/asset/managed-library.test.js#L639) for a managed asset.
 
 ### Enforcement & Review
 

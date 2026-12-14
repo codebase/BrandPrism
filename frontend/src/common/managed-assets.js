@@ -56,7 +56,7 @@ export function versioningDisabled(config) {
 }
 
 export async function uploadAsset(file, options = {}) {
-  const { asset, brandID, note, signal, onUploadProgress, replaceCurrent } = options;
+  const { asset, brandID, campaignID, note, signal, onUploadProgress, replaceCurrent } = options;
   const form = new FormData();
   form.append("file", file);
   if (asset) {
@@ -69,6 +69,9 @@ export async function uploadAsset(file, options = {}) {
     }
   } else if (brandID) {
     form.append("BrandID", brandID);
+    if (campaignID) {
+      form.append("CampaignID", campaignID);
+    }
   }
   const url = asset ? recordPath(asset) + "/versions" : "assets";
   const { data } = await $api.post(url, form, { signal, onUploadProgress });

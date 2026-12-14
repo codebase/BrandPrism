@@ -162,7 +162,7 @@
             <v-list-item
               v-for="section in sections"
               :key="section.id"
-              :to="{ name: 'brand_' + section.id }"
+              :to="brandDestination(section.id)"
               :active="$route.name === 'brand_' + section.id"
               :class="['nav-brand', 'nav-brand-' + section.id]"
               :aria-label="section.title"
@@ -583,6 +583,7 @@ import links from "common/links";
 import { getAppStorage } from "common/storage";
 import PAuthMenu from "component/auth/menu.vue";
 import { brandSections } from "options/brand";
+import { brandRoute } from "common/saved-brands";
 
 const appStorage = getAppStorage();
 
@@ -700,6 +701,14 @@ export default {
     }
   },
   methods: {
+    // Preserve an explicit kit only while browsing private brand resources.
+    brandDestination(id) {
+      const route = this.$route;
+      const uid = route?.query?.brand;
+      const carry = !this.$staticDemo && typeof route?.name === "string" && route.name.startsWith("brand_") &&
+        typeof uid === "string" && /^b[a-z0-9]{15}$/.test(uid);
+      return brandRoute(id, carry ? uid : undefined);
+    },
     routeName(name) {
       if (!name || !this.$route.name) {
         return false;

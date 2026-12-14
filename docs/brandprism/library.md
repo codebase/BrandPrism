@@ -35,7 +35,7 @@ Sections 1–12 cover how teams bring files into BrandPrism, find them and keep 
 - [ ] Preview assets full screen.
 - [ ] Compare selected assets side by side.
 - [ ] Move items by dragging and dropping them.
-- [x] [Select multiple managed files and merge tags](../../frontend/tests/vitest/component/asset/managed-library.test.js#L759).
+- [x] [Select multiple managed files and merge tags](../../frontend/tests/vitest/component/asset/managed-library.test.js#L900).
 - [ ] Apply other actions such as moving or archiving to the selection in bulk.
 - [ ] Archive assets and restore them to the library.
 - [ ] Recover deleted assets from a recycle bin.
@@ -75,9 +75,9 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 ### Upload Methods
 
 - [ ] Drag files into the library to upload them.
-- [x] [Upload several files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L346) and retain successful uploads when one fails.
+- [x] [Upload several files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L487) and retain successful uploads when one fails.
 - [x] [Copy an indexed original into a managed revision](../../internal/api/assets_test.go#L473) that survives changes to the indexed file.
-- [x] Open [an existing linked record](../../frontend/tests/vitest/component/asset/managed-library.test.js#L329) instead of creating another copy.
+- [x] Open [an existing linked record](../../frontend/tests/vitest/component/asset/managed-library.test.js#L470) instead of creating another copy.
 - [ ] Upload entire folders and preserve their hierarchy.
 - [ ] Support large file transfers.
 - [ ] Resume interrupted uploads.
@@ -426,7 +426,7 @@ Example tasks include assembling a press kit from approved assets, grouping last
 - [ ] Inherit metadata from parent records.
 - [ ] Set folder-level defaults.
 - [ ] Set brand-level defaults.
-- [x] [Apply only changed metadata fields](../../frontend/tests/vitest/component/asset/managed-library.test.js#L759) across selected managed files.
+- [x] [Apply only changed metadata fields](../../frontend/tests/vitest/component/asset/managed-library.test.js#L900) across selected managed files.
 - [ ] Import metadata.
 - [ ] Export metadata.
 - [ ] Map CSV columns to fields.
@@ -445,7 +445,7 @@ The [asset lifecycle test](../../internal/entity/asset_test.go) exercises versio
 
 - [ ] Retain full version history without an application-defined revision limit.
 - [x] Keep [version history enabled by default](../../internal/config/customize/feature.go#L40) with [a switch in Settings](../../frontend/src/page/settings/content.vue#L10).
-- [x] Require [explicit overwrite confirmation](../../frontend/tests/vitest/component/asset/managed-library.test.js#L639) when versioning is off.
+- [x] Require [explicit overwrite confirmation](../../frontend/tests/vitest/component/asset/managed-library.test.js#L780) when versioning is off.
 - [x] [Upload a new version and reject stale replacements](../../internal/api/assets_test.go#L220).
 - [x] [Restore a previous version](../../internal/api/assets_test.go#L227) as a new draft with a reference to its source revision.
 - [ ] Distinguish major and minor revisions.
@@ -476,7 +476,7 @@ The [asset lifecycle test](../../internal/entity/asset_test.go) exercises versio
 
 The [version model](../../internal/entity/asset_version.go) includes fields for generation status, model name, prompt and source version. Each item below covers capturing and exposing the information through the workflow.
 
-- [x] [Display AI-generated labels by revision](../../frontend/tests/vitest/component/asset/managed-library.test.js#L357) when declared. These labels rely on submitted metadata.
+- [x] [Display AI-generated labels by revision](../../frontend/tests/vitest/component/asset/managed-library.test.js#L498) when declared. These labels rely on submitted metadata.
 - [ ] Label AI-edited assets.
 - [x] Show [agent-declared sources by exact revision](../../internal/api/asset_sources.go) and flag changed or unavailable inputs to reviewers.
 - [ ] Identify the original source asset independently of an agent’s declaration.

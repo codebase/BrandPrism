@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import { reactive } from "vue";
 import api from "common/api";
+import saveAs from "file-saver";
 import { canReadBrands, savedBrands } from "common/saved-brands";
 import BrandField from "component/asset/brand-field.vue";
 import SavedBrandKits from "component/asset/saved-brand-kits.vue";
+
+vi.mock("file-saver", () => ({ default: vi.fn() }));
 
 const kit = {
   UID: "studio", Name: "Studio", Revision: 2, PrimaryColor: "#FFFFFF", SecondaryColor: "",
@@ -12,7 +15,7 @@ const kit = {
 };
 
 describe("Saved brand kits", () => {
-  let wrapper, get, post, put;
+  let wrapper, get, post, put, replace;
   const copyText = vi.fn();
   const Palette = [{ Name: "Sea", Hex: "#AACCEE" }, { Name: "Ink", Hex: "#131923" }];
   const LogoVariants = [{ Name: "Wide", AssetID: "wide" }, { Name: "Inverse", AssetID: "inverse" }];
@@ -20,17 +23,19 @@ describe("Saved brand kits", () => {
   const other = { ...kit, UID: "north", Name: "North" };
 
   beforeEach(() => {
+    replace = vi.fn();
     get = vi.spyOn(api, "get").mockResolvedValue({ data: [] });
     post = vi.spyOn(api, "post");
     put = vi.spyOn(api, "put");
   });
   afterEach(() => {
     wrapper?.unmount();
+    saveAs.mockReset();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  async function render(brands = [], { readonly = false, query = {}, scoped = false } = {}) {
+  async function render(brands = [], { readonly = false, query = {}, scoped = false, demo = false, config = {} } = {}) {
     get.mockResolvedValueOnce({ data: brands });
     wrapper = mount(SavedBrandKits, {
       attachTo: document.body,
@@ -40,9 +45,10 @@ describe("Saved brand kits", () => {
           $config: {
             values: { readonly }, allow: () => true, feature: () => true, insufficientStorage: () => false,
             isPublic: () => false, isDemo: () => false, isPortal: () => false,
+            ...config,
           },
           $session: { user: { UID: "owner" }, isAdmin: () => true, isAuthenticated: () => true, hasScope: () => scoped },
-          $route: reactive({ query }), $staticDemo: false, $util: { copyText },
+          $route: reactive({ query }), $router: { replace }, $staticDemo: demo, $util: { copyText },
         },
       },
     });
@@ -60,6 +66,43 @@ describe("Saved brand kits", () => {
     expect(get.mock.calls[1][1].params.offset).toBe(100);
   });
 
+  it.each([
+    ["an unselected catalog", [kit, other], {}],
+    ["an unknown brand", [kit, other], { brand: "gone" }],
+    ["a deleted brand", [kit, { ...other, DeletedAt: "2026-01-01" }], { brand: other.UID }],
+    ["a repeated parameter", [kit], { brand: [kit.UID, other.UID] }],
+    ["a first-run link with existing kits", [kit, other], { setup: "first" }],
+    ["a stale first-run link", [kit], { setup: "first", brand: "gone" }],
+  ])("waits for an explicit kit choice for %s", async (_, brands, query) => {
+    await render(brands, { query });
+    expect(wrapper.get(".switch-kit").element.value).toBe("");
+    expect(wrapper.find(".summary,.edit-kit,.download-identity,.editor").exists()).toBe(false);
+    expect(wrapper.text().includes("That brand kit is unavailable.")).toBe(query.brand !== undefined);
+    expect(replace).not.toHaveBeenCalled();
+    expect(get).toHaveBeenCalledTimes(1);
+    await wrapper.get(".switch-kit").setValue(kit.UID);
+    expect(wrapper.get(".summary .art").text()).toBe(kit.Name);
+  });
+
+  it("remembers only the chosen brand and follows browser navigation without rewriting history", async () => {
+    await render([other, kit], { query: { brand: kit.UID, choose: "logo", q: "private" } });
+    expect(wrapper.get(".summary .art").text()).toBe(kit.Name);
+    expect(replace).not.toHaveBeenCalled();
+    await wrapper.get(".switch-kit").setValue(other.UID);
+    expect(replace).toHaveBeenCalledExactlyOnceWith({ name: "brand_kits", query: { brand: other.UID } });
+    expect(wrapper.get(".summary .art").text()).toBe(other.Name);
+    expect(wrapper.getComponent(RouterLinkStub).props("to").query).toEqual({ panel: "managed", brand: other.UID });
+    wrapper.vm.$route.query = { brand: "gone" };
+    await flushPromises();
+    expect(wrapper.find(".summary,.download-identity").exists()).toBe(false);
+    wrapper.vm.$route.query = { brand: kit.UID };
+    await flushPromises();
+    expect(wrapper.get(".switch-kit").element.value).toBe(kit.UID);
+    expect(wrapper.get(".summary .art").text()).toBe(kit.Name);
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
   it("creates a private kit and then a campaign linked to it", async () => {
     await render();
     await wrapper.get(".new-kit").trigger("click");
@@ -73,6 +116,7 @@ describe("Saved brand kits", () => {
     await flushPromises();
     expect(post).toHaveBeenCalledWith("brands", { Name: "Studio", Typography: kit.Typography, PrimaryColor: kit.PrimaryColor, Guidelines: kit.Guidelines }, expect.anything());
     expect(wrapper.text()).toContain("Brand kit saved");
+    expect(replace).toHaveBeenCalledExactlyOnceWith({ name: "brand_kits", query: { brand: kit.UID } });
     await wrapper.get(".new-campaign").trigger("click");
     await wrapper.get("[name=CampaignName]").setValue("Summer");
     post.mockResolvedValueOnce({ data: { UID: "campaign", BrandID: "studio", Name: "Summer" } });
@@ -94,6 +138,7 @@ describe("Saved brand kits", () => {
       name: "browse", query: { setup: "guide", panel: "managed", brand: kit.UID },
     });
     expect(wrapper.get(".setup-next").text()).toContain("Official Logo");
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it("preselects a guided kit without opening the form and follows manual changes", async () => {
@@ -111,6 +156,7 @@ describe("Saved brand kits", () => {
     expect(put).toHaveBeenCalledWith("brands/north", { Revision: 2, Typography: "System" }, expect.anything());
     expect(wrapper.getComponent(".setup-back").props("to").query.brand).toBe(other.UID);
     expect(wrapper.getComponent(".setup-logo").props("to").query.brand).toBe(other.UID);
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it("follows a new setup link without replacing an open draft or stealing focus", async () => {
@@ -352,6 +398,132 @@ describe("Saved brand kits", () => {
     expect(wrapper.get(".art-backdrop .charcoal").attributes("aria-pressed")).toBe("true");
     await wrapper.get(".art-backdrop .white-art").trigger("click");
     expect(wrapper.get(".art").classes()).not.toContain("dark-art");
+  });
+
+  it("exports only the chosen kit with approved artwork and a safe filename, even in read-only mode", async () => {
+    const studio = { ...kit, Name: "Studio/US", LogoVariants: [LogoVariants[0]] };
+    const logo = { ...image, Version: 2, FileName: "wide.png" };
+    await render([other, studio], { readonly: true, query: { brand: studio.UID } });
+    const pending = Promise.withResolvers();
+    get.mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce({ data: logo })
+      .mockResolvedValueOnce({ data: new Blob(["data"]) })
+      .mockResolvedValueOnce({ data: logo })
+      .mockResolvedValueOnce({ data: studio });
+    await wrapper.get(".download-identity").trigger("click");
+    expect(get).toHaveBeenLastCalledWith("brands/studio", expect.anything());
+    expect(wrapper.get(".download-identity").text()).toContain("Preparing Kit");
+    expect(wrapper.get(".download-identity").element.disabled).toBe(true);
+    expect(wrapper.get(".switch-kit").element.disabled).toBe(true);
+    expect(saveAs).not.toHaveBeenCalled();
+    pending.resolve({ data: studio });
+    await flushPromises();
+    expect(get).toHaveBeenCalledWith("assets/wide/download", expect.objectContaining({ params: { version: "v2", approved: true } }));
+    expect(saveAs).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ type: "application/zip" }), "Studio_US-kit.zip");
+    expect(wrapper.get(".feedback[role=status]").text()).toContain("Manifest.txt");
+    expect(wrapper.get(".download-identity").element.disabled).toBe(false);
+    expect(wrapper.get(".switch-kit").element.disabled).toBe(false);
+    await wrapper.get(".switch-kit").setValue(other.UID);
+    expect(wrapper.find(".feedback").exists()).toBe(false);
+  });
+
+  it("rejects a changed kit without saving a partial archive and allows a retry", async () => {
+    await render([kit]);
+    get.mockResolvedValueOnce({ data: kit }).mockResolvedValueOnce({ data: { ...kit, Revision: kit.Revision + 1 } });
+    await wrapper.get(".download-identity").trigger("click");
+    await flushPromises();
+    expect(saveAs).not.toHaveBeenCalled();
+    expect(wrapper.get("[role=alert]").text()).toContain("Could not download");
+    expect(wrapper.get(".download-identity").element.disabled).toBe(false);
+    get.mockResolvedValue({ data: kit });
+    await wrapper.get(".download-identity").trigger("click");
+    await flushPromises();
+    expect(wrapper.find("[role=alert]").exists()).toBe(false);
+    expect(saveAs).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["a scoped session", { scoped: true }],
+    ["a demo", { demo: true }],
+    ["a public library", { config: { values: { public: true } } }],
+    ["a disabled feature", { config: { feature: name => name !== "download" } }],
+    ["missing asset permissions", { config: { allow: (resource, action) => resource !== "assets" || action !== "download" } }],
+    ["a download restriction", { config: { values: { settings: { download: { disabled: true } } } } }],
+    ["an originals restriction", { config: { getSettings: () => ({ download: { originals: false } }) } }],
+  ])("blocks kit exports for %s", async (_, options) => {
+    await render([kit], options);
+    expect(wrapper.find(".download-identity").exists()).toBe(false);
+    await wrapper.vm.downloadIdentity();
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(saveAs).not.toHaveBeenCalled();
+  });
+
+  it("rechecks download permission before saving the completed kit", async () => {
+    const download = reactive({ originals: true });
+    await render([kit], { config: { getSettings: () => ({ download }) } });
+    const pending = Promise.withResolvers();
+    get.mockReturnValueOnce(pending.promise).mockResolvedValue({ data: kit });
+    await wrapper.get(".download-identity").trigger("click");
+    download.originals = false;
+    pending.resolve({ data: kit });
+    await flushPromises();
+    expect(wrapper.find(".download-identity,.feedback").exists()).toBe(false);
+    expect(saveAs).not.toHaveBeenCalled();
+  });
+
+  it("cancels pending exports on unmount", async () => {
+    await render([kit]);
+    const pending = Promise.withResolvers();
+    get.mockReturnValueOnce(pending.promise).mockResolvedValue({ data: kit });
+    await wrapper.get(".download-identity").trigger("click");
+    const { signal } = get.mock.calls.at(-1)[1];
+    wrapper.unmount();
+    wrapper = null;
+    expect(signal.aborted).toBe(true);
+    pending.resolve({ data: kit });
+    await flushPromises();
+    expect(saveAs).not.toHaveBeenCalled();
+  });
+
+  it("cancels on brand changes without letting a late response unlock the next export", async () => {
+    await render([kit, other], { query: { brand: kit.UID } });
+    const pending = Promise.withResolvers();
+    const next = Promise.withResolvers();
+    get.mockReturnValueOnce(pending.promise).mockReturnValueOnce(next.promise).mockResolvedValue({ data: other });
+    await wrapper.get(".download-identity").trigger("click");
+    const { signal } = get.mock.calls.at(-1)[1];
+    wrapper.vm.$route.query = { brand: other.UID };
+    await flushPromises();
+    expect(wrapper.get(".summary .art").text()).toBe(other.Name);
+    expect(signal.aborted).toBe(true);
+    await wrapper.get(".download-identity").trigger("click");
+    expect(get).toHaveBeenLastCalledWith("brands/north", expect.anything());
+    pending.resolve({ data: kit });
+    await flushPromises();
+    expect(saveAs).not.toHaveBeenCalled();
+    expect(wrapper.find(".feedback").exists()).toBe(false);
+    expect(wrapper.get(".download-identity").element.disabled).toBe(true);
+    expect(wrapper.get(".new-campaign").element.disabled).toBe(true);
+    next.resolve({ data: other });
+    await flushPromises();
+    expect(saveAs).toHaveBeenCalledExactlyOnceWith(expect.anything(), "North-kit.zip");
+    expect(wrapper.get(".download-identity").element.disabled).toBe(false);
+  });
+
+  it("locks brand actions while composing a new campaign", async () => {
+    await render([kit, other], { query: { brand: kit.UID } });
+    await wrapper.get(".new-campaign").trigger("click");
+    await wrapper.get("[name=CampaignName]").setValue("Autumn");
+    const actions = [".switch-kit", ".edit-kit", ".new-kit", ".download-identity"];
+    for (const selector of actions) {
+      expect(wrapper.get(selector).element.disabled).toBe(true);
+    }
+    await wrapper.vm.downloadIdentity();
+    expect(get).toHaveBeenCalledTimes(1);
+    await wrapper.get(".campaign-form [type=button]").trigger("click");
+    for (const selector of actions) {
+      expect(wrapper.get(selector).element.disabled).toBe(false);
+    }
   });
 
   it("retains unsaved edits when the kit changed concurrently", async () => {

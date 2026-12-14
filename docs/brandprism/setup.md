@@ -212,10 +212,19 @@ For optional AI image generation, follow the [AI Power Grid campaign guide](grid
 ### Prepare the Brand
 
 1. Sign in to a private, writable library as an unrestricted administrator. In **Brand Kits**, choose **Create Brand Kit** or **New Brand**. Save the name, primary and secondary colors, typography and guidelines. You can add up to 24 more named swatches in display order. Use `#RRGGBB` for each color. Choose **New Campaign** for a project such as the BrandPrism homepage.
-2. Open **All Assets → Managed Files**. Upload the official logo, any alternate logos and reference artwork. Choose the saved **Brand** and, where relevant, its **Campaign**. An old text label with the same name does not link to the saved brand. Record **Usage Rights** and any **Valid Through (UTC)** date. Save and submit the files for human approval.
+2. Select **View Managed Files** or open a campaign from the kit. Check **Uploads go to** above the filters. Files you upload or drop here inherit the selected saved brand and campaign. A free-text label only filters search results. Upload the official logo, alternate logos and reference artwork. Record **Usage Rights** and any **Valid Through (UTC)** date. Save and submit the files for human approval.
 3. After approval, return to **Brand Kits → Edit Kit**. Select the approved image or vector under **Official Logo**. You can name up to 12 variants. Each must use a different approved, unexpired managed file from the same brand, distinct from the official logo. Use the guidelines to explain where each version belongs. Choose **Save Kit**.
 
-Select a variant to preview it. Use the white and charcoal controls to check its contrast. Choose a swatch to copy its hex code.
+### Use a Saved Identity
+
+In a private library with brand access, choose the saved brand on any brand page. A single kit opens automatically. When you switch sections, the sidebar keeps the selected brand. A link to an unavailable kit asks you to choose again. This selection organizes the view. Human access still depends on the library’s permissions.
+
+- **Logos** lets you compare the official mark and named variants on white or charcoal. Review usage rights before downloading an original.
+- **Colors** copies a swatch’s hex value and exports CSS variables. **Fonts** and **Guidelines** let you copy the saved directions or download them as text. Font binaries are separate managed files.
+- **Templates** and **Press Kits** show approved, currently usable files assigned to the selected brand. In **Managed Files**, add `template` or `press-kit` as a separate entry in **Tags**. A match in the filename or title alone is insufficient. Resubmit edited files for approval.
+- **Brand Kits → Download Kit** saves a ZIP with `Colors.css`, `Colors.txt`, `Typography.txt`, `Guidelines.txt`, the available approved logo originals and `Manifest.txt`. The manifest lists the kit revision, file versions, usage terms, required credit and dates. Check those terms before sharing. Campaign briefs, templates and press files stay out of this ZIP. For a custom selection of approved files, use **Build a Kit**.
+
+Downloads require permission to download originals. The ZIP supports up to 100 MiB of logo files combined. If a logo, its terms or the kit changes during export, refresh the page and check the current identity before retrying.
 
 In the saved kit API, `Palette` is an ordered array of objects with `Name` and `Hex`. Each entry in `LogoVariants` has a `Name` and an `AssetID` pointing to the managed file. Each list needs unique names of 1 to 48 characters. A list update requires the current `Revision` and replaces the whole list. Omit an unchanged list to keep its stored entries, including any logos temporarily hidden during review. Send `[]` to clear it. Reload the kit on a revision conflict and reconcile the changes before saving.
 

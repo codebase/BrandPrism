@@ -39,7 +39,7 @@ Sign in to [your local library](docs/brandprism/setup.md). Open **All Assets →
 
 Open [Logos](https://brandprism.app/library/brand/logos) to compare the four versions of the Rails logo and download a transparent SVG or PNG. Try your headline in **Fonts**, copy a swatch from **Colors** or open a layout from **Templates**. [Brand Kits](https://brandprism.app/library/brand/kits) packages the artwork, CSS and usage guidelines in one ZIP. The [press kit](https://brandprism.app/library/brand/press) includes logos, guidelines and a short product description.
 
-In the current source build, save your own colors, typography, guidelines and campaigns in **Brand Kits**. Assign a managed logo to the brand, approve it and choose it as the **Official Logo**. [Agents](#connect-an-agent) read that saved identity. The downloadable demo kits contain only bundled BrandPrism artwork and copy.
+In a private [source build](#build-from-source), create a [saved brand kit](docs/brandprism/setup.md#prepare-the-brand) for your team. Select it in the sidebar’s brand pages to compare approved logos, copy colors, download CSS or read the same guidelines your [agents](#connect-an-agent) use. **Download Kit** packages the saved identity, available approved logos and their usage terms. The public demo uses bundled BrandPrism examples.
 
 ## Try the Demo
 

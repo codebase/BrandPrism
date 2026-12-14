@@ -2,7 +2,7 @@
   <section
     class="managed-library"
     :aria-label="$gettext('Managed Files')"
-    @dragover.prevent.stop="dragging = canCreate && !busy"
+    @dragover.prevent.stop="dragging = canUpload && !busy"
     @dragleave.self="dragging = false"
     @drop.prevent.stop="drop"
   >
@@ -15,13 +15,23 @@
     <header>
       <h1>{{ $gettext("Managed Files") }}</h1>
       <input ref="upload" type="file" multiple hidden @change="picked" />
-      <button v-if="canCreate" type="button" class="action-filled upload" :disabled="!!busy" @click="chooseUpload">
+      <button v-if="canCreate" type="button" class="action-filled upload" :disabled="!!busy || !canUpload"
+        :aria-describedby="showDestination ? 'upload-destination' : undefined" @click="chooseUpload">
         <i class="mdi mdi-upload-outline" aria-hidden="true"></i>{{ $gettext("Upload") }}
       </button>
     </header>
     <template v-if="allowed">
-      <div v-if="setupBrand" class="setup-row">
-        <span>{{ $gettext("Uploads go to") }} <bdi>{{ setupBrand.Name }}</bdi></span>
+      <div v-if="showDestination" class="upload-row" :class="{ 'setup-row': setupBrand }">
+        <span id="upload-destination" role="status">
+          <template v-if="destination.checking">{{ $gettext("Checking the upload destination…") }}</template>
+          <template v-else-if="destination.unavailable">{{ $gettext("This brand or campaign is unavailable. Change or clear the filter to upload.") }}</template>
+          <template v-else-if="destination.brand">
+            {{ $gettext("Uploads go to") }} <bdi>{{ destination.brand.Name }}</bdi>
+            <template v-if="destination.campaign"> / <bdi>{{ destination.campaign.Name }}</bdi></template>
+            <template v-else-if="filters.campaign"> · {{ $gettext("No campaign") }}</template>
+          </template>
+          <template v-else>{{ $gettext("Text filters don’t assign uploads to a brand.") }}</template>
+        </span>
         <router-link v-if="canChooseLogo" class="setup-action" :to="{ name: 'brand_kits', query: { ...setupQuery, choose: 'logo' } }">
           {{ $gettext("Choose official logo") }} <i class="mdi mdi-arrow-right" aria-hidden="true"></i>
         </router-link>
@@ -238,6 +248,34 @@ export default {
       return this.allowed && (!this.guiding || !!this.setupBrand) && !this.$config.values.readonly &&
         this.$config.allow("assets", "create") && this.$config.feature?.("upload") !== false;
     },
+    showDestination() {
+      return !!this.setupBrand || (this.canCreate && !!(this.filters.brand || this.filters.campaign));
+    },
+    // Keep this snapshot independent of search text and approval status. Pickers and batches pin it.
+    destination() {
+      const brandID = this.filters.brand.trim();
+      const campaignID = this.filters.campaign.trim();
+      if (!brandID && !campaignID) {
+        return {};
+      }
+      const readable = canReadBrands(this.$config, this.$staticDemo);
+      if (readable && !this.catalogReady) {
+        return { checking: true };
+      }
+      const brand = this.guiding ? this.setupBrand : this.brands.find(item => item.UID && item.UID === brandID);
+      const campaign = brand?.Campaigns?.find(item => item.UID && item.UID === campaignID);
+      // A stale saved ID must not silently become an unassigned upload. Legacy text labels only filter.
+      const invalidBrand = brand ? !readable || !brand.Name || brand.DeletedAt : /^b[a-zA-Z0-9]{15}$/.test(brandID);
+      const invalidCampaign = campaign ? !campaign.Name || campaign.DeletedAt || (campaign.BrandID && campaign.BrandID !== brandID)
+        : /^c[a-zA-Z0-9]{15}$/.test(campaignID);
+      if (invalidBrand || invalidCampaign) {
+        return { unavailable: true };
+      }
+      return { brand, campaign };
+    },
+    canUpload() {
+      return this.canCreate && !this.destination.checking && !this.destination.unavailable;
+    },
     canLink() {
       return this.canCreate && !this.guiding && this.$config.allow("photos", "download") && this.$config.feature?.("download") !== false && this.$config.getSettings?.()?.download?.originals !== false;
     },
@@ -261,6 +299,16 @@ export default {
     },
   },
   watch: {
+    query(query, previous) {
+      if (!this.guiding && (query.brand !== previous.brand || query.campaign !== previous.campaign)) {
+        const { brand, campaign } = assetFilters(query);
+        this.filters.brand = brand;
+        this.filters.campaign = campaign;
+      }
+    },
+    destination() {
+      this.uploadOperation?.abort();
+    },
     setupBrand(brand) {
       this.comparison = null;
       this.detail?.abort();
@@ -539,7 +587,7 @@ export default {
       } finally {
         this.busy = "";
         this.progress = null;
-        this.operation = null;
+        this.operation = this.uploadOperation = null;
       }
     },
     link() {
@@ -565,40 +613,44 @@ export default {
       this.upload(event.dataTransfer.files);
     },
     chooseUpload() {
-      this.pickerBrand = this.setupBrand?.UID || "";
+      this.pickerDestination = this.destination;
       this.$refs.upload.click();
     },
     picked(event) {
       const files = Array.from(event.target.files);
       event.target.value = "";
-      const destination = this.pickerBrand;
-      this.pickerBrand = undefined;
-      if (destination !== undefined && destination !== (this.setupBrand?.UID || "")) {
+      const destination = this.pickerDestination;
+      this.pickerDestination = undefined;
+      if (destination && destination !== this.destination) {
+        this.notice = this.$gettext("Upload canceled because the destination changed.");
         return;
       }
       this.upload(files);
     },
     upload(input) {
-      if (!this.canCreate || !input?.length) {
+      if (!this.canUpload || !input?.length) {
         return;
       }
       const files = Array.from(input);
-      const brandID = this.setupBrand?.UID;
+      const destination = this.destination;
+      const brandID = destination.brand?.UID;
+      const campaignID = destination.campaign?.UID;
       if (brandID) {
         this.detail?.abort();
       }
       return this.run(this.$gettext("Uploading…"), async (signal) => {
+        this.uploadOperation = this.operation;
         const failures = [];
         let last;
         for (const [index, file] of files.entries()) {
-          if (signal.aborted || brandID !== this.setupBrand?.UID || !this.canCreate) {
+          if (signal.aborted || destination !== this.destination || !this.canUpload) {
             this.operation?.abort();
             break;
           }
           this.busy = this.$gettext("Uploading %{i} of %{total}", { i: index + 1, total: files.length });
           this.progress = 0;
           try {
-            last = await uploadAsset(file, { brandID, signal, onUploadProgress: ({ progress }) => {
+            last = await uploadAsset(file, { brandID, campaignID, signal, onUploadProgress: ({ progress }) => {
               this.progress = progress ?? null;
             } });
           } catch (error) {
@@ -609,7 +661,8 @@ export default {
         }
         this.error = failures.join(" · ");
         this.notice = signal.aborted ? this.$gettext("Upload canceled. Completed files have been kept.") : this.$gettext("%{n} uploaded", { n: files.length - failures.length });
-        if (files.length === 1 && last && (!brandID || (last.BrandID === brandID && brandID === this.setupBrand?.UID))) {
+        if (files.length === 1 && last && !signal.aborted && this.canUpload && destination === this.destination &&
+          (!brandID || last.BrandID === brandID) && (!campaignID || last.CampaignID === campaignID)) {
           this.active = last;
         }
         this.deselect();
@@ -719,8 +772,8 @@ button:disabled { opacity: 0.55; cursor: default; }
 header { justify-content: space-between; flex-wrap: wrap; margin: 12px 0 24px; }
 .back-link, .clear, .details { color: var(--subtle); }
 .setup-back, .setup-action { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; font-size: 14px; font-weight: 550; text-decoration: none; }
-.setup-row { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--subtle); font-size: 14px; margin: -10px 0 16px; }
-.setup-row bdi { font-weight: 600; overflow-wrap: anywhere; color: rgb(var(--v-theme-on-background)); }
+.upload-row { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--subtle); font-size: 14px; margin: -10px 0 16px; }
+.upload-row bdi { font-weight: 600; overflow-wrap: anywhere; color: rgb(var(--v-theme-on-background)); }
 .setup-action { color: rgb(var(--v-theme-primary)); }
 .setup-action .mdi { font-size: 16px; }
 .action-filled, .action-muted { padding-inline: 15px; }

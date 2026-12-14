@@ -12,14 +12,10 @@
       <router-link v-if="resultsRoute && !$vuetify.display.mdAndUp" :to="resultsRoute" class="back-results">
         <i aria-hidden="true" class="mdi mdi-chevron-left"></i>{{ $gettext("Back to Results") }}
       </router-link>
-      <header v-if="showLibrary || hasBrandKits" class="resource-title">
+      <header v-if="showLibrary || hasBrandKits" class="resource-title" :class="{ 'mobile-title': hasBrandKits && !$vuetify.display.mdAndUp }">
         <h1>{{ title }}</h1>
-        <router-link v-if="hasBrandKits && section !== 'kits'" class="open-brands" :to="{ name: 'brand_kits' }">
-          {{ $gettext("Brand Kits") }} <i aria-hidden="true" class="mdi mdi-chevron-right"></i>
-        </router-link>
       </header>
-      <saved-brand-kits v-if="hasBrandKits && section === 'kits'" />
-      <section v-if="canBrowseManaged" class="tagged managed-entry">
+      <section v-if="!hasBrandKits && canBrowseManaged" class="tagged managed-entry">
         <div class="tagged-heading">
           <div>
             <h2>{{ $gettext("Approved Files") }}</h2>
@@ -59,9 +55,9 @@
           </article>
         </div>
       </section>
-      <header class="resource-title">
+      <header v-if="!hasBrandKits" class="resource-title">
         <div>
-          <h2 v-if="showLibrary || hasBrandKits" class="sample-heading">{{ $gettext("BrandPrism Starter Kit") }}</h2>
+          <h2 v-if="showLibrary" class="sample-heading">{{ $gettext("BrandPrism Starter Kit") }}</h2>
           <h1 v-else>{{ title }}</h1>
           <p>{{ description }}</p>
         </div>
@@ -74,7 +70,9 @@
           {{ $gettext("Print Guidelines") }}
         </button>
       </header>
-      <brand-artwork v-if="art" :key="section" :items="art" :templates="section === 'templates'" />
+      <saved-brand-kits v-if="hasBrandKits && section === 'kits'" />
+      <saved-brand-resources v-else-if="hasBrandKits" :key="section" :section="section" :tag="tag" />
+      <brand-artwork v-else-if="art" :key="section" :items="art" :templates="section === 'templates'" />
       <brand-colors v-else-if="section === 'colors'" />
       <brand-fonts v-else-if="section === 'fonts'" />
       <div v-else-if="section === 'guidelines'" class="rules">
@@ -144,6 +142,7 @@ import BrandArtwork from "component/asset/brand-artwork.vue";
 import BrandColors from "component/asset/brand-colors.vue";
 import BrandFonts from "component/asset/brand-fonts.vue";
 import SavedBrandKits from "component/asset/saved-brand-kits.vue";
+import SavedBrandResources from "component/asset/saved-brand-resources.vue";
 import { canReadBrands } from "common/saved-brands";
 import DemoLinks from "component/asset/demo-links.vue";
 
@@ -165,7 +164,7 @@ function previousResults(back) {
 
 export default {
   name: "PPageBrandResources",
-  components: { BrandArtwork, BrandColors, BrandFonts, DemoLinks, SavedBrandKits },
+  components: { BrandArtwork, BrandColors, BrandFonts, DemoLinks, SavedBrandKits, SavedBrandResources },
   props: {
     section: { type: String, required: true },
     tag: { type: String, required: true },
@@ -184,7 +183,7 @@ export default {
   },
   computed: {
     hasBrandKits() {
-      return canReadBrands(this.$config, this.$staticDemo);
+      return !this.$session?.hasScope?.() && canReadBrands(this.$config, this.$staticDemo);
     },
     canBrowseManaged() {
       return this.isKit && !this.$staticDemo && !this.$config.values?.public && this.$config.allow("assets", "search");
@@ -220,7 +219,7 @@ export default {
       return brandSections().filter(({ id }) => sections.includes(id));
     },
     showLibrary() {
-      return !this.$staticDemo && this.$config.feature("labels") && this.$config.allow("labels", "search") && this.$config.allow("photos", "search");
+      return !this.hasBrandKits && !this.$staticDemo && this.$config.feature("labels") && this.$config.allow("labels", "search") && this.$config.allow("photos", "search");
     },
     taggedFiles() {
       return this.tagged.map((photo) => {
@@ -306,8 +305,17 @@ export default {
 
 <style src="../css/brand-resources.css"></style>
 <style scoped>
-.open-brands { display: inline-flex; align-items: center; gap: 3px; text-decoration: none; min-height: 42px; }
-.open-brands:hover { text-decoration: underline; }
+/* The narrow app bar already shows the section name. Keep its heading for screen readers. */
+@media screen {
+  .resource-title.mobile-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .back-results {
   display: inline-flex;
   align-items: center;

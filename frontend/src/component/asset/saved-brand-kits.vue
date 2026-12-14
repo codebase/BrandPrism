@@ -10,22 +10,28 @@
     </div>
     <template v-else>
       <header v-if="brands.length && !draft" class="row">
-        <select v-if="brands.length > 1 || !current" v-model="selected" class="switch-kit" :aria-label="$gettext('Select brand')" :disabled="busy">
+        <select v-if="brands.length > 1 || !current" v-model="selected" class="switch-kit" :aria-label="$gettext('Select brand')" :disabled="kitLocked" @change="rememberSelection">
           <option v-if="!current" value="" disabled>{{ $gettext("Select a Brand Kit") }}</option>
           <option v-for="b in brands" :key="b.UID" :value="b.UID">{{ b.Name }}</option>
         </select>
         <h2 v-else><bdi>{{ current?.Name }}</bdi></h2>
         <div class="buttons">
-          <button v-if="canCreate" type="button" class="new-kit kit-secondary" :disabled="busy || editingCampaign" @click="edit(null)">
+          <button v-if="canExport" type="button" class="download-identity kit-secondary" :disabled="kitLocked" @click="downloadIdentity">
+            <i class="mdi mdi-tray-arrow-down" aria-hidden="true"></i>{{ exporting ? $gettext("Preparing Kit…") : $gettext("Download Kit") }}
+          </button>
+          <button v-if="canCreate" type="button" class="new-kit kit-secondary" :disabled="kitLocked" @click="edit(null)">
             <i class="mdi mdi-plus" aria-hidden="true"></i>{{ $gettext("New Brand") }}
           </button>
-          <button v-if="canEdit && current" type="button" class="edit-kit kit-primary" :disabled="busy || editingCampaign" @click="edit(current)">{{ $gettext("Edit Kit") }}</button>
+          <button v-if="canEdit && current" type="button" class="edit-kit kit-primary" :disabled="kitLocked" @click="edit(current)">{{ $gettext("Edit Kit") }}</button>
         </div>
       </header>
       <p v-if="error" class="feedback" role="alert">{{ error }}</p>
       <p v-else-if="notice" class="feedback" role="status">{{ notice }}</p>
-      <p v-if="setupMode === 'guide' && !current && !draft && $route.query.brand !== undefined" class="feedback" role="status">
+      <p v-if="!current && !draft && $route?.query?.brand !== undefined" class="feedback" role="status">
         {{ $gettext("That brand kit is unavailable.") }}
+      </p>
+      <p v-else-if="brands.length && !current && !draft" class="feedback" role="status">
+        {{ $gettext("Select a brand to view its kit.") }}
       </p>
       <div v-if="setupMode && current && !current.LogoAssetID && !draft && !adding && !editingCampaign" class="setup-next row">
         <p>{{ $gettext("Upload your logo in Managed Files, add usage rights and submit it for review. After approval, choose it under Official Logo in Edit Kit.") }}</p>
@@ -134,18 +140,23 @@
               </button>
             </div>
           </div>
-          <dl>
-            <dt>{{ variant ? $gettext("Logo Variant") : $gettext("Official Logo") }}</dt>
-            <dd>
-              <span v-if="logoNotice" role="status" class="logo-rights">{{ logoNotice }}</span>
-              <bdi v-else>{{ logoName || (variant || current.LogoAssetID ? $gettext("Approved logo") : $gettext("No approved logo selected")) }}</bdi>
-            </dd>
-            <dt>{{ $gettext("Typography") }}</dt>
-            <dd>{{ current.Typography || "—" }}</dd>
-            <dt>{{ $gettext("Guidelines") }}</dt>
-            <dd>{{ current.Guidelines || "—" }}</dd>
-            <router-link :to="filesRoute()">{{ $gettext("View Managed Files") }} <i class="mdi mdi-chevron-right" aria-hidden="true"></i></router-link>
-          </dl>
+          <div>
+            <dl>
+              <dt>{{ variant ? $gettext("Logo Variant") : $gettext("Official Logo") }}</dt>
+              <dd>
+                <span v-if="logoNotice" role="status" class="logo-rights">{{ logoNotice }}</span>
+                <bdi v-else>{{ logoName || (variant || current.LogoAssetID ? $gettext("Approved logo") : $gettext("No approved logo selected")) }}</bdi>
+              </dd>
+              <dt>{{ $gettext("Typography") }}</dt>
+              <dd>{{ current.Typography || "—" }}</dd>
+              <dt>{{ $gettext("Guidelines") }}</dt>
+              <dd>{{ current.Guidelines || "—" }}</dd>
+            </dl>
+            <div class="file-links">
+              <router-link :to="filesRoute()">{{ $gettext("View Managed Files") }} <i class="mdi mdi-chevron-right" aria-hidden="true"></i></router-link>
+              <router-link v-if="canExport" :to="filesRoute('', 'approved')">{{ $gettext("Build a Kit") }} <i class="mdi mdi-chevron-right" aria-hidden="true"></i></router-link>
+            </div>
+          </div>
         </div>
         <section v-if="swatches.length" class="kit-palette">
           <h3>{{ $gettext("Brand Colors") }}</h3>
@@ -160,7 +171,7 @@
         <section class="campaigns">
           <div class="row">
             <h3>{{ $gettext("Campaigns") }}</h3>
-            <button v-if="canEdit && !adding && $config.allow('campaigns', 'create')" type="button" class="kit-secondary new-campaign" :disabled="editingCampaign" @click="openCampaign">
+            <button v-if="canEdit && !adding && $config.allow('campaigns', 'create')" type="button" class="kit-secondary new-campaign" :disabled="busy || editingCampaign" @click="openCampaign">
               <i class="mdi mdi-plus" aria-hidden="true"></i>{{ $gettext("New Campaign") }}
             </button>
           </div>
@@ -185,7 +196,7 @@
               </div>
               <campaign-detail
                 v-if="expanded === entry.UID && $config.allow('campaigns', 'view')" :brand="selected" :campaign="entry.UID"
-                :editable="canEdit && !adding && $config.allow('campaigns', 'update')" :files-route="filesRoute(entry.UID)"
+                :editable="canEdit && !busy && !adding && $config.allow('campaigns', 'update')" :files-route="filesRoute(entry.UID)"
                 @editing="editingCampaign = $event" @summary="updateCampaign(entry, $event)"
               />
             </li>
@@ -200,8 +211,10 @@
 <script>
 import api from "common/api";
 import mark from "../../../../assets/static/icons/logo.svg?url";
-import { assetBlob, rightsNotice, rightsStatus, useRightsDay, recordPath } from "common/managed-assets";
-import { brandPath, savedBrands } from "common/saved-brands";
+import { assetBlob, fileName, rightsNotice, rightsStatus, useRightsDay, recordPath } from "common/managed-assets";
+import { brandPath, brandRoute, canDownloadIdentity, savedBrands, selectedBrand } from "common/saved-brands";
+import { identityArchive } from "common/identity-export";
+import saveAs from "file-saver";
 import { approvedLogo, canGuideSetup } from "common/library-setup";
 import CampaignDetail from "component/asset/campaign-detail.vue";
 
@@ -230,7 +243,7 @@ export default {
     return {
       mark, brands: [], selected: "", draft: null, options: [], campaign: "", adding: false,
       expanded: "", editingCampaign: false,
-      loading: true, failed: false, busy: false, error: "", notice: "",
+      loading: true, failed: false, busy: false, exporting: false, error: "", notice: "",
       preview: "", logoName: "", logoDates: null, variant: null, charcoal: false, more: false, offset: 0, finding: false,
     };
   },
@@ -240,6 +253,12 @@ export default {
     },
     current() {
       return this.brands.find((item) => item.UID === this.selected);
+    },
+    kitLocked() {
+      return this.busy || this.adding || this.editingCampaign;
+    },
+    canExport() {
+      return Boolean(this.current && !this.$staticDemo && !this.$config.values.public && !this.$session?.hasScope?.() && canDownloadIdentity(this.$config));
     },
     setupMode() {
       const mode = this.$route?.query?.setup;
@@ -288,10 +307,14 @@ export default {
       }
     },
     "$route.query"(query, old) {
-      if (!this.setupMode || this.loading || this.failed || this.draft || this.busy || this.adding || this.editingCampaign) {
+      if (!["setup", "brand", "choose"].some(key => query[key] !== old?.[key])) {
         return;
       }
-      if (["setup", "brand", "choose"].some(key => query[key] !== old?.[key])) {
+      if (this.exporting) {
+        this.exportRequest.abort();
+        this.busy = this.exporting = false;
+      }
+      if (!this.loading && !this.failed && !this.draft && !this.kitLocked) {
         this.selectKit();
       }
     },
@@ -311,11 +334,44 @@ export default {
   },
   beforeUnmount() {
     this.controller.abort();
+    this.exportRequest?.abort();
     this.logoRequest?.abort();
     this.choicesRequest?.abort();
     this.clearPreview();
   },
   methods: {
+    // Selecting a kit changes only the resource context, never the setup action.
+    rememberSelection() {
+      if (this.current && !this.setupMode) {
+        this.$router?.replace?.(brandRoute("kits", this.current.UID));
+      }
+    },
+    async downloadIdentity() {
+      if (!this.canExport || this.kitLocked || this.draft) {
+        return;
+      }
+      const brand = this.current;
+      this.exportRequest = new AbortController();
+      const { signal } = this.exportRequest;
+      this.busy = this.exporting = true;
+      this.error = this.notice = "";
+      try {
+        const zip = await identityArchive(brand, signal);
+        if (signal.aborted || !this.canExport || this.current !== brand) {
+          return;
+        }
+        saveAs(zip, fileName(brand.Name) + "-kit.zip");
+        this.notice = this.$gettext("Kit prepared. Check the usage terms in Manifest.txt before sharing.");
+      } catch {
+        if (!signal.aborted) {
+          this.error = this.$gettext("Could not download this kit. Refresh the page and check that its logos are still approved and available.");
+        }
+      } finally {
+        if (!signal.aborted) {
+          this.busy = this.exporting = false;
+        }
+      }
+    },
     color(value) {
       return hexColor.test(value) ? value : "#8C8C92";
     },
@@ -374,10 +430,13 @@ export default {
         next?.focus();
       });
     },
-    filesRoute(campaign) {
+    filesRoute(campaign, status) {
       const query = { panel: "managed", brand: this.selected };
       if (campaign) {
         query.campaign = campaign;
+      }
+      if (status) {
+        query.status = status;
       }
       return { name: "browse", query };
     },
@@ -403,8 +462,8 @@ export default {
         }
         return;
       }
-      this.selected = this.current?.UID || this.brands[0]?.UID || "";
-      if (!this.selected && this.canCreate && this.setupMode === "first") {
+      this.selected = selectedBrand(this.brands, this.$route?.query?.brand)?.UID || "";
+      if (!this.brands.length && this.canCreate && this.setupMode === "first") {
         this.edit(null);
       }
     },
@@ -453,8 +512,7 @@ export default {
           return;
         }
         this.logoName = data.Title || data.FileName;
-        if (!data.CanDownload || !data.VersionUID || !this.$config.allow("assets", "download") || !this.$config.feature("download") ||
-          this.$config.values.settings?.download?.disabled ||
+        if (!data.CanDownload || !data.VersionUID || !canDownloadIdentity(this.$config) ||
           data.FileSize > 8 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"].includes(data.MimeType)) {
           return;
         }
@@ -497,7 +555,7 @@ export default {
       }
     },
     edit(brand, focusLogo = false) {
-      if (this.busy || this.editingCampaign || !(brand ? this.canEdit : this.canCreate)) {
+      if (this.kitLocked || !(brand ? this.canEdit : this.canCreate)) {
         return;
       }
       this.expanded = "";
@@ -553,6 +611,7 @@ export default {
           this.brands.push(data);
           this.selected = data.UID;
           await this.$nextTick();
+          this.rememberSelection();
         }
         this.notice = this.setupMode && data.LogoAssetID
           ? this.$gettext("Brand kit saved. Return to setup for your next step.")
@@ -671,7 +730,8 @@ button:hover, a:hover { opacity: .8; }
 dl, dd, dt { margin: 0; }
 dt, small { font-size: 13px; color: var(--muted); font-weight: 460; }
 dd { margin: 4px 0 18px; white-space: pre-wrap; max-height: 230px; overflow: auto; }
-.saved-kits dl a { padding: 0; }
+.file-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.saved-kits .file-links a { padding: 0; }
 .campaigns { border-top: 1px solid var(--line); padding-top: 15px; }
 .campaigns small, .campaign-form { display: flex; margin-top: 10px; }
 .campaign-list { margin: 10px 0 0; padding: 0; list-style: none; }

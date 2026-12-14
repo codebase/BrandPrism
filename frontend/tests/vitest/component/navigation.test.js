@@ -175,6 +175,19 @@ describe("component/navigation", () => {
   });
 
   describe("brand navigation", () => {
+    const uid = "b123456789012345";
+    it.each([
+      ["brand_kits", { brand: uid, setup: "guide", choose: "logo" }, false, { name: "brand_colors", query: { brand: uid } }],
+      ["brand_logos", { brand: uid }, true, { name: "brand_colors" }],
+      ["brand_kits", { brand: [uid, uid] }, false, { name: "brand_colors" }],
+      ["brand_kits", { brand: "personal label" }, false, { name: "brand_colors" }],
+      ["browse", { brand: uid, q: "label:logo" }, false, { name: "brand_colors" }],
+    ])("carries only the saved brand between resource pages from %s %j", (routeName, routeQuery, staticDemo, expected) => {
+      const { wrapper } = mountNavigation({ routeName, routeQuery, staticDemo });
+      expect(wrapper.vm.brandDestination("colors")).toEqual(expected);
+      wrapper.unmount();
+    });
+
     const routes = ["logos", "colors", "fonts", "templates", "guidelines", "kits", "press"].map(id => "brand_" + id);
 
     it("places the shared Brand section before Organize and keeps full library actions", () => {
