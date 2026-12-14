@@ -132,6 +132,99 @@ func TestAgentSettings(t *testing.T) {
 	require.Equal(t, http.StatusOK, w.Code)
 	require.Equal(t, "get_brand_kit", gjson.Get(w.Body.String(), "0.action").String())
 	require.False(t, gjson.Get(w.Body.String(), "1").Exists())
+	t.Run("SubmissionHistory", func(t *testing.T) {
+		client := registered(call("POST", path, body))
+		endpoint := path + "/" + client.ClientUID
+		activity := endpoint + "/activity"
+		db := entity.Db()
+		asset := entity.NewAsset(entity.AssetTypeImage)
+		asset.BrandID, asset.AssetTitle, asset.CreatedBy = brand.BrandUID, "Homepage", "private-creator"
+		first := entity.NewAssetVersion(asset.AssetUID, 1)
+		next := entity.NewAssetVersion(asset.AssetUID, 2)
+		currentAssetVersion(asset, next)
+		asset.ApprovalState = entity.ApprovalStateApproved
+		require.NoError(t, db.Create(asset).Error)
+		t.Cleanup(func() {
+			db.Where("asset_id = ?", asset.AssetUID).Delete(&entity.AssetVersion{})
+			db.Unscoped().Delete(asset)
+		})
+		for _, v := range []*entity.AssetVersion{first, next} {
+			v.CreatedBy, v.AIPrompt, v.StoragePath = asset.CreatedBy, "private-prompt", "private-path"
+			require.NoError(t, db.Create(v).Error)
+		}
+		record := func(action, uid, version, outcome string) {
+			t.Helper()
+			require.NoError(t, db.Create(&entity.AgentActivity{
+				ClientUID: client.ClientUID, Action: action, AssetUID: uid, VersionUID: version, Outcome: outcome,
+			}).Error)
+		}
+		record("get_submission_status", asset.AssetUID, next.VersionUID, "allowed")
+		record("upload_asset", asset.AssetUID, first.VersionUID, "failed")
+		record("create_asset_version", asset.AssetUID, next.VersionUID, "denied")
+		record("upload_asset", asset.AssetUID, next.VersionUID, "allowed")
+		record("upload_asset", rnd.GenerateUID(entity.AssetUID), first.VersionUID, "allowed")
+		record("upload_asset", asset.AssetUID, rnd.GenerateUID(entity.AssetVersionUID), "allowed")
+		record("upload_asset", asset.AssetUID, first.VersionUID, "allowed")
+		record("create_asset_version", asset.AssetUID, next.VersionUID, "allowed")
+		list := func(query string) []gjson.Result {
+			t.Helper()
+			page := call("GET", activity+query, "")
+			require.Equal(t, http.StatusOK, page.Code, page.Body.String())
+			for _, denied := range []string{"private-", "grantUID", "callback", "access_token", token} {
+				require.NotContains(t, page.Body.String(), denied)
+			}
+			return gjson.ParseBytes(page.Body.Bytes()).Array()
+		}
+		require.Equal(t, http.StatusUnauthorized, request("GET", activity, "", "", "").Code)
+		require.NotEqual(t, http.StatusOK, request("GET", activity, "", token, site).Code)
+		rows := list("")
+		require.GreaterOrEqual(t, len(rows), 8)
+		require.Equal(t, asset.AssetUID, rows[0].Get("assetUID").String())
+		require.Equal(t, next.VersionUID, rows[0].Get("versionUID").String())
+		require.JSONEq(t, `{"title":"Homepage","version":2,"current":true,"approvalState":"approved"}`, rows[0].Get("submission").Raw)
+		require.JSONEq(t, `{"title":"Homepage","version":1,"current":false}`, rows[1].Get("submission").Raw)
+		for _, row := range rows[2:] {
+			require.False(t, row.Get("submission").Exists())
+		}
+		page := list("?count=1&offset=1")
+		require.Len(t, page, 1)
+		require.Equal(t, rows[1].Raw, page[0].Raw)
+
+		const submissions = "?filter=submissions"
+		for _, invalid := range []string{"?filter=unknown", "?filter=", submissions + "&filter=unknown"} {
+			require.Equal(t, http.StatusBadRequest, call("GET", activity+invalid, "").Code)
+		}
+		record("upload_asset", "", first.VersionUID, "allowed")
+		record("create_asset_version", asset.AssetUID, "", "allowed")
+		record("get_submission_status", asset.AssetUID, next.VersionUID, "allowed")
+		require.Equal(t, "get_submission_status", list("?count=1")[0].Get("action").String())
+		filtered := list(submissions)
+		require.Len(t, filtered, 5)
+		for i := range filtered {
+			require.Equal(t, rows[i].Raw, filtered[i].Raw)
+		}
+		require.Equal(t, rows[0].Raw, list(submissions + "&count=1")[0].Raw)
+		require.Equal(t, rows[1].Raw, list(submissions + "&count=1&offset=1")[0].Raw)
+		require.Empty(t, list(submissions+"&offset=5"))
+
+		// A retired agent needs no credentials for its owner to see past work.
+		require.Equal(t, http.StatusNoContent, call("DELETE", endpoint, "").Code)
+		require.NoError(t, db.Model(asset).Update("asset_title", "Renamed").Error)
+		require.Equal(t, "disable", list("")[0].Get("action").String())
+		rows = list(submissions)
+		require.Equal(t, "Renamed", rows[0].Get("submission.title").String())
+		require.Equal(t, "Renamed", rows[1].Get("submission.title").String())
+		require.NoError(t, db.Delete(first).Error)
+		rows = list(submissions)
+		require.False(t, rows[1].Get("submission").Exists())
+		require.Equal(t, first.VersionUID, rows[1].Get("versionUID").String())
+		require.NoError(t, db.Model(asset).Update("brand_id", rnd.GenerateUID(entity.BrandUID)).Error)
+		require.False(t, list(submissions)[0].Get("submission").Exists())
+		require.NoError(t, db.Model(asset).Update("brand_id", brand.BrandUID).Error)
+		require.True(t, list(submissions)[0].Get("submission.current").Bool())
+		require.NoError(t, db.Delete(asset).Error)
+		require.False(t, list(submissions)[0].Get("submission").Exists())
+	})
 	require.Equal(t, http.StatusBadRequest, call("PATCH", agentURL, `{"briefs":true}`).Code)
 	replacement := registered(call("PATCH", agentURL, `{"assets":false}`))
 	require.False(t, replacement.Briefs)

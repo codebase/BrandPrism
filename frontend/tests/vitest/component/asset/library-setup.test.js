@@ -182,7 +182,7 @@ describe("first library setup", () => {
   });
 
   it("retains a selection after closing managed files and clears it on dismissal", () => {
-    page.$route.query = { ...guide, panel: "managed", asset: "logo", view: "list" };
+    page.$route.query = { ...guide, panel: "managed", asset: "logo", submission: "asset", revision: "version", view: "list" };
     Photos.methods.closeManaged.call(page);
     expect(page.$router.replace).toHaveBeenCalledWith({ query: { ...guide, view: "list" } });
     page.$route.query = { ...guide, view: "list" };

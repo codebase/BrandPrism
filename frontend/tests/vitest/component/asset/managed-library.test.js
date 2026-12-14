@@ -85,6 +85,66 @@ describe("managed asset library", () => {
     expect(wrapper.find(".upload").exists()).toBe(false);
   });
 
+  describe("agent submission links", () => {
+    const submission = "a000000000000001";
+    const revision = "v000000000000002";
+    const query = { panel: "managed", submission, revision };
+    const target = { ...row, UID: submission, VersionUID: revision, Submission: { Agent: "Studio Assistant" }, ApprovalState: "in_review" };
+
+    it("opens the exact pending revision outside the current page and clears its link on close", async () => {
+      const replace = vi.fn();
+      get.mockImplementation(async url => ({ data: url === "assets/" + submission ? target : [] }));
+      await render({ mocks: { $route: { query }, $router: { replace } } });
+      expect(wrapper.get("[data-tab=review]").attributes("aria-pressed")).toBe("true");
+      expect(wrapper.get("dialog").text()).toContain("Studio Assistant");
+      expect(get.mock.calls.some(([url]) => url.includes("/download"))).toBe(false);
+      expect(put).not.toHaveBeenCalled();
+      expect(post).not.toHaveBeenCalled();
+      await wrapper.get("dialog header button").trigger("click");
+      expect(replace).toHaveBeenCalledWith({ query: { panel: "managed" } });
+    });
+
+    it("opens details when the same submission has already been decided", async () => {
+      list = [{ ...target, ApprovalState: "approved", CanApprove: false }];
+      await render({ mocks: { $route: { query } } });
+      expect(wrapper.get("[data-tab=details]").attributes("aria-pressed")).toBe("true");
+      expect(put).not.toHaveBeenCalled();
+    });
+
+    it.each([{ UID: row.UID }, { VersionUID: "v000000000000003" }, { DeletedAt: "2026-01-10" }, { Submission: null }])(
+      "refuses a different or unavailable submission %o", async change => {
+        list = [{ ...target, ...change }];
+        await render({ mocks: { $route: { query } } });
+        expect(wrapper.find("dialog").exists()).toBe(false);
+        expect(wrapper.get('[role="alert"]').text()).toContain("no longer current");
+        expect(put).not.toHaveBeenCalled();
+      }
+    );
+
+    it.each([{ submission: "../test" }, { revision: undefined }, { submission: [submission] }, { revision: [revision] }])(
+      "does not request malformed submission links %o", async change => {
+        await render({ mocks: { $route: { query: { ...query, ...change } } } });
+        expect(get.mock.calls.every(([url]) => url === "assets" || url === "brands")).toBe(true);
+        expect(wrapper.find("dialog").exists()).toBe(false);
+        expect(wrapper.get('[role="alert"]').text()).toContain("incomplete");
+      }
+    );
+
+    it("ignores a late submission response once the route changes", async () => {
+      const route = reactive({ query: { ...query } });
+      let complete;
+      get.mockImplementation(url => url === "assets/" + submission
+        ? new Promise(resolve => { complete = resolve; })
+        : Promise.resolve({ data: [] }));
+      await render({ mocks: { $route: route } });
+      route.query = { panel: "managed" };
+      await flushPromises();
+      complete({ data: target });
+      await flushPromises();
+      expect(wrapper.find("dialog").exists()).toBe(false);
+    });
+  });
+
   it("applies incoming kit filters and forwards search changes", async () => {
     await render({ props: { query: { q: " logo ", status: "approved", brand: "Studio", campaign: "Wave" } } });
     expect(get.mock.calls[0][1].params).toEqual({ q: "logo", approval_state: "approved", brand_id: "Studio", campaign_id: "Wave", count: 50, offset: 0 });

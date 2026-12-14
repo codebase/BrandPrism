@@ -110,19 +110,48 @@
               </template>
               <div class="bar">
                 <h3>{{ $gettext("Recent Activity") }}</h3>
-                <button type="button" :disabled="busy" @click="activity(item)">{{ $gettext("Refresh Activity") }}</button>
+                <button type="button" class="refresh refresh-activity" :aria-label="$gettext('Refresh Activity')" :disabled="busy" @click="activity(item)">
+                  <i class="mdi mdi-refresh" aria-hidden="true"></i>
+                </button>
               </div>
-              <p v-if="!events.length && !busy">{{ $gettext("No activity yet.") }}</p>
-              <ol class="activity">
-                <li v-for="(record, index) in events" :key="index">
-                  <span>{{ action(record.action) }}
-                    <small v-if="record.assetUID">{{ record.assetUID }} {{ record.versionUID }}</small>
-                  </span>
-                  <small>{{ outcome(record.outcome) }}</small>
-                  <time :datetime="record.createdAt">{{ date(record.createdAt) }}</time>
+              <div v-if="item.submit" class="activity-switch" role="group" :aria-label="$gettext('Filter activity')">
+                <button type="button" :aria-pressed="!submissionsOnly" :disabled="busy" @click="submissionsOnly && activity(item, false, false)">{{ $gettext("All activity") }}</button>
+                <button type="button" class="only-submissions" :aria-pressed="submissionsOnly" :disabled="busy" @click="!submissionsOnly && activity(item, false, true)">{{ $gettext("Submissions") }}</button>
+              </div>
+              <p v-if="!events.length && !busy && !error" role="status">{{ submissionsOnly ? $gettext("No submissions yet.") : $gettext("No activity yet.") }}</p>
+              <ol class="activity" :aria-busy="busy">
+                <li v-for="row in activityRows" :key="row.key" :class="{ submission: row.submission }">
+                  <div class="activity-body">
+                    <div v-if="row.submission" class="activity-heading">
+                      <strong class="submission-title"><bdi>{{ row.submission.title }}</bdi></strong>
+                      <small class="submission-version">v{{ row.submission.version }}</small>
+                      <span class="submission-status" :class="{ pending: row.submission.review }">{{ row.submission.status || $gettext("Superseded") }}</span>
+                    </div>
+                    <div v-else class="activity-heading">
+                      <span>{{ row.action }}</span>
+                      <small>{{ row.outcome }}</small>
+                    </div>
+                    <div class="activity-meta">
+                      <span v-if="row.submission">{{ row.action }}</span>
+                      <time v-if="row.createdAt" :datetime="row.createdAt">{{ date(row.createdAt) }}</time>
+                      <details v-if="row.assetUID || row.versionUID" class="activity-ids">
+                        <summary>{{ $gettext("File IDs") }}</summary>
+                        <dl>
+                          <template v-if="row.assetUID"><dt>{{ $gettext("Asset ID") }}</dt><dd><bdi>{{ row.assetUID }}</bdi></dd></template>
+                          <template v-if="row.versionUID"><dt>{{ $gettext("Version ID") }}</dt><dd><bdi>{{ row.versionUID }}</bdi></dd></template>
+                        </dl>
+                      </details>
+                    </div>
+                  </div>
+                  <router-link v-if="row.submission?.to" class="submission-open" :to="row.submission.to" :aria-label="row.submission.label">
+                    {{ row.submission.review ? $gettext("Review") : $gettext("Open file") }}
+                    <i class="mdi mdi-chevron-right" aria-hidden="true"></i>
+                  </router-link>
                 </li>
               </ol>
-              <button v-if="more" type="button" :disabled="busy" @click="activity(item, true)">{{ $gettext("Show Older Activity") }}</button>
+              <button v-if="more" type="button" class="older" :disabled="busy" @click="activity(item, true)">
+                {{ submissionsOnly ? $gettext("Show Older Submissions") : $gettext("Show Older Activity") }}
+              </button>
               <footer v-if="!item.disabled">
                 <div v-if="confirm" class="revoke">
                   <p>{{ $gettext("This permanently disables the client ID and revokes access for everyone using it.") }}</p>
@@ -143,6 +172,7 @@
 
 <script>
 import api from "common/api";
+import util from "common/util";
 import { secureOrigin } from "page/settings/backup.vue";
 
 export function canManageAgents(config, session, staticDemo) {
@@ -156,6 +186,29 @@ export function canManageAgents(config, session, staticDemo) {
 
 const pageSize = 100;
 const eventsPerPage = 8;
+
+// Only an exact, confirmed revision may lead from the audit log into Managed Files.
+function submissionInfo(record, states, canOpen) {
+  const { submission, action, outcome, assetUID, versionUID } = record;
+  if (outcome !== "allowed" || !["upload_asset", "create_asset_version"].includes(action) ||
+    typeof assetUID !== "string" || !/^a[a-zA-Z0-9]{15}$/.test(assetUID) ||
+    typeof versionUID !== "string" || !/^v[a-zA-Z0-9]{15}$/.test(versionUID) ||
+    typeof submission?.title !== "string" || !Number.isSafeInteger(submission.version) || submission.version < 1 ||
+    typeof submission.current !== "boolean") {
+    return null;
+  }
+  const title = util.stripBidiControls(submission.title).trim();
+  const { current, version, approvalState } = submission;
+  if (!title || (current && (typeof approvalState !== "string" || !Object.hasOwn(states, approvalState)))) {
+    return null;
+  }
+  return {
+    title, version, status: current ? states[approvalState] : "",
+    review: current && approvalState === "in_review",
+    to: current && canOpen ? { name: "browse", query: { panel: "managed", submission: assetUID, revision: versionUID } } : null,
+  };
+}
+
 async function list(path, signal, filters = {}) {
   const rows = [];
   for (;;) {
@@ -175,12 +228,37 @@ export default {
   data() {
     return {
       agents: [], brands: [], events: [], more: false, loaded: false, form: null, editing: "", setupChoice: "",
+      submissionsOnly: false,
       current: "", confirm: false, error: "", notice: "", request: null, secure: secureOrigin(window.location),
     };
   },
   computed: {
     eligible() {
       return canManageAgents(this.$config, this.$session, this.$staticDemo);
+    },
+    activityRows() {
+      const states = {
+        draft: this.$gettext("Draft"), in_review: this.$gettext("In Review"), approved: this.$gettext("Approved"),
+        rejected: this.$gettext("Rejected"), published: this.$gettext("Published"),
+      };
+      const canOpen = this.$config.allow("assets", "search") && this.$config.allow("assets", "view");
+      return this.events.map((record, index) => {
+        if (!record || typeof record !== "object" || (record.clientUID && record.clientUID !== this.current)) {
+          record = {};
+        }
+        const submission = submissionInfo(record, states, canOpen);
+        if (submission?.to) {
+          const fields = { title: submission.title, n: submission.version };
+          submission.label = submission.review ? this.$gettext("Review %{title}, version %{n}", fields) : this.$gettext("Open file %{title}, version %{n}", fields);
+        }
+        const assetUID = typeof record.assetUID === "string" ? record.assetUID : "";
+        const versionUID = typeof record.versionUID === "string" ? record.versionUID : "";
+        const createdAt = typeof record.createdAt === "string" && Number.isFinite(Date.parse(record.createdAt)) ? record.createdAt : "";
+        return {
+          key: [index, createdAt, assetUID, versionUID].join("/"), submission, assetUID, versionUID, createdAt,
+          action: this.action(record.action), outcome: this.outcome(record.outcome),
+        };
+      });
     },
     setupQuery() {
       const route = this.$route;
@@ -331,6 +409,7 @@ export default {
         this.agents.unshift(data);
         this.cancel();
         this.current = data.clientUID;
+        this.submissionsOnly = false;
         this.notice = this.$gettext("Agent registered. Complete authorization in your client.");
         this.events = [{ action: "register", outcome: "allowed", createdAt: data.createdAt }];
         this.more = false;
@@ -373,15 +452,23 @@ export default {
       this.confirm = false;
       this.current = this.current === item.clientUID ? "" : item.clientUID;
       this.events = [];
+      this.submissionsOnly = false;
       this.more = false;
       if (this.current) {
         this.activity(item);
       }
     },
-    activity(item, append = false) {
+    activity(item, append = false, submissionsOnly = this.submissionsOnly) {
       return this.run(async (signal) => {
         const params = { count: eventsPerPage + 1, offset: append ? this.events.length : 0 };
+        if (submissionsOnly) {
+          params.filter = "submissions";
+        }
         const { data } = await api.get("agents/" + encodeURIComponent(item.clientUID) + "/activity", { params, signal });
+        if (signal.aborted || item.clientUID !== this.current) {
+          return;
+        }
+        this.submissionsOnly = submissionsOnly;
         this.more = data.length > eventsPerPage;
         this.events = [...(append ? this.events : []), ...data.slice(0, eventsPerPage)];
       });
@@ -424,7 +511,7 @@ export default {
         upload_asset: this.$gettext("Submitted asset"), create_asset_version: this.$gettext("Submitted version"),
         get_submission_status: this.$gettext("Checked review status"),
       };
-      return labels[key] || key;
+      return typeof key === "string" && Object.hasOwn(labels, key) ? labels[key] : this.$gettext("Other activity");
     },
     outcome(value) {
       if (value === "allowed") {
@@ -445,9 +532,9 @@ export default {
 <style scoped>
 .p-settings-agents {
   --ink: rgb(var(--v-theme-on-background));
-  --faint: rgb(var(--v-theme-on-background) / 0.65);
-  --rule: rgb(var(--v-theme-on-background) / 0.11);
-  --fill: rgb(var(--v-theme-on-background) / 0.055);
+  --faint: color-mix(in srgb, var(--ink) 64%, transparent);
+  --rule: color-mix(in srgb, var(--ink) 11%, transparent);
+  --fill: color-mix(in srgb, var(--ink) 6%, transparent);
   --paper: rgb(var(--v-theme-background));
   max-width: 784px;
   margin: 0 auto;
@@ -499,7 +586,7 @@ button:disabled, .permission:has(input:disabled) { opacity: 0.53; }
 .identity { display: grid; flex: 1; min-width: 0; font-weight: 400; color: var(--faint); }
 .identity strong { font-size: 17px; }
 .state { font-weight: 500; }
-.state.connected { color: #19814b; }
+.state.connected { color: color-mix(in srgb, #199455 82%, var(--ink)); }
 .disabled .identity { opacity: 0.65; }
 .details { border-top: 1px solid var(--rule); padding: 20px; }
 dl { margin: 16px 0 8px; }
@@ -508,9 +595,33 @@ dl { margin: 16px 0 8px; }
 dt { color: var(--faint); font-size: 14px; }
 dd { font: 13px/1.45 ui-monospace, monospace; user-select: all; }
 .setting button { background: transparent; font-size: 16px; }
+.activity-switch { display: flex; width: fit-content; max-width: 100%; padding: 3px; background: var(--fill); border-radius: 12px; margin-top: 8px; }
+.activity-switch button { flex: 1 1 auto; min-width: 0; padding: 6px 14px; min-height: 32px; border-radius: 9px; font-size: 13px; color: var(--faint); background: transparent; }
+.activity-switch [aria-pressed=true] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px rgb(0 0 0 / 10%); }
 .activity { padding: 0; list-style: none; margin-top: 6px; font-size: 14px; }
-.activity li { grid-template-columns: minmax(0, 1fr) auto auto; }
-.activity small { display: block; }
+.activity li { grid-template-columns: minmax(0, 1fr) auto; padding-block: 11px; }
+.activity li:last-child { border-bottom: 0; }
+.older { margin-top: 6px; }
+.activity-heading, .activity-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; }
+.activity-heading { font-weight: 540; }
+.activity-heading strong { font-size: 15px; letter-spacing: -.02em; }
+.activity-meta { margin-top: 3px; font-size: 13px; color: var(--faint); }
+.submission-version { font-variant-numeric: tabular-nums; }
+.submission-status { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--faint); }
+.submission-status.pending { color: var(--ink); }
+.submission-status.pending::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #e79b14; }
+.submission-open {
+  display: inline-flex; align-items: center; gap: 3px; min-height: 38px; padding: 6px 9px 6px 13px; border-radius: 12px;
+  color: var(--ink); background: var(--fill); font-weight: 550; text-decoration: none;
+}
+.submission-open i { font-size: 17px; }
+.submission-open:hover { background: var(--rule); }
+.activity-ids summary { cursor: pointer; padding-block: 3px; }
+.activity-ids summary:hover, .activity-ids[open] summary { color: var(--ink); }
+.activity-ids[open] { flex-basis: 100%; }
+.activity-ids dl { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 3px 10px; margin: 4px 0; }
+.activity-ids dt { font-size: inherit; }
+.activity-ids dd { color: var(--ink); }
 .danger { color: #cc4032; background: rgb(230 77 56 / 0.09); }
 .revoke .controls { margin-top: 12px; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
@@ -519,8 +630,11 @@ dd { font: 13px/1.45 ui-monospace, monospace; user-select: all; }
   .agent-icon { display: none; }
   .summary, .details { padding: 14px; }
   input:not([type=checkbox]), select { font-size: 16px; }
-  .activity li, .setting { grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; }
+  .setting { grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; }
   .setting button { grid-column: 2; grid-row: 1/3; }
-  .activity time { grid-column: 1/-1; }
+  .activity-switch { width: 100%; }
+  .activity-switch button { min-height: 38px; padding-inline: 6px; }
+  .activity li { grid-template-columns: minmax(0,1fr); gap: 7px; }
+  .submission-open { justify-self: start; min-height: 42px; }
 }
 </style>

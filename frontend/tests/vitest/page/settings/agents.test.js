@@ -229,6 +229,109 @@ describe("Agent settings", () => {
     expect(wrapper.findAll(".setting dd")[2].text()).toBe("mcp brands assets");
   });
 
+  describe("submission activity", () => {
+    const revision = {
+      ...event, action: "create_asset_version", assetUID: "a000000000000001", versionUID: "v000000000000002",
+      submission: { title: "Prism <studio>", version: 2, current: true, approvalState: "in_review" },
+    };
+
+    async function show(records, config) {
+      agents = [registered];
+      activity = records;
+      await render({ config });
+      await wrapper.get(".summary").trigger("click");
+      await flushPromises();
+    }
+
+    it("filters submissions on the server before paging and preserves the selection on refresh", async () => {
+      await show([event]);
+      activity = Array(9).fill(revision);
+      await wrapper.get(".only-submissions").trigger("click");
+      await flushPromises();
+      expect(get.mock.lastCall[1].params).toEqual({ count: 9, offset: 0, filter: "submissions" });
+      expect(wrapper.findAll(".submission-open")).toHaveLength(8);
+      activity = [revision];
+      await wrapper.get(".older").trigger("click");
+      await flushPromises();
+      expect(get.mock.lastCall[1].params).toEqual({ count: 9, offset: 8, filter: "submissions" });
+      expect(wrapper.findAll(".submission-open")).toHaveLength(9);
+      activity = [];
+      await wrapper.get(".refresh-activity").trigger("click");
+      await flushPromises();
+      expect(get.mock.lastCall[1].params).toEqual({ count: 9, offset: 0, filter: "submissions" });
+      expect(wrapper.text()).toContain("No submissions yet.");
+      activity = [event];
+      await wrapper.get(".activity-switch button").trigger("click");
+      await flushPromises();
+      expect(get.mock.lastCall[1].params).toEqual({ count: 9, offset: 0 });
+      expect(wrapper.find(".only-submissions").attributes("aria-pressed")).toBe("false");
+    });
+
+    it("links the exact reviewed revision and keeps file identifiers in a disclosure", async () => {
+      await show([revision]);
+      const row = wrapper.get(".activity .submission");
+      expect(row.get(".submission-title").text()).toBe("Prism <studio>");
+      expect(row.find("studio").exists()).toBe(false);
+      expect(row.get(".submission-version").text()).toBe("v2");
+      expect(row.get(".submission-status").text()).toBe("In Review");
+      expect(row.get(".submission-open").text()).toBe("Review");
+      expect(row.get(".submission-open").attributes("aria-label")).toContain("version 2");
+      expect(row.getComponent(RouterLinkStub).props("to")).toEqual({
+        name: "browse", query: { panel: "managed", submission: revision.assetUID, revision: revision.versionUID },
+      });
+      const ids = row.get("details.activity-ids");
+      expect(ids.element.open).toBe(false);
+      expect(ids.get("summary").text()).toBe("File IDs");
+      expect(ids.findAll("dd").map(field => field.text())).toEqual([revision.assetUID, revision.versionUID]);
+      expect(get.mock.calls.map(([path]) => path)).toEqual(["agents", "brands", "agents/client-one/activity"]);
+      expect(post).not.toHaveBeenCalled();
+      expect(patch).not.toHaveBeenCalled();
+    });
+
+    it.each([["draft", "Draft"], ["approved", "Approved"], ["rejected", "Rejected"], ["published", "Published"]])(
+      "offers to open a confirmed %s upload", async (approvalState, label) => {
+        await show([{ ...revision, action: "upload_asset", submission: { ...revision.submission, version: 1, approvalState } }]);
+        expect(wrapper.get(".submission-status").text()).toBe(label);
+        expect(wrapper.get(".submission-open").text()).toBe("Open file");
+      }
+    );
+
+    it("keeps superseded revisions readable without offering navigation to a replacement", async () => {
+      await show([
+        { ...revision, submission: { ...revision.submission, current: false, approvalState: undefined } },
+        { ...revision, submission: { ...revision.submission, current: false } },
+      ]);
+      expect(wrapper.findAll(".submission-status").map(item => item.text())).toEqual(["Superseded", "Superseded"]);
+      expect(wrapper.find(".submission-open").exists()).toBe(false);
+    });
+
+    it("does not link to inaccessible files or look them up", async () => {
+      await show([revision], { allow: (resource, grant) => resource !== "assets" || grant !== "view" });
+      expect(wrapper.find(".submission-open").exists()).toBe(false);
+      expect(get).toHaveBeenCalledTimes(3);
+    });
+
+    it("does not infer a submission from IDs, unrelated actions or failed events", async () => {
+      await show([
+        { ...revision, submission: undefined }, { ...revision, action: "get_asset" }, { ...revision, outcome: "denied" },
+        { ...revision, outcome: "failed" }, { ...revision, clientUID: "client-two" }, { ...revision, assetUID: "not-an-id" },
+        { ...revision, versionUID: "v00000000000002/" }, null,
+      ]);
+      expect(wrapper.find(".submission, .submission-open").exists()).toBe(false);
+      expect(wrapper.get(".activity").text()).toContain("Denied");
+      expect(wrapper.get(".activity").text()).not.toContain(revision.submission.title);
+    });
+
+    it("does not treat partial or malformed data as a confirmed current submission", async () => {
+      const invalid = [
+        { version: "2" }, { version: -1 }, { current: "true" }, { current: undefined }, { title: "  " },
+        { approvalState: "constructor" }, { approvalState: undefined }, { approvalState: "superseded" },
+      ];
+      await show(invalid.map(fields => ({ ...revision, submission: { ...revision.submission, ...fields } })));
+      expect(wrapper.find(".submission-open").exists()).toBe(false);
+    });
+  });
+
   it("shows campaign activity and lets the owner remove a previous brief grant", async () => {
     agents = [{ ...registered, briefs: true }];
     activity = ["list_campaigns", "get_campaign_brief"].map((action) => ({ ...event, action }));

@@ -491,7 +491,7 @@ export default {
       if (query.setup !== "guide") {
         delete query.brand;
       }
-      for (const key of ["panel", "files", "campaign", "status", "asset"]) {
+      for (const key of ["panel", "files", "campaign", "status", "asset", "submission", "revision"]) {
         delete query[key];
       }
       this.$router.replace({ query });

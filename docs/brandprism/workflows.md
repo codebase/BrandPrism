@@ -17,7 +17,7 @@ Saved brands and campaigns organize one shared library. [Human visibility](../..
 - [ ] Maintain regional variants of a brand.
 - [ ] Create a separate workspace for each client.
 - [ ] Let an agency work across assigned client workspaces.
-- [x] Browse [managed files for a selected brand](../../frontend/tests/vitest/component/asset/managed-library.test.js#L88).
+- [x] Browse [managed files for a selected brand](../../frontend/tests/vitest/component/asset/managed-library.test.js#L148).
 - [ ] Maintain an isolated asset library for each brand.
 - [ ] Maintain a global library of shared assets.
 - [ ] Share selected assets between brands with explicit permissions.
@@ -79,7 +79,7 @@ Saved brands and campaigns organize one shared library. [Human visibility](../..
 - [ ] Export custom design tokens for product teams.
 - [x] Copy [CSS declarations for starter kit fonts](../../frontend/tests/vitest/component/asset/brand-panels.test.js#L84).
 - [ ] Generate implementation snippets from a saved brand kit.
-- [x] Package [selected approved revisions in a downloadable ZIP](../../frontend/tests/vitest/component/asset/managed-library.test.js#L713).
+- [x] Package [selected approved revisions in a downloadable ZIP](../../frontend/tests/vitest/component/asset/managed-library.test.js#L773).
 - [ ] Export a brand book as a PDF.
 - [ ] Keep a version history of guideline changes.
 - [ ] Require approval for changes to published guidelines.
@@ -165,7 +165,7 @@ The [managed asset role tests](../../internal/api/assets_test.go#L643) show whic
 
 - [ ] Assign users to groups.
 - [ ] Manage department-level groups.
-- [x] Enforce [server-side managed asset permissions](../../internal/api/assets.go#L88) for viewing, editing, approval, sharing and download.
+- [x] Enforce [server-side managed asset permissions](../../internal/api/assets.go#L89) for viewing, editing, approval, sharing and download.
 - [x] Hide [a contributor’s drafts](../../internal/api/assets_test.go#L322) from other contributors and reviewers.
 - [ ] Evaluate access rules against user and resource attributes.
 - [ ] Set folder-level permissions.
@@ -218,10 +218,10 @@ The [managed asset role tests](../../internal/api/assets_test.go#L643) show whic
 - [ ] Approve multiple eligible versions in one action.
 - [ ] Review and decide from a mobile device.
 - [ ] Let a guest approve only the version shared for review.
-- [x] Add [a decision note](../../frontend/tests/vitest/component/asset/managed-library.test.js#L450) and opt in to sharing it with the submitting agent. Notes stay private from agents by default.
-- [x] [Reset sharing consent](../../frontend/tests/vitest/component/asset/managed-library.test.js#L485) when the note, recipient or revision changes.
-- [x] Supersede [previously shared feedback](../../internal/api/mcp_files_test.go#L403) when the latest decision is private.
-- [x] Show the [decision, user, date and version](../../frontend/src/component/asset/managed-inspector.vue#L132) in the file’s activity history.
+- [x] Add [a decision note](../../frontend/tests/vitest/component/asset/managed-library.test.js#L510) and opt in to sharing it with the submitting agent. Notes stay private from agents by default.
+- [x] [Reset sharing consent](../../frontend/tests/vitest/component/asset/managed-library.test.js#L545) when the note, recipient or revision changes.
+- [x] Supersede [previously shared feedback](../../internal/api/mcp_files_test.go#L434) when the latest decision is private.
+- [x] Show the [decision, user, date and version](../../frontend/src/component/asset/managed-inspector.vue#L144) in the file’s activity history.
 - [ ] Capture electronic sign-off against the reviewed version.
 - [ ] Expire approval after a specified interval.
 - [x] [Require renewed approval](../../internal/api/assets_test.go#L220) for a replacement file.
@@ -256,7 +256,7 @@ The [managed asset role tests](../../internal/api/assets_test.go#L643) show whic
 ## 19. Project & Campaign Management
 
 - [ ] Create and maintain projects.
-- [x] [Create a campaign within a brand](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L63) and [link managed files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L678) to it.
+- [x] [Create a campaign within a brand](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L63) and [link managed files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L738) to it.
 - [x] Reject [saved campaigns from another brand](../../internal/api/brands_test.go#L85) while preserving legacy text labels.
 - [x] [Rename a campaign and save a team brief or due date](../../internal/api/brand_campaign_test.go) under **Brand Kits → Details → Edit Campaign**. The brief allows up to 4,096 characters.
 - [x] [Share a brief and due date with authorized agents](setup.md#set-up-a-campaign-brief). Sharing starts off. Editing the name, brief or date clears the checkbox. Agents need [separate access to briefs and assets](../../internal/mcp/tool_campaigns_test.go).
@@ -295,7 +295,7 @@ The [managed asset role tests](../../internal/api/assets_test.go#L643) show whic
 - [ ] Receive device push notifications.
 - [ ] Send selected events to Slack.
 - [ ] Send selected events to Microsoft Teams.
-- [x] Record [per-asset activity](../../internal/api/assets.go#L351) with the acting user, action, note and revision.
+- [x] Record [per-asset activity](../../internal/api/assets.go#L356) with the acting user, action, note and revision.
 - [x] Inspect [activity for a registered agent](../../internal/api/agents_test.go#L130).
 - [ ] Browse a chronological feed across the library.
 - [ ] Follow a single asset.
@@ -343,10 +343,10 @@ The [asset download handler](../../internal/api/assets_download.go) includes ini
 - [ ] Strip embedded metadata from an export.
 - [ ] Strip GPS information while retaining other permitted metadata.
 - [ ] Rename downloads with a filename template.
-- [x] Bundle [eligible approved files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L713) into a ZIP and reject expired or unauthorized selections.
+- [x] Bundle [eligible approved files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L773) into a ZIP and reject expired or unauthorized selections.
 - [ ] Download a whole folder.
 - [ ] Download a whole collection.
-- [x] Download a [chosen historical revision](../../frontend/tests/vitest/component/asset/managed-library.test.js#L657) when permitted.
+- [x] Download a [chosen historical revision](../../frontend/tests/vitest/component/asset/managed-library.test.js#L717) when permitted.
 - [ ] Choose a video resolution.
 - [ ] Export an audio-only version.
 - [ ] Save a custom download preset.
@@ -439,7 +439,7 @@ These initial preset values are editable product targets. Dimensions are width �
 - [x] Record the [rights owner](../../frontend/src/component/asset/managed-rights.vue) for a managed asset.
 - [x] Store the [required credit line](../../internal/api/assets_test.go) for reviewers and authorized agents.
 - [ ] Record photographer details.
-- [x] Save [usage terms on each managed asset](../../frontend/tests/vitest/component/asset/managed-library.test.js#L438).
+- [x] Save [usage terms on each managed asset](../../frontend/tests/vitest/component/asset/managed-library.test.js#L498).
 - [ ] Maintain multiple structured license records per asset.
 - [ ] Associate signed license agreements with their assets.
 - [ ] Link model releases to covered assets.
@@ -452,7 +452,7 @@ These initial preset values are editable product targets. Dimensions are width �
 - [ ] Restrict usage by campaign.
 - [ ] Set a relative duration of use from the license start date.
 - [x] Record [license start dates](../../internal/entity/asset_rights.go) in UTC.
-- [x] Set the [last permitted date of use](../../frontend/tests/vitest/component/asset/managed-library.test.js#L438) for a managed asset.
+- [x] Set the [last permitted date of use](../../frontend/tests/vitest/component/asset/managed-library.test.js#L498) for a managed asset.
 
 ### Enforcement & Review
 

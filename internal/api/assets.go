@@ -82,7 +82,8 @@ type assetResponse struct {
 	CanDelete          bool
 	CanRestore         bool
 	CanShare           bool
-	ReviewAgent        string `json:"ReviewAgent,omitempty"`
+	ReviewAgent        string           `json:"ReviewAgent,omitempty"`
+	Submission         *assetSubmission `json:"Submission,omitempty"`
 }
 
 func describeAsset(a entity.Asset, s *entity.Session) assetResponse {
@@ -134,6 +135,10 @@ func assetDetails(c *gin.Context, s *entity.Session, uid string) {
 		return
 	}
 	item := details[0]
+	if err := describeSubmissions(db.WithContext(c.Request.Context()), s, &item); err != nil {
+		assetError(c, err)
+		return
+	}
 	if item.CanApprove {
 		to, err := agentReviewRecipient(db, s, &a)
 		if err != nil {

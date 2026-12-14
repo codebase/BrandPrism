@@ -291,6 +291,18 @@ Saving changed rights on an approved file returns it to draft and revokes its li
 
 ## Review and Sharing
 
+### Find an Agent’s Submission
+
+In **Settings → Agents**, expand the agent and select **Recent Activity → Submissions**. The owner can filter out routine calls such as status checks. Each available upload or revision shows its file title and version number. **File IDs** reveals the identifiers for matching a saved receipt.
+
+- **Review** opens the current pending revision. Check the image, permitted use and attribution before making a decision.
+- **Open file** shows details when the submission is current and no longer awaiting review.
+- **Superseded** identifies an older revision. Open **History** on the current file to inspect retained versions. If the file changes before a link opens, refresh Recent Activity and select the intended revision again.
+
+The file inspector identifies the submitting agent independently of its current connection. The model label comes from the agent. A missing label leaves the generation method unknown. Sharing a review note requires an eligible connection and explicit consent for that decision.
+
+### Compare and Deliver Files
+
 For a group of agent-submitted images, open **Managed Files → In Review** and select **Compare** beside any option. On phones, use the opposing arrows beside the filename. The grid contains only current options you can access. Select one to enlarge it, use the left and right arrows to move between options, or choose **Back to Grid**. **Review this option** opens the selected image and its usage terms for a decision. Check the rights before approving. The other files keep their own status, versions and review notes.
 
 Edit details before submitting the draft under **Review**. A reviewer can approve or reject it with a note. Select current approved files to download a custom ZIP of up to 100 MiB. In the managed panel, JPEG, PNG, WebP, GIF, MP4 and WebM have inline previews for supported formats up to 32 MiB. Video playback also depends on browser codec support.

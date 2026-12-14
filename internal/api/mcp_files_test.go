@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/photoprism/photoprism/internal/auth/acl"
 	"github.com/photoprism/photoprism/internal/entity"
 	"github.com/photoprism/photoprism/internal/mcp"
 	"github.com/photoprism/photoprism/pkg/http/header"
@@ -370,6 +371,36 @@ func TestAgentReviewFlow(t *testing.T) {
 	require.Equal(t, "AI Power Grid · MOSS Image", detail.Get("Versions.0.AIModel").String())
 	require.NotContains(t, detail.Raw, "private brief")
 	require.Equal(t, "Creative review "+brand.BrandSlug, detail.Get("ReviewAgent").String())
+	require.Equal(t, detail.Get("ReviewAgent").String(), detail.Get("Submission.Agent").String())
+	require.Equal(t, "AI Power Grid · MOSS Image", detail.Get("Submission.AIModel").String())
+	require.Equal(t, detail.Get("ReviewAgent").String(), detail.Get("Versions.0.SubmittedByAgent").String())
+	require.NotContains(t, detail.Raw, designer.id)
+	// Reviewers see who submitted this revision without receiving the version list,
+	// private prompt, grant or client ID. Contributors and scoped sessions do not.
+	var current entity.Asset
+	require.NoError(t, db.Where("asset_uid = ?", uid).Take(&current).Error)
+	actor := entity.UserFixtures.Get("bob")
+	actor.UserRole = acl.RoleReviewer.String()
+	reviewer := entity.NewSession(3600, 0).SetUser(&actor)
+	reviewerView := assetResponse{Asset: current}
+	require.NoError(t, describeSubmissions(db, reviewer, &reviewerView))
+	require.Equal(t, &assetSubmission{Agent: "Creative review " + brand.BrandSlug, AIModel: "AI Power Grid · MOSS Image"}, reviewerView.Submission)
+	require.Empty(t, reviewerView.Versions)
+	hidden := func(s *entity.Session, a entity.Asset) {
+		t.Helper()
+		result := assetResponse{Asset: a}
+		require.NoError(t, describeSubmissions(db, s, &result))
+		require.Nil(t, result.Submission)
+	}
+	unrelated := current
+	unrelated.BrandID = other.BrandUID
+	hidden(reviewer, unrelated)
+	replaced := current
+	replaced.VersionUID = rnd.GenerateUID(entity.AssetVersionUID)
+	hidden(reviewer, replaced)
+	hidden(entity.NewSession(3600, 0).SetUser(&actor).SetScope("assets"), current)
+	actor.UserRole = acl.RoleContributor.String()
+	hidden(entity.NewSession(3600, 0).SetUser(&actor), current)
 	decision := map[string]any{"Version": 1, "ApprovalState": "rejected", "ChangeNote": "Internal decision."}
 	owner("PUT", "assets/"+uid, decision, 200)
 	rejected := call(designer, status, read)
@@ -424,6 +455,11 @@ func TestAgentReviewFlow(t *testing.T) {
 	version["expected_brief_revision"] = input["expected_brief_revision"]
 	revised := call(designer, "create_asset_version", version)
 	require.EqualValues(t, 2, revised.Get("version").Int())
+	history := owner("GET", "assets/"+uid, nil, 200)
+	require.Equal(t, revised.Get("version_uid").String(), history.Get("Versions.0.UID").String())
+	for _, field := range []string{"Submission.Agent", "Versions.0.SubmittedByAgent", "Versions.1.SubmittedByAgent"} {
+		require.Equal(t, "Creative review "+brand.BrandSlug, history.Get(field).String())
+	}
 	deny(designer, status, read)
 	decision["Version"] = 2
 	owner("PUT", "assets/"+uid, decision, 409)
@@ -497,10 +533,14 @@ func TestAgentReviewFlow(t *testing.T) {
 	require.NotEmpty(t, owner("GET", otherPath, nil, 200).Get("ReviewAgent").String())
 	require.Positive(t, entity.DeleteClientGrants(peer.id))
 	require.False(t, owner("GET", otherPath, nil, 200).Get("ReviewAgent").Exists())
+	disconnected := owner("GET", otherPath, nil, 200)
+	require.Equal(t, "Creative review "+brand.BrandSlug, disconnected.Get("Submission.Agent").String())
+	require.False(t, disconnected.Get("Submission.AIModel").Exists())
 	owner("PUT", otherPath, map[string]any{"Version": 1, "ApprovalState": "rejected", "ShareWithAgent": true, "ReviewVersionUID": orphan.Get("version_uid").String(), "ChangeNote": "Sender left."}, 403)
 	owner("PUT", otherPath, map[string]any{"Version": 1, "ApprovalState": "rejected", "ChangeNote": "Private."}, 200)
 	require.NoError(t, db.Model(&entity.Asset{}).Where("asset_uid = ?", uid).Update("expires_at", "").Error)
 	require.NoError(t, db.Model(&entity.AgentPolicy{}).Where("client_uid = ?", designer.id).Update("disabled", true).Error)
+	require.Equal(t, "Creative review "+brand.BrandSlug, owner("GET", "assets/"+uid, nil, 200).Get("Submission.Agent").String())
 	deny(designer, "get_brand_kit", kit)
 	deny(designer, status, read)
 }

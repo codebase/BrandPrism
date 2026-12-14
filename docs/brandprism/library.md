@@ -35,7 +35,7 @@ Sections 1–12 cover how teams bring files into BrandPrism, find them and keep 
 - [ ] Preview assets full screen.
 - [ ] Compare selected assets side by side.
 - [ ] Move items by dragging and dropping them.
-- [x] [Select multiple managed files and merge tags](../../frontend/tests/vitest/component/asset/managed-library.test.js#L699).
+- [x] [Select multiple managed files and merge tags](../../frontend/tests/vitest/component/asset/managed-library.test.js#L759).
 - [ ] Apply other actions such as moving or archiving to the selection in bulk.
 - [ ] Archive assets and restore them to the library.
 - [ ] Recover deleted assets from a recycle bin.
@@ -48,7 +48,7 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 
 ### Visual Media
 
-- [x] Offer [on-demand previews](../../frontend/src/component/asset/managed-inspector.vue#L219) for downloadable JPEG, PNG, WebP and GIF files up to 32 MiB.
+- [x] Offer [on-demand previews](../../frontend/src/component/asset/managed-inspector.vue#L254) for downloadable JPEG, PNG, WebP and GIF files up to 32 MiB.
 - [ ] Manage raster images in JPG, PNG, WebP, AVIF, HEIC, TIFF and camera RAW formats.
 - [ ] Manage vectors in SVG, EPS and Adobe Illustrator (AI) formats.
 - [ ] Manage layered design files in PSD, PSB, INDD and Sketch formats.
@@ -75,9 +75,9 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 ### Upload Methods
 
 - [ ] Drag files into the library to upload them.
-- [x] [Upload several files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L286) and retain successful uploads when one fails.
+- [x] [Upload several files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L346) and retain successful uploads when one fails.
 - [x] [Copy an indexed original into a managed revision](../../internal/api/assets_test.go#L473) that survives changes to the indexed file.
-- [x] Open [an existing linked record](../../frontend/tests/vitest/component/asset/managed-library.test.js#L269) instead of creating another copy.
+- [x] Open [an existing linked record](../../frontend/tests/vitest/component/asset/managed-library.test.js#L329) instead of creating another copy.
 - [ ] Upload entire folders and preserve their hierarchy.
 - [ ] Support large file transfers.
 - [ ] Resume interrupted uploads.
@@ -350,7 +350,7 @@ All assistant operations must respect the requesting user’s permissions. [Exte
 
 ### Actions & Drafts
 
-- [x] [Submit work for human review](../../internal/api/mcp_files_test.go#L323) through an authorized external agent.
+- [x] [Submit work for human review](../../internal/api/mcp_files_test.go#L324) through an authorized external agent.
 - [x] [Check the current submission receipt](../../scripts/test/brandprism-mcp.test.mjs#L102) without acting on feedback. A revision needs a separate request.
 - [ ] Build a collection from a request.
 - [ ] Organize folders.
@@ -426,7 +426,7 @@ Example tasks include assembling a press kit from approved assets, grouping last
 - [ ] Inherit metadata from parent records.
 - [ ] Set folder-level defaults.
 - [ ] Set brand-level defaults.
-- [x] [Apply only changed metadata fields](../../frontend/tests/vitest/component/asset/managed-library.test.js#L699) across selected managed files.
+- [x] [Apply only changed metadata fields](../../frontend/tests/vitest/component/asset/managed-library.test.js#L759) across selected managed files.
 - [ ] Import metadata.
 - [ ] Export metadata.
 - [ ] Map CSV columns to fields.
@@ -445,7 +445,7 @@ The [asset lifecycle test](../../internal/entity/asset_test.go) exercises versio
 
 - [ ] Retain full version history without an application-defined revision limit.
 - [x] Keep [version history enabled by default](../../internal/config/customize/feature.go#L40) with [a switch in Settings](../../frontend/src/page/settings/content.vue#L10).
-- [x] Require [explicit overwrite confirmation](../../frontend/tests/vitest/component/asset/managed-library.test.js#L579) when versioning is off.
+- [x] Require [explicit overwrite confirmation](../../frontend/tests/vitest/component/asset/managed-library.test.js#L639) when versioning is off.
 - [x] [Upload a new version and reject stale replacements](../../internal/api/assets_test.go#L220).
 - [x] [Restore a previous version](../../internal/api/assets_test.go#L227) as a new draft with a reference to its source revision.
 - [ ] Distinguish major and minor revisions.
@@ -453,7 +453,7 @@ The [asset lifecycle test](../../internal/entity/asset_test.go) exercises versio
 - [ ] Compare two versions.
 - [ ] Highlight changes with a visual difference overlay.
 - [ ] Compare before and after with a slider.
-- [x] Record [review events with revision numbers](../../internal/api/assets.go#L351).
+- [x] Record [review events with revision numbers](../../internal/api/assets.go#L356).
 - [ ] Browse the approval status of every historical revision.
 - [ ] Set version-specific permissions.
 - [ ] Assign version-specific metadata.
@@ -469,14 +469,14 @@ The [asset lifecycle test](../../internal/entity/asset_test.go) exercises versio
 - [ ] Switch the active revision without creating a new draft.
 - [ ] Pin a published version.
 - [ ] Send automatic notifications when versions change.
-- [x] Show [version activity and notes](../../frontend/src/component/asset/managed-inspector.vue#L132) to users with access to file history.
+- [x] Show [version activity and notes](../../frontend/src/component/asset/managed-inspector.vue#L144) to users with access to file history.
 - [ ] Protect audit records from modification.
 
 ## 12. AI Provenance & Content Authenticity
 
 The [version model](../../internal/entity/asset_version.go) includes fields for generation status, model name, prompt and source version. Each item below covers capturing and exposing the information through the workflow.
 
-- [x] [Display AI-generated labels by revision](../../frontend/tests/vitest/component/asset/managed-library.test.js#L297) when declared. These labels rely on submitted metadata.
+- [x] [Display AI-generated labels by revision](../../frontend/tests/vitest/component/asset/managed-library.test.js#L357) when declared. These labels rely on submitted metadata.
 - [ ] Label AI-edited assets.
 - [ ] Identify the original source asset.
 - [ ] Link all parent assets.

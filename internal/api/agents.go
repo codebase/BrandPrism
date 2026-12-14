@@ -46,6 +46,20 @@ type agentResponse struct {
 	Connected bool   `json:"connected"`
 }
 
+const agentOwnerSessionKey = "agent_owner_session"
+
+type agentActivityResponse struct {
+	entity.AgentActivity
+	Submission *agentSubmissionInfo `json:"submission,omitempty" gorm:"-"`
+}
+
+type agentSubmissionInfo struct {
+	Title         string               `json:"title"`
+	Version       int                  `json:"version"`
+	Current       bool                 `json:"current"`
+	ApprovalState entity.ApprovalState `json:"approvalState,omitempty"`
+}
+
 // Agents registers the owner's guided OAuth client setup and activity history.
 func Agents(router *gin.RouterGroup) {
 	group := router.Group("/agents", authorizeAgentOwner)
@@ -90,6 +104,7 @@ func authorizeAgentOwner(c *gin.Context) {
 			return
 		}
 	}
+	c.Set(agentOwnerSessionKey, s)
 	c.Next()
 }
 
@@ -199,6 +214,7 @@ func agentTarget(c *gin.Context) *entity.AgentPolicy {
 // @Summary List recent agent actions without file contents or prompts
 // @Tags Agents
 // @Param uid path string true "Agent client ID"
+// @Param filter query string false "Show committed uploads and revisions only" Enums(submissions)
 // @Param count query int false "Page size (1–1000)" default(100)
 // @Param offset query int false "Start index" default(0)
 // @Router /api/v1/agents/{uid}/activity [get]
@@ -211,12 +227,87 @@ func listAgentActivity(c *gin.Context) {
 	if !ok {
 		return
 	}
-	items := make([]entity.AgentActivity, 0)
-	if err := entity.Db().Where("client_uid = ?", p.ClientUID).Order("id DESC").Limit(count).Offset(offset).Find(&items).Error; err != nil {
+	db := entity.Db().WithContext(c.Request.Context())
+	activity := db.Model(&entity.AgentActivity{}).Where("client_uid = ?", p.ClientUID)
+	if filters, provided := c.GetQueryArray("filter"); provided {
+		if len(filters) != 1 || filters[0] != "submissions" {
+			AbortBadRequest(c)
+			return
+		}
+		// Filter receipt events before pagination. Retain the historical IDs
+		// even when the owner can no longer see the submitted file.
+		activity = activity.Where("outcome = ? AND action IN ?", "allowed", []string{"upload_asset", "create_asset_version"}).
+			Where("LENGTH(asset_uid) > 0 AND LENGTH(version_uid) > 0")
+	}
+	items := make([]agentActivityResponse, 0)
+	if err := activity.Order("id DESC").Limit(count).Offset(offset).Find(&items).Error; err != nil {
+		AbortUnexpectedError(c)
+		return
+	}
+	owner, _ := c.Get(agentOwnerSessionKey)
+	s, _ := owner.(*entity.Session)
+	if err := describeAgentSubmissions(db, s, p, items); err != nil {
 		AbortUnexpectedError(c)
 		return
 	}
 	c.JSON(http.StatusOK, items)
+}
+
+// Only committed submissions carry immutable version IDs. Resolve the current
+// title for the owner without requiring a live client or retaining it in history.
+func describeAgentSubmissions(db *gorm.DB, s *entity.Session, p *entity.AgentPolicy, items []agentActivityResponse) error {
+	if s == nil || !s.IsSuperAdmin() || !assetTeamSession(s) || !assetManager(s) || !assetGrant(s, acl.ActionView) ||
+		!rnd.IsUID(p.BrandUID, entity.BrandUID) {
+		return nil
+	}
+	byVersion := make(map[string][]int)
+	var ids []string
+	for i, item := range items {
+		if item.ClientUID != p.ClientUID || item.Outcome != "allowed" || (item.Action != "upload_asset" && item.Action != "create_asset_version") ||
+			!rnd.IsUID(item.AssetUID, entity.AssetUID) || !rnd.IsUID(item.VersionUID, entity.AssetVersionUID) {
+			continue
+		}
+		if _, ok := byVersion[item.VersionUID]; !ok {
+			ids = append(ids, item.VersionUID)
+		}
+		byVersion[item.VersionUID] = append(byVersion[item.VersionUID], i)
+	}
+	// Bound the parameter count for a full 1,000-event page on SQLite.
+	for len(ids) > 0 {
+		n := min(500, len(ids))
+		var rows []struct {
+			AssetUID      string `gorm:"column:asset_uid"`
+			VersionUID    string `gorm:"column:version_uid"`
+			Title         string
+			VersionNumber int
+			IsCurrent     bool
+			ApprovalState entity.ApprovalState
+		}
+		err := visibleAssets(db, s).
+			Select("assets.asset_uid, v.version_uid, assets.asset_title AS title, v.version_number, v.version_uid = assets.version_uid AS is_current, assets.approval_state").
+			Joins("JOIN brands b ON b.brand_uid = assets.brand_id AND b.deleted_at IS NULL").
+			Joins("JOIN asset_versions v ON v.asset_id = assets.asset_uid AND v.created_by = assets.created_by").
+			Where("assets.brand_id = ? AND v.version_uid IN ? AND v.version_number > 0", p.BrandUID, ids[:n]).
+			Where("((v.version_number = assets.version AND v.version_uid = assets.version_uid) OR (v.version_number < assets.version AND v.version_uid <> assets.version_uid))").
+			Find(&rows).Error
+		if err != nil {
+			return err
+		}
+		for _, row := range rows {
+			for _, i := range byVersion[row.VersionUID] {
+				item := &items[i]
+				if item.AssetUID != row.AssetUID || (item.Action == "upload_asset") != (row.VersionNumber == 1) {
+					continue
+				}
+				item.Submission = &agentSubmissionInfo{Title: row.Title, Version: row.VersionNumber, Current: row.IsCurrent}
+				if row.IsCurrent {
+					item.Submission.ApprovalState = row.ApprovalState
+				}
+			}
+		}
+		ids = ids[n:]
+	}
+	return nil
 }
 
 // @Summary Register a public OAuth app restricted to one saved brand

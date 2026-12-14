@@ -64,6 +64,12 @@ Call `get_asset` for each source, including logos. With a managed grant the resp
 
 Dates include the entire first and last UTC days. Outside that window the asset is unavailable. An omitted delivery value keeps existing permissions. With `no_links`, authorized managed agents can still work on the file but public links and catalog-wide access are disabled. With `team_only`, the file disappears from MCP, including kit references and review receipts. A denied read cannot be retried through a broader connection.
 
+#### Locate a Review in the App
+
+An owner can select **Settings → Agents → Recent Activity → Submissions** to find the exact asset and version IDs in a receipt. Retained earlier submissions appear as superseded and cannot open a newer revision. A managed client checks its own receipt with `get_submission_status`. It cannot read the owner’s activity endpoint.
+
+The owner’s `GET /api/v1/agents/{uid}/activity` accepts `filter=submissions` to select committed uploads and revisions before pagination. A matching retained revision can include `submission.title` (the current title), `version` and `current` in the submission object. Only current revisions include `approvalState`. Missing details do not grant permission to resolve a different version.
+
 #### Compare Image Options
 
 For two to four new generated PNG, JPEG or WebP images, first check the `upload_asset` tool schema for all three review fields. Obtain approval to submit the complete set. Provide `ai_model`, a fresh random `review_batch` of 32 lowercase hex characters and a distinct integer `review_option` from 1 through 4. Submit sequentially. After the first file, include its receipt’s `version_uid` as `review_anchor` on every later upload. Keep all metadata identical across chunks of one file. Omit these fields for ordinary files and revisions.

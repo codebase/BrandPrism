@@ -136,7 +136,7 @@
       <button v-else-if="more" type="button" class="action-muted load-more" @click="load(true)">{{ $gettext("Load More") }}</button>
       <div v-if="dragging" class="drop-target">{{ $gettext("Drop files to upload") }}</div>
       <review-options v-if="comparison && !active && canCompare(comparison)" :anchor="comparison" @close="comparison = null" @review="openOption" />
-      <managed-inspector v-if="active" ref="inspector" :key="active.UID" :brands="brands" :asset="active" @close="active = null" @change="changed" />
+      <managed-inspector v-if="active" ref="inspector" :key="active.UID" :brands="brands" :asset="active" @close="closeInspector" @change="changed" />
     </template>
     <p v-else>{{ $gettext("Sign in with library access to manage files.") }}</p>
   </section>
@@ -204,6 +204,17 @@ export default {
     setupQuery() {
       return this.setupBrand ? { setup: "guide", brand: this.setupBrand.UID } : { setup: "guide" };
     },
+    // An activity link pins both IDs. Never substitute the newest revision.
+    submissionLink() {
+      const query = this.$route?.query;
+      if (!this.allowed || !this.$config.allow("assets", "view") || query?.panel !== "managed" || query.setup ||
+        (query.submission === undefined && query.revision === undefined)) {
+        return null;
+      }
+      const { submission, revision } = query;
+      return typeof submission === "string" && /^a[a-zA-Z0-9]{15}$/.test(submission) &&
+        typeof revision === "string" && /^v[a-zA-Z0-9]{15}$/.test(revision) ? submission + "/" + revision : "";
+    },
     // A guide may link to a visible revision outside the first page of results.
     setupAsset() {
       const uid = this.$route?.query?.asset;
@@ -264,6 +275,9 @@ export default {
         this.deselect();
       }
     },
+    submissionLink(link) {
+      this.openSubmission(link);
+    },
     setupAsset(uid) {
       this.comparison = null;
       this.detail?.abort();
@@ -287,6 +301,7 @@ export default {
     if (!this.guiding) {
       this.load();
       this.checkLinked();
+      this.openSubmission(this.submissionLink);
     }
     this.loadBrands();
   },
@@ -441,7 +456,27 @@ export default {
         this.$nextTick(() => this.$refs.inspector?.openCompared(asset, preview, review));
       }
     },
-    async inspect(item, focusRights = false) {
+    closeInspector() {
+      this.active = null;
+      if (this.submissionLink !== null) {
+        const query = { ...this.$route.query };
+        delete query.submission;
+        delete query.revision;
+        this.$router.replace({ query });
+      }
+    },
+    openSubmission(link) {
+      if (this.active || this.busy || link === null) {
+        return;
+      }
+      if (!link) {
+        this.error = this.$gettext("This submission link is incomplete. Open Recent Activity and select the file again.");
+        return;
+      }
+      const [uid, revision] = link.split("/");
+      this.inspect({ UID: uid }, false, revision);
+    },
+    async inspect(item, focusRights = false, revision = "") {
       this.comparison = null;
       const brandID = this.setupBrand?.UID;
       if (this.guiding && !brandID) {
@@ -454,6 +489,15 @@ export default {
       try {
         const { data } = await $api.get(recordPath(item), { signal: request.signal });
         if (!request.signal.aborted) {
+          if (revision) {
+            if (this.submissionLink !== item.UID + "/" + revision || this.busy || this.active) {
+              return;
+            }
+            if (data?.UID !== item.UID || data.VersionUID !== revision || data.DeletedAt || !data.Submission?.Agent) {
+              this.error = this.$gettext("This submission is no longer current. Refresh Recent Activity to find the latest version.");
+              return;
+            }
+          }
           if (brandID) {
             if (brandID !== this.setupBrand?.UID || data?.UID !== item.UID || data.BrandID !== brandID || data.DeletedAt || !data.VersionUID) {
               this.error = this.$gettext("This file is unavailable for the selected brand.");
@@ -462,6 +506,12 @@ export default {
             this.setupFile = data;
           }
           this.active = data;
+          if (revision && data.ApprovalState === "in_review") {
+            await this.$nextTick();
+            if (this.active?.VersionUID === revision) {
+              this.$refs.inspector?.openSubmission();
+            }
+          }
           if (focusRights && data.CanEdit && !data.License?.trim()) {
             await this.$nextTick();
             this.$el.querySelector(".managed-inspector [name=License]")?.focus();

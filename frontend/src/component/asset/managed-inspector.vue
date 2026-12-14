@@ -17,6 +17,14 @@
           <i class="mdi mdi-tray-arrow-down" aria-hidden="true"></i>{{ $gettext("Download") }}
         </button>
       </div>
+      <dl v-if="submission && (section !== 'history' || !currentVersion)" class="submission">
+        <dt>{{ $gettext("Submitted by agent") }}</dt>
+        <dd class="submission-agent"><bdi>{{ submission.agent }}</bdi></dd>
+        <template v-if="submission.model">
+          <dt>{{ $gettext("Reported AI model") }}</dt>
+          <dd class="submission-model"><bdi>{{ submission.model }}</bdi></dd>
+        </template>
+      </dl>
       <p v-if="rightsWarning" class="notice rights-warning" role="status">{{ rightsWarning }} {{ $gettext("Downloads are disabled.") }}</p>
       <button v-if="canPreview && !preview" type="button" class="action-muted" :disabled="busy" @click="showPreview">{{ $gettext("Preview File") }}</button>
       <img v-if="preview && asset.MimeType.startsWith('image/')" :src="preview" :alt="asset.Title" />
@@ -53,7 +61,7 @@
           </template>
         </fieldset>
         <dl>
-          <template v-if="currentVersion?.AIGenerated">
+          <template v-if="!submission && currentVersion?.AIGenerated">
             <dt>{{ $gettext("Origin") }}</dt>
             <dd><bdi>{{ generationLabel(currentVersion) }}</bdi></dd>
           </template>
@@ -65,7 +73,7 @@
       </form>
       <template v-else-if="section === 'review'">
         <managed-rights :asset="asset">
-          <p v-if="currentVersion?.AIGenerated"><bdi>{{ generationLabel(currentVersion) }}</bdi></p>
+          <p v-if="!submission && currentVersion?.AIGenerated"><bdi>{{ generationLabel(currentVersion) }}</bdi></p>
         </managed-rights>
         <p v-if="dirty">{{ $gettext("Save your edits in Details before changing the review status.") }}</p>
         <fieldset :disabled="busy || dirty">
@@ -111,11 +119,15 @@
           </fieldset>
         </form>
         <h3>{{ $gettext("Versions") }}</h3>
-        <article v-for="version in asset.Versions" :key="version.UID">
+        <article v-for="{ version, origin, note } in versionRows" :key="version.UID">
           <strong>v{{ version.VersionNumber }} · <bdi>{{ version.FileName }}</bdi></strong>
           <small>{{ size(version.FileSize) }} · {{ date(version.CreatedAt) }}</small>
-          <small v-if="version.AIGenerated"><bdi>{{ generationLabel(version) }}</bdi></small>
-          <p v-if="version.ChangeNote">{{ version.ChangeNote }}</p>
+          <template v-if="origin">
+            <small class="submission-agent">{{ $gettext("Submitted by agent") }} · <bdi>{{ origin.agent }}</bdi></small>
+            <small v-if="origin.model" class="submission-model">{{ $gettext("Reported AI model") }} · <bdi>{{ origin.model }}</bdi></small>
+          </template>
+          <small v-else-if="version.AIGenerated"><bdi>{{ generationLabel(version) }}</bdi></small>
+          <p v-if="note">{{ note }}</p>
           <div v-if="version.UID !== asset.VersionUID && (canDownloadHistory || asset.CanRestore)" class="actions">
             <button v-if="canDownloadHistory" type="button" class="action-muted download-history" :disabled="busy" @click="download(version)">{{ $gettext("Download") }}</button>
             <button v-if="asset.CanRestore" type="button" class="action-muted restore" :disabled="busy || dirty" @click="restore = version">{{ $gettext("Restore") }}</button>
@@ -150,6 +162,15 @@ import { campaignsFor } from "common/saved-brands";
 import $util from "common/util";
 import { assetBlob, assetError, assetStates, fileName, restoreAsset, rightsNotice, rightsStatus, updateAsset, uploadAsset, useRightsDay, versioningDisabled } from "common/managed-assets";
 
+function displayName(value) {
+  return typeof value === "string" ? $util.stripBidiControls(value).trim() : "";
+}
+
+function attribution(name, model) {
+  const agent = displayName(name);
+  return agent ? { agent, model: displayName(model) } : null;
+}
+
 function metadata(asset) {
   const fields = ["Title", "Caption", "BrandID", "CampaignID", "Keywords", ...rightsFields];
   return Object.fromEntries(fields.map((name) => [name, asset[name] || ""]));
@@ -177,6 +198,20 @@ export default {
     // currentVersion matches the active revision even when history is reordered or partial.
     currentVersion() {
       return this.asset.VersionUID && this.asset.Versions?.find((version) => version.UID === this.asset.VersionUID);
+    },
+    // The current submission is visible to reviewers even without version history.
+    submission() {
+      const source = this.asset.Submission;
+      return this.asset.VersionUID ? attribution(source?.Agent, source?.AIModel) : null;
+    },
+    versionRows() {
+      return (this.asset.Versions || []).map((version) => {
+        const origin = version.UID === this.asset.VersionUID && this.submission
+          ? this.submission : attribution(version.SubmittedByAgent, version.AIModel);
+        // Suppress only the server's redundant upload note, never infer an agent from a note.
+        const automatic = origin && displayName(version.ChangeNote) === "Submitted for human review by " + origin.agent;
+        return { version, origin, note: automatic ? "" : version.ChangeNote };
+      });
     },
     versioningOff() {
       return versioningDisabled(this.$config);
@@ -299,9 +334,13 @@ export default {
     this.clearPreview();
   },
   methods: {
+    // Deep links select a tab only. Preview and review decisions require user action.
+    openSubmission() {
+      this.section = this.tabs.some((tab) => tab.id === "review") ? "review" : "details";
+    },
     // generationLabel includes only the public model name for generated versions.
     generationLabel(version) {
-      const model = version.AIModel?.trim();
+      const model = displayName(version.AIModel);
       return model ? this.$gettext("AI-generated with %{model}", { model }) : this.$gettext("AI-generated");
     },
     campaignsFor,
@@ -496,6 +535,8 @@ textarea { resize: vertical; }
 .group { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 9px 14px; font-size: 13px; margin-top: 22px; }
 dd { text-align: end; }
+dl.submission { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 3px 12px; margin: -6px 0 16px; }
+.submission dd { min-width: 0; font-weight: 550; }
 .notice { margin-bottom: 14px; padding: 12px; border-radius: 12px; background: var(--fill); }
 .overwrite-warning {
   padding: 12px;
