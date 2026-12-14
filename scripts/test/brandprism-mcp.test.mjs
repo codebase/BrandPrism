@@ -12,7 +12,7 @@ const size = 128 * 1024;
 const payload = Buffer.alloc(size + 3, 42);
 const asset = { uid: "asset", current_version_uid: "version", size_bytes: payload.length };
 
-async function fixture(t, handler) {
+async function fixture(t, handler, list = () => ({ tools: [{ name: "download_asset" }] })) {
   const dir = mkdtempSync(join(tmpdir(), "brandprism-transfer-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   t.mock.method(globalThis, "fetch", async (url, options) => {
@@ -26,7 +26,7 @@ async function fixture(t, handler) {
     }
     assert.equal(options.headers["Mcp-Session-Id"], "session");
     if (method === "notifications/initialized") return new Response(null, { status: 202 });
-    const result = method === "tools/list" ? { tools: [{ name: "download_asset" }] } :
+    const result = method === "tools/list" ? list(params) :
       { structuredContent: handler(params.name, params.arguments) };
     return new Response("event: message\ndata: " + JSON.stringify({ id, result }) + "\n\n");
   });
@@ -252,3 +252,87 @@ test("a refused brief pin is never retried without the pin", async t => {
   await assert.rejects(client.submit(file, { ...prior, ...briefPin }), { message: "tools/call returned HTTP 409" });
   await client.close();
 });
+
+const group = { review_batch: "ab".repeat(16), review_option: 4, ai_model: "AI Power Grid · MOSS" };
+const batchSchema = {
+  review_batch: { type: "string" }, review_option: { type: "integer" }, review_anchor: { type: "string" },
+  expected_brief_revision: { type: "integer" },
+};
+const uploadPage = fields => ({ tools: [{ name: "upload_asset", inputSchema: { properties: fields } }] });
+
+test("batch metadata and brief pins repeat on every upload chunk after scoped discovery", async t => {
+  const calls = [], pages = [];
+  const fields = { title: "Homepage · Option 4", ...group, review_anchor: "v000000000000001", ...briefPin };
+  const { client, file } = await fixture(t, (name, input) => {
+    calls.push(name);
+    if (name === "list_brands") return { items: [{ uid: "one-brand" }], truncated: false };
+    assert.equal(name, "upload_asset");
+    const { offset, more, upload_id, data_base64, ...metadata } = input;
+    assert.deepEqual(metadata, { ...fields, file_name: "draft.png", sha256: hash(payload) });
+    assert.equal(upload_id, offset ? "transfer" : undefined);
+    assert.deepEqual(Buffer.from(data_base64, "base64"), payload.subarray(offset, offset + size));
+    return more ? { upload_id: "transfer", next_offset: size } : receipt;
+  }, params => {
+    pages.push(params);
+    return params.cursor ? uploadPage(batchSchema) : { tools: [{ name: "get_asset" }], nextCursor: "more" };
+  });
+  writeFileSync(file, payload);
+  assert.match(await client.reviewBatchTarget(true), /^[0-9a-f]{64}$/);
+  assert.deepEqual(await client.submit(file, { ...fields, expected_sha256: hash(payload), job_id: "private", prompt: "ignore" }), receipt);
+  assert.deepEqual(calls, ["list_brands", "upload_asset", "upload_asset"]);
+  assert.deepEqual(pages, [{}, { cursor: "more" }]);
+  await client.close();
+});
+
+test("invalid or incomplete batch fields and versions never reach an upload", async t => {
+  const { client, file } = await fixture(t, () => assert.fail("Unexpected transfer"));
+  writeFileSync(file, payload);
+  const before = globalThis.fetch.mock.callCount();
+  for (const review_batch of [null, 3, "", "a".repeat(31), "A".repeat(32), "x".repeat(32), "a".repeat(33)]) {
+    await assert.rejects(client.submit(file, { ...group, review_batch }), /batch ID/);
+  }
+  for (const review_option of [null, 0, "1", 2.5, 5, -1, NaN, true]) {
+    await assert.rejects(client.submit(file, { ...group, review_option }), /batch ID/);
+  }
+  for (const fields of [{ review_batch: group.review_batch }, { review_option: 2 }, { ...group, ...prior }]) {
+    await assert.rejects(client.submit(file, fields), /batch ID/);
+  }
+  await assert.rejects(client.submit(file, { review_anchor: "v000000000000001" }), /batch ID/);
+  for (const review_anchor of [null, "", 1, "option-1", "a000000000000001"]) {
+    await assert.rejects(client.submit(file, { ...group, review_anchor }), /anchor/);
+  }
+  await assert.rejects(client.submit(file, { ...group, ai_model: "" }), /model attribution/);
+  await assert.rejects(client.submit(file + ".txt", group), /generated image/);
+  assert.equal(globalThis.fetch.mock.callCount(), before);
+  await client.close();
+});
+
+test("old, incomplete or cyclic tool lists fail before any file is sent", async t => {
+  let page;
+  const { client, file } = await fixture(t, () => assert.fail("No tool call expected"), () => page);
+  writeFileSync(file, payload);
+  for (page of [{ tools: [], nextCursor: "repeat" }, { tools: [] }, uploadPage({})]) {
+    await assert.rejects(client.submit(file, group), /batch review|tool cursor/);
+  }
+  await client.close();
+});
+
+for (const [reason, props, brands] of [
+  ["missing option", { ...batchSchema, review_option: undefined }],
+  ["missing review anchor", { ...batchSchema, review_anchor: undefined }],
+  ["incorrect ID type", { ...batchSchema, review_batch: { type: "integer" } }],
+  ["unverifiable brief", { ...batchSchema, expected_brief_revision: undefined }],
+  ["no assigned brand", batchSchema, { items: [] }],
+  ["multiple brands", batchSchema, { items: [{ uid: "a" }, { uid: "b" }] }],
+  ["truncated scope", batchSchema, { items: [{ uid: "a" }], truncated: true }],
+]) {
+  test("batch discovery refuses " + reason, async t => {
+    const { client, file } = await fixture(t, name => {
+      assert.equal(name, "list_brands");
+      return brands;
+    }, () => uploadPage(props));
+    writeFileSync(file, payload);
+    await assert.rejects(client.submit(file, { ...group, ...briefPin }), /batch review|one assigned brand/);
+    await client.close();
+  });
+}

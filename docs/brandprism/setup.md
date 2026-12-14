@@ -277,6 +277,8 @@ To back up the app, stop it and copy the entire private volume or native data di
 
 ## Review and Sharing
 
+For a group of agent-submitted images, open **Managed Files → In Review** and select **Compare** beside any option. On phones, use the opposing arrows beside the filename. The grid contains only current options you can access. Select one to enlarge it, use the left and right arrows to move between options, or choose **Back to Grid**. **Review this option** opens the selected image and its usage terms for a decision. Check the rights before approving. The other files keep their own status, versions and review notes.
+
 Edit details before submitting the draft under **Review**. A reviewer can approve or reject it with a note. Select current approved files to download a custom ZIP of up to 100 MiB. In the managed panel, JPEG, PNG, WebP, GIF, MP4 and WebM have inline previews for supported formats up to 32 MiB. Video playback also depends on browser codec support.
 
 Authorized managers can issue links for 1, 7 or 30 days. Anyone with the link can download the approved version until the earlier of the link deadline or rights expiry. Usage dates are valid through the end of the selected UTC day. The URL appears once. Revocation, a new draft, replacement, restoration or archiving invalidates the link. A recipient may keep copies they have already downloaded.
@@ -320,6 +322,8 @@ On any failure, keep the source library and backups intact. Check the extraction
 Startup reads album YAML when no albums exist. It skips empty albums without filters. Missing sidecars can break album membership. Verify playback, metadata and albums before removing temporary copies. `photos.jsonl` is for reference only.
 
 ### Recover Managed Files
+
+If private brand records were included, `review_set` and `review_option` in the revision inventory can help match submitted images. The set number is local to that archive. A replacement or restored revision stands alone. Ordinary uploads cannot reconstruct an agent’s original submission receipts. A full database and file backup preserves the original relationships.
 
 [Verify the managed inventory](#verify-managed-files-offline) before uploading anything. Use `managed/manifest.jsonl` to match each original name and version to its numbered `entry` in `managed/files/`. Give a private copy a safe local name and re-upload it to Managed Files for review. Restored revisions can refer to the same stored bytes. Treat the names as metadata, never as trusted paths. Permanently overwritten versions cannot be recovered. To retain the database, approvals, version history, account records and settings, use a [stopped full-volume backup](#recover-a-complete-library) and plan for fresh access.
 

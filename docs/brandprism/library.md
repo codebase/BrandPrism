@@ -48,7 +48,7 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 
 ### Visual Media
 
-- [x] Offer [on-demand previews](../../frontend/src/component/asset/managed-inspector.vue#L203) for downloadable JPEG, PNG, WebP and GIF files up to 32 MiB.
+- [x] Offer [on-demand previews](../../frontend/src/component/asset/managed-inspector.vue#L207) for downloadable JPEG, PNG, WebP and GIF files up to 32 MiB.
 - [ ] Manage raster images in JPG, PNG, WebP, AVIF, HEIC, TIFF and camera RAW formats.
 - [ ] Manage vectors in SVG, EPS and Adobe Illustrator (AI) formats.
 - [ ] Manage layered design files in PSD, PSB, INDD and Sketch formats.
@@ -207,9 +207,11 @@ Example queries include “Which transparent logo is the latest approved version
 
 The optional [AI Power Grid helper](grid.md) runs separately from the app. The checks below use simulated provider responses. They establish request and review behavior only. A real request requires a separate key, explicit authorization and a cost ceiling.
 
-- [x] Prepare [one batch request for four options](../../scripts/test/brandprism-grid.test.mjs#L37) with a cost ceiling and no fixed seed.
-- [x] [Look up an interrupted request](../../scripts/test/brandprism-grid.test.mjs#L67) by client reference without resending it.
-- [x] [Verify the chosen file and submit it for review](../../scripts/test/brandprism-grid.test.mjs#L50) while keeping other candidates local.
+- [x] Prepare [one batch request for four options](../../scripts/test/brandprism-grid.test.mjs#L39) with a cost ceiling and no fixed seed.
+- [x] [Look up an interrupted request](../../scripts/test/brandprism-grid.test.mjs#L69) by client reference without resending it.
+- [x] [Verify the chosen file and submit it for review](../../scripts/test/brandprism-grid.test.mjs#L52) while keeping other candidates local.
+- [x] Send [two to four saved options](grid.md#send-all-options-for-review) to separate reviews and [resume interrupted submissions](../../scripts/test/brandprism-grid.test.mjs#L295) without repeating uncertain sends.
+- [x] [Compare accessible images](../../frontend/tests/vitest/component/asset/review-options.test.js), enlarge one and navigate with the keyboard. [Review access](../../internal/api/assets_test.go#L447) is checked per file and revision.
 - [ ] Generate images from text prompts inside BrandPrism.
 - [ ] Transform an existing image with a prompt.
 - [ ] Guide generation with a reference image.
@@ -226,7 +228,7 @@ The optional [AI Power Grid helper](grid.md) runs separately from the app. The c
 - [ ] Create social graphics.
 - [ ] Generate mockups.
 - [ ] Generate several variations of one concept.
-- [ ] Generate and compare batches in the app.
+- [ ] Start a paid generation batch inside the app and track its progress.
 - [ ] Improve a draft prompt.
 - [ ] Set negative prompts on supported models.
 - [ ] Set the seed on supported models.
@@ -348,7 +350,7 @@ All assistant operations must respect the requesting user’s permissions. [Exte
 
 ### Actions & Drafts
 
-- [x] [Submit work for human review](../../internal/api/mcp_files_test.go#L177) through an authorized external agent.
+- [x] [Submit work for human review](../../internal/api/mcp_files_test.go#L313) through an authorized external agent.
 - [x] [Check the current submission receipt](../../scripts/test/brandprism-mcp.test.mjs#L102) without acting on feedback. A revision needs a separate request.
 - [ ] Build a collection from a request.
 - [ ] Organize folders.
@@ -451,7 +453,7 @@ The [asset lifecycle test](../../internal/entity/asset_test.go) exercises versio
 - [ ] Compare two versions.
 - [ ] Highlight changes with a visual difference overlay.
 - [ ] Compare before and after with a slider.
-- [x] Record [review events with revision numbers](../../internal/api/assets.go#L303).
+- [x] Record [review events with revision numbers](../../internal/api/assets.go#L322).
 - [ ] Browse the approval status of every historical revision.
 - [ ] Set version-specific permissions.
 - [ ] Assign version-specific metadata.
@@ -467,7 +469,7 @@ The [asset lifecycle test](../../internal/entity/asset_test.go) exercises versio
 - [ ] Switch the active revision without creating a new draft.
 - [ ] Pin a published version.
 - [ ] Send automatic notifications when versions change.
-- [x] Show [version activity and notes](../../frontend/src/component/asset/managed-inspector.vue#L129) to users with access to file history.
+- [x] Show [version activity and notes](../../frontend/src/component/asset/managed-inspector.vue#L133) to users with access to file history.
 - [ ] Protect audit records from modification.
 
 ## 12. AI Provenance & Content Authenticity
@@ -480,9 +482,9 @@ The [version model](../../internal/entity/asset_version.go) includes fields for 
 - [ ] Link all parent assets.
 - [ ] Record the generation prompt.
 - [ ] Record the negative prompt.
-- [x] Record a supplied [model name on an agent submission](../../internal/api/mcp_files.go#L107).
+- [x] Record a supplied [model name on an agent submission](../../internal/api/mcp_files.go#L122).
 - [ ] Record the model version.
-- [x] Include the [Grid provider in the submitted model label](../../scripts/test/brandprism-grid.test.mjs#L50).
+- [x] Include the [Grid provider in the submitted model label](../../scripts/test/brandprism-grid.test.mjs#L52).
 - [ ] Track the provider in a separate, verified field.
 - [ ] Preserve generation parameters.
 - [ ] Record the seed when available.

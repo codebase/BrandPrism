@@ -95,13 +95,22 @@
         </div>
         <div v-for="item in files" :key="item.UID" class="file-row" :class="{ chosen: checked.includes(item.UID) }">
           <input v-model="checked" type="checkbox" :aria-label="$gettext('Select %{name}', { name: item.Title || item.FileName })" :value="item.UID" :disabled="!!busy" />
-          <button type="button" class="file-open" :disabled="!!busy" @click="inspect(item)">
-            <managed-thumbnail :asset="item" />
-            <span class="identity">
-              <bdi>{{ item.Title || item.FileName }}</bdi>
-              <small><bdi>{{ item.FileName }}</bdi> · {{ size(item.FileSize) }}</small>
-            </span>
-          </button>
+          <div class="file-name">
+            <button type="button" class="file-open" :disabled="!!busy" @click="inspect(item)">
+              <managed-thumbnail :asset="item" />
+              <span class="identity">
+                <bdi>{{ item.Title || item.FileName }}</bdi>
+                <small><bdi>{{ item.FileName }}</bdi> · {{ size(item.FileSize) }}</small>
+              </span>
+            </button>
+            <button
+              v-if="canCompare(item)" type="button" class="compare-options" :disabled="!!busy || loading" aria-haspopup="dialog"
+              :aria-label="$gettext('Compare options for %{name}', { name: item.Title || item.FileName })"
+              :title="$gettext('Compare Options')" @click="compare(item, $event)"
+            >
+              <i class="mdi mdi-compare-horizontal" aria-hidden="true"></i><span>{{ $gettext("Compare") }}</span>
+            </button>
+          </div>
           <span class="classification">
             <bdi>{{ savedName(brands, item.BrandID) || "—" }}</bdi>
             <small v-if="item.CampaignID"><bdi>{{ savedName(campaignsFor(brands, item.BrandID), item.CampaignID) }}</bdi></small>
@@ -124,7 +133,8 @@
       <div v-if="loading" class="loading" role="status">{{ $gettext("Loading…") }}</div>
       <button v-else-if="more" type="button" class="action-muted load-more" @click="load(true)">{{ $gettext("Load More") }}</button>
       <div v-if="dragging" class="drop-target">{{ $gettext("Drop files to upload") }}</div>
-      <managed-inspector v-if="active" :key="active.UID" :brands="brands" :asset="active" @close="active = null" @change="changed" />
+      <review-options v-if="comparison && !active && canCompare(comparison)" :anchor="comparison" @close="comparison = null" @review="openOption" />
+      <managed-inspector v-if="active" ref="inspector" :key="active.UID" :brands="brands" :asset="active" @close="active = null" @change="changed" />
     </template>
     <p v-else>{{ $gettext("Sign in with library access to manage files.") }}</p>
   </section>
@@ -136,6 +146,7 @@ import $api from "common/api";
 import $util from "common/util";
 import ManagedInspector from "./managed-inspector.vue";
 import ManagedThumbnail from "./managed-thumbnail.vue";
+import ReviewOptions, { canCompare } from "./review-options.vue";
 import BrandField from "./brand-field.vue";
 import { canGuideSetup, logoReady } from "common/library-setup";
 import { campaignsFor, canReadBrands, savedBrands, savedName } from "common/saved-brands";
@@ -146,7 +157,7 @@ import {
 
 export default {
   name: "ManagedLibrary",
-  components: { ManagedThumbnail, ManagedInspector, BrandField },
+  components: { ManagedThumbnail, ManagedInspector, ReviewOptions, BrandField },
   props: {
     photo: { type: Object, default: null },
     query: { type: Object, default: () => ({}) },
@@ -162,7 +173,7 @@ export default {
     }
     return {
       setupUID, catalogReady: false, setupFile: null,
-      filters, states: assetStates(), files: [], checked: [], active: null,
+      filters, states: assetStates(), files: [], checked: [], active: null, comparison: null,
       loading: false, more: false, linked: false, checkingPhoto: false, dragging: false,
       error: "", notice: "", busy: "", progress: null, operation: null, request: null,
       editing: false, bulk: { brand: "", campaign: "", tags: "" },
@@ -234,6 +245,7 @@ export default {
   },
   watch: {
     setupBrand(brand) {
+      this.comparison = null;
       this.detail?.abort();
       this.active = this.setupFile = null;
       if (brand) {
@@ -247,6 +259,7 @@ export default {
       }
     },
     setupAsset(uid) {
+      this.comparison = null;
       this.detail?.abort();
       this.active = this.setupFile = null;
       if (uid) {
@@ -336,6 +349,7 @@ export default {
       this.filters = assetFilters(this.guiding ? { brand: this.setupUID } : {});
     },
     async load(append = false) {
+      this.comparison = null;
       if (this.disposed || !this.allowed || (this.guiding && !this.setupBrand)) {
         return;
       }
@@ -389,7 +403,29 @@ export default {
         }
       }
     },
+    // A comparison starts from one visible row. The server resolves its siblings.
+    canCompare(item) {
+      return this.allowed && !this.$config.values.demo && canCompare(item) &&
+        (!this.guiding || this.setupBrand?.UID === item.BrandID);
+    },
+    compare(item, event) {
+      if (this.busy || this.loading || this.active || !this.canCompare(item)) {
+        return;
+      }
+      this.detail?.abort();
+      event.currentTarget.focus({ preventScroll: true });
+      this.comparison = item;
+    },
+    // The modal returns a freshly checked detail. Only the inspector can change its status.
+    openOption(asset, preview, review) {
+      if (this.comparison && this.canCompare(asset)) {
+        this.comparison = null;
+        this.active = asset;
+        this.$nextTick(() => this.$refs.inspector?.openCompared(asset, preview, review));
+      }
+    },
     async inspect(item, focusRights = false) {
+      this.comparison = null;
       const brandID = this.setupBrand?.UID;
       if (this.guiding && !brandID) {
         return;
@@ -670,7 +706,14 @@ input::placeholder { color: var(--subtle); }
 .file-row.chosen { background: var(--soft); }
 .column-labels { color: var(--subtle); font-size: 13px; font-weight: 540; min-height: 43px; }
 input[type=checkbox] { appearance: auto; height: 17px; width: 17px; cursor: pointer; justify-self: center; }
-.file-open { text-align: start; justify-content: flex-start; gap: 12px; min-width: 0; min-height: 60px; }
+.file-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.file-open { flex: 1; text-align: start; justify-content: flex-start; gap: 12px; min-width: 0; min-height: 60px; }
+.compare-options { flex: none; padding-inline: 11px; border-radius: 24px; background: var(--soft); font-size: 13px; }
+.compare-options:hover { background: var(--line); }
+@container (max-width: 900px) {
+  .compare-options { width: 38px; padding: 0; }
+  .compare-options span { display: none; }
+}
 .file-icon { width: 42px; height: 48px; background: var(--soft); display: grid; place-items: center; border-radius: 9px; flex: none; }
 .identity, .classification { min-width: 0; }
 .identity > bdi { font-size: 15px; font-weight: 590; }

@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"io"
+	"maps"
 	"testing"
 
 	sdkmcp "github.com/modelcontextprotocol/go-sdk/mcp"
@@ -26,6 +27,76 @@ type briefSubmissionFiles struct {
 func (f *briefSubmissionFiles) Submit(_ context.Context, _ *entity.Session, _ *entity.AgentPolicy, in AgentSubmission, _ io.Reader) (AgentReceipt, error) {
 	f.writes <- in
 	return AgentReceipt{UID: rnd.GenerateUID(entity.AssetUID), VersionUID: rnd.GenerateUID(entity.AssetVersionUID), Version: 1, State: "in_review"}, nil
+}
+
+func TestAgentSubmissionReviewBatch(t *testing.T) {
+	const batch = "0123456789abcdef0123456789abcdef"
+	files := &briefSubmissionFiles{writes: make(chan AgentSubmission, 1)}
+	server := NewLibraryServer(&sdkmcp.Implementation{Name: "review-options"}, "ce", Options{Files: files})
+	p := &entity.AgentPolicy{BrandUID: testManagedBrand(t).BrandUID, Assets: true, Submit: true, Version: true}
+	client := brandKitSession(t, server, p, "mcp assets")
+	sum := sha256.Sum256([]byte("ab"))
+	base := map[string]any{"file_name": "option.webp", "sha256": hex.EncodeToString(sum[:]), "ai_model": "Studio", "data_base64": "YWI="}
+	call := func(tool string, extra map[string]any, denied bool) AgentReceipt {
+		t.Helper()
+		args := maps.Clone(base)
+		maps.Copy(args, extra)
+		r, err := client.CallTool(t.Context(), &sdkmcp.CallToolParams{Name: tool, Arguments: args})
+		if denied {
+			require.True(t, err != nil || r != nil && r.IsError)
+			require.Empty(t, files.writes)
+			return AgentReceipt{}
+		}
+		require.NoError(t, err)
+		require.False(t, r.IsError, r.Content)
+		var receipt AgentReceipt
+		b, err := json.Marshal(r.StructuredContent)
+		require.NoError(t, err)
+		require.NoError(t, json.Unmarshal(b, &receipt))
+		return receipt
+	}
+	const upload = "upload_asset"
+	for _, invalid := range []map[string]any{
+		{"review_batch": batch}, {"review_option": 1}, {"review_batch": ""}, {"review_option": 0},
+		{"review_anchor": ""}, {"review_anchor": rnd.GenerateUID(entity.AssetVersionUID)},
+		{"review_batch": batch, "review_option": 2, "review_anchor": "unknown"},
+		{"review_batch": "", "review_option": 0}, {"review_batch": batch, "review_option": 0},
+		{"review_batch": batch, "review_option": -1}, {"review_batch": batch, "review_option": 5},
+		{"review_batch": batch, "review_option": 1.5}, {"review_batch": batch, "review_option": "1"},
+		{"review_batch": batch[:31], "review_option": 1}, {"review_batch": batch + "a", "review_option": 1},
+		{"review_batch": "A" + batch[1:], "review_option": 1}, {"review_batch": "z" + batch[1:], "review_option": 1},
+		{"review_batch": batch, "review_option": 1, "ai_model": "   "},
+		{"review_batch": batch, "review_option": 1, "file_name": "active.svg"},
+		{"review_batch": batch, "review_option": 1, "file_name": "animation.gif"},
+	} {
+		call(upload, invalid, true)
+	}
+	call("create_asset_version", map[string]any{"review_batch": batch, "review_option": 1,
+		"uid": rnd.GenerateUID(entity.AssetUID), "expected_version_uid": rnd.GenerateUID(entity.AssetVersionUID)}, true)
+	call(upload, nil, false)
+	require.Len(t, files.writes, 1)
+	require.Empty(t, (<-files.writes).ReviewBatch)
+	for index, name := range []string{"one.webp", "two.PNG", "three.jpg", "four.jpeg"} {
+		call(upload, map[string]any{"file_name": name, "review_batch": batch, "review_option": index + 1}, false)
+		require.Len(t, files.writes, 1)
+		saved := <-files.writes
+		require.Equal(t, batch, saved.ReviewBatch)
+		require.Equal(t, uint(index+1), saved.ReviewOption)
+	}
+
+	// The token and option are immutable across all chunks, including the last.
+	first := call(upload, map[string]any{"review_batch": batch, "review_option": 3, "more": true, "data_base64": "YQ=="}, false)
+	require.NotEmpty(t, first.Transfer)
+	next := map[string]any{"upload_id": first.Transfer, "offset": first.Next, "data_base64": "Yg=="}
+	call(upload, next, true)
+	next["review_batch"], next["review_option"] = batch, 2
+	call(upload, next, true)
+	next["review_batch"], next["review_option"] = "a"+batch[1:], 3
+	call(upload, next, true)
+	next["review_batch"] = batch
+	call(upload, next, false)
+	require.Len(t, files.writes, 1)
+	require.EqualValues(t, 3, (<-files.writes).ReviewOption)
 }
 
 func TestAgentSubmissionBriefRevision(t *testing.T) {

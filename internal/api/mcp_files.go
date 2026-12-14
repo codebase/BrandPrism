@@ -3,10 +3,13 @@ package api
 import (
 	"bufio"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"io"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/gabriel-vasile/mimetype"
@@ -29,8 +32,11 @@ var errAgentSubmit = errors.New("submission unavailable, check brand, file type,
 
 // Signature matching is an admission check. Files remain untrusted and still
 // require human review. Never serve submitted active content inline.
-func agentFileMatches(name string, header []byte) bool {
+func agentFileMatches(name string, header []byte, reviewOption bool) bool {
 	typ := mimetype.Detect(header)
+	if reviewOption && !typ.Is("image/webp") && !typ.Is("image/png") && !typ.Is("image/jpeg") {
+		return false
+	}
 	switch ext := strings.ToLower(filepath.Ext(name)); ext {
 	case ".jpeg":
 		return typ.Is("image/jpeg")
@@ -77,6 +83,15 @@ func (managedAgentFiles) Read(ctx context.Context, s *entity.Session, p *entity.
 	return out, nil
 }
 
+// Only the digest is persisted. The input token is scoped to a single
+// authorized submitter and assignment, independently of the option number.
+func agentReviewBatchKey(in mcp.AgentSubmission, grant *entity.Grant, brandUID string) string {
+	fields := []string{"brandprism-review-v1", in.ReviewBatch, grant.ClientID, grant.UserUID, grant.GrantUID,
+		brandUID, in.CampaignUID, strconv.FormatUint(uint64(in.ExpectedBriefRevision), 10)}
+	sum := sha256.Sum256([]byte(strings.Join(fields, "\x00")))
+	return hex.EncodeToString(sum[:])
+}
+
 func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entity.AgentPolicy, in mcp.AgentSubmission, reader io.Reader) (mcp.AgentReceipt, error) {
 	var out mcp.AgentReceipt
 	conf := get.Config()
@@ -89,7 +104,7 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 	// original stream, including the header, for the immutable blob and digest.
 	buf := bufio.NewReaderSize(reader, 8192)
 	header, peekErr := buf.Peek(8192)
-	if (peekErr != nil && peekErr != io.EOF) || !agentFileMatches(in.FileName, header) {
+	if (peekErr != nil && peekErr != io.EOF) || !in.ValidReviewBatch() || !agentFileMatches(in.FileName, header, in.ReviewBatch != "") {
 		return out, errAgentSubmit
 	}
 	a := entity.NewAsset(entity.AssetTypeOther)
@@ -179,6 +194,28 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 				}
 			} else if updating && in.CampaignUID != "" {
 				return errAssetDenied
+			}
+			if in.ReviewBatch != "" {
+				if !v.AIGenerated || v.AssetType != entity.AssetTypeImage ||
+					(v.MimeType != "image/webp" && v.MimeType != "image/jpeg" && v.MimeType != "image/png") {
+					return errAssetDenied
+				}
+				// Record the exact assignment after policy, grant and brief validation.
+				// A duplicate slot fails the unique index and rolls back this whole upload.
+				key := agentReviewBatchKey(in, &grant, current.BrandUID)
+				if in.ReviewAnchor != "" {
+					// A resumed session may have a new grant, even for the same
+					// user and client. Stop before committing a split batch.
+					var first entity.Asset
+					if err := tx.Clauses(lock).Select("asset_uid, expires_at").
+						Where("version_uid = ? AND brand_id = ? AND campaign_id = ? AND created_by = ?", in.ReviewAnchor, a.BrandID, a.CampaignID, s.UserUID).
+						Where("EXISTS (SELECT 1 FROM asset_versions v WHERE v.asset_id = assets.asset_uid AND v.version_uid = assets.version_uid AND v.version_number = assets.version AND v.review_batch_key = ?)", key).
+						Take(&first).Error; err != nil || assetExpired(&first) {
+						return errAssetDenied
+					}
+				}
+				v.ReviewBatchKey, v.ReviewOption = &key, in.ReviewOption
+				v.ReviewBrandID, v.ReviewCampaignID = a.BrandID, a.CampaignID
 			}
 			a.ApprovalState = entity.ApprovalStateReview
 			if updating {

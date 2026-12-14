@@ -58,6 +58,14 @@ Each logo variant pairs a `name` with an `asset` summary in saved order. Use `as
 
 **Earlier registrations.** The pinned `v0.1.0-preview.1` and [manual CLI OAuth registration](../../docs/brandprism/setup.md#catalog-wide-metadata-access) provide catalog-wide metadata access. `mcp brands` exposes brand identifiers, names and the two base colors. `mcp assets` reads eligible asset metadata and history. Both scopes together can resolve the designated primary logo. These clients lack a brand policy, kit revision, named palette, logo variants, guidelines, typography, campaign listing, usage terms and file tools. Search filters cannot isolate a client. Keep `photos`, `places` and `people` out of a DAM-only grant. The public demo has no MCP endpoint. Public-mode PhotoPrism and stdio expose static references only.
 
+#### Compare Image Options
+
+For two to four new generated PNG, JPEG or WebP images, first check the `upload_asset` tool schema for all three review fields. Obtain approval to submit the complete set. Provide `ai_model`, a fresh random `review_batch` of 32 lowercase hex characters and a distinct integer `review_option` from 1 through 4. Submit sequentially. After the first file, include its receipt’s `version_uid` as `review_anchor` on every later upload. Keep all metadata identical across chunks of one file. Omit these fields for ordinary files and revisions.
+
+The server checks the original agent, owner, authorization, brand, campaign and brief revision before continuing an anchored batch. Keep the same grant and use a separate receipt for each file. If the first receipt is lost or a later upload stops, reconcile the library and local markers before proceeding. Never reuse a provider job identifier, token or prompt as the group ID.
+
+In **Managed Files**, a reviewer can compare eligible current options, then open one for a human decision. The other submissions keep their own state. The group does not grant access to sibling files. Moving a file to another brand or campaign, replacing it, or restoring an older revision removes it from the original comparison.
+
 #### Campaigns
 
 When `get_brand_kit` reports `campaigns_truncated`, a managed agent with asset access can continue with `list_campaigns` and `offset: 100`. Pass `next_offset` as the next `offset`. For a fresh search, start at zero with an optional literal `query` matching part of a campaign name. Pages default to 20 records and allow up to 50. The kit and list return only campaign `uid` and `name` for the assigned brand.

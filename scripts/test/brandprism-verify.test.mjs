@@ -142,6 +142,64 @@ test("revision identity, lineage, latest current flag, entry numbering and share
   }
 });
 
+function reviewFixture(t, includeBrands = true) {
+  const f = fixture(t, includeBrands);
+  const [first, next] = f.rows.manifest;
+  const base = { current: true, version_number: 1, original_name: "Concept.png", type: "image",
+    mime_type: "image/png", ai_generated: true, ai_model: "Private", review_set: 1 };
+  f.rows.manifest = [
+    { ...first, ...base, review_option: 4 },
+    { ...next, ...base, asset_uid: alternate, source_version_uid: undefined, review_option: 1 },
+  ];
+  Object.assign(f.manifest, { managed_files: 2, managed_versions: 2 });
+  rmSync(f.path(entry(3)));
+  if (includeBrands) {
+    f.rows.brands[0].logo_variants = [];
+    f.rows.assets[0].version_uid = first.version_uid;
+    Object.assign(f.rows.assets[1], { version_uid: next.version_uid, campaign_uid: campaign });
+  }
+  f.save();
+  return f;
+}
+
+test("private review sets preserve sparse options and require valid distinct slots in first-seen order", t => {
+  const f = reviewFixture(t);
+  assert.deepEqual(verifyBackup(f.root).brand_records, brandCounts);
+  const second = f.rows.manifest[1];
+  for (const bad of [
+    { review_set: undefined }, { review_option: undefined }, { review_option: 4 }, { review_option: 0 },
+    { review_option: 5 }, { review_option: 1.5 }, { review_option: "2" }, { review_set: 0 }, { review_set: 3 },
+    { review_set: null }, { review_batch_key: "hidden" }, { review_brand_id: brand }, { review_campaign_id: campaign },
+    { ai_model: " " }, { ai_generated: false }, { version_number: 2 }, { current: false },
+    { type: "vector" }, { mime_type: "image/svg+xml" },
+  ]) {
+    f.rows.manifest[1] = { ...second, ...bad };
+    f.save();
+    assert.throws(() => verifyBackup(f.root), /review/i);
+  }
+  f.rows.manifest[1] = { ...second, review_set: 2, review_option: 4 };
+  f.rows.assets[1].campaign_uid = "";
+  f.save();
+  assert.equal(verifyBackup(f.root).ok, true);
+  const standard = reviewFixture(t, false);
+  assert.throws(() => verifyBackup(standard.root), /review/i);
+});
+
+test("all options in a review set require the same nonempty brand and optional campaign", t => {
+  const f = reviewFixture(t);
+  f.rows.assets[1].campaign_uid = "";
+  f.save();
+  assert.throws(() => verifyBackup(f.root), /review set assignment/);
+  f.rows.assets[0].campaign_uid = "";
+  f.save();
+  assert.equal(verifyBackup(f.root).ok, true);
+  for (const value of [id("b", 2), ""]) {
+    f.rows.assets[1].brand_uid = value;
+    f.save();
+    assert.throws(() => verifyBackup(f.root), /review set assignment/);
+  }
+});
+
 test("same-sized corruption, short files and missing blobs are detected", t => {
   const f = fixture(t);
   const changed = Buffer.from(payloads[0]);

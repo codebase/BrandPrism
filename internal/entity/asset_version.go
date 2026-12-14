@@ -32,6 +32,13 @@ type AssetVersion struct {
 	AIModel     string `gorm:"type:VARCHAR(100);" json:"AIModel,omitempty" yaml:"AIModel,omitempty"`
 	AIPrompt    string `gorm:"type:TEXT;" json:"AIPrompt,omitempty" yaml:"AIPrompt,omitempty"`
 
+	// A review option belongs to this exact submission, never to a later
+	// replacement. NULL keeps ordinary versions outside the unique slot index.
+	ReviewBatchKey   *string `gorm:"column:review_batch_key;type:VARCHAR(64);uniqueIndex:idx_review_batch_option,priority:1" json:"-" yaml:"-"`
+	ReviewOption     uint    `gorm:"column:review_option;default:0;uniqueIndex:idx_review_batch_option,priority:2" json:"-" yaml:"-"`
+	ReviewBrandID    string  `gorm:"column:review_brand_id;type:bytes;size:42" json:"-" yaml:"-"`
+	ReviewCampaignID string  `gorm:"column:review_campaign_id;type:bytes;size:42" json:"-" yaml:"-"`
+
 	// Audit
 	CreatedBy string    `gorm:"type:bytes;size:42;index" json:"CreatedBy,omitempty" yaml:"CreatedBy,omitempty"`
 	CreatedAt time.Time `json:"CreatedAt" yaml:"CreatedAt"`

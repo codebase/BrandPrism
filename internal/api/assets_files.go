@@ -619,6 +619,9 @@ func restoreAssetVersion(c *gin.Context) {
 		v.ChangeNote = request.ChangeNote
 		v.FileName, v.FileHash, v.FileSize = original.FileName, original.FileHash, original.FileSize
 		v.AssetType, v.MimeType = original.AssetType, original.MimeType
+		// Restoring the same bytes preserves model attribution. Private prompts
+		// and the original review relationship stay on the source revision.
+		v.AIGenerated, v.AIModel = original.AIGenerated, original.AIModel
 		v.CreatedBy = s.UserUID
 		if err := tx.Create(v).Error; err != nil {
 			return err

@@ -6,17 +6,51 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"image"
+	"image/png"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/photoprism/photoprism/internal/entity"
+	"github.com/photoprism/photoprism/internal/mcp"
 	"github.com/photoprism/photoprism/pkg/http/header"
 	"github.com/photoprism/photoprism/pkg/rnd"
 	"github.com/stretchr/testify/require"
 	"github.com/tidwall/gjson"
 )
+
+func TestAgentReviewBatchKeyScope(t *testing.T) {
+	const token = "00112233445566778899aabbccddeeff"
+	in := mcp.AgentSubmission{ReviewBatch: token, ReviewOption: 1, CampaignUID: "spring", ExpectedBriefRevision: 2}
+	grant := entity.Grant{ClientID: "studio", UserUID: "owner", GrantUID: "consent"}
+	key := agentReviewBatchKey(in, &grant, "brand")
+	require.Regexp(t, "^[a-f0-9]{64}$", key)
+	in.ReviewOption = 4
+	require.Equal(t, key, agentReviewBatchKey(in, &grant, "brand"))
+	for _, change := range []func(*entity.Grant){
+		func(g *entity.Grant) { g.ClientID = "another" },
+		func(g *entity.Grant) { g.UserUID = "other" },
+		func(g *entity.Grant) { g.GrantUID = "renewed" },
+	} {
+		other := grant
+		change(&other)
+		require.NotEqual(t, key, agentReviewBatchKey(in, &other, "brand"))
+	}
+	require.NotEqual(t, key, agentReviewBatchKey(in, &grant, "other"))
+	for _, change := range []func(*mcp.AgentSubmission){
+		func(s *mcp.AgentSubmission) { s.ReviewBatch = "f" + token[1:] },
+		func(s *mcp.AgentSubmission) { s.CampaignUID = "winter" },
+		func(s *mcp.AgentSubmission) { s.ExpectedBriefRevision++ },
+	} {
+		other := in
+		change(&other)
+		require.NotEqual(t, key, agentReviewBatchKey(other, &grant, "brand"))
+	}
+}
 
 // TestAgentReviewFlow traverses OAuth consent and the actual JSON-RPC and
 // managed asset handlers with multiple clients on a shared admin account.
@@ -170,6 +204,108 @@ func TestAgentReviewFlow(t *testing.T) {
 	require.NoError(t, db.Model(campaign).Update("share_brief", false).Error)
 	deny(designer, "upload_asset", input)
 	require.NoError(t, db.Model(campaign).Update("share_brief", true).Error)
+	t.Run("ReviewBatch", func(t *testing.T) {
+		const token = "0123456789abcdef0123456789abcdef"
+		var buf bytes.Buffer
+		require.NoError(t, png.Encode(&buf, image.NewNRGBA(image.Rect(0, 0, 4, 4))))
+		option := map[string]any{"file_name": "design.png", "ai_model": "Studio", "review_batch": token,
+			"review_option": 1, "campaign_uid": campaign.CampaignUID, "expected_brief_revision": 2,
+			"sha256": hash(buf.Bytes()), "data_base64": encode(buf.Bytes())}
+		for _, denied := range []agent{reader, limited, outsider} {
+			deny(denied, "upload_asset", option)
+		}
+		bad := maps.Clone(option)
+		bad["sha256"], bad["data_base64"] = hash(logo), encode(logo)
+		deny(designer, "upload_asset", bad)
+		bad["file_name"] = "logo.svg"
+		deny(designer, "upload_asset", bad)
+		bad = maps.Clone(option)
+		bad["expected_brief_revision"] = 1
+		deny(designer, "upload_asset", bad)
+
+		submit := func(who agent, args map[string]any) entity.AssetVersion {
+			t.Helper()
+			result := call(who, "upload_asset", args)
+			id := result.Get("uid").String()
+			require.True(t, rnd.IsUID(id, entity.AssetUID))
+			t.Cleanup(func() {
+				db.Where("asset_id = ?", id).Delete(&entity.AssetVersion{})
+				db.Where("asset_id = ?", id).Delete(&entity.AssetEvent{})
+				db.Unscoped().Where("asset_uid = ?", id).Delete(&entity.Asset{})
+			})
+			require.Equal(t, "in_review", result.Get("approval_state").String())
+			var v entity.AssetVersion
+			require.NoError(t, db.Where("asset_id = ? AND version_uid = ?", id, result.Get("version_uid").String()).Take(&v).Error)
+			require.True(t, v.AIGenerated)
+			require.Equal(t, "Studio", v.AIModel)
+			require.Empty(t, v.AIPrompt)
+			require.Empty(t, v.SourceVersionID)
+			if v.ReviewBatchKey != nil {
+				require.Regexp(t, "^[0-9a-f]{64}$", *v.ReviewBatchKey)
+				detail := owner("GET", "assets/"+id, nil, 200)
+				for _, value := range []string{token, *v.ReviewBatchKey} {
+					require.NotContains(t, result.Raw, value)
+					require.NotContains(t, detail.Raw, value)
+				}
+				for _, field := range []string{"ReviewBatchKey", "ReviewOption", "ReviewBrandID", "ReviewCampaignID"} {
+					require.False(t, detail.Get("Versions.0."+field).Exists())
+				}
+			}
+			return v
+		}
+		first := submit(designer, option)
+		require.NotNil(t, first.ReviewBatchKey)
+		require.EqualValues(t, 1, first.ReviewOption)
+		require.Equal(t, brand.BrandUID, first.ReviewBrandID)
+		require.Equal(t, campaign.CampaignUID, first.ReviewCampaignID)
+		deny(peer, status, map[string]any{"uid": first.AssetID, "version_uid": first.VersionUID})
+
+		// The unique index is the final arbiter even for a retry after a lost receipt.
+		stored := func() int {
+			dirs, err := os.ReadDir(filepath.Join(opts.StoragePath, "managed-assets"))
+			require.NoError(t, err)
+			return len(dirs)
+		}
+		before := stored()
+		deny(designer, "upload_asset", option)
+		require.Equal(t, before, stored())
+		var count int64
+		require.NoError(t, db.Model(&entity.Asset{}).Where("brand_id = ?", brand.BrandUID).Count(&count).Error)
+		require.EqualValues(t, 1, count)
+
+		option["review_option"] = 4
+		option["review_anchor"] = rnd.GenerateUID(entity.AssetVersionUID)
+		deny(designer, "upload_asset", option)
+		option["review_anchor"] = first.VersionUID
+		deny(peer, "upload_asset", option)
+		bad = maps.Clone(option)
+		bad["review_batch"] = "a" + token[1:]
+		deny(designer, "upload_asset", bad)
+		require.Equal(t, before, stored())
+		last := submit(designer, option)
+		delete(option, "review_anchor")
+		require.NotEqual(t, first.AssetID, last.AssetID)
+		require.Equal(t, first.ReviewBatchKey, last.ReviewBatchKey)
+		require.EqualValues(t, 4, last.ReviewOption)
+		for _, who := range []agent{designer, peer} {
+			args := maps.Clone(option)
+			if who == designer {
+				args["campaign_uid"], args["expected_brief_revision"] = alternate.CampaignUID, 1
+			}
+			otherOption := submit(who, args)
+			require.NotNil(t, otherOption.ReviewBatchKey)
+			require.NotEqual(t, last.ReviewBatchKey, otherOption.ReviewBatchKey)
+		}
+		delete(option, "review_batch")
+		delete(option, "review_option")
+		for range 2 {
+			plain := submit(designer, option)
+			require.Nil(t, plain.ReviewBatchKey)
+			require.Zero(t, plain.ReviewOption)
+			require.Empty(t, plain.ReviewBrandID)
+			require.Empty(t, plain.ReviewCampaignID)
+		}
+	})
 	input["more"], input["data_base64"] = true, encode(logo[:13])
 	first = call(designer, "upload_asset", input)
 	input["upload_id"], input["offset"] = first.Get("upload_id").String(), first.Get("next_offset").Int()

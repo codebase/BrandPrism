@@ -64,6 +64,10 @@
         </dl>
       </form>
       <template v-else-if="section === 'review'">
+        <div v-if="asset.CanCompare" class="option-rights">
+          <p v-if="currentVersion?.AIGenerated"><bdi>{{ generationLabel(currentVersion) }}</bdi></p>
+          <p>{{ $gettext("Usage Rights") }} · <bdi>{{ asset.License?.trim() || $gettext("No terms recorded") }}</bdi></p>
+        </div>
         <p v-if="dirty">{{ $gettext("Save your edits in Details before changing the review status.") }}</p>
         <fieldset :disabled="busy || dirty">
           <label>{{ $gettext("Review Note") }}
@@ -365,6 +369,28 @@ export default {
         }
       });
     },
+    // Reuse the authorized preview for the selected revision. No original
+    // file or update request is needed to move from comparison to review.
+    openCompared(asset, preview, review) {
+      if (!this.canDownload || !this.asset.CanCompare || asset.UID !== this.asset.UID ||
+        asset.VersionUID !== this.asset.VersionUID || preview?.type !== "image/png") {
+        return;
+      }
+      this.clearPreview();
+      this.preview = URL.createObjectURL(preview);
+      this.section = review && this.canApprove ? "review" : "details";
+      this.checkPreviewExpiry();
+    },
+    checkPreviewExpiry() {
+      if (this.preview && this.asset.ExpiresAt) {
+        const remaining = Date.parse(this.asset.ExpiresAt.slice(0, 10)) + 86400000 - Date.now();
+        if (remaining > 0) {
+          this.expiryTimer = setTimeout(this.checkPreviewExpiry, Math.min(remaining, 2147483647));
+        } else {
+          this.clearPreview();
+        }
+      }
+    },
     showPreview() {
       if (!this.canPreview) {
         return;
@@ -373,10 +399,12 @@ export default {
         const blob = await assetBlob(this.asset, signal);
         if (!signal.aborted) {
           this.preview = URL.createObjectURL(blob.slice(0, blob.size, this.asset.MimeType));
+          this.checkPreviewExpiry();
         }
       });
     },
     clearPreview() {
+      clearTimeout(this.expiryTimer);
       if (this.preview) {
         URL.revokeObjectURL(this.preview);
       }

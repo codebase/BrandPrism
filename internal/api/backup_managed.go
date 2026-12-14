@@ -39,6 +39,8 @@ type managedRevision struct {
 	Entry              string               `json:"entry"`
 	AIGenerated        bool                 `json:"ai_generated,omitempty"`
 	AIModel            string               `json:"ai_model,omitempty"`
+	ReviewSet          int                  `json:"review_set,omitempty"`
+	ReviewOption       uint                 `json:"review_option,omitempty"`
 }
 
 type managedBackupFile struct {
@@ -109,7 +111,7 @@ func backupManaged(ctx context.Context, z *zip.Writer, c *config.Config, db *gor
 	return nil
 }
 
-// backupManagedInventory streams the recovery map and keeps only distinct file references in memory.
+// backupManagedInventory streams the recovery map and retains distinct file and review set references.
 // Overwrites can leave gaps in revision numbering. A missing current revision is always an error.
 func backupManagedInventory(ctx context.Context, z *zip.Writer, db *gorm.DB, m *libraryManifest) ([]managedBackupFile, error) {
 	columns := `a.asset_uid, v.version_uid, v.version_number, COALESCE(p.version_uid, ''),
@@ -117,7 +119,15 @@ func backupManagedInventory(ctx context.Context, z *zip.Writer, db *gorm.DB, m *
             a.deleted_at IS NOT NULL, a.approval_state, v.file_name, v.asset_type,
             v.mime_type, v.created_at, v.file_size, v.file_hash, v.storage_path`
 	if m.BrandRecords != nil {
-		columns += ", COALESCE(v.ai_generated, 0), COALESCE(v.ai_model, '')"
+		// Only the original submission can be grouped. Keep private assignment
+		// and author IDs out of the inventory, even if the asset has moved.
+		columns += `, COALESCE(v.ai_generated, 0), COALESCE(v.ai_model, ''),
+            CASE WHEN v.review_batch_key IS NOT NULL AND v.review_option BETWEEN 1 AND 4
+                AND LENGTH(a.brand_id) > 0 AND a.brand_id = v.review_brand_id
+                AND a.campaign_id = v.review_campaign_id AND a.created_by = v.created_by
+                AND a.file_hash = v.file_hash AND a.file_size = v.file_size
+                AND a.asset_type = v.asset_type AND a.mime_type = v.mime_type
+                THEN v.review_batch_key ELSE '' END, COALESCE(v.review_option, 0)`
 	}
 	rows, err := db.Unscoped().Table("assets AS a").
 		Select(columns).
@@ -135,6 +145,7 @@ func backupManagedInventory(ctx context.Context, z *zip.Writer, db *gorm.DB, m *
 	enc := json.NewEncoder(entry)
 	var files []managedBackupFile
 	seen := make(map[string]int)
+	reviewSets := make(map[string]int)
 	var previous string
 	current := false
 	for rows.Next() {
@@ -142,12 +153,13 @@ func backupManagedInventory(ctx context.Context, z *zip.Writer, db *gorm.DB, m *
 			return nil, err
 		}
 		var r managedRevision
-		var key string
+		var key, batchKey string
+		var option uint
 		dest := []any{&r.AssetUID, &r.VersionUID, &r.VersionNumber, &r.SourceVersionUID, &r.Current,
 			&r.Archived, &r.AssetApprovalState, &r.OriginalName, &r.AssetType, &r.MimeType,
 			&r.CreatedAt, &r.SizeBytes, &r.SHA256, &key}
 		if m.BrandRecords != nil {
-			dest = append(dest, &r.AIGenerated, &r.AIModel)
+			dest = append(dest, &r.AIGenerated, &r.AIModel, &batchKey, &option)
 		}
 		if err = rows.Scan(dest...); err != nil {
 			return nil, err
@@ -177,6 +189,15 @@ func backupManagedInventory(ctx context.Context, z *zip.Writer, db *gorm.DB, m *
 			return nil, errors.New("inconsistent managed file metadata")
 		}
 		r.Entry = managedEntry(index)
+		if len(batchKey) == sha256.Size*2 && r.Current && r.VersionNumber == 1 && r.SourceVersionUID == "" &&
+			r.AIGenerated && strings.TrimSpace(r.AIModel) != "" && r.AssetType == entity.AssetTypeImage &&
+			(r.MimeType == "image/webp" || r.MimeType == "image/jpeg" || r.MimeType == "image/png") {
+			// Sequential references are meaningful only within this archive.
+			if reviewSets[batchKey] == 0 {
+				reviewSets[batchKey] = len(reviewSets) + 1
+			}
+			r.ReviewSet, r.ReviewOption = reviewSets[batchKey], option
+		}
 		if err = enc.Encode(r); err != nil {
 			return nil, err
 		}

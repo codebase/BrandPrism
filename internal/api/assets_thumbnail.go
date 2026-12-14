@@ -22,6 +22,7 @@ import (
 
 const (
 	assetThumbnailEdge      = 128
+	assetComparisonEdge     = 720
 	assetThumbnailMaxBytes  = 32 << 20
 	assetThumbnailMaxPixels = 20_000_000
 )
@@ -61,6 +62,12 @@ var assetThumbnails assetThumbnailStore
 var assetDecodeSlots = make(chan struct{}, 2)
 
 func assetThumbnail(ctx context.Context, src io.Reader, v *entity.AssetVersion) []byte {
+	return assetPreview(ctx, src, v, false)
+}
+
+// The larger preview is bounded to a single comparison. Keep only the small
+// list thumbnails in the shared cache, even when the file is the same.
+func assetPreview(ctx context.Context, src io.Reader, v *entity.AssetVersion, compare bool) []byte {
 	if v.FileSize < 1 || v.FileSize > assetThumbnailMaxBytes || len(v.FileHash) != 64 {
 		return nil
 	}
@@ -69,8 +76,10 @@ func assetThumbnail(ctx context.Context, src io.Reader, v *entity.AssetVersion) 
 	default:
 		return nil
 	}
-	if hit := assetThumbnails.lookup(v); hit != nil {
-		return hit
+	if !compare {
+		if hit := assetThumbnails.lookup(v); hit != nil {
+			return hit
+		}
 	}
 	select {
 	case assetDecodeSlots <- struct{}{}:
@@ -83,8 +92,10 @@ func assetThumbnail(ctx context.Context, src io.Reader, v *entity.AssetVersion) 
 	if ctx.Err() != nil {
 		return nil
 	}
-	if hit := assetThumbnails.lookup(v); hit != nil {
-		return hit
+	if !compare {
+		if hit := assetThumbnails.lookup(v); hit != nil {
+			return hit
+		}
 	}
 
 	// Check the actual format and geometry before decoding any pixels. The
@@ -105,13 +116,20 @@ func assetThumbnail(ctx context.Context, src io.Reader, v *entity.AssetVersion) 
 	if err != nil || ctx.Err() != nil {
 		return nil
 	}
-	scaled := thumb.Resample(img, assetThumbnailEdge, assetThumbnailEdge, thumb.ResampleFit)
+	edge, limit := assetThumbnailEdge, 128<<10
+	if compare {
+		edge, limit = min(assetComparisonEdge, max(cfg.Width, cfg.Height)), 3<<20
+	}
+	scaled := thumb.Resample(img, edge, edge, thumb.ResampleFit)
 	var output bytes.Buffer
-	if err := png.Encode(&output, scaled); err != nil || output.Len() > 128<<10 {
+	encoder := png.Encoder{CompressionLevel: png.BestSpeed}
+	if err := encoder.Encode(&output, scaled); err != nil || output.Len() > limit || ctx.Err() != nil {
 		return nil
 	}
 	encoded := output.Bytes()
-	assetThumbnails.remember(v, encoded)
+	if !compare {
+		assetThumbnails.remember(v, encoded)
+	}
 	return encoded
 }
 
@@ -122,6 +140,7 @@ func assetThumbnail(ctx context.Context, src io.Reader, v *entity.AssetVersion) 
 // @Tags Assets
 // @Param uid path string true "Asset UID"
 // @Param version query string true "Current version UID"
+// @Param size query int false "128 for the list, 720 to compare current review options"
 // @Produce image/png
 // @Success 200 {file} image/png
 // @Success 204 "Preview unavailable"
@@ -136,7 +155,9 @@ func GetAssetThumbnail(router *gin.RouterGroup) {
 			return
 		}
 		id := c.Query("version")
-		if !rnd.IsUID(id, entity.AssetVersionUID) || !rnd.IsUID(c.Param("uid"), entity.AssetUID) {
+		size := c.DefaultQuery("size", "128")
+		compare := size == "720"
+		if (!compare && size != "128") || !rnd.IsUID(id, entity.AssetVersionUID) || !rnd.IsUID(c.Param("uid"), entity.AssetUID) {
 			assetError(c, errAssetInput)
 			return
 		}
@@ -149,6 +170,11 @@ func GetAssetThumbnail(router *gin.RouterGroup) {
 			c.Status(http.StatusNoContent)
 			return
 		}
+		item := describeAsset(*a, s)
+		if compare && (!reviewAccess(s) || !reviewMatch(&item, v)) {
+			c.Status(http.StatusNoContent)
+			return
+		}
 		file, err := assetBlob(v)
 		if err != nil {
 			assetError(c, err)
@@ -156,7 +182,7 @@ func GetAssetThumbnail(router *gin.RouterGroup) {
 		}
 		defer file.Close()
 		ctx := c.Request.Context()
-		preview := assetThumbnail(ctx, file, v)
+		preview := assetPreview(ctx, file, v, compare)
 		if len(preview) == 0 || ctx.Err() != nil {
 			c.Status(http.StatusNoContent)
 			return
@@ -165,7 +191,12 @@ func GetAssetThumbnail(router *gin.RouterGroup) {
 		// While a decode was queued the owner may have changed usage, removed
 		// the asset, or replaced the file. Never show a superseded thumbnail.
 		var current entity.Asset
-		if err := visibleAssets(entity.Db().WithContext(ctx), s).Where("asset_uid = ? AND version_uid = ?", a.AssetUID, id).Take(&current).Error; err != nil || !describeAsset(current, s).CanDownload {
+		if err := visibleAssets(entity.Db().WithContext(ctx), s).Where("asset_uid = ? AND version_uid = ?", a.AssetUID, id).Take(&current).Error; err != nil {
+			c.Status(http.StatusNoContent)
+			return
+		}
+		item = describeAsset(current, s)
+		if !item.CanDownload || (compare && !reviewMatch(&item, v)) {
 			c.Status(http.StatusNoContent)
 			return
 		}

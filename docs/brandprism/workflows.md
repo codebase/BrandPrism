@@ -135,14 +135,14 @@ The public endpoints return JSON. A visitor-facing portal and its publication wo
 
 ## 16. User & Permission Management
 
-The [managed asset role tests](../../internal/api/assets_test.go#L448) show which roles currently have access. A name in the [role registry](../../internal/auth/acl/roles.go) alone grants no managed asset permissions.
+The [managed asset role tests](../../internal/api/assets_test.go#L581) show which roles currently have access. A name in the [role registry](../../internal/auth/acl/roles.go) alone grants no managed asset permissions.
 
 ### Role Templates
 
 - [ ] Give a super administrator explicit authority over deployment-wide settings.
 - [ ] Limit an organization administrator to the assigned organization.
 - [ ] Let a brand administrator manage a brand’s settings and membership.
-- [x] Grant asset administrators [managed asset creation and review permissions](../../internal/api/assets_test.go#L453).
+- [x] Grant asset administrators [managed asset creation and review permissions](../../internal/api/assets_test.go#L586).
 - [ ] Let a brand manager maintain identity rules and brand kits.
 - [ ] Give a creative director oversight of campaign reviews.
 - [ ] Let a designer edit creative files and submit versions.
@@ -165,7 +165,7 @@ The [managed asset role tests](../../internal/api/assets_test.go#L448) show whic
 
 - [ ] Assign users to groups.
 - [ ] Manage department-level groups.
-- [x] Enforce [server-side managed asset permissions](../../internal/api/assets.go#L79) for viewing, editing, approval, sharing and download.
+- [x] Enforce [server-side managed asset permissions](../../internal/api/assets.go#L80) for viewing, editing, approval, sharing and download.
 - [x] Hide [a contributor’s drafts](../../internal/api/assets_test.go#L267) from other contributors and reviewers.
 - [ ] Evaluate access rules against user and resource attributes.
 - [ ] Set folder-level permissions.
@@ -220,8 +220,8 @@ The [managed asset role tests](../../internal/api/assets_test.go#L448) show whic
 - [ ] Let a guest approve only the version shared for review.
 - [x] Add [a decision note](../../frontend/tests/vitest/component/asset/managed-library.test.js#L333) and opt in to sharing it with the submitting agent. Notes stay private from agents by default.
 - [x] [Reset sharing consent](../../frontend/tests/vitest/component/asset/managed-library.test.js#L368) when the note, recipient or revision changes.
-- [x] Supersede [previously shared feedback](../../internal/api/mcp_files_test.go#L243) when the latest decision is private.
-- [x] Show the [decision, user, date and version](../../frontend/src/component/asset/managed-inspector.vue#L129) in the file’s activity history.
+- [x] Supersede [previously shared feedback](../../internal/api/mcp_files_test.go#L379) when the latest decision is private.
+- [x] Show the [decision, user, date and version](../../frontend/src/component/asset/managed-inspector.vue#L133) in the file’s activity history.
 - [ ] Capture electronic sign-off against the reviewed version.
 - [ ] Expire approval after a specified interval.
 - [x] [Require renewed approval](../../internal/api/assets_test.go#L220) for a replacement file.
@@ -295,7 +295,7 @@ The [managed asset role tests](../../internal/api/assets_test.go#L448) show whic
 - [ ] Receive device push notifications.
 - [ ] Send selected events to Slack.
 - [ ] Send selected events to Microsoft Teams.
-- [x] Record [per-asset activity](../../internal/api/assets.go#L303) with the acting user, action, note and revision.
+- [x] Record [per-asset activity](../../internal/api/assets.go#L322) with the acting user, action, note and revision.
 - [x] Inspect [activity for a registered agent](../../internal/api/agents_test.go#L130).
 - [ ] Browse a chronological feed across the library.
 - [ ] Follow a single asset.

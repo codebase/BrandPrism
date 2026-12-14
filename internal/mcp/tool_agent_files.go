@@ -7,8 +7,11 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"io"
+	"path"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -75,7 +78,45 @@ type AgentSubmission struct {
 	UID                   string `json:"uid,omitempty" jsonschema:"agent-created asset UID, for version creation only"`
 	ExpectedVersionUID    string `json:"expected_version_uid,omitempty" jsonschema:"exact pending version to supersede, for version creation only"`
 	AIModel               string `json:"ai_model,omitempty" jsonschema:"model name only for generated artwork, omit for other work"`
+	ReviewBatch           string `json:"review_batch,omitempty" jsonschema:"fresh random 32 lowercase hex characters shared by new generated image options, requires review_option, never use a provider job ID"`
+	ReviewOption          uint   `json:"review_option,omitempty" jsonschema:"unique option number 1 through 4 in review_batch, omit both for ordinary submissions and versions"`
+	ReviewAnchor          string `json:"review_anchor,omitempty" jsonschema:"version_uid of the first successful option, to continue a batch with the same authorization"`
 }
+
+var reviewBatchToken = regexp.MustCompile("^[0-9a-f]{32}$")
+
+// ValidReviewBatch checks scalar metadata on every chunk and at the write
+// boundary. The storage handler also verifies the actual image signature.
+func (in AgentSubmission) ValidReviewBatch() bool {
+	if in.ReviewBatch == "" && in.ReviewOption == 0 {
+		return in.ReviewAnchor == ""
+	}
+	if in.ReviewAnchor != "" && !rnd.IsUID(in.ReviewAnchor, entity.AssetVersionUID) {
+		return false
+	}
+	if in.UID != "" || in.ExpectedVersionUID != "" || strings.TrimSpace(in.AIModel) == "" ||
+		in.ReviewOption < 1 || in.ReviewOption > 4 || !reviewBatchToken.MatchString(in.ReviewBatch) {
+		return false
+	}
+	switch strings.ToLower(path.Ext(in.FileName)) {
+	case ".webp", ".png", ".jpg", ".jpeg":
+		return true
+	default:
+		return false
+	}
+}
+
+// Explicit empty/zero values would otherwise look like an ordinary upload
+// after decoding. Never silently discard a request to group options.
+func omittedReviewFields(args json.RawMessage) bool {
+	var fields struct {
+		Batch  json.RawMessage `json:"review_batch"`
+		Option json.RawMessage `json:"review_option"`
+		Anchor json.RawMessage `json:"review_anchor"`
+	}
+	return json.Unmarshal(args, &fields) == nil && fields.Batch == nil && fields.Option == nil && fields.Anchor == nil
+}
+
 type agentUpload struct {
 	AgentSubmission
 	Data     string `json:"data_base64" jsonschema:"1 to 131072 raw bytes encoded with standard base64"`
@@ -210,6 +251,9 @@ func registerAgentFiles(server *sdkmcp.Server, files AgentFiles) {
 			if in.CampaignUID != "" && !rnd.IsUID(in.CampaignUID, entity.CampaignUID) {
 				return nil, AgentReceipt{}, errAgentTransfer
 			}
+			if !in.ValidReviewBatch() || in.ReviewBatch == "" && !omittedReviewFields(req.Params.Arguments) {
+				return nil, AgentReceipt{}, errAgentTransfer
+			}
 			if in.ExpectedBriefRevision > 0 {
 				if in.CampaignUID == "" {
 					return nil, AgentReceipt{}, errAgentTransfer
@@ -257,6 +301,6 @@ func registerAgentFiles(server *sdkmcp.Server, files AgentFiles) {
 			return nil, receipt, err
 		})
 	}
-	register("upload_asset", acl.ActionCreate, "Submit a new graphic to the assigned brand for human review.", false)
+	register("upload_asset", acl.ActionCreate, "Submit a new graphic to the assigned brand for human review. To compare generated PNG, JPEG or WebP options, send separate uploads with ai_model, the same fresh review_batch and a different review_option (1–4) on every file. Keep all metadata identical across chunks of each file.", false)
 	register("create_asset_version", acl.ActionVersion, "Append a new revision to this agent's own pending or rejected submission, with uid and expected_version_uid.", true)
 }

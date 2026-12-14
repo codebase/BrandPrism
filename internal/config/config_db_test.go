@@ -768,6 +768,14 @@ func TestConfig_MigrateDbSchema(t *testing.T) {
 	assert.True(t, c.Db().Migrator().HasTable(&entity.AssetLink{}))
 	assert.True(t, c.Db().Migrator().HasColumn(&entity.Asset{}, "version_uid"))
 	assert.True(t, c.Db().Migrator().HasColumn(&entity.AssetVersion{}, "file_name"))
+	// A missing unique slot index must also trigger the next migration, even
+	// when all columns and the upstream version record are present.
+	m := c.Db().Migrator()
+	require.True(t, hasReviewBatchSchema(m))
+	require.NoError(t, m.DropIndex(&entity.AssetVersion{}, "idx_review_batch_option"))
+	require.False(t, hasReviewBatchSchema(m))
+	require.NoError(t, c.MigrateDbSchema())
+	require.True(t, hasReviewBatchSchema(m))
 
 	var versions int64
 	require.NoError(t, c.Db().Table("versions").Where("version = ? AND edition = ?", c.Version(), c.versionEdition()).Count(&versions).Error)

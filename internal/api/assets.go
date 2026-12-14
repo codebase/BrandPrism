@@ -69,6 +69,7 @@ type assetResponse struct {
 	CanEdit            bool
 	CanDownload        bool
 	CanDownloadHistory bool
+	CanCompare         bool `json:"CanCompare,omitempty"`
 	CanApprove         bool
 	CanDelete          bool
 	CanRestore         bool
@@ -118,7 +119,12 @@ func assetDetails(c *gin.Context, s *entity.Session, uid string) {
 	for i := range a.History {
 		a.History[i].SharedWithAgent = a.History[i].FeedbackGrantUID != ""
 	}
-	item := describeAsset(a, s)
+	details := []assetResponse{describeAsset(a, s)}
+	if err := markReviewOptions(db.WithContext(c.Request.Context()), s, details); err != nil {
+		assetError(c, err)
+		return
+	}
+	item := details[0]
 	if item.CanApprove {
 		to, err := agentReviewRecipient(db, s, &a)
 		if err != nil {
@@ -156,6 +162,8 @@ func GetAsset(router *gin.RouterGroup) {
 // @Param photo_uid query string false "Linked photo"
 // @Param type query string false "File type"
 // @Param kit_logo query bool false "Only current, eligible marks for the specified brand_id"
+// @Param options_for query string false "Compare visible options for this file, requires options_version and no other filters"
+// @Param options_version query string false "Current revision UID of the file being compared"
 // @Param count query int false "Maximum results (1-1000)" default(100)
 // @Param offset query int false "Offset (>=0)" default(0)
 // @Success 200 {array} assetResponse
@@ -172,7 +180,14 @@ func SearchAssets(router *gin.RouterGroup) {
 			assetError(c, errAssetInput)
 			return
 		}
-		q := visibleAssets(entity.Db(), s)
+		_, anchor := c.GetQuery("options_for")
+		_, version := c.GetQuery("options_version")
+		if anchor || version {
+			searchReviewOptions(c, s, count, offset)
+			return
+		}
+		db := entity.Db().WithContext(c.Request.Context())
+		q := visibleAssets(db, s)
 		if logo, ok := c.GetQuery("kit_logo"); ok {
 			if (logo != "true" && logo != "false") || (logo == "true" && !rnd.IsUID(c.Query("brand_id"), entity.BrandUID)) {
 				assetError(c, errAssetInput)
@@ -208,6 +223,10 @@ func SearchAssets(router *gin.RouterGroup) {
 		result := make([]assetResponse, len(assets))
 		for i, a := range assets {
 			result[i] = describeAsset(a, s)
+		}
+		if err := markReviewOptions(db, s, result); err != nil {
+			assetError(c, err)
+			return
 		}
 		c.JSON(http.StatusOK, result)
 	})

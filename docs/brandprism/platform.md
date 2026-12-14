@@ -6,7 +6,7 @@ This checklist covers sections 25–38 of the BrandPrism roadmap. A checked item
 
 ### Playback & Editing
 
-- [x] Offer [browser playback controls](../../frontend/src/component/asset/managed-inspector.vue#L23) for [downloadable MP4 and WebM files up to 32 MiB](../../frontend/src/component/asset/managed-inspector.vue#L203).
+- [x] Offer [browser playback controls](../../frontend/src/component/asset/managed-inspector.vue#L23) for [downloadable MP4 and WebM files up to 32 MiB](../../frontend/src/component/asset/managed-inspector.vue#L207).
 - [ ] Verify playback and seeking across supported browsers and codecs.
 - [ ] Transcode uploaded videos automatically for playback.
 - [ ] Adapt streaming quality to the viewer’s connection.
@@ -231,7 +231,7 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 - [ ] Insert assets into Google Workspace, Microsoft 365 and Notion.
 - [ ] Expose workflow triggers and actions to Zapier, Make and n8n.
 - [ ] Connect user identity through Okta, Microsoft Entra ID, Google and Keycloak.
-- [x] Prepare [AI Power Grid requests and select a local candidate for review](../../scripts/test/brandprism-grid.test.mjs#L37) with the [standalone helper](grid.md). Tests simulate provider responses.
+- [x] Prepare [AI Power Grid requests and select a local candidate for review](../../scripts/test/brandprism-grid.test.mjs#L39) with the [standalone helper](grid.md). Tests simulate provider responses.
 - [ ] Select AI services from OpenAI, Google, Anthropic and other hosted or local model providers.
 - [ ] Connect GitHub workflows and developer tools through REST, webhooks and the Model Context Protocol (MCP).
 - [ ] Export usage events to Google Analytics and custom business intelligence tools.
@@ -271,7 +271,7 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 
 **Settings → Agents** starts with read access to one brand’s identity (`mcp brands`). Add `assets` to read approved materials, resolve the logo and list campaigns. Brief access, download, submission and revision each require additional permission on the client. See the [setup guide](setup.md#connect-an-agent) and [tool contract](../../internal/mcp/README.md#brandprism-access). The pinned `v0.1.0-preview.1` installer has only the [catalog-wide DAM metadata tools](setup.md#catalog-wide-metadata-access).
 
-- [x] [Register an agent for one brand](../../frontend/tests/vitest/page/settings/agents.test.js#L75) and [deny another brand’s kit](../../internal/api/mcp_files_test.go#L127).
+- [x] [Register an agent for one brand](../../frontend/tests/vitest/page/settings/agents.test.js#L75) and [deny another brand’s kit](../../internal/api/mcp_files_test.go#L161).
 - [x] [Rotate the client ID on permission changes](../../frontend/tests/vitest/page/settings/agents.test.js#L250) and disable the old registration.
 - [x] [Inspect agent activity and revoke access](../../internal/api/agents_test.go#L130).
 - [x] Search [approved or published brand assets](../../internal/mcp/tool_assets_test.go).
@@ -282,17 +282,17 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 - [x] Retrieve [recorded terms and expiry](../../internal/mcp/tool_asset_details.go).
 - [ ] Determine whether a specific use complies with the recorded rights.
 - [x] Download [eligible current originals](../../internal/api/mcp_files.go) with explicit permission.
-- [x] [Upload a new asset](../../internal/api/mcp_files_test.go#L142) and record [a supplied model label](../../internal/api/mcp_files.go#L107) for generated work.
+- [x] [Upload a new asset](../../internal/api/mcp_files_test.go#L176) and record [a supplied model label](../../internal/api/mcp_files.go#L122) for generated work.
 - [x] [Check a submission receipt](../../internal/api/mcp_submission_status.go#L91) with `get_submission_status`. This requires the same client, user, brand and current revision, active submission access and valid rights.
-- [x] Return [only feedback explicitly shared for the current decision](../../internal/api/mcp_files_test.go#L215). The [helper](../../scripts/test/brandprism-mcp.test.mjs#L102) treats the text as data and takes no further action.
-- [x] [Revise the same agent’s current submission](../../internal/api/mcp_files.go#L130) while in review or rejected, with versioning and revision access enabled.
+- [x] Return [only feedback explicitly shared for the current decision](../../internal/api/mcp_files_test.go#L351). The [helper](../../scripts/test/brandprism-mcp.test.mjs#L102) treats the text as data and takes no further action.
+- [x] [Revise the same agent’s current submission](../../internal/api/mcp_files.go#L145) while in review or rejected, with versioning and revision access enabled.
 - [ ] Create a collection.
 - [ ] Generate a scoped download link.
 - [x] Request [human review](../../internal/api/mcp_files_test.go) with each submission or revision.
 - [x] Filter [campaign materials by saved campaign UID](../../internal/mcp/tool_assets.go#L132).
 - [x] [Page through campaign names and UIDs](../../internal/mcp/tool_campaigns_test.go) with `list_campaigns` when the kit’s first 100 entries are insufficient.
 - [x] Read an [explicitly shared brief](../../internal/mcp/README.md#campaigns) with `get_campaign_brief`. The managed agent needs both `assets` and `briefs` permissions and the `mcp brands assets` scopes. The campaign’s sharing setting controls access to its brief and optional due date.
-- [x] [Reject stale transfers](../../internal/api/mcp_files_test.go#L159) when the agent supplies `expected_brief_revision` and the shared brief changes during an upload.
+- [x] [Reject stale transfers](../../internal/api/mcp_files_test.go#L193) when the agent supplies `expected_brief_revision` and the shared brief changes during an upload.
 - [ ] Check a design against brand guidelines.
 - [x] Retrieve [version lineage, AI status and model names](../../internal/mcp/tool_asset_details_test.go).
 
@@ -497,6 +497,6 @@ These goals combine capabilities from the other sections. Each requires validati
 - [ ] **AI Rights Assistant** — Cite relevant license terms and send uncertain cases to a human reviewer.
 - [ ] **AI Creative Performance** — Recommend creative approaches using connected campaign results.
 - [ ] **Automated Rebranding** — Locate outdated elements and propose replacement versions for approval.
-- [x] **AI Agent Access** — [Connect agents](setup.md#connect-an-agent) to one brand, retrieve approved materials, submit work and [check human review decisions](../../internal/api/mcp_files_test.go#L23).
+- [x] **AI Agent Access** — [Connect agents](setup.md#connect-an-agent) to one brand, retrieve approved materials, submit work and [check human review decisions](../../internal/api/mcp_files_test.go#L57).
 - [ ] **Private AI Models** — Process sensitive assets with models hosted inside the organization’s environment.
 - [ ] **Content Authenticity** — Preserve generation details, edit history, source references and content credentials.

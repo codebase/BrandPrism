@@ -55,9 +55,41 @@ export async function connectBrandPrism(endpoint, token) {
   async function call(name, args = {}) {
     return (await rpc("tools/call", { name, arguments: args })).structuredContent;
   }
+  async function listTools() {
+    const tools = [], cursors = new Set();
+    let cursor;
+    for (;;) {
+      const page = await rpc("tools/list", cursor ? { cursor } : {});
+      if (!Array.isArray(page.tools)) throw new Error("Invalid MCP tool list.");
+      tools.push(...page.tools);
+      cursor = page.nextCursor;
+      if (!cursor) return tools;
+      if (typeof cursor !== "string" || cursors.has(cursor) || cursors.size >= 16) throw new Error("Invalid MCP tool cursor.");
+      cursors.add(cursor);
+    }
+  }
+  // Older upload tools can ignore unknown fields. Verify the schema before
+  // sending any bytes and bind resumable batches to this library and brand.
+  let uploadFields, target;
+  async function reviewBatchTarget(pinned = false) {
+    uploadFields ??= (await listTools()).find(tool => tool.name === "upload_asset")?.inputSchema?.properties;
+    if (uploadFields?.review_batch?.type !== "string" || uploadFields.review_option?.type !== "integer" ||
+        uploadFields.review_anchor?.type !== "string" || (pinned && uploadFields.expected_brief_revision?.type !== "integer")) {
+      throw new Error("This connection does not support the requested batch review.");
+    }
+    if (!target) {
+      const brands = await call("list_brands", { limit: 2 });
+      if (!Array.isArray(brands?.items) || brands.items.length !== 1 || brands.truncated || !validUID(brands.items[0]?.uid)) {
+        throw new Error("Batch review requires one assigned brand.");
+      }
+      target = sha(JSON.stringify([url.href, brands.items[0].uid]));
+    }
+    return target;
+  }
   return {
     call,
-    async tools() { return (await rpc("tools/list", {})).tools.map((tool) => tool.name); },
+    reviewBatchTarget,
+    async tools() { return (await listTools()).map(tool => tool.name); },
     async download(asset, destination) {
       const { uid, current_version_uid: version, size_bytes: size } = asset;
       if (!uid || !version || !Number.isSafeInteger(size) || size < 1 || size > 128 * 1024 * 1024) {
@@ -108,13 +140,29 @@ export async function connectBrandPrism(endpoint, token) {
       if (uid && campaign_uid !== undefined && expected_brief_revision === undefined) {
         throw new Error("A revision may include a campaign UID only with a pinned brief.");
       }
+      const { review_batch, review_option, review_anchor } = fields;
+      if (review_batch !== undefined || review_option !== undefined || review_anchor !== undefined) {
+        if (uid !== undefined || expected_version_uid !== undefined || typeof review_batch !== "string" ||
+            !/^[a-f0-9]{32}$/.test(review_batch) || !Number.isInteger(review_option) || review_option < 1 || review_option > 4) {
+          throw new Error("Use a batch ID and option 1–4 only for new assets.");
+        }
+        if (review_anchor !== undefined && (!validUID(review_anchor) || !/^v[a-zA-Z0-9]{15}$/.test(review_anchor))) {
+          throw new Error("Use the first review receipt’s version UID as the anchor.");
+        }
+        if (typeof ai_model !== "string" || !ai_model.trim() || Buffer.byteLength(ai_model) > 100 ||
+            /[\0\r\n]/.test(ai_model) || !/\.(?:webp|png|jpe?g)$/i.test(basename(file))) {
+          throw new Error("Batch review requires a generated image with model attribution.");
+        }
+        await reviewBatchTarget(expected_brief_revision !== undefined);
+      }
       const info = await stat(file);
       if (!info.isFile() || !info.size || info.size > maxUpload) throw new Error("Choose a file of 1 byte to 32 MiB.");
       const data = await readFile(file);
       if (data.length !== info.size) throw new Error("File changed while reading.");
       const digest = sha(data);
       if (fields.expected_sha256 !== undefined && fields.expected_sha256 !== digest) throw new Error("Selected file changed before submission.");
-      const metadata = { title, campaign_uid, expected_brief_revision, uid, expected_version_uid, ai_model, file_name: basename(file), sha256: digest };
+      const metadata = { title, campaign_uid, expected_brief_revision, uid, expected_version_uid, ai_model,
+        review_batch, review_option, review_anchor, file_name: basename(file), sha256: digest };
       let receipt;
       for (let offset = 0; offset < data.length; offset += chunkSize) {
         const more = offset + chunkSize < data.length;

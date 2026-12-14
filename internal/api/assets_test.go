@@ -443,6 +443,139 @@ func TestManagedAssetLifecycle(t *testing.T) {
 		require.NoError(t, db.Model(&p).Update("photo_private", true).Error)
 		assert.Equal(t, 403, send("POST", root, body).Code)
 	})
+
+	t.Run("ReviewOptions", func(t *testing.T) {
+		db := entity.Db()
+		brand := entity.NewBrand("Review studio", rnd.GenerateUID(entity.BrandUID))
+		require.NoError(t, brand.Create())
+		t.Cleanup(func() { db.Unscoped().Delete(brand) })
+		key := strings.Repeat("b", 64)
+		add := func(slot int) assetResponse {
+			t.Helper()
+			data := NewTestJpeg(t, 1080+slot, 700)
+			file := read(upload(root, "option.jpg", string(data), map[string]string{"BrandID": brand.BrandUID}))
+			cleanup(file.AssetUID)
+			require.False(t, file.CanCompare)
+			require.NoError(t, db.Model(&entity.AssetVersion{}).Where("version_uid = ?", file.VersionUID).Updates(entity.Values{
+				"review_batch_key": key, "review_option": slot, "review_brand_id": brand.BrandUID, "review_campaign_id": "",
+				"ai_generated": true, "ai_model": "Studio model", "AIPrompt": "private prompt",
+			}).Error)
+			require.NoError(t, db.Model(&entity.Asset{}).Where("asset_uid = ?", file.AssetUID).Update("approval_state", entity.ApprovalStateReview).Error)
+			return file
+		}
+		b, a := add(2), add(1)
+		route := root + "/" + a.AssetUID
+		anchor := root + "?options_for=" + a.AssetUID
+		path := anchor + "&options_version=" + a.VersionUID
+		thumbnail := route + "/thumbnail?version=" + a.VersionUID
+		compare := thumbnail + "&size=720"
+		readOptions := func(url string) []assetResponse {
+			t.Helper()
+			r := send("GET", url, "")
+			require.Equal(t, 200, r.Code, r.Body.String())
+			for _, private := range []string{key, "ReviewOption", "ReviewBatch", "ReviewBrand", "ReviewCampaign", "private prompt", `"Versions":`, `"History":`} {
+				require.NotContains(t, r.Body.String(), private)
+			}
+			var items []assetResponse
+			require.NoError(t, json.Unmarshal(r.Body.Bytes(), &items))
+			return items
+		}
+		require.Equal(t, 401, PerformRequest(app, "GET", path).Code)
+		require.Equal(t, 401, PerformRequest(app, "GET", compare).Code)
+		require.Equal(t, 400, send("GET", anchor, "").Code)
+		require.Equal(t, 400, send("GET", path+"&brand_id="+brand.BrandUID, "").Code)
+		require.Equal(t, 400, send("GET", path+"&options_for="+a.AssetUID, "").Code)
+		require.Equal(t, 404, send("GET", anchor+"&options_version="+b.VersionUID, "").Code)
+		detail := send("GET", route, "")
+		require.NotContains(t, detail.Body.String(), key)
+		require.NotContains(t, detail.Body.String(), "private prompt")
+		require.True(t, read(detail).CanCompare)
+		list := readOptions(root + "?brand_id=" + brand.BrandUID)
+		require.Len(t, list, 2)
+		require.True(t, list[0].CanCompare)
+		rows := readOptions(path + "&count=4")
+		require.Len(t, rows, 2)
+		require.Equal(t, a.AssetUID, rows[0].AssetUID)
+		require.Equal(t, b.AssetUID, rows[1].AssetUID)
+		require.True(t, rows[0].CanCompare && rows[1].CanCompare)
+		// A reviewer can compare the pending work, but cannot see a rejected
+		// sibling or the submitting user's history. Contributors cannot
+		// discover the relationship even for a file they can otherwise see.
+		u := entity.UserFixtures.Get("bob")
+		u.UserRole = acl.RoleReviewer.String()
+		reviewer := entity.NewSession(3600, 0).SetUser(&u)
+		visible, err := reviewOptions(db, reviewer, a.AssetUID, a.VersionUID)
+		require.NoError(t, err)
+		require.Len(t, visible, 2)
+		require.Empty(t, visible[0].Versions)
+		require.NoError(t, db.Model(&entity.Asset{}).Where("asset_uid = ?", b.AssetUID).Update("approval_state", entity.ApprovalStateRejected).Error)
+		visible, err = reviewOptions(db, reviewer, a.AssetUID, a.VersionUID)
+		require.NoError(t, err)
+		require.Len(t, visible, 1)
+		require.Equal(t, a.AssetUID, visible[0].AssetUID)
+		_, err = reviewOptions(db, reviewer, b.AssetUID, b.VersionUID)
+		require.Error(t, err)
+		require.NoError(t, db.Model(&entity.Asset{}).Where("asset_uid = ?", b.AssetUID).Update("approval_state", entity.ApprovalStateApproved).Error)
+		u.UserRole = acl.RoleContributor.String()
+		contributor := entity.NewSession(3600, 0).SetUser(&u)
+		_, err = reviewOptions(db, contributor, b.AssetUID, b.VersionUID)
+		require.ErrorIs(t, err, errAssetDenied)
+		require.Len(t, readOptions(path+"&count=1&offset=1"), 1)
+		require.Empty(t, readOptions(path+"&offset=10"))
+		require.Equal(t, 400, send("GET", thumbnail+"&size=20000", "").Code)
+		for _, example := range []struct {
+			url   string
+			width int
+		}{{thumbnail, 128}, {compare, 720}, {thumbnail, 128}} {
+			r := send("GET", example.url, "")
+			require.Equal(t, 200, r.Code)
+			require.Contains(t, r.Header().Get("Cache-Control"), "no-store")
+			cfg, err := png.DecodeConfig(r.Body)
+			require.NoError(t, err)
+			require.Equal(t, example.width, cfg.Width)
+		}
+		require.Len(t, read(send("GET", route, "")).History, 1)
+		st.Download.Originals = false
+		require.Equal(t, 404, send("GET", path, "").Code)
+		require.Equal(t, 403, send("GET", compare, "").Code)
+		require.False(t, read(send("GET", route, "")).CanCompare)
+		st.Download.Originals = true
+
+		// Even a manager must not compare a file that expired or was moved.
+		set := func(id, column, value string) {
+			t.Helper()
+			require.NoError(t, db.Model(&entity.Asset{}).Where("asset_uid = ?", id).Update(column, value).Error)
+		}
+		set(b.AssetUID, "expires_at", "2001-01-01")
+		require.Len(t, readOptions(path), 1)
+		set(b.AssetUID, "expires_at", "")
+		set(b.AssetUID, "campaign_id", rnd.GenerateUID(entity.CampaignUID))
+		require.Len(t, readOptions(path), 1)
+		set(b.AssetUID, "campaign_id", "")
+		set(a.AssetUID, "brand_id", rnd.GenerateUID(entity.BrandUID))
+		require.Equal(t, 404, send("GET", path, "").Code)
+		require.Equal(t, 204, send("GET", compare, "").Code)
+		set(a.AssetUID, "brand_id", brand.BrandUID)
+		require.Len(t, readOptions(path), 2)
+		other := root + "/" + b.AssetUID
+		require.Equal(t, 204, send("DELETE", other, "").Code)
+		require.Len(t, readOptions(path), 1)
+
+		next := read(upload(route+"/versions", "new.jpg", string(NewTestJpeg(t, 300, 300)), map[string]string{"Version": "1"}))
+		require.False(t, next.CanCompare)
+		require.Equal(t, 404, send("GET", path, "").Code)
+		require.Equal(t, 204, send("GET", compare, "").Code)
+		restored := read(send("POST", route+"/versions/"+a.VersionUID+"/restore", `{"Version":2}`))
+		require.False(t, restored.CanCompare)
+		require.Equal(t, a.FileHash, restored.FileHash)
+		var v entity.AssetVersion
+		require.NoError(t, db.Where("version_uid = ?", restored.VersionUID).Take(&v).Error)
+		require.True(t, v.AIGenerated)
+		require.Equal(t, "Studio model", v.AIModel)
+		require.Empty(t, v.AIPrompt)
+		require.Nil(t, v.ReviewBatchKey)
+		require.Empty(t, v.ReviewOption)
+	})
 }
 
 func TestManagedAssetGrants(t *testing.T) {

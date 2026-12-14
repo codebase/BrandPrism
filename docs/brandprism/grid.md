@@ -55,9 +55,39 @@ node scripts/brandprism-grid.mjs review /private/work/batch-01 2 /private/work/s
 
 The chosen image enters **Managed Files → In Review** with model attribution in Details and version history. The other options stay local. A marker prevents accidental duplicate submissions. If interrupted, check the activity log and library before retrying. The provider attribution is a client declaration. Keep the local job receipt for verification.
 
+## Send All Options for Review
+
+Use this only when the owner wants **every** saved option reviewed. Inspect all two to four images locally first. If any option is unsuitable, keep the batch local and use [single selection](#select-one-for-review) for a suitable file. Start with a collected batch that has no previous submissions. Use the same `selection.json` format with a base title, an optional campaign and the exact brief revision if applicable. Omit asset and version IDs.
+
+```sh
+node scripts/brandprism-grid.mjs review-batch /private/work/batch-01 /private/work/selection.json
+```
+
+With `"title": "Homepage"` the client submits **Homepage · Option 1**, **Homepage · Option 2** and so on as separate new assets for human review. Each has its own decision and version history. No Grid request, key or charge is involved. The client checks all saved file hashes, the assigned brand and batch support in `tools/list` before the first upload. It checks any brief pin before each upload. Use a current server that advertises `review_batch`, `review_option` and `review_anchor` on `upload_asset`.
+
+The local `review-batch.json` holds an independent random group ID and a fingerprint of the selection, destination and files. Later options use the first receipt’s `version_uid` to keep the group under the same authorization. Prompts, Grid job IDs and credentials stay out of submission metadata.
+
+### Compare the Saved Images
+
+Open [Managed Files → In Review](setup.md#review-and-sharing) and choose **Compare**. Select an image to enlarge it. The arrow controls and keyboard move between available images. **Review this option** opens one version with its preview and usage terms. The reviewer can leave a private note or share feedback with the submitting agent when offered. Each option needs its own decision. A replacement starts a new review outside the original comparison.
+
+### Resume a Partial Review
+
+A failed upload stops the sequence. The command exits with a nonzero status and reports confirmed `receipts` by filename, `uncertain` sends and untouched `remaining` files. Each `submission-N.json` reserves one send. Each `review-N.json` records a confirmed draft. These receipts describe the original submission. Check current decisions separately.
+
+1. Preserve the original directory, plan, markers and receipts. Check the agent activity log and library with the reviewer for each uncertain file. A missing receipt can still mean the file was saved. Never remove a marker or start another batch to retry a transfer. After a crash, clear only a stale `review.lock` after confirming the process has exited.
+2. Repeating `review-batch` without `--resume` on an existing plan reports progress without sending files. If the first send is uncertain, stop for human reconciliation. Later uploads need its confirmed receipt.
+3. To send only untouched options after reconciliation, use the same authorization, files, selection and brief revision. Stop if the destination, authorization or brief has changed.
+
+```sh
+node scripts/brandprism-grid.mjs review-batch /private/work/batch-01 /private/work/selection.json --resume
+```
+
+An uncertain option stays skipped and the report stays partial. For a new revision of any submitted option, use its individual receipt and a different, unused file.
+
 ## Follow Up on a Decision
 
-The example above saves the BrandPrism submission receipt in `batch-01/review-2.json`. Use that receipt for [a review update](setup.md#check-a-review-decision). The Grid job ID tracks generation only. With the same authorized [MCP client](../../scripts/brandprism-mcp.mjs), check once from a trusted local Node module. This step needs no Grid key and creates no job.
+The [single selection example](#select-one-for-review) saves the BrandPrism submission receipt in `batch-01/review-2.json`. Use that receipt for [a review update](setup.md#check-a-review-decision). The Grid job ID tracks generation only. With the same authorized [MCP client](../../scripts/brandprism-mcp.mjs), check once from a trusted local Node module. This step needs no Grid key and creates no job.
 
 ```js
 import { readFile } from "node:fs/promises";

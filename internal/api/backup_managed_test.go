@@ -212,6 +212,80 @@ func TestBackupManaged(t *testing.T) {
 	require.ErrorContains(t, backup(), "managed file unavailable")
 }
 
+func TestBackupManagedReviewSets(t *testing.T) {
+	NewApiTest()
+	db := entity.Db()
+	brand, campaign := rnd.GenerateUID(entity.BrandUID), rnd.GenerateUID(entity.CampaignUID)
+	first, second, stale := strings.Repeat("a", 64), strings.Repeat("b", 64), strings.Repeat("c", 64)
+	add := func(batch *string, option uint, assignedBrand, assignedCampaign string, replaced bool) {
+		t.Helper()
+		a := entity.NewAsset(entity.AssetTypeImage)
+		a.BrandID, a.CampaignID, a.CreatedBy = assignedBrand, assignedCampaign, "private-actor"
+		v := entity.NewAssetVersion(a.AssetUID, 1)
+		v.StoragePath, v.FileName, v.MimeType, v.AssetType = v.VersionUID, "Concept.png", "image/png", a.AssetType
+		v.FileSize, v.FileHash, v.CreatedBy = 10, strings.Repeat("d", 64), a.CreatedBy
+		v.AIGenerated, v.AIModel = true, "Studio model"
+		if batch != nil {
+			v.ReviewBatchKey, v.ReviewOption = batch, option
+			v.ReviewBrandID, v.ReviewCampaignID = brand, campaign
+		}
+		current := v
+		if replaced {
+			current = entity.NewAssetVersion(a.AssetUID, 2)
+			current.StoragePath, current.FileName, current.MimeType, current.AssetType = current.VersionUID, v.FileName, v.MimeType, a.AssetType
+			current.FileSize, current.FileHash, current.CreatedBy = v.FileSize, v.FileHash, a.CreatedBy
+		}
+		currentAssetVersion(a, current)
+		require.NoError(t, db.Create(a).Error)
+		t.Cleanup(func() {
+			db.Where("asset_id = ?", a.AssetUID).Delete(&entity.AssetVersion{})
+			db.Unscoped().Delete(a)
+		})
+		require.NoError(t, db.Create(v).Error)
+		if replaced {
+			require.NoError(t, db.Create(current).Error)
+		}
+	}
+	add(&stale, 1, brand, campaign, true)
+	add(&stale, 2, rnd.GenerateUID(entity.BrandUID), campaign, false)
+	add(&stale, 3, brand, "", false)
+	add(nil, 0, brand, campaign, false)
+	add(&first, 4, brand, campaign, false)
+	add(&second, 2, brand, campaign, false)
+	add(&first, 1, brand, campaign, false)
+
+	for _, private := range []bool{false, true} {
+		var m libraryManifest
+		if private {
+			m.BrandRecords = &brandRecordCounts{Schema: 1}
+		}
+		var buf bytes.Buffer
+		z := zip.NewWriter(&buf)
+		_, err := backupManagedInventory(t.Context(), z, db, &m)
+		require.NoError(t, err)
+		require.NoError(t, z.Close())
+		zr, err := zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
+		require.NoError(t, err)
+		data, err := iofs.ReadFile(zr, "managed/manifest.jsonl")
+		require.NoError(t, err)
+		for _, denied := range []string{brand, campaign, first, second, stale, "private-actor", "review_batch", "review_brand", "review_campaign"} {
+			require.NotContains(t, string(data), denied)
+		}
+		lines := bytes.Split(bytes.TrimSpace(data), []byte("\n"))
+		require.Len(t, lines, 8)
+		for i, line := range lines {
+			if !private || i < 5 {
+				require.NotContains(t, string(line), "review_")
+				continue
+			}
+			var r managedRevision
+			require.NoError(t, json.Unmarshal(line, &r))
+			require.Equal(t, []int{1, 2, 1}[i-5], r.ReviewSet)
+			require.Equal(t, []uint{4, 2, 1}[i-5], r.ReviewOption)
+		}
+	}
+}
+
 // TestBackupManagedMissingIndex prevents a silent partial export during a database outage.
 func TestBackupManagedMissingIndex(t *testing.T) {
 	c := config.NewMinimalTestConfig(t.TempDir())

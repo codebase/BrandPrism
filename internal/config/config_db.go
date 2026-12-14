@@ -539,6 +539,15 @@ func (c *Config) InitDb() {
 	_ = c.MigrateDb(false, nil)
 }
 
+// Review batches arrived between upstream releases. Check the slot index too
+// so that a partially applied upgrade cannot silently allow duplicate options.
+func hasReviewBatchSchema(m gorm.Migrator) bool {
+	v := &entity.AssetVersion{}
+	return m.HasColumn(v, "ReviewBatchKey") && m.HasColumn(v, "ReviewOption") &&
+		m.HasColumn(v, "ReviewBrandID") && m.HasColumn(v, "ReviewCampaignID") &&
+		m.HasIndex(v, "idx_review_batch_option")
+}
+
 // MigrateDb will initialize the database and migrate the schema if necessary, and returns an error if
 // the schema could not be migrated.
 func (c *Config) MigrateDb(runFailed bool, ids []string) (err error) {
@@ -555,7 +564,7 @@ func (c *Config) MigrateDb(runFailed bool, ids []string) (err error) {
 	// BrandPrism upgrades can share their upstream PhotoPrism release number.
 	migrator := c.Db().Migrator()
 	needsMigration := version.NeedsMigration() || !migrator.HasTable(&entity.AssetEvent{}) || !migrator.HasTable(&entity.AssetLink{}) ||
-		!migrator.HasColumn(&entity.AssetEvent{}, "FeedbackGrantUID") ||
+		!migrator.HasColumn(&entity.AssetEvent{}, "FeedbackGrantUID") || !hasReviewBatchSchema(migrator) ||
 		!migrator.HasTable(&entity.Campaign{}) || !migrator.HasColumn(&entity.Brand{}, "Typography") ||
 		!migrator.HasColumn(&entity.Campaign{}, "Revision") || !migrator.HasColumn(&entity.Campaign{}, "Brief") ||
 		!migrator.HasColumn(&entity.Campaign{}, "DueDate") || !migrator.HasColumn(&entity.Campaign{}, "ShareBrief") ||

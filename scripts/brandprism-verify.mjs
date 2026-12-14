@@ -123,8 +123,27 @@ function inspectLayout(dir, counts) {
   check(total === counts.managed_files, countsError);
 }
 
+// The first occurrence assigns the archive-local number. A set may contain a
+// single option or have gaps when other submissions moved or were replaced.
+function reviewGroup(row, sets) {
+  const { review_set: n, review_option: option } = row;
+  check(row.review_batch_key === undefined && row.review_batch === undefined &&
+    row.review_brand_id === undefined && row.review_campaign_id === undefined, "Unexpected private review metadata.");
+  if (n === undefined && option === undefined) return;
+  check(sets && positive(n) && n <= sets.size + 1 && positive(option) && option <= 4 &&
+    row.current && row.version_number === 1 && row.ai_generated === true && text(row.ai_model) &&
+    row.type === "image" && ["image/png", "image/jpeg", "image/webp"].includes(row.mime_type),
+  "Invalid review set or option metadata.");
+  if (!sets.has(n)) sets.set(n, { slots: new Set() });
+  const group = sets.get(n);
+  check(!group.slots.has(option), "Duplicate review option in a set.");
+  group.slots.add(option);
+  return group;
+}
+
 function managedInventory(dir, counts) {
   const assets = new Map(), versions = new Map(), files = new Map();
+  const reviewSets = counts.brand_records && new Map();
   for (const row of records(join(dir, "manifest.jsonl"), counts.managed_versions)) {
     const { asset_uid: id, version_uid: version, version_number: number, current, archived = false,
       source_version_uid: source = "", size_bytes: size, sha256, entry, original_name: name } = row;
@@ -143,6 +162,7 @@ function managedInventory(dir, counts) {
       previous.state === row.asset_approval_state), "Inconsistent version order or current revision.");
     const parent = versions.get(source);
     check(source === "" || parent?.id === id, "Missing or unrelated source revision.");
+    const group = reviewGroup(row, reviewSets);
 
     const hash = sha256.toLowerCase();
     const file = files.get(entry);
@@ -159,7 +179,7 @@ function managedInventory(dir, counts) {
       files.set(entry, { hash, size });
     }
     versions.set(version, { id, entry });
-    assets.set(id, { version, number, current, archived, state: row.asset_approval_state });
+    assets.set(id, { version, number, current, archived, state: row.asset_approval_state, group });
   }
   check(assets.size === counts.managed_assets && files.size === counts.managed_files, countsError);
   for (const asset of assets.values()) check(asset.current, "Missing current managed revision.");
@@ -193,6 +213,13 @@ function verifyBrands(dir, meta, assets) {
     check(asset && asset.brand === undefined && row.version_uid === asset.version, "Missing, duplicate or stale asset record.");
     const { brand_uid: brand = "", campaign_uid: campaign = "" } = row;
     check((brand === "" || brands.has(brand)) && (campaign === "" || campaigns.get(campaign) === brand), referenceError);
+    if (asset.group) {
+      const group = asset.group;
+      check(brand && (group.brand === undefined || (group.brand === brand && group.campaign === campaign)),
+        "Missing brand or inconsistent review set assignment.");
+      group.brand = brand;
+      group.campaign = campaign;
+    }
     asset.brand = brand;
   }
   for (const [brand, logos] of brands) {
