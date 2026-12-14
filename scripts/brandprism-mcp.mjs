@@ -10,6 +10,28 @@ const sha = (data) => createHash("sha256").update(data).digest("hex");
 const validUID = value => typeof value === "string" && value.length > 0 && value.trim() === value;
 const validRevision = value => Number.isSafeInteger(value) && value > 0;
 
+// sourcePins copies only the exact input versions before any asynchronous work.
+function sourcePins(input, target, prior) {
+  if (input === undefined) return;
+  if (!Array.isArray(input) || input.length < 1 || input.length > 8) {
+    throw new Error("Choose one to eight source assets or omit sources.");
+  }
+  const pins = [];
+  for (const source of input) {
+    if (!source || typeof source !== "object" || Array.isArray(source) || Reflect.ownKeys(source).length !== 2 ||
+        !Object.hasOwn(source, "uid") || !Object.hasOwn(source, "version_uid")) {
+      throw new Error("Each source needs only uid and version_uid.");
+    }
+    const { uid, version_uid } = source;
+    if (!validUID(uid) || !/^a[a-zA-Z0-9]{15}$/.test(uid) || !validUID(version_uid) || !/^v[a-zA-Z0-9]{15}$/.test(version_uid) ||
+        uid === target || version_uid === prior || pins.some(pin => pin.uid === uid || pin.version_uid === version_uid)) {
+      throw new Error("Choose distinct source asset and version UIDs separate from the submitted asset.");
+    }
+    pins.push({ uid, version_uid });
+  }
+  return pins;
+}
+
 export async function connectBrandPrism(endpoint, token) {
   const url = new URL(endpoint);
   const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
@@ -128,7 +150,7 @@ export async function connectBrandPrism(endpoint, token) {
       return result;
     },
     async submit(file, fields = {}) {
-      const { title, campaign_uid, expected_brief_revision, uid, expected_version_uid, ai_model } = fields;
+      const { title, campaign_uid, expected_brief_revision, uid, expected_version_uid, ai_model, expected_sha256 } = fields;
       if ((uid || expected_version_uid) && (!validUID(uid) || !validUID(expected_version_uid))) {
         throw new Error("A revision needs both asset and version UIDs.");
       }
@@ -140,8 +162,11 @@ export async function connectBrandPrism(endpoint, token) {
       if (uid && campaign_uid !== undefined && expected_brief_revision === undefined) {
         throw new Error("A revision may include a campaign UID only with a pinned brief.");
       }
+      const tool = uid ? "create_asset_version" : "upload_asset";
+      const sources = sourcePins(fields.sources, uid, expected_version_uid);
       const { review_batch, review_option, review_anchor } = fields;
-      if (review_batch !== undefined || review_option !== undefined || review_anchor !== undefined) {
+      const batched = review_batch !== undefined || review_option !== undefined || review_anchor !== undefined;
+      if (batched) {
         if (uid !== undefined || expected_version_uid !== undefined || typeof review_batch !== "string" ||
             !/^[a-f0-9]{32}$/.test(review_batch) || !Number.isInteger(review_option) || review_option < 1 || review_option > 4) {
           throw new Error("Use a batch ID and option 1–4 only for new assets.");
@@ -153,21 +178,30 @@ export async function connectBrandPrism(endpoint, token) {
             /[\0\r\n]/.test(ai_model) || !/\.(?:webp|png|jpe?g)$/i.test(basename(file))) {
           throw new Error("Batch review requires a generated image with model attribution.");
         }
-        await reviewBatchTarget(expected_brief_revision !== undefined);
       }
+      if (sources) {
+        const properties = (await listTools()).find(item => item.name === tool)?.inputSchema?.properties;
+        const schema = properties?.sources, item = schema?.items;
+        if (schema?.type !== "array" || item?.type !== "object" ||
+            item.properties?.uid?.type !== "string" || item.properties?.version_uid?.type !== "string") {
+          throw new Error("This connection does not support source revisions for " + tool + ".");
+        }
+        if (!uid) uploadFields = properties;
+      }
+      if (batched) await reviewBatchTarget(expected_brief_revision !== undefined);
       const info = await stat(file);
       if (!info.isFile() || !info.size || info.size > maxUpload) throw new Error("Choose a file of 1 byte to 32 MiB.");
       const data = await readFile(file);
       if (data.length !== info.size) throw new Error("File changed while reading.");
       const digest = sha(data);
-      if (fields.expected_sha256 !== undefined && fields.expected_sha256 !== digest) throw new Error("Selected file changed before submission.");
-      const metadata = { title, campaign_uid, expected_brief_revision, uid, expected_version_uid, ai_model,
+      if (expected_sha256 !== undefined && expected_sha256 !== digest) throw new Error("Selected file changed before submission.");
+      const metadata = { title, campaign_uid, expected_brief_revision, uid, expected_version_uid, ai_model, sources,
         review_batch, review_option, review_anchor, file_name: basename(file), sha256: digest };
       let receipt;
       for (let offset = 0; offset < data.length; offset += chunkSize) {
         const more = offset + chunkSize < data.length;
         const data_base64 = data.subarray(offset, offset + chunkSize).toString("base64");
-        receipt = await call(uid ? "create_asset_version" : "upload_asset", {
+        receipt = await call(tool, {
           ...metadata, offset, more, data_base64, upload_id: receipt?.upload_id,
         });
         if (more && (!receipt.upload_id || receipt.next_offset !== offset + chunkSize)) throw new Error("Upload interrupted.");

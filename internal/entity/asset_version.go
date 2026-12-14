@@ -32,7 +32,8 @@ type AssetVersion struct {
 	AIModel     string `gorm:"type:VARCHAR(100);" json:"AIModel,omitempty" yaml:"AIModel,omitempty"`
 	AIPrompt    string `gorm:"type:TEXT;" json:"AIPrompt,omitempty" yaml:"AIPrompt,omitempty"`
 	// Filled only for authorized reviewers from a matching submission receipt.
-	SubmittedByAgent string `gorm:"-" json:"SubmittedByAgent,omitempty" yaml:"-"`
+	SubmittedByAgent string            `gorm:"-" json:"SubmittedByAgent,omitempty" yaml:"-"`
+	Sources          []AssetSourceInfo `gorm:"-" json:"Sources,omitempty" yaml:"-"`
 
 	// A review option belongs to this exact submission, never to a later
 	// replacement. NULL keeps ordinary versions outside the unique slot index.

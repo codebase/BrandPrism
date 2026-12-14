@@ -68,16 +68,17 @@ var Entities = Tables{
 	Reaction{}.TableName():          &Reaction{},
 	UserShare{}.TableName():         &UserShare{},
 	// DAM entities
-	Asset{}.TableName():          &Asset{},
-	AssetEvent{}.TableName():     &AssetEvent{},
-	AssetLink{}.TableName():      &AssetLink{},
-	AssetVersion{}.TableName():   &AssetVersion{},
-	AssetRendition{}.TableName(): &AssetRendition{},
-	Brand{}.TableName():          &Brand{},
-	Campaign{}.TableName():       &Campaign{},
-	AgentPolicy{}.TableName():    &AgentPolicy{},
-	AgentActivity{}.TableName():  &AgentActivity{},
-	Collection{}.TableName():     &Collection{},
+	Asset{}.TableName():              &Asset{},
+	AssetEvent{}.TableName():         &AssetEvent{},
+	AssetLink{}.TableName():          &AssetLink{},
+	AssetVersion{}.TableName():       &AssetVersion{},
+	AssetVersionSource{}.TableName(): &AssetVersionSource{},
+	AssetRendition{}.TableName():     &AssetRendition{},
+	Brand{}.TableName():              &Brand{},
+	Campaign{}.TableName():           &Campaign{},
+	AgentPolicy{}.TableName():        &AgentPolicy{},
+	AgentActivity{}.TableName():      &AgentActivity{},
+	Collection{}.TableName():         &Collection{},
 }
 
 // WaitForMigration waits for the database migration to be successful and returns an error otherwise.

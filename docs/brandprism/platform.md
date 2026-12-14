@@ -6,7 +6,7 @@ This checklist covers sections 25–38 of the BrandPrism roadmap. A checked item
 
 ### Playback & Editing
 
-- [x] Offer [browser playback controls](../../frontend/src/component/asset/managed-inspector.vue#L31) for [downloadable MP4 and WebM files up to 32 MiB](../../frontend/src/component/asset/managed-inspector.vue#L254).
+- [x] Offer [browser playback controls](../../frontend/src/component/asset/managed-inspector.vue#L31) for [downloadable MP4 and WebM files up to 32 MiB](../../frontend/src/component/asset/managed-inspector.vue#L276).
 - [ ] Verify playback and seeking across supported browsers and codecs.
 - [ ] Transcode uploaded videos automatically for playback.
 - [ ] Adapt streaming quality to the viewer’s connection.
@@ -271,7 +271,7 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 
 **Settings → Agents** starts with read access to one brand’s identity (`mcp brands`). Add `assets` to read approved materials, resolve the logo and list campaigns. Brief access, download, submission and revision each require additional permission on the client. See the [setup guide](setup.md#connect-an-agent) and [tool contract](../../internal/mcp/README.md#brandprism-access). The pinned `v0.1.0-preview.1` installer has only the [catalog-wide DAM metadata tools](setup.md#catalog-wide-metadata-access).
 
-- [x] [Register an agent for one brand](../../frontend/tests/vitest/page/settings/agents.test.js#L75) and [deny another brand’s kit](../../internal/api/mcp_files_test.go#L167).
+- [x] [Register an agent for one brand](../../frontend/tests/vitest/page/settings/agents.test.js#L75) and [deny another brand’s kit](../../internal/api/mcp_files_test.go#L171).
 - [x] [Rotate the client ID on permission changes](../../frontend/tests/vitest/page/settings/agents.test.js#L353) and disable the old registration.
 - [x] [Inspect agent activity and revoke access](../../internal/api/agents_test.go#L130).
 - [x] [Filter committed submissions before paging](../../internal/api/agents_test.go#L193) and [open the current revision for review](../../frontend/tests/vitest/component/asset/managed-library.test.js).
@@ -284,17 +284,17 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 - [x] Retrieve [recorded terms and expiry](../../internal/mcp/tool_asset_details.go).
 - [ ] Determine whether a specific use complies with the recorded rights.
 - [x] Download [eligible current originals](../../internal/api/mcp_files.go) with explicit permission.
-- [x] [Upload a new asset](../../internal/api/mcp_files_test.go#L182) and record [a supplied model label](../../internal/api/mcp_files.go#L129) for generated work.
+- [x] [Upload a new asset](../../internal/api/mcp_files_test.go#L183) and record [a supplied model label](../../internal/api/mcp_files.go#L132) for generated work.
 - [x] [Check a submission receipt](../../internal/api/mcp_submission_status.go#L91) with `get_submission_status`. This requires the same client, user, brand and current revision, active submission access and valid rights.
-- [x] Return [only feedback explicitly shared for the current decision](../../internal/api/mcp_files_test.go#L406). The [helper](../../scripts/test/brandprism-mcp.test.mjs#L102) treats the text as data and takes no further action.
-- [x] [Revise the same agent’s current submission](../../internal/api/mcp_files.go#L152) while in review or rejected, with versioning and revision access enabled.
+- [x] Return [only feedback explicitly shared for the current decision](../../internal/api/mcp_files_test.go#L430). The [helper](../../scripts/test/brandprism-mcp.test.mjs#L102) treats the text as data and takes no further action.
+- [x] [Revise the same agent’s current submission](../../internal/api/mcp_files.go#L172) while in review or rejected, with versioning and revision access enabled.
 - [ ] Create a collection.
 - [ ] Generate a scoped download link.
 - [x] Request [human review](../../internal/api/mcp_files_test.go) with each submission or revision.
 - [x] Filter [campaign materials by saved campaign UID](../../internal/mcp/tool_assets.go#L138).
 - [x] [Page through campaign names and UIDs](../../internal/mcp/tool_campaigns_test.go) with `list_campaigns` when the kit’s first 100 entries are insufficient.
 - [x] Read an [explicitly shared brief](../../internal/mcp/README.md#campaigns) with `get_campaign_brief`. The managed agent needs both `assets` and `briefs` permissions and the `mcp brands assets` scopes. The campaign’s sharing setting controls access to its brief and optional due date.
-- [x] [Reject stale transfers](../../internal/api/mcp_files_test.go#L199) when the agent supplies `expected_brief_revision` and the shared brief changes during an upload.
+- [x] [Reject stale transfers](../../internal/api/mcp_files_test.go#L200) when the agent supplies `expected_brief_revision` and the shared brief changes during an upload.
 - [ ] Check a design against brand guidelines.
 - [x] Retrieve [version lineage, AI status and model names](../../internal/mcp/tool_asset_details_test.go).
 
@@ -499,6 +499,6 @@ These goals combine capabilities from the other sections. Each requires validati
 - [ ] **AI Rights Assistant** — Cite relevant license terms and send uncertain cases to a human reviewer.
 - [ ] **AI Creative Performance** — Recommend creative approaches using connected campaign results.
 - [ ] **Automated Rebranding** — Locate outdated elements and propose replacement versions for approval.
-- [x] **AI Agent Access** — [Connect agents](setup.md#connect-an-agent) to one brand, retrieve approved materials, submit work and [check human review decisions](../../internal/api/mcp_files_test.go#L58).
+- [x] **AI Agent Access** — [Connect agents](setup.md#connect-an-agent) to one brand, retrieve approved materials, submit work and [check human review decisions](../../internal/api/mcp_files_test.go#L59).
 - [ ] **Private AI Models** — Process sensitive assets with models hosted inside the organization’s environment.
 - [ ] **Content Authenticity** — Preserve generation details, edit history, source references and content credentials.

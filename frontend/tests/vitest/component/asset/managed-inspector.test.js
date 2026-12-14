@@ -33,6 +33,7 @@ describe("managed submission attribution", () => {
       }
     }
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   function render(changes, values = {}) {
@@ -55,6 +56,47 @@ describe("managed submission attribution", () => {
       expect($api[method]).not.toHaveBeenCalled();
     }
   }
+
+  it("opens one private preview on demand, preserves feedback at actual size and releases the file", async () => {
+    const create = vi.fn(() => "blob:proof");
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", class extends URL {
+      static createObjectURL = create;
+      static revokeObjectURL = revoke;
+    });
+    $api.get.mockResolvedValueOnce({ data: new Blob(["proof"]) });
+    render({ Submission: { Agent: "Studio" } });
+    await openSubmission("review");
+    await wrapper.get("[name=ReviewNote]").setValue("Check clear space.");
+    await wrapper.get(".preview-toggle").trigger("click");
+    await flushPromises();
+    expect($api.get).toHaveBeenCalledWith("assets/launch/download", expect.objectContaining({ params: { version: "v3" } }));
+    expect(wrapper.get(".preview-media img").attributes("src")).toBe("blob:proof");
+    expect(wrapper.classes()).toContain("with-preview");
+    await wrapper.findAll(".preview-scale button")[1].trigger("click");
+    expect(wrapper.get(".preview-media").classes()).toContain("actual");
+    expect(wrapper.get(".preview-media").attributes("tabindex")).toBe("0");
+    await wrapper.get(".preview-toggle").trigger("click");
+    expect(wrapper.find(".preview-stage").exists()).toBe(false);
+    expect(wrapper.get("[name=ReviewNote]").element.value).toBe("Check clear space.");
+    expect($api.get).toHaveBeenCalledTimes(1);
+    expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:proof");
+    expect(wrapper.emitted("change")).toBeUndefined();
+  });
+
+  it("drops a delayed original if the selected revision changes", async () => {
+    let finish;
+    $api.get.mockReturnValueOnce(new Promise(resolve => {
+      finish = resolve;
+    }));
+    render({});
+    await wrapper.get(".preview-toggle").trigger("click");
+    await wrapper.setProps({ asset: { ...asset, VersionUID: "v4", Version: 4 } });
+    finish({ data: new Blob(["proof"]) });
+    await flushPromises();
+    expect(wrapper.find(".preview-stage").exists()).toBe(false);
+    expect(wrapper.find("[role=alert]").exists()).toBe(false);
+  });
 
   it("shows current attribution without exposing history or granting feedback access", async () => {
     render({ Submission: { Agent: " Design\u202e <bot> ", AIModel: " MOSS\u202e Image " } });
@@ -120,5 +162,135 @@ describe("managed submission attribution", () => {
     await openSubmission("details");
     expect(wrapper.get(".submission-agent").text()).toBe("Current");
     expect(wrapper.text()).not.toContain("Earlier");
+  });
+
+  describe("agent-reported sources", () => {
+    const source = {
+      UID: "a000000000000001", VersionUID: "v000000000000001", Version: 4, Title: "Rails",
+      Attribution: "Studio", Status: "approved",
+    };
+    const brand = "b000000000000001";
+    const detail = { ...source, FileName: "logo.svg", CreditLine: "Studio", License: "For the homepage", BrandID: brand, ApprovalState: "approved" };
+
+    // show opens an authorized receipt without exposing the submission's version history.
+    function show(Sources = [source]) {
+      render({ BrandID: brand, Submission: { Agent: "Designer", Sources } });
+    }
+
+    it("shows only sources for the exact revision and keeps historical reports collapsed", async () => {
+      const Versions = [
+        { UID: "v1", VersionNumber: 1, SubmittedByAgent: "Former", Sources: [{ ...source, Title: "Previous" }] },
+        { UID: "v3", VersionNumber: 3, SubmittedByAgent: "Designer", Sources: [source] },
+        { UID: "v2", VersionNumber: 2 },
+      ];
+      render({ BrandID: brand, Submission: { Agent: "Designer" }, Versions });
+      expect(wrapper.get(".review-sources").text()).toContain("Rails");
+      expect(wrapper.text()).not.toContain("Previous");
+      await openSubmission("review");
+      expect(wrapper.findAll(".review-sources")).toHaveLength(1);
+      expect(wrapper.get(".review-sources").element.open).toBe(true);
+      expect(wrapper.get(".review-sources").text()).toContain("Agent-reported sources");
+      expect(wrapper.get(".review-sources").text()).toContain("Studio");
+      await wrapper.get("[data-tab=history]").trigger("click");
+      const [first, current, human] = wrapper.findAll("article");
+      expect(first.get(".review-sources").element.open).toBe(false);
+      expect(first.text()).toContain("Previous");
+      expect(first.text()).not.toContain("Rails");
+      expect(current.get(".review-sources").text()).toContain("Rails");
+      expect(human.find(".review-sources").exists()).toBe(false);
+      expect($api.get).not.toHaveBeenCalled();
+      await wrapper.setProps({ asset: { ...asset, BrandID: brand, VersionUID: "v2", Version: 2, Versions } });
+      expect(wrapper.find(".review-sources").exists()).toBe(false);
+    });
+
+    it("isolates changed, hidden and malformed metadata without fetching it", async () => {
+      const hidden = { ...source, Title: "Private", Attribution: "Secret" };
+      show([
+        { ...source, Status: "changed", Title: "Flip\u202e <vector>" },
+        { ...hidden, Status: "unavailable" },
+        { ...hidden, UID: "../test" },
+        { ...hidden, Status: "unknown" },
+      ]);
+      await openSubmission("review");
+      expect(wrapper.get(".review-sources").element.open).toBe(false);
+      expect(wrapper.get(".review-sources summary [role=img]").attributes("aria-label")).toBe("Changed or unavailable sources");
+      expect(wrapper.get(".changed bdi").text()).toBe("Flip <vector>");
+      expect(wrapper.get(".changed").text()).toContain("usage terms changed");
+      expect(wrapper.findAll(".unavailable")).toHaveLength(3);
+      expect(wrapper.get(".review-sources").html()).not.toMatch(/Private|Secret|Studio|<vector>|a000000000000001/);
+      expect(wrapper.find(".review-sources button").exists()).toBe(false);
+    });
+
+    it.each(["approved", "published"])("checks exact %s metadata on demand and preserves unsaved review feedback", async ApprovalState => {
+      show();
+      await openSubmission("review");
+      expect(wrapper.find("[data-tab=history]").exists()).toBe(false);
+      await wrapper.get("[name=ReviewNote]").setValue("More contrast");
+      $api.get.mockResolvedValueOnce({ data: { ...detail, ApprovalState, Delivery: "no_links" } });
+      const button = wrapper.get(".review-sources button");
+      await button.trigger("click");
+      await flushPromises();
+      expect(button.attributes("aria-expanded")).toBe("true");
+      expect($api.get).toHaveBeenCalledExactlyOnceWith("assets/" + source.UID, { signal: expect.any(AbortSignal) });
+      const info = wrapper.get(".review-sources .option-rights");
+      expect(info.text()).toContain("For the homepage");
+      expect(info.text()).toContain("logo.svg");
+      expect(info.find("button, a, input, img, video").exists()).toBe(false);
+      await button.trigger("click");
+      expect(wrapper.find(".review-sources .option-rights").exists()).toBe(false);
+      expect(wrapper.get("[name=ReviewNote]").element.value).toBe("More contrast");
+      expect(wrapper.emitted("change")).toBeUndefined();
+      expect(wrapper.emitted("close")).toBeUndefined();
+      expect($api.get).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      { UID: "a000000000000002" }, { VersionUID: "v000000000000002" }, { Version: 5 }, { BrandID: "other" },
+      { CreditLine: "Other" }, { ApprovalState: "draft" }, { Delivery: "team_only" }, { ExpiresAt: "2000-02-01" },
+      { DeletedAt: "2025-01-01" }, null,
+    ])("hides stale or unavailable information after rechecking %o", async changes => {
+      show();
+      if (changes) {
+        $api.get.mockResolvedValueOnce({ data: { ...detail, ...changes } });
+      }
+      await wrapper.get(".review-sources button").trigger("click");
+      await flushPromises();
+      expect(wrapper.get(".review-sources .unavailable").text()).toBe("Source unavailable");
+      expect(wrapper.get(".review-sources").text()).not.toMatch(/Rails|Studio|homepage|logo.svg/);
+      expect(wrapper.find(".review-sources button").exists()).toBe(false);
+    });
+
+    it("clears visible metadata when the usage window ends", async () => {
+      show();
+      $api.get.mockResolvedValueOnce({ data: { ...detail, ExpiresAt: "2999-01-01" } });
+      await wrapper.get(".review-sources button").trigger("click");
+      await flushPromises();
+      expect(wrapper.get(".review-sources .option-rights").text()).toContain(detail.FileName);
+      wrapper.vm.today = "2999-01-02";
+      await flushPromises();
+      expect(wrapper.get(".review-sources .unavailable").text()).toBe("Source unavailable");
+      expect(wrapper.get(".review-sources").text()).not.toContain(detail.FileName);
+    });
+
+    it("discards late responses after switching, collapsing or replacing a report", async () => {
+      show([source, { ...source, UID: "a000000000000002", Title: "Spectrum" }]);
+      const [first, second] = wrapper.findAll(".review-sources button");
+      const pending = Promise.withResolvers();
+      $api.get.mockReturnValue(pending.promise);
+      await first.trigger("click");
+      await second.trigger("click");
+      expect($api.get.mock.calls[0][1].signal.aborted).toBe(true);
+      const list = wrapper.get(".review-sources");
+      list.element.open = false;
+      await list.trigger("toggle");
+      expect($api.get.mock.calls[1][1].signal.aborted).toBe(true);
+      list.element.open = true;
+      await first.trigger("click");
+      await wrapper.setProps({ asset: { ...asset, BrandID: brand, Submission: { Agent: "Designer", Sources: [{ Status: "unavailable" }] } } });
+      expect($api.get.mock.calls[2][1].signal.aborted).toBe(true);
+      pending.resolve({ data: detail });
+      await flushPromises();
+      expect(wrapper.get(".review-sources").text()).not.toMatch(/homepage|logo.svg|Rails|Spectrum/);
+    });
   });
 });

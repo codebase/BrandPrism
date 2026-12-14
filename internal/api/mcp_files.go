@@ -92,6 +92,9 @@ func (managedAgentFiles) Read(ctx context.Context, s *entity.Session, p *entity.
 func agentReviewBatchKey(in mcp.AgentSubmission, grant *entity.Grant, brandUID string) string {
 	fields := []string{"brandprism-review-v1", in.ReviewBatch, grant.ClientID, grant.UserUID, grant.GrantUID,
 		brandUID, in.CampaignUID, strconv.FormatUint(uint64(in.ExpectedBriefRevision), 10)}
+	for _, source := range in.Sources {
+		fields = append(fields, source.UID, source.VersionUID)
+	}
 	sum := sha256.Sum256([]byte(strings.Join(fields, "\x00")))
 	return hex.EncodeToString(sum[:])
 }
@@ -111,7 +114,7 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 	// original stream, including the header, for the immutable blob and digest.
 	buf := bufio.NewReaderSize(reader, 8192)
 	header, peekErr := buf.Peek(8192)
-	if (peekErr != nil && peekErr != io.EOF) || !in.ValidReviewBatch() || !agentFileMatches(in.FileName, header, in.ReviewBatch != "") {
+	if (peekErr != nil && peekErr != io.EOF) || !in.ValidReviewBatch() || !in.ValidSources() || !agentFileMatches(in.FileName, header, in.ReviewBatch != "") {
 		return out, errAgentSubmit
 	}
 	a := entity.NewAsset(entity.AssetTypeOther)
@@ -223,6 +226,11 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 				}
 				v.ReviewBatchKey, v.ReviewOption = &key, in.ReviewOption
 				v.ReviewBrandID, v.ReviewCampaignID = a.BrandID, a.CampaignID
+			}
+			if len(in.Sources) > 0 {
+				if err := recordSubmissionSources(tx, s, &current, v.VersionUID, in.Sources); err != nil {
+					return err
+				}
 			}
 			a.ApprovalState = entity.ApprovalStateReview
 			if updating {

@@ -260,6 +260,106 @@ const batchSchema = {
 };
 const uploadPage = fields => ({ tools: [{ name: "upload_asset", inputSchema: { properties: fields } }] });
 
+const sources = Array.from({ length: 8 }, (_, i) => ({
+  uid: "a00000000000000" + (i + 1), version_uid: "v00000000000000" + (i + 1),
+}));
+const revision = { uid: "a000000000000009", expected_version_uid: "v000000000000009" };
+const sourceSchema = {
+  type: "array", minItems: 1, maxItems: 8,
+  items: {
+    type: "object", additionalProperties: false, required: ["uid", "version_uid"],
+    properties: { uid: { type: "string" }, version_uid: { type: "string" } },
+  },
+};
+
+for (const [tool, fields] of [
+  ["upload_asset", { title: "Hero", ...briefPin, ...group, sources: sources.slice(0, 1) }],
+  ["create_asset_version", { ...revision, ...briefPin, sources }],
+]) {
+  test(tool + " snapshots exact source versions before discovery and keeps them on every chunk", async t => {
+    const request = structuredClone(fields);
+    const calls = [], pages = [];
+    const { file, client } = await fixture(t, (name, input) => {
+      if (name === "list_brands") return { items: [{ uid: "one-brand" }] };
+      assert.equal(name, tool);
+      const { data_base64, offset, more, upload_id, ...metadata } = input;
+      assert.deepEqual(metadata, { ...fields, file_name: "draft.png", sha256: hash(payload) });
+      assert.deepEqual(Buffer.from(data_base64, "base64"), payload.subarray(offset, offset + size));
+      calls.push(offset);
+      request.sources.length = 0;
+      return more ? { upload_id: "transfer", next_offset: size } : receipt;
+    }, params => {
+      pages.push(params);
+      request.sources[0].version_uid = "v000000000000099";
+      return params.cursor ? { tools: [{ name: tool, inputSchema: { properties: { ...batchSchema, sources: sourceSchema } } }] }
+        : { tools: [{ name: "get_asset" }], nextCursor: "more" };
+    });
+    writeFileSync(file, payload);
+    assert.deepEqual(await client.submit(file, request), receipt);
+    assert.deepEqual(calls, [0, size]);
+    assert.deepEqual(pages, [{}, { cursor: "more" }]);
+    await client.close();
+  });
+}
+
+test("malformed, repeated and self-referencing sources fail locally", async t => {
+  const { client, file } = await fixture(t, () => assert.fail("Unexpected upload"));
+  const before = globalThis.fetch.mock.callCount();
+  const [first, second] = sources;
+  for (const input of [
+    null, {}, first, [], [...sources, { uid: "a000000000000010", version_uid: "v000000000000010" }],
+    [null], [undefined], Array(1), [[]], [Object.create(first)], [{}], [{ uid: first.uid }],
+    [{ ...first, title: "Private title" }], [{ ...first, prompt: undefined }],
+    [{ ...first, uid: " " + first.uid }], [{ ...first, uid: first.version_uid }], [{ ...first, uid: [first.uid] }],
+    [{ ...first, version_uid: first.uid }], [{ ...first, version_uid: "v123" }], [{ ...first, version_uid: null }],
+    [first, { ...second, uid: first.uid }], [first, { ...second, version_uid: first.version_uid }],
+    [{ ...first, uid: revision.uid }], [{ ...first, version_uid: revision.expected_version_uid }],
+  ]) {
+    await assert.rejects(client.submit(file, { ...revision, sources: input }), /source/);
+  }
+  assert.equal(globalThis.fetch.mock.callCount(), before);
+  await client.close();
+});
+
+test("discover the selected tool's source schema and refuse an incomplete or legacy server before sending bytes", async t => {
+  let tools;
+  const { client, file } = await fixture(t, () => assert.fail("Unexpected upload"), () => ({ tools }));
+  writeFileSync(file, payload);
+  for (const [name, fields, other] of [["upload_asset", {}, "create_asset_version"], ["create_asset_version", revision, "upload_asset"]]) {
+    for (const schema of [undefined, { type: "string" }, { type: "array" },
+      { type: "array", items: { type: "object", properties: { uid: { type: "string" } } } }]) {
+      tools = [
+        { name: other, inputSchema: { properties: { sources: sourceSchema } } },
+        { name, inputSchema: { properties: { sources: schema } } },
+      ];
+      await assert.rejects(client.submit(file, { ...fields, sources }), new RegExp("source revisions for " + name));
+    }
+  }
+  await client.close();
+});
+
+test("ordinary submissions skip discovery and a refused source is never silently dropped", async t => {
+  let discoveries = 0, calls = 0;
+  const { file, client } = await fixture(t, (name, input) => {
+    calls++;
+    assert.equal(name, "upload_asset");
+    assert.equal(Object.hasOwn(input, "sources"), false);
+    return receipt;
+  }, () => {
+    discoveries++;
+    return uploadPage({ sources: sourceSchema });
+  });
+  writeFileSync(file, "draft");
+  await client.submit(file, { title: "Draft" });
+  assert.equal(discoveries, 0);
+  globalThis.fetch.mock.mockImplementationOnce(() => new Response("source changed", { status: 409 }),
+    globalThis.fetch.mock.callCount() + 1);
+  await assert.rejects(client.submit(file, { sources }), { message: "tools/call returned HTTP 409" });
+  assert.equal(discoveries, 1);
+  assert.equal(calls, 1);
+  await client.close();
+});
+
 test("batch metadata and brief pins repeat on every upload chunk after scoped discovery", async t => {
   const calls = [], pages = [];
   const fields = { title: "Homepage · Option 4", ...group, review_anchor: "v000000000000001", ...briefPin };

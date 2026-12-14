@@ -220,8 +220,8 @@ The [managed asset role tests](../../internal/api/assets_test.go#L643) show whic
 - [ ] Let a guest approve only the version shared for review.
 - [x] Add [a decision note](../../frontend/tests/vitest/component/asset/managed-library.test.js#L510) and opt in to sharing it with the submitting agent. Notes stay private from agents by default.
 - [x] [Reset sharing consent](../../frontend/tests/vitest/component/asset/managed-library.test.js#L545) when the note, recipient or revision changes.
-- [x] Supersede [previously shared feedback](../../internal/api/mcp_files_test.go#L434) when the latest decision is private.
-- [x] Show the [decision, user, date and version](../../frontend/src/component/asset/managed-inspector.vue#L144) in the file’s activity history.
+- [x] Supersede [previously shared feedback](../../internal/api/mcp_files_test.go#L435) when the latest decision is private.
+- [x] Show the [decision, user, date and version](../../frontend/src/component/asset/managed-inspector.vue#L162) in the file’s activity history.
 - [ ] Capture electronic sign-off against the reviewed version.
 - [ ] Expire approval after a specified interval.
 - [x] [Require renewed approval](../../internal/api/assets_test.go#L220) for a replacement file.

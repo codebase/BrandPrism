@@ -107,7 +107,9 @@ Sign in as an unrestricted administrator and open **Settings → Backup**. Enter
 
 Give your agent the [checkout skill](skills/brandprism/SKILL.md) or [discovery guide](scripts/llms.txt). With the brand kit and approved materials in place, try this request.
 
-> Connect to BrandPrism and retrieve our official identity. Redesign the homepage using approved assets licensed for the web. Save each new graphic to BrandPrism for human review and return the review IDs. Leave the live site unchanged.
+> Connect to BrandPrism and retrieve our official identity. Redesign the homepage using approved assets licensed for the web. Save each new graphic for human review, list the exact source versions you used and return the review IDs. Leave the live site unchanged.
+
+Open the submission in [Managed Files](docs/brandprism/setup.md#check-the-artwork-and-its-sources). Choose **Preview File** to inspect the artwork beside the review panel on desktop. Expand **Agent-reported sources** to check the version and usage rights of each declared input. BrandPrism flags changes to those files or terms when you reopen the review.
 
 The **v0.1.0-preview.1** [installer](https://brandprism.app/install) and [downloadable skill](https://brandprism.app/brandprism-skill.zip) cover the earlier [catalog-wide metadata tools](docs/brandprism/setup.md#catalog-wide-metadata-access). The public demo has no MCP endpoint. See the [MCP tool contract](internal/mcp/README.md#brandprism-access) for the current permissions and transfer helper.
 

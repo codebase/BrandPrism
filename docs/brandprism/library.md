@@ -48,7 +48,7 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 
 ### Visual Media
 
-- [x] Offer [on-demand previews](../../frontend/src/component/asset/managed-inspector.vue#L254) for downloadable JPEG, PNG, WebP and GIF files up to 32 MiB.
+- [x] Offer [on-demand previews with Fit and Actual Size](setup.md#check-the-artwork-and-its-sources) for downloadable JPEG, PNG, WebP and GIF files up to 32 MiB.
 - [ ] Manage raster images in JPG, PNG, WebP, AVIF, HEIC, TIFF and camera RAW formats.
 - [ ] Manage vectors in SVG, EPS and Adobe Illustrator (AI) formats.
 - [ ] Manage layered design files in PSD, PSB, INDD and Sketch formats.
@@ -350,7 +350,7 @@ All assistant operations must respect the requesting user’s permissions. [Exte
 
 ### Actions & Drafts
 
-- [x] [Submit work for human review](../../internal/api/mcp_files_test.go#L324) through an authorized external agent.
+- [x] [Submit work for human review](../../internal/api/mcp_files_test.go#L325) through an authorized external agent.
 - [x] [Check the current submission receipt](../../scripts/test/brandprism-mcp.test.mjs#L102) without acting on feedback. A revision needs a separate request.
 - [ ] Build a collection from a request.
 - [ ] Organize folders.
@@ -469,7 +469,7 @@ The [asset lifecycle test](../../internal/entity/asset_test.go) exercises versio
 - [ ] Switch the active revision without creating a new draft.
 - [ ] Pin a published version.
 - [ ] Send automatic notifications when versions change.
-- [x] Show [version activity and notes](../../frontend/src/component/asset/managed-inspector.vue#L144) to users with access to file history.
+- [x] Show [version activity and notes](../../frontend/src/component/asset/managed-inspector.vue#L162) to users with access to file history.
 - [ ] Protect audit records from modification.
 
 ## 12. AI Provenance & Content Authenticity
@@ -478,11 +478,12 @@ The [version model](../../internal/entity/asset_version.go) includes fields for 
 
 - [x] [Display AI-generated labels by revision](../../frontend/tests/vitest/component/asset/managed-library.test.js#L357) when declared. These labels rely on submitted metadata.
 - [ ] Label AI-edited assets.
-- [ ] Identify the original source asset.
+- [x] Show [agent-declared sources by exact revision](../../internal/api/asset_sources.go) and flag changed or unavailable inputs to reviewers.
+- [ ] Identify the original source asset independently of an agent’s declaration.
 - [ ] Link all parent assets.
 - [ ] Record the generation prompt.
 - [ ] Record the negative prompt.
-- [x] Record a supplied [model name on an agent submission](../../internal/api/mcp_files.go#L129).
+- [x] Record a supplied [model name on an agent submission](../../internal/api/mcp_files.go#L132).
 - [ ] Record the model version.
 - [x] Include the [Grid provider in the submitted model label](../../scripts/test/brandprism-grid.test.mjs#L52).
 - [ ] Track the provider in a separate, verified field.

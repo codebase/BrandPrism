@@ -1,6 +1,6 @@
 <template>
-  <dialog ref="dialog" class="managed-inspector" aria-labelledby="managed-title" @keydown.stop @cancel.prevent="dismiss" @click.self="dismiss">
-    <div class="panel">
+  <dialog ref="dialog" class="managed-inspector" :class="{ 'with-preview': preview }" aria-labelledby="managed-title" @keydown.stop @cancel.prevent="dismiss" @click.self="dismiss">
+    <div ref="panel" class="panel">
       <header>
         <div class="heading">
           <div class="eyebrow">v{{ asset.Version }} · {{ states[asset.ApprovalState] }}</div>
@@ -13,10 +13,24 @@
           <bdi>{{ asset.FileName }}</bdi>
           <small>{{ size(asset.FileSize) }} · {{ asset.MimeType || asset.Type }}</small>
         </span>
+        <button v-if="canPreview || preview" type="button" class="preview-toggle" :disabled="busy" :aria-expanded="!!preview" @click="preview ? clearPreview() : showPreview()">
+          <i class="mdi" :class="preview ? 'mdi-eye-off-outline' : 'mdi-eye-outline'" aria-hidden="true"></i>
+          {{ preview ? $gettext("Hide Preview") : $gettext("Preview File") }}
+        </button>
         <button v-if="canDownload" type="button" class="action-filled download" :disabled="busy" @click="download()">
           <i class="mdi mdi-tray-arrow-down" aria-hidden="true"></i>{{ $gettext("Download") }}
         </button>
       </div>
+      <section v-if="preview" class="preview-stage" :aria-label="$gettext('File preview')">
+        <div v-if="asset.MimeType.startsWith('image/')" class="preview-scale" role="group" :aria-label="$gettext('Preview size')">
+          <button type="button" :aria-pressed="!actualSize" @click="actualSize = false">{{ $gettext("Fit") }}</button>
+          <button type="button" :aria-pressed="actualSize" @click="actualSize = true">{{ $gettext("Actual Size") }}</button>
+        </div>
+        <div :key="actualSize" class="preview-media" :class="{ actual: actualSize }" :tabindex="actualSize ? 0 : -1">
+          <img v-if="asset.MimeType.startsWith('image/')" :src="preview" :alt="asset.Title || asset.FileName" @error="previewFailed" />
+          <video v-else :src="preview" controls playsinline @error="previewFailed"></video>
+        </div>
+      </section>
       <dl v-if="submission && (section !== 'history' || !currentVersion)" class="submission">
         <dt>{{ $gettext("Submitted by agent") }}</dt>
         <dd class="submission-agent"><bdi>{{ submission.agent }}</bdi></dd>
@@ -25,10 +39,11 @@
           <dd class="submission-model"><bdi>{{ submission.model }}</bdi></dd>
         </template>
       </dl>
+      <review-sources
+        v-if="currentSources && (section !== 'history' || !currentVersion)" :key="asset.VersionUID"
+        :sources="currentSources" :brand="asset.BrandID" :today="today"
+      />
       <p v-if="rightsWarning" class="notice rights-warning" role="status">{{ rightsWarning }} {{ $gettext("Downloads are disabled.") }}</p>
-      <button v-if="canPreview && !preview" type="button" class="action-muted" :disabled="busy" @click="showPreview">{{ $gettext("Preview File") }}</button>
-      <img v-if="preview && asset.MimeType.startsWith('image/')" :src="preview" :alt="asset.Title" />
-      <video v-else-if="preview" :src="preview" controls playsinline></video>
       <managed-links v-if="asset.CanShare && !asset.Delivery && !rightsWarning" :key="asset.VersionUID" :asset="asset" />
       <div class="tabs" role="group" :aria-label="$gettext('File information')">
         <button v-for="item in tabs" :key="item.id" type="button" :data-tab="item.id" :aria-pressed="section === item.id" @click="section = item.id">{{ item.label }}</button>
@@ -127,6 +142,7 @@
             <small v-if="origin.model" class="submission-model">{{ $gettext("Reported AI model") }} · <bdi>{{ origin.model }}</bdi></small>
           </template>
           <small v-else-if="version.AIGenerated"><bdi>{{ generationLabel(version) }}</bdi></small>
+          <review-sources v-if="version.Sources?.length" :sources="version.Sources" :brand="asset.BrandID" :today="today" history />
           <p v-if="note">{{ note }}</p>
           <div v-if="version.UID !== asset.VersionUID && (canDownloadHistory || asset.CanRestore)" class="actions">
             <button v-if="canDownloadHistory" type="button" class="action-muted download-history" :disabled="busy" @click="download(version)">{{ $gettext("Download") }}</button>
@@ -156,6 +172,7 @@
 <script>
 import saveAs from "file-saver";
 import ManagedLinks from "./managed-links.vue";
+import ReviewSources from "./review-sources.vue";
 import ManagedRights, { rightsFields, rightsIssue } from "./managed-rights.vue";
 import BrandField from "./brand-field.vue";
 import { campaignsFor } from "common/saved-brands";
@@ -178,7 +195,7 @@ function metadata(asset) {
 
 export default {
   name: "ManagedInspector",
-  components: { ManagedLinks, ManagedRights, BrandField },
+  components: { ManagedLinks, ManagedRights, ReviewSources, BrandField },
   props: {
     asset: { type: Object, required: true },
     brands: { type: Array, default: () => [] },
@@ -191,7 +208,7 @@ export default {
     return {
       form: metadata(this.asset), section: "details", states: assetStates(),
       restore: null, replacement: null, confirmed: false, changeNote: "", reviewNote: "", shareWithAgent: false,
-      preview: "", error: "", notice: "", busy: false, discard: false,
+      preview: "", actualSize: false, error: "", notice: "", busy: false, discard: false,
     };
   },
   computed: {
@@ -203,6 +220,11 @@ export default {
     submission() {
       const source = this.asset.Submission;
       return this.asset.VersionUID ? attribution(source?.Agent, source?.AIModel) : null;
+    },
+    // currentSources falls back to the submission receipt only for reviewers without the current history row.
+    currentSources() {
+      const sources = this.currentVersion ? this.currentVersion.Sources : this.asset.Submission?.Sources;
+      return this.asset.VersionUID && Array.isArray(sources) && sources.length ? sources : null;
     },
     versionRows() {
       return (this.asset.Versions || []).map((version) => {
@@ -281,6 +303,8 @@ export default {
         restored: this.$gettext("Restored"),
         replaced: this.$gettext("Replaced"),
         downloaded: this.$gettext("Downloaded"),
+        upload_asset: this.$gettext("Submitted by agent"),
+        create_asset_version: this.$gettext("New version from agent"),
       };
     },
   },
@@ -298,6 +322,7 @@ export default {
       this.shareWithAgent = false;
     },
     "asset.VersionUID"() {
+      this.clearPreview();
       this.reviewNote = "";
       this.shareWithAgent = false;
     },
@@ -312,6 +337,7 @@ export default {
       this.restore = null;
       this.section = "details";
       this.$refs.dialog.scrollTop = 0;
+      this.$refs.panel.scrollTop = 0;
     },
     section() {
       this.shareWithAgent = false;
@@ -365,7 +391,7 @@ export default {
       }
       if (this.dirty || this.changeNote || this.reviewNote || this.replacement) {
         this.discard = true;
-        this.$refs.dialog.scrollTop = 0;
+        this.$nextTick(() => this.$refs.dialog?.querySelector(".notice.actions")?.scrollIntoView?.({ block: "nearest" }));
       } else {
         this.$emit("close");
       }
@@ -444,17 +470,25 @@ export default {
       this.section = review && this.canApprove ? "review" : "details";
     },
     showPreview() {
-      if (!this.canPreview) {
+      if (!this.canPreview || this.preview) {
         return;
       }
+      const { UID, VersionUID, MimeType } = this.asset;
       this.run(async (signal) => {
         const blob = await assetBlob(this.asset, signal);
-        if (!signal.aborted && this.canDownload) {
-          this.preview = URL.createObjectURL(blob.slice(0, blob.size, this.asset.MimeType));
+        if (!signal.aborted && this.canPreview && UID === this.asset.UID && VersionUID === this.asset.VersionUID && MimeType === this.asset.MimeType) {
+          this.preview = URL.createObjectURL(blob.slice(0, blob.size, MimeType));
         }
       });
     },
+    previewFailed(event) {
+      if (event.target.getAttribute("src") === this.preview) {
+        this.clearPreview();
+        this.error = this.$gettext("Preview unavailable");
+      }
+    },
     clearPreview() {
+      this.actualSize = false;
       if (this.preview) {
         URL.revokeObjectURL(this.preview);
       }
@@ -495,10 +529,44 @@ header, .file-summary { justify-content: space-between; margin-block-end: 20px; 
 h2 { margin: 4px 0; font: 630 24px/1.15 var(--library-font); letter-spacing: -0.04em; }
 h3 { margin-top: 24px; font-size: 17px; font-weight: 600; letter-spacing: -0.03em; }
 .eyebrow, p, small, dt, .notice { font-size: 13px; opacity: 0.73; }
-.file-summary { font-size: 14px; }
+.file-summary { font-size: 14px; flex-wrap: wrap; }
 .file-summary span { flex: 1; min-width: 0; }
+.file-summary:has(.preview-toggle) span { flex-basis: 100%; }
+.file-summary:has(.preview-toggle) button { flex: 1; padding-inline: 8px; min-height: 42px; }
 small { display: block; margin-top: 2px; }
-img, video { width: 100%; max-height: 30vh; object-fit: contain; border-radius: 12px; background: var(--fill); }
+.preview-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 10px;
+  padding: 10px;
+  background: var(--fill);
+  border-radius: 14px;
+  height: clamp(230px, 42dvh, 440px);
+  margin-block-end: 16px;
+}
+.preview-scale { display: flex; align-self: center; padding: 3px; background: var(--fill); border-radius: 12px; }
+.preview-scale button { background: transparent; min-height: 34px; font-size: 13px; padding: 0 12px; }
+.preview-scale button[aria-pressed="true"] { background: rgb(var(--v-theme-surface)); box-shadow: 0 1px 4px #0002; }
+.preview-media { flex: 1; min-height: 0; display: flex; overflow: auto; border-radius: 7px; }
+.preview-media:focus-visible { outline: 2px solid currentColor; }
+.preview-media img, .preview-media video { flex: none; display: block; margin: auto; max-width: 100%; max-height: 100%; }
+.preview-media video { width: 100%; }
+.preview-media.actual img { max-width: none; max-height: none; }
+@media (min-width: 920px) {
+  .managed-inspector.with-preview { width: 100%; overflow: hidden; }
+  .with-preview .panel { width: 460px; margin-inline-start: auto; box-sizing: border-box; height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .preview-stage {
+    position: absolute;
+    inset: 0;
+    inset-inline-end: 460px;
+    height: auto;
+    margin: 0;
+    padding: 24px;
+    gap: 18px;
+    border-radius: 0;
+  }
+}
 button {
   min-height: 39px;
   padding: 0 14px;

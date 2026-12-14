@@ -571,6 +571,7 @@ func (c *Config) MigrateDb(runFailed bool, ids []string) (err error) {
 	// BrandPrism upgrades can share their upstream PhotoPrism release number.
 	migrator := c.Db().Migrator()
 	needsMigration := version.NeedsMigration() || !migrator.HasTable(&entity.AssetEvent{}) || !migrator.HasTable(&entity.AssetLink{}) ||
+		!migrator.HasTable(&entity.AssetVersionSource{}) ||
 		!migrator.HasColumn(&entity.AssetEvent{}, "FeedbackGrantUID") || !hasReviewBatchSchema(migrator) || !hasAssetRightsSchema(migrator) ||
 		!migrator.HasTable(&entity.Campaign{}) || !migrator.HasColumn(&entity.Brand{}, "Typography") ||
 		!migrator.HasColumn(&entity.Campaign{}, "Revision") || !migrator.HasColumn(&entity.Campaign{}, "Brief") ||

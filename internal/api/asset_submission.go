@@ -11,7 +11,8 @@ import (
 // A human restore of the same bytes has a different revision and no submission.
 type assetSubmission struct {
 	Agent   string
-	AIModel string `json:"AIModel,omitempty"`
+	AIModel string                   `json:"AIModel,omitempty"`
+	Sources []entity.AssetSourceInfo `json:"Sources,omitempty"`
 }
 
 // Resolve all visible revisions in one query. Disabled agents remain accountable
@@ -54,5 +55,5 @@ func describeSubmissions(db *gorm.DB, s *entity.Session, item *assetResponse) er
 	for i := range item.Versions {
 		item.Versions[i].SubmittedByAgent = byVersion[item.Versions[i].VersionUID]
 	}
-	return nil
+	return describeSubmissionSources(db, s, item)
 }

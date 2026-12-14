@@ -768,6 +768,8 @@ func TestConfig_MigrateDbSchema(t *testing.T) {
 	assert.True(t, c.Db().Migrator().HasTable(&entity.AssetLink{}))
 	assert.True(t, c.Db().Migrator().HasColumn(&entity.Asset{}, "version_uid"))
 	assert.True(t, c.Db().Migrator().HasColumn(&entity.AssetVersion{}, "file_name"))
+	assert.True(t, c.Db().Migrator().HasTable(&entity.AssetVersionSource{}))
+	assert.True(t, c.Db().Migrator().HasColumn(&entity.AssetVersionSource{}, "source_version_uid"))
 	// A missing unique slot index must also trigger the next migration, even
 	// when all columns and the upstream version record are present.
 	m := c.Db().Migrator()

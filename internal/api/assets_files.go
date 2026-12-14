@@ -485,6 +485,11 @@ func changeAssetVersion(s *entity.Session, uid string, expected int, replaceCurr
 		if err := tx.Where("asset_id = ? AND version_id = ?", uid, oldID).Delete(&entity.AssetRendition{}).Error; err != nil {
 			return err
 		}
+		// Forget declarations made by this overwritten revision. References
+		// to it from other work must remain so reviewers see a warning.
+		if err := tx.Where("version_uid = ?", oldID).Delete(&entity.AssetVersionSource{}).Error; err != nil {
+			return err
+		}
 		if err := tx.Delete(&previous).Error; err != nil {
 			return err
 		}

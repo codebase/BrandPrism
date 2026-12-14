@@ -46,6 +46,7 @@ func TestAgentReviewBatchKeyScope(t *testing.T) {
 		func(s *mcp.AgentSubmission) { s.ReviewBatch = "f" + token[1:] },
 		func(s *mcp.AgentSubmission) { s.CampaignUID = "winter" },
 		func(s *mcp.AgentSubmission) { s.ExpectedBriefRevision++ },
+		func(s *mcp.AgentSubmission) { s.Sources = []mcp.AgentSource{{UID: "asset", VersionUID: "version"}} },
 	} {
 		other := in
 		change(&other)
@@ -491,6 +492,116 @@ func TestAgentReviewFlow(t *testing.T) {
 	got := call(designer, "download_asset", read)
 	require.Equal(t, hash(second), got.Get("sha256").String())
 	require.Equal(t, encode(second), got.Get("data_base64").String())
+	t.Run("DeclaredSources", func(t *testing.T) {
+		// The actual OAuth download above returned revision 2. A previous
+		// approval, the wrong brand, or a revoked delivery rule cannot be used.
+		src := []map[string]any{maps.Clone(read)}
+		fields := map[string]any{"file_name": "proposal.svg", "title": "Proposal", "data_base64": encode(logo), "sha256": hash(logo), "sources": src}
+		deny(outsider, "upload_asset", fields)
+		src[0]["version_uid"] = receipt.Get("version_uid").String()
+		deny(designer, "upload_asset", fields)
+		src[0]["version_uid"] = read["version_uid"]
+		st.Download.Originals = false
+		deny(designer, "upload_asset", fields)
+		st.Download.Originals = true
+
+		// Revoking the input while the transfer is active must leave no draft.
+		fields["data_base64"], fields["more"] = encode(logo[:13]), true
+		start := call(designer, "upload_asset", fields)
+		fields["upload_id"], fields["offset"] = start.Get("upload_id").String(), 13
+		fields["data_base64"], fields["more"] = encode(logo[13:]), false
+		setAccess(uid, entity.AssetDeliveryTeamOnly, "")
+		deny(designer, "upload_asset", fields)
+		delete(fields, "upload_id")
+		delete(fields, "offset")
+		fields["data_base64"] = encode(logo)
+		setAccess(uid, "", "2099-01-01")
+		deny(designer, "upload_asset", fields)
+		var pins int64
+		require.NoError(t, db.Model(&entity.AssetVersionSource{}).Where("source_asset_uid = ?", uid).Count(&pins).Error)
+		require.Zero(t, pins)
+		setAccess(uid, entity.AssetDeliveryNoLinks, "")
+		source := db.Model(&entity.Asset{}).Where("asset_uid = ?", uid)
+		require.NoError(t, source.Update("credit_line", "Credit Rails").Error)
+		t.Cleanup(func() {
+			db.Model(&entity.Asset{}).Where("asset_uid = ?", uid).Updates(entity.Values{"credit_line": "", "brand_id": brand.BrandUID, "delivery": ""})
+			db.Where("source_asset_uid = ?", uid).Delete(&entity.AssetVersionSource{})
+		})
+		proof := call(designer, "upload_asset", fields)
+		id := proof.Get("uid").String()
+		require.True(t, rnd.IsUID(id, entity.AssetUID))
+		t.Cleanup(func() {
+			db.Where("asset_id = ?", id).Delete(&entity.AssetVersion{})
+			db.Where("asset_id = ?", id).Delete(&entity.AssetEvent{})
+			db.Unscoped().Where("asset_uid = ?", id).Delete(&entity.Asset{})
+		})
+		check := func() gjson.Result { return owner("GET", "assets/"+id, nil, 200) }
+		const ref = "Versions.0.Sources.0"
+		pin := check().Get(ref)
+		require.Equal(t, "approved", pin.Get("Status").String())
+		require.Equal(t, uid, pin.Get("UID").String())
+		require.Equal(t, read["version_uid"], pin.Get("VersionUID").String())
+		require.EqualValues(t, 2, pin.Get("Version").Int())
+		require.Equal(t, "Credit Rails", pin.Get("Attribution").String())
+		// A reviewer without access to the submitting user's history gets
+		// the current declaration. A contributor gets no declaration at all.
+		asRole := func(role acl.Role) assetResponse {
+			t.Helper()
+			u := entity.UserFixtures.Get("bob")
+			u.UserRole = role.String()
+			s := entity.NewSession(3600, 0).SetUser(&u)
+			var a entity.Asset
+			require.NoError(t, db.Where("asset_uid = ?", id).Take(&a).Error)
+			item := describeAsset(a, s)
+			require.NoError(t, describeSubmissions(db, s, &item))
+			require.Empty(t, item.Versions)
+			return item
+		}
+		review := asRole(acl.RoleReviewer)
+		require.NotNil(t, review.Submission)
+		require.Len(t, review.Submission.Sources, 1)
+		require.Equal(t, uid, review.Submission.Sources[0].UID)
+		require.Nil(t, asRole(acl.RoleContributor).Submission)
+		require.NoError(t, source.Update("expires_at", "2000-01-01").Error)
+		expired := asRole(acl.RoleReviewer)
+		require.NotNil(t, expired.Submission)
+		require.Equal(t, []entity.AssetSourceInfo{{Status: "unavailable"}}, expired.Submission.Sources)
+		require.NoError(t, source.Update("expires_at", "").Error)
+		require.NotContains(t, proof.Raw, uid)
+		require.NotContains(t, check().Raw, "TermsHash")
+		require.NotContains(t, call(designer, status, map[string]any{"uid": id, "version_uid": proof.Get("version_uid").String()}).Raw, uid)
+		require.NoError(t, source.Update("credit_line", "Different terms").Error)
+		require.Equal(t, "changed", check().Get(ref+".Status").String())
+		require.False(t, check().Get(ref+".Attribution").Exists())
+		require.NoError(t, source.Update("brand_id", other.BrandUID).Error)
+		hidden := check()
+		require.JSONEq(t, `{"Status":"unavailable"}`, hidden.Get(ref).Raw)
+		require.NotContains(t, hidden.Raw, uid)
+		require.NoError(t, db.Model(&entity.Asset{}).Where("asset_uid = ?", uid).Update("brand_id", brand.BrandUID).Error)
+
+		// Revisions have independent sources. An agent cannot pass off
+		// a pending proposal as an approved source for another submission.
+		pending := maps.Clone(fields)
+		pending["sources"] = []map[string]any{{"uid": id, "version_uid": proof.Get("version_uid").String()}}
+		deny(designer, "upload_asset", pending)
+		rev := map[string]any{"file_name": "new.svg", "uid": id, "expected_version_uid": proof.Get("version_uid").String(),
+			"data_base64": encode(second), "sha256": hash(second), "sources": src}
+		call(designer, "create_asset_version", rev)
+		history := check()
+		require.Equal(t, "approved", history.Get(ref+".Status").String())
+		require.Equal(t, "Different terms", history.Get(ref+".Attribution").String())
+		require.Equal(t, "changed", history.Get("Versions.1.Sources.0.Status").String())
+		rev["expected_version_uid"] = history.Get("VersionUID").String()
+		rev["data_base64"], rev["sha256"] = encode(logo), hash(logo)
+		delete(rev, "sources")
+		call(designer, "create_asset_version", rev)
+		history = check()
+		require.False(t, history.Get("Versions.0.Sources").Exists())
+		require.False(t, history.Get("Submission.Sources").Exists())
+		require.Equal(t, "approved", history.Get("Versions.1.Sources.0.Status").String())
+		require.Equal(t, "changed", history.Get("Versions.2.Sources.0.Status").String())
+		require.Empty(t, asRole(acl.RoleReviewer).Submission.Sources)
+	})
 	remainder := maps.Clone(read)
 	remainder["offset"] = 1
 	setAccess(uid, "", "2099-01-01")

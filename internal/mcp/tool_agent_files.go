@@ -11,12 +11,15 @@ import (
 	"errors"
 	"io"
 	"path"
+	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
 	"unicode/utf8"
 
+	"github.com/google/jsonschema-go/jsonschema"
 	sdkmcp "github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/photoprism/photoprism/internal/auth/acl"
@@ -31,6 +34,7 @@ const (
 	maxAgentFile    = 32 << 20
 	maxPendingBytes = 64 << 20
 	maxParts        = 512
+	maxAgentSources = 8
 )
 
 type AgentFiles interface {
@@ -69,6 +73,13 @@ type AgentChunk struct {
 	Next       int64  `json:"next_offset,omitempty"`
 }
 
+// AgentSource is an agent's declaration of a file used in its submission.
+// Approval and access are checked at commit. Usage itself is self-reported.
+type AgentSource struct {
+	UID        string `json:"uid" jsonschema:"asset uid from get_asset"`
+	VersionUID string `json:"version_uid" jsonschema:"current_version_uid of the exact file used"`
+}
+
 type AgentSubmission struct {
 	FileName              string `json:"file_name" jsonschema:"plain filename with extension"`
 	SHA256                string `json:"sha256" jsonschema:"lowercase SHA-256 of the complete file"`
@@ -81,6 +92,28 @@ type AgentSubmission struct {
 	ReviewBatch           string `json:"review_batch,omitempty" jsonschema:"fresh random 32 lowercase hex characters shared by new generated image options, requires review_option, never use a provider job ID"`
 	ReviewOption          uint   `json:"review_option,omitempty" jsonschema:"unique option number 1 through 4 in review_batch, omit both for ordinary submissions and versions"`
 	ReviewAnchor          string `json:"review_anchor,omitempty" jsonschema:"version_uid of the first successful option, to continue a batch with the same authorization"`
+
+	Sources []AgentSource `json:"sources,omitempty" jsonschema:"Declare only the approved files from the assigned brand actually used in this revision. Optional, 1 to 8 distinct files. Requires download permission. Repeat in the same order on every chunk. Never infer sources."`
+}
+
+// ValidSources checks the shape of the declaration independently of storage.
+// The upload schema disallows null so nil means sources were omitted.
+func (in AgentSubmission) ValidSources() bool {
+	if in.Sources == nil {
+		return true
+	}
+	if len(in.Sources) == 0 || len(in.Sources) > maxAgentSources {
+		return false
+	}
+	seen := make(map[string]bool, len(in.Sources)*2)
+	for _, src := range in.Sources {
+		if !rnd.IsUID(src.UID, entity.AssetUID) || !rnd.IsUID(src.VersionUID, entity.AssetVersionUID) ||
+			src.UID == in.UID || src.VersionUID == in.ExpectedVersionUID || seen[src.UID] || seen[src.VersionUID] {
+			return false
+		}
+		seen[src.UID], seen[src.VersionUID] = true, true
+	}
+	return true
 }
 
 var reviewBatchToken = regexp.MustCompile("^[0-9a-f]{32}$")
@@ -124,6 +157,20 @@ type agentUpload struct {
 	Transfer string `json:"upload_id,omitempty" jsonschema:"server-issued ID for a continuation"`
 	Offset   int    `json:"offset,omitempty" jsonschema:"next_offset from previous response, zero for first chunk"`
 }
+
+// The SDK normally infers a nullable array for a slice. An explicit null
+// or empty declaration must never silently become an unguarded submission.
+func uploadSchema() *jsonschema.Schema {
+	schema, err := jsonschema.For[agentUpload](nil)
+	if err != nil {
+		panic(err)
+	}
+	sources := schema.Properties["sources"]
+	sources.Type, sources.Types = "array", nil
+	sources.MinItems, sources.MaxItems = jsonschema.Ptr(1), jsonschema.Ptr(maxAgentSources)
+	return schema
+}
+
 type AgentReceipt struct {
 	Transfer   string `json:"upload_id,omitempty"`
 	Next       int    `json:"next_offset,omitempty"`
@@ -178,11 +225,13 @@ func (t *agentTransfers) append(s *entity.Session, p *entity.AgentPolicy, in age
 		}
 		id = rand.Text()
 		u := &pendingUpload{grant: s.AuthID, client: p.ClientUID, brand: p.BrandUID, metadata: in.AgentSubmission}
+		u.metadata.Sources = slices.Clone(in.Sources)
 		t.active[id] = u
 		u.expiry = time.AfterFunc(5*time.Minute, func() { t.mu.Lock(); defer t.mu.Unlock(); t.forget(id) })
 	}
 	u := t.active[id]
-	if u == nil || u.client != p.ClientUID || u.grant != s.AuthID || u.brand != p.BrandUID || u.metadata != in.AgentSubmission || u.size != in.Offset {
+	if u == nil || u.client != p.ClientUID || u.grant != s.AuthID || u.brand != p.BrandUID ||
+		u.size != in.Offset || !reflect.DeepEqual(u.metadata, in.AgentSubmission) {
 		return nil, AgentReceipt{}, errAgentTransfer
 	}
 	if t.total+len(part) > maxPendingBytes || u.size+len(part) > maxAgentFile || len(u.chunks) >= maxParts {
@@ -238,10 +287,12 @@ func registerAgentFiles(server *sdkmcp.Server, files AgentFiles) {
 		chunk, err := files.Read(ctx, s, p, in)
 		return nil, chunk, err
 	})
+	schema := uploadSchema()
 	register := func(name string, action acl.Permission, description string, version bool) {
 		no := false
 		AddTool(server, ToolAccess{Resource: acl.ResourceAssets, Action: action}, &sdkmcp.Tool{
 			Name: name, Description: description + " For work based on a shared brief, include campaign_uid and expected_brief_revision on every chunk. This cannot change an existing asset's campaign. Up to 32 MiB total. Send 128 KiB chunks with identical metadata, upload_id and next_offset as offset. Set more until the final chunk. Never approves, publishes or overwrites.",
+			InputSchema: schema,
 			Annotations: &sdkmcp.ToolAnnotations{ReadOnlyHint: false, DestructiveHint: &no, OpenWorldHint: &no},
 		}, func(ctx context.Context, req *sdkmcp.CallToolRequest, in agentUpload) (*sdkmcp.CallToolResult, AgentReceipt, error) {
 			p, s := agentPolicy(ctx), RequestSession(req)
@@ -251,8 +302,14 @@ func registerAgentFiles(server *sdkmcp.Server, files AgentFiles) {
 			if in.CampaignUID != "" && !rnd.IsUID(in.CampaignUID, entity.CampaignUID) {
 				return nil, AgentReceipt{}, errAgentTransfer
 			}
-			if !in.ValidReviewBatch() || in.ReviewBatch == "" && !omittedReviewFields(req.Params.Arguments) {
+			if !in.ValidSources() || !in.ValidReviewBatch() || in.ReviewBatch == "" && !omittedReviewFields(req.Params.Arguments) {
 				return nil, AgentReceipt{}, errAgentTransfer
+			}
+			if len(in.Sources) != 0 {
+				decision, _ := authorizeToolAccess(s, "download_asset")
+				if decision != ToolAllowed || !agentPermits(p, "download_asset") {
+					return nil, AgentReceipt{}, errAgentAccess
+				}
 			}
 			if in.ExpectedBriefRevision > 0 {
 				if in.CampaignUID == "" {

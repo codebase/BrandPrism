@@ -86,6 +86,12 @@ For a request such as “Redesign the BrandPrism homepage and send the graphics 
 6. When authorized, submit each new graphic with `upload_asset`. Use a descriptive title, the saved `campaign_uid` if applicable and the actual `ai_model` for generated work when known. Save the returned `uid`, `version_uid`, `version` and `approval_state`. Expect `in_review`. On an uncertain outcome, check Recent Activity and ask the owner to inspect Managed Files before retrying.
 7. Report the kit revision, source asset UIDs and revisions, local draft paths, remaining questions and each review receipt. Hand off to a human in **Managed Files → Review**. Submissions stay out of approved searches until approved. Do not approve, publish, share, deploy or delete as part of review.
 
+### Declare the files used in each design
+
+For `upload_asset` and `create_asset_version`, inspect the selected tool’s input schema. When the output incorporates approved files, pass [`sources`](https://github.com/codebase/BrandPrism/blob/main/internal/mcp/README.md#declare-source-revisions) on every chunk. Use one to eight distinct `{ uid, version_uid }` pairs in the same order. Copy `current_version_uid` from the verified download record. Include only files actually used for this output. Omit the field for original work without library inputs. For revisions, declare the sources again and use `expected_version_uid` for the previous output.
+
+If the tool lacks this field or the design uses more than eight files, report the limitation and retain the full list with the draft. Never silently truncate the list. If a source is rejected, recheck approval, rights and file identity. Never drop a failed reference or substitute a newer ID to force a retry.
+
 ## Check a Submission and Respond to Feedback
 
 When handing a draft to a reviewer, report the title and version. The workspace owner can select **Settings → Agents → Recent Activity → Submissions** and match **File IDs** to the receipt. A superseded entry cannot stand in for the current revision. Never switch to an owner login to read another agent’s activity.
