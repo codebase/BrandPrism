@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { startBatch, collectBatch, submitSelection } from "../brandprism-grid.mjs";
@@ -99,3 +99,87 @@ for (const [label, mutate] of [
     assert(!existsSync(join(dir, "batch.json")));
   });
 }
+
+const campaign = { uid: "c000000000000001", name: "Homepage", revision: 7, brief: "Private campaign copy", due_date: "2027-04-15" };
+const previous = { uid: "a000000000000001", expected_version_uid: "v000000000000001" };
+
+for (const [mode, fields] of [["draft", { title: "Concept" }], ["revision", previous]]) {
+  test("a " + mode + " checks the shared brief before reserving the selection and sends only its UID and revision", async t => {
+    const { dir } = fixture(t, [{ grid: { job_id } }, receipt()]);
+    await startBatch(dir, brief, "test-only");
+    await collectBatch(dir, "test-only");
+    const networkCalls = globalThis.fetch.mock.callCount();
+    const marker = join(dir, "submission-2.json");
+    const reviews = join(dir, "review-2.json");
+    const pin = { campaign_uid: campaign.uid, expected_brief_revision: campaign.revision };
+    const reads = [], submissions = [];
+    let current;
+    const agent = {
+      async campaignBrief(uid) {
+        reads.push(uid);
+        assert(!existsSync(marker));
+        if (!current) throw new Error(campaign.brief);
+        return current;
+      },
+      async submit(path, metadata) {
+        submissions.push({ path, metadata });
+        assert(existsSync(marker));
+        return { approval_state: "in_review", uid: previous.uid, version_uid: "v000000000000002" };
+      },
+    };
+    const refused = async input => {
+      await assert.rejects(submitSelection(dir, 2, { ...fields, ...input }, agent), error =>
+        !error.message.includes(campaign.brief) && !error.message.includes(campaign.due_date));
+      assert(!existsSync(marker) && !existsSync(reviews));
+      assert.equal(submissions.length, 0);
+    };
+    for (const expected_brief_revision of [0, -1, 1.5, "7", true, null, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+      await refused({ ...pin, expected_brief_revision });
+    }
+    for (const campaign_uid of [undefined, null, "", " ", 7]) await refused({ ...pin, campaign_uid });
+    await refused({ ...pin, brief: campaign.brief });
+    if (fields.uid) await refused({ campaign_uid: campaign.uid });
+    assert.deepEqual(reads, []);
+
+    for (current of [undefined, { ...campaign, revision: 8 }, { ...campaign, uid: "c000000000000002" }]) {
+      await refused(pin);
+    }
+    current = campaign;
+    const result = await submitSelection(dir, 2, { ...fields, ...pin }, agent);
+    assert.equal(result.approval_state, "in_review");
+    assert.deepEqual(reads, Array(4).fill(campaign.uid));
+    assert.equal(submissions.length, 1);
+    assert.equal(submissions[0].path, join(dir, "option-2.webp"));
+    assert.deepEqual(JSON.parse(JSON.stringify(submissions[0].metadata)), {
+      ...fields, ...pin, expected_sha256: sha256, ai_model: "AI Power Grid · " + brief.model,
+    });
+    assert.deepEqual(JSON.parse(readFileSync(marker, "utf8")), { sha256, ...pin });
+    assert.deepEqual(JSON.parse(readFileSync(reviews, "utf8")), result);
+    for (const text of [JSON.stringify(result), ...readdirSync(dir).map(name => readFileSync(join(dir, name), "utf8"))]) {
+      assert(!text.includes(campaign.brief) && !text.includes(campaign.due_date));
+    }
+    assert.equal(globalThis.fetch.mock.callCount(), networkCalls);
+  });
+}
+
+test("an unpinned campaign draft and an ordinary revision need no campaign brief lookup", async t => {
+  const { dir } = fixture(t, [{ grid: { job_id } }, receipt()]);
+  await startBatch(dir, brief, "test-only");
+  await collectBatch(dir, "test-only");
+  const networkCalls = globalThis.fetch.mock.callCount();
+  const sent = [];
+  const agent = { async submit(path, metadata) {
+    sent.push(metadata);
+    return { approval_state: "in_review", uid: previous.uid, version_uid: "v000000000000002" };
+  }};
+  await submitSelection(dir, 1, { title: "Concept", campaign_uid: campaign.uid }, agent);
+  await submitSelection(dir, 3, previous, agent);
+  assert.equal(sent.length, 2);
+  assert.equal(sent[0].campaign_uid, campaign.uid);
+  assert.equal(sent[0].title, "Concept");
+  assert.equal(sent[1].uid, previous.uid);
+  assert.equal(sent[1].expected_version_uid, previous.expected_version_uid);
+  assert.equal(sent[1].campaign_uid, undefined);
+  assert(sent.every(fields => fields.expected_brief_revision === undefined));
+  assert.equal(globalThis.fetch.mock.callCount(), networkCalls);
+});

@@ -66,6 +66,8 @@ For a request such as “Redesign the BrandPrism homepage and send the graphics 
 
 ## Optional Grid Image Generation
 
+Keep a shared campaign brief local. For a selection or revision based on it, include `campaign_uid` and `expected_brief_revision` in the BrandPrism review file only. If either check fails, stop for review. A saved option can be inspected without sending a request to the provider.
+
 When requested, use the [Grid campaign workflow](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/grid.md) from the current checkout. Confirm that the worker is ready, the prompt is safe to share, the exact model is online and the quoted batch fits the authorized budget. Keep Grid and MCP credentials in separate local processes. Submit once with an explicit total ceiling. On timeout, collect by the saved reference. Never retry a charge automatically. Inspect the verified options, send only the selected file for human review, and report its source model, actual charge and receipt. Distinguish a saved batch from a new generation.
 
 ## Earlier Metadata Connections

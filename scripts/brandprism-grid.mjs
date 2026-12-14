@@ -120,10 +120,33 @@ export async function submitSelection(dir, choice, fields, agent) {
   const path = join(dir, name);
   const info = lstatSync(path);
   requireValue(item.name === name && info.isFile() && info.size <= maxFile && sha(readFileSync(path)) === item.sha256, "Selected image has changed.");
-  const { title, campaign_uid, uid, expected_version_uid } = fields;
-  requireValue(uid ? expected_version_uid && !title && !campaign_uid : title && !expected_version_uid, "Choose a title or pin the prior version.");
-  saveRecord(join(dir, "submission-" + choice + ".json"), { sha256: item.sha256 });
-  const receipt = await agent.submit(path, { title, campaign_uid, uid, expected_version_uid, ai_model: "AI Power Grid · " + batch.model, expected_sha256: item.sha256 });
+  const allowed = ["title", "campaign_uid", "expected_brief_revision", "uid", "expected_version_uid"];
+  requireValue(fields && Object.keys(fields).every(key => allowed.includes(key)), "Check the selection fields.");
+  const { title, campaign_uid, uid, expected_version_uid, expected_brief_revision } = fields;
+  const present = value => typeof value === "string" && value.length > 0 && value.trim() === value;
+  const pinned = Object.hasOwn(fields, "expected_brief_revision");
+  requireValue(campaign_uid === undefined || present(campaign_uid), "Choose an existing campaign.");
+  requireValue(uid === undefined ? present(title) && expected_version_uid === undefined :
+    present(uid) && present(expected_version_uid) && title === undefined && (campaign_uid === undefined || pinned),
+    "Choose a title or pin the prior version.");
+  const pin = {};
+  if (pinned) {
+    requireValue(present(campaign_uid) && Number.isSafeInteger(expected_brief_revision) && expected_brief_revision > 0,
+      "Choose a campaign and a positive brief revision.");
+    // This is a BrandPrism-only read. Never pass campaign content to Grid or the local receipt.
+    let current;
+    try { current = await agent.campaignBrief(campaign_uid); }
+    catch { throw new Error("Cannot verify the campaign brief. Check sharing and agent access."); }
+    requireValue(current?.uid === campaign_uid && current.revision === expected_brief_revision,
+      "Campaign brief changed. Review the selected artwork again.");
+    pin.campaign_uid = campaign_uid;
+    pin.expected_brief_revision = expected_brief_revision;
+  }
+  saveRecord(join(dir, "submission-" + choice + ".json"), { sha256: item.sha256, ...pin });
+  const receipt = await agent.submit(path, {
+    title, campaign_uid, uid, expected_version_uid, ...pin,
+    ai_model: "AI Power Grid · " + batch.model, expected_sha256: item.sha256,
+  });
   requireValue(receipt.approval_state === "in_review", "Missing review receipt.");
   saveRecord(join(dir, "review-" + choice + ".json"), receipt);
   return receipt;
