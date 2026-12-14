@@ -163,9 +163,13 @@ For optional AI image generation, follow the [AI Power Grid campaign guide](grid
 
 ### Prepare the Brand
 
-1. Sign in to a private, writable library as an unrestricted administrator. In **Brand Kits**, choose **Create Brand Kit** or **New Brand**. Save the name, primary and secondary colors, typography and guidelines. Choose **New Campaign** for a project such as the BrandPrism homepage.
-2. Open **All Assets → Managed Files**. Upload the official logo and any reference artwork. Choose the saved **Brand** and, where relevant, its **Campaign**. An old text label with the same name does not link to the saved brand. Record **Usage Rights** and any **Valid Through (UTC)** date. Save and submit the files for human approval.
-3. After approval, return to **Brand Kits → Edit Kit**. Select the approved image or vector under **Official Logo** and choose **Save Kit**. An empty library has no automatic mapping to the demo artwork.
+1. Sign in to a private, writable library as an unrestricted administrator. In **Brand Kits**, choose **Create Brand Kit** or **New Brand**. Save the name, primary and secondary colors, typography and guidelines. You can add up to 24 more named swatches in display order. Use `#RRGGBB` for each color. Choose **New Campaign** for a project such as the BrandPrism homepage.
+2. Open **All Assets → Managed Files**. Upload the official logo, any alternate logos and reference artwork. Choose the saved **Brand** and, where relevant, its **Campaign**. An old text label with the same name does not link to the saved brand. Record **Usage Rights** and any **Valid Through (UTC)** date. Save and submit the files for human approval.
+3. After approval, return to **Brand Kits → Edit Kit**. Select the approved image or vector under **Official Logo**. You can name up to 12 variants. Each must use a different approved, unexpired managed file from the same brand, distinct from the official logo. Use the guidelines to explain where each version belongs. Choose **Save Kit**.
+
+Select a variant to preview it. Use the white and charcoal controls to check its contrast. Choose a swatch to copy its hex code.
+
+In the saved kit API, `Palette` is an ordered array of objects with `Name` and `Hex`. Each entry in `LogoVariants` has a `Name` and an `AssetID` pointing to the managed file. Each list needs unique names of 1 to 48 characters. A list update requires the current `Revision` and replaces the whole list. Omit an unchanged list to keep its stored entries, including any logos temporarily hidden during review. Send `[]` to clear it. Reload the kit on a revision conflict and reconcile the changes before saving.
 
 ### Register One Client per Agent
 
@@ -178,8 +182,8 @@ Use a client that supports Streamable HTTP, a pre-registered OAuth client ID and
 
 | Permission | OAuth scopes | What the agent can do |
 | --- | --- | --- |
-| Brand kit access | `mcp brands` | Read the assigned brand’s name, colors, typography and guidelines. |
-| Read approved asset details and version history | `mcp brands assets` | Also resolve the official logo, list campaigns and inspect eligible assets, usage terms and versions. |
+| Brand kit access | `mcp brands` | Read the assigned brand’s name, kit revision, colors, named swatches, typography and guidelines. |
+| Read approved asset details and version history | `mcp brands assets` | Also resolve the official logo and eligible variants, list campaigns and inspect eligible assets, usage terms and versions. |
 | Download approved files | Same as asset read | Fetch the current approved or published file when the library permits downloads of originals. |
 | Submit new assets for review | Same as asset read | Upload to the assigned brand and check this agent’s own current submissions using their receipts. |
 | Add versions to this agent’s own unapproved submissions | Same as asset read, with submission enabled | Revise this client’s latest submission while in review or rejected, with version history enabled. |
@@ -188,7 +192,11 @@ File permissions are enforced separately on the server. Adding a scope to a requ
 
 ### Try a Homepage Review
 
-Ask the agent to call `list_brands` and `get_brand_kit`, resolve the official `logo.uid` with `get_asset` and use `search_assets` for approved campaign artwork. Check usage terms, expiry and approval for the current revision before using each file. Ask the owner to clarify missing rights. Use the [transfer helper](../../internal/mcp/README.md#transfer-helper) for file bytes.
+Ask the agent to call `list_brands` and `get_brand_kit` for the assigned brand. Record the kit’s `revision`. The optional `palette` lists extra swatches in order, each with `name` and `hex`. If absent, use the saved `primary_color` and `secondary_color`.
+
+With asset read permission, `logo_variants` pairs each `name` with an `asset` summary. Unavailable variants are omitted. Choose a variant only when its name and the guidelines support the intended placement. Use the official `logo.uid` when suitable. If the required mark is missing or ambiguous, ask the owner. Never guess from filenames or widen access.
+
+Pass the selected `logo.uid` or `logo_variants[].asset.uid` to `get_asset`. Use `search_assets` for approved campaign artwork. Check the current file’s approval, usage terms and expiry before using it. Ask the owner to clarify missing rights. Use the [transfer helper](../../internal/mcp/README.md#transfer-helper) for file bytes.
 
 Submit each new graphic with `upload_asset`. Keep the returned `uid` and `version_uid` for review or an authorized revision. A successful submission returns `in_review` and stays out of approved search results. A human can inspect the latest file in **Managed Files → Review** and approve or reject it. An agent cannot approve, publish, delete or replace approved work.
 
@@ -218,7 +226,7 @@ Inspect **Recent Activity** in **Settings → Agents**. **Disable Agent** revoke
 
 ### Catalog-Wide Metadata Access
 
-Use this earlier registration path only for clients explicitly authorized to read across the entire catalog. The five DAM tools support `mcp brands` for names and colors, `mcp assets` for approved or published metadata and version history, or `mcp brands assets` to follow a designated logo to its asset record. These grants exclude guided agent permissions, file transfers and submissions. Filtering a search by brand cannot restrict the grant.
+Use this earlier registration path only for clients explicitly authorized to read across the entire catalog. The five DAM tools support `mcp brands` for brand names plus primary and secondary colors, `mcp assets` for approved or published metadata and version history, or `mcp brands assets` to follow a designated logo to its asset record. Catalog-wide clients receive no kit revision, extra palette or logo variants. These grants exclude guided agent permissions, file transfers and submissions. Filtering a search by brand cannot restrict the grant.
 
 From the prebuilt install directory, replace `CLIENT_CALLBACK_URI` with the actual client callback and select the minimum scopes. For a source build, use `-f compose.brandprism.yaml` in place of `-p brandprism-local -f compose.yaml`.
 

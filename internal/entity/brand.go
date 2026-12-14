@@ -9,8 +9,23 @@ import (
 )
 
 const (
-	BrandUID = byte('b')
+	BrandUID       = byte('b')
+	MaxBrandColors = 24
+	MaxBrandLogos  = 12
 )
+
+// BrandColor is an ordered swatch in addition to the two base colors.
+type BrandColor struct {
+	Name string `json:"Name"`
+	Hex  string `json:"Hex"`
+}
+
+// BrandLogo names a managed alternative to the official mark. Its eligibility
+// depends on the current revision and is checked whenever the kit is read.
+type BrandLogo struct {
+	Name    string `json:"Name"`
+	AssetID string `json:"AssetID"`
+}
 
 // Brand is a saved identity in the installation's shared asset library.
 type Brand struct {
@@ -24,8 +39,11 @@ type Brand struct {
 	PrimaryColor   string `gorm:"type:VARCHAR(20);" json:"PrimaryColor,omitempty" yaml:"PrimaryColor,omitempty"`
 	SecondaryColor string `gorm:"type:VARCHAR(20);" json:"SecondaryColor,omitempty" yaml:"SecondaryColor,omitempty"`
 	LogoAssetID    string `gorm:"type:bytes;size:42;" json:"LogoAssetID,omitempty" yaml:"LogoAssetID,omitempty"`
-	Typography     string `gorm:"type:TEXT;" json:"Typography,omitempty" yaml:"Typography,omitempty"`
-	Guidelines     string `gorm:"type:TEXT;" json:"Guidelines,omitempty" yaml:"Guidelines,omitempty"`
+	// Only the private kit and its scoped MCP response may expose these lists.
+	Palette      []BrandColor `gorm:"type:TEXT;serializer:json" json:"-" yaml:"-"`
+	LogoVariants []BrandLogo  `gorm:"type:TEXT;serializer:json" json:"-" yaml:"-"`
+	Typography   string       `gorm:"type:TEXT;" json:"Typography,omitempty" yaml:"Typography,omitempty"`
+	Guidelines   string       `gorm:"type:TEXT;" json:"Guidelines,omitempty" yaml:"Guidelines,omitempty"`
 	// Creating or editing a private kit never publishes it to anonymous visitors.
 	PublicKit bool `gorm:"default:false" json:"-" yaml:"-"`
 	Revision  uint `gorm:"default:1" json:"-" yaml:"-"`

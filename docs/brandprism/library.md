@@ -137,7 +137,7 @@ These are target formats. Verify storage, in-browser preview, editing and conver
 - [ ] Filter by mood.
 - [ ] Filter by visual style.
 - [ ] Find a product across assets.
-- [x] Retrieve [the brand’s designated logo](../../internal/mcp/tool_brands.go#L100) through MCP when eligible.
+- [x] Retrieve [the brand’s designated logo](../../internal/mcp/tool_brands.go#L205) through MCP when eligible.
 - [ ] Search across historical logo versions.
 - [ ] Filter by location.
 - [ ] Filter by visible objects.

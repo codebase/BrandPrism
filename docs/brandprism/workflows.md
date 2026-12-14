@@ -10,7 +10,7 @@ Saved brands and campaigns organize one shared library. [Human visibility](../..
 
 - [ ] Manage multiple organizations in one deployment.
 - [x] [Create and edit multiple brand kits](../../internal/api/brands_test.go#L57) in one library. New kits start private.
-- [x] [Preserve unsaved edits](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L86) if someone else updates the kit first.
+- [x] [Preserve unsaved edits](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L227) if someone else updates the kit first.
 - [ ] Represent subsidiaries with their own administrators.
 - [ ] Browse a hierarchy of parent and child brands.
 - [ ] Give each sub-brand its own visual identity.
@@ -40,19 +40,24 @@ Saved brands and campaigns organize one shared library. [Human visibility](../..
 
 ### Authoring & Visual Identity
 
+[Save the kit](setup.md#prepare-the-brand) with guidance on where to use each mark. A [connected agent](setup.md#try-a-homepage-review) can read the palette with brand access and needs asset read permission to see eligible variants.
+
 - [ ] Publish an interactive online brand book.
 - [ ] Reorder sections and assets in a drag-and-drop editor.
 - [x] [Edit written guidelines, typography and primary and secondary colors](../../frontend/src/component/asset/saved-brand-kits.vue#L36).
-- [x] Designate an [approved, unexpired logo belonging to the brand](../../internal/api/brands_test.go#L101).
+- [x] Designate an [approved, unexpired logo belonging to the brand](../../internal/api/brands_test.go#L103).
+- [x] Name up to 12 [alternate logos](../../internal/api/brand_identity_test.go) using distinct, approved files from the same brand. Keep the official logo separate.
 - [ ] Illustrate logo placement and usage with layout examples.
-- [ ] Present logo variations with their intended backgrounds and uses.
+- [ ] Preview each variant against its intended backgrounds alongside usage examples.
 - [ ] Illustrate required clear space around each logo.
 - [ ] Specify minimum logo sizes for screen and print.
 - [ ] Show correct and incorrect usage side by side.
-- [ ] Group brand colors into named palettes.
-- [ ] Record HEX, RGB, CMYK and Pantone references for each color.
+- [x] Save up to 24 [additional named swatches in order](../../internal/api/brand_identity_test.go) using `#RRGGBB` values.
+- [ ] Organize a brand’s swatches into multiple named palettes.
+- [ ] Add RGB, CMYK and Pantone references alongside saved HEX values.
 - [x] Copy a [starter kit color as HEX](../../frontend/tests/vitest/component/asset/brand-panels.test.js#L52).
-- [ ] Copy colors from custom saved palettes.
+- [x] [Copy hex colors from a saved palette](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L91).
+- [x] [Check alternate logos on white or charcoal](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L191) without editing the file.
 - [ ] Define structured type scales and spacing rules.
 - [x] Preview the [two starter kit font stacks](../../frontend/tests/vitest/component/asset/brand-panels.test.js#L69).
 - [ ] Preview custom font families and weights with sample text.
@@ -251,7 +256,7 @@ The [managed asset role tests](../../internal/api/assets_test.go#L440) show whic
 ## 19. Project & Campaign Management
 
 - [ ] Create and maintain projects.
-- [x] [Create a campaign within a brand](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L48) and [link managed files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L387) to it.
+- [x] [Create a campaign within a brand](../../frontend/tests/vitest/component/asset/saved-brand-kits.test.js#L53) and [link managed files](../../frontend/tests/vitest/component/asset/managed-library.test.js#L387) to it.
 - [x] Reject [saved campaigns from another brand](../../internal/api/brands_test.go#L85) while preserving legacy text labels.
 - [ ] Write and share creative briefs.
 - [ ] Request an existing asset through a form.

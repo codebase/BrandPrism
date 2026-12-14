@@ -33,17 +33,17 @@
           <i aria-hidden="true" class="mdi mdi-plus"></i>{{ $gettext("Create Brand Kit") }}
         </button>
       </section>
-      <form v-else-if="draft" class="editor" @submit.prevent="save">
+      <form v-else-if="draft" ref="editor" class="editor" @submit.prevent="save">
         <div class="row">
           <h2>{{ draft.UID ? $gettext("Edit Brand Kit") : $gettext("New Brand Kit") }}</h2>
           <div class="buttons">
             <button type="button" class="kit-secondary" :disabled="busy" @click="cancel">{{ $gettext("Cancel") }}</button>
-            <button type="submit" class="kit-primary" :disabled="busy || !draft.Name.trim()">
+            <button type="submit" class="kit-primary" :disabled="!canSave">
               {{ busy ? $gettext("Saving…") : $gettext("Save Kit") }}
             </button>
           </div>
         </div>
-        <fieldset class="kit-grid" :disabled="busy">
+        <fieldset class="kit-grid" :disabled="busy || !canEdit">
           <div class="stack">
             <label>{{ $gettext("Brand Name") }}<input ref="name" v-model="draft.Name" name="Name" maxlength="160" required autocomplete="off" /></label>
             <div class="colors">
@@ -61,12 +61,11 @@
               <select v-model="draft.LogoAssetID" name="LogoAssetID">
                 <option value="">{{ $gettext("No logo selected") }}</option>
                 <option v-if="draft.LogoAssetID && !options.some((o) => o.UID === draft.LogoAssetID)" :value="draft.LogoAssetID">{{ $gettext("Current logo") }}</option>
-                <option v-for="asset in options" :key="asset.UID" :value="asset.UID">{{ asset.Title || asset.FileName }} · v{{ asset.Version }}</option>
+                <option v-for="asset in options" :key="asset.UID" :value="asset.UID" :disabled="logoTaken(asset.UID)">{{ asset.Title || asset.FileName }} · v{{ asset.Version }}</option>
               </select>
               <small>{{ $gettext("Choose an approved image or vector assigned to this brand in Managed Files.") }}</small>
             </label>
             <small v-else>{{ $gettext("Save the kit, then assign an approved image to this brand in Managed Files to choose it as your logo.") }}</small>
-            <button v-if="draft.UID && more" type="button" class="kit-secondary" :disabled="finding" @click="loadLogos">{{ $gettext("Load More Logos") }}</button>
           </div>
           <div class="stack">
             <label>{{ $gettext("Typography") }}
@@ -77,24 +76,60 @@
             </label>
           </div>
         </fieldset>
+        <fieldset v-for="group in groups" :key="group.key" class="extras" :class="group.key" :disabled="busy || !canEdit" :aria-label="group.title">
+          <div class="row">
+            <h3>{{ group.title }}</h3>
+            <button type="button" class="kit-secondary" :class="group.palette ? 'add-color' : 'add-logo'" :disabled="draft[group.key].length >= group.limit" @click="addEntry(group)">
+              <i aria-hidden="true" class="mdi mdi-plus"></i>{{ group.add }}
+            </button>
+          </div>
+          <div v-for="(item, index) in draft[group.key]" :key="item.key" class="entry">
+            <input v-model="item.Name" :name="group.input" :aria-label="group.label + ' ' + (index + 1)" :placeholder="group.label" autocomplete="off" required />
+            <span v-if="group.palette" class="color-control">
+              <input type="color" :value="color(item.Hex)" :aria-label="$gettext('Choose Color %{n}', { n: index + 1 })" @input="item.Hex = $event.target.value.toUpperCase()" />
+              <input v-model="item.Hex" name="PaletteHex" dir="ltr" :aria-label="$gettext('Color %{n} Hex', { n: index + 1 })" placeholder="#RRGGBB" pattern="#[0-9a-fA-F]{6}" maxlength="7" required />
+            </span>
+            <select v-else v-model="item.AssetID" name="VariantAssetID" :aria-label="$gettext('Logo %{n} File', { n: index + 1 })" required>
+              <option value="" disabled>{{ $gettext("Choose an Approved File") }}</option>
+              <option v-if="item.AssetID && !options.some(asset => asset.UID === item.AssetID)" :value="item.AssetID">{{ $gettext("Current Logo") }}</option>
+              <option v-for="asset in options" :key="asset.UID" :value="asset.UID" :disabled="asset.UID === draft.LogoAssetID || logoTaken(asset.UID, index)">
+                {{ asset.Title || asset.FileName }} · v{{ asset.Version }}
+              </option>
+            </select>
+            <div class="entry-actions">
+              <button type="button" class="move-up" :disabled="!index" :aria-label="$gettext('Move %{name} Up', { name: item.Name || group.label })" @click="moveEntry(group, index, -1)"><i class="mdi mdi-arrow-up" aria-hidden="true"></i></button>
+              <button type="button" class="move-down" :disabled="index + 1 === draft[group.key].length" :aria-label="$gettext('Move %{name} Down', { name: item.Name || group.label })" @click="moveEntry(group, index, 1)"><i class="mdi mdi-arrow-down" aria-hidden="true"></i></button>
+              <button type="button" class="remove-entry" :aria-label="$gettext('Remove %{name}', { name: item.Name || group.label })" @click="moveEntry(group, index, 0)"><i class="mdi mdi-close" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <small v-if="listError(group)" role="status">{{ listError(group) }}</small>
+          <button v-if="!group.palette && more" type="button" class="kit-secondary" :disabled="finding" @click="loadLogos">{{ $gettext("Load More Logos") }}</button>
+        </fieldset>
       </form>
       <template v-else-if="current">
         <div class="kit-grid summary">
           <div class="identity">
-            <div class="art">
-              <img v-if="preview" :src="preview" :alt="current.Name" @error="clearPreview" />
+            <div class="art" :class="{ 'with-preview': preview, 'dark-art': preview && charcoal }">
+              <template v-if="preview">
+                <img :src="preview" :alt="variant?.Name || current.Name" @error="clearPreview" />
+                <div class="art-backdrop" role="group" :aria-label="$gettext('Logo Background')">
+                  <button type="button" class="white-art" :aria-pressed="!charcoal" :aria-label="$gettext('White Background')" @click="charcoal = false"></button>
+                  <button type="button" class="charcoal" :aria-pressed="charcoal" :aria-label="$gettext('Charcoal Background')" @click="charcoal = true"></button>
+                </div>
+              </template>
               <strong v-else><bdi>{{ current.Name }}</bdi></strong>
             </div>
-            <div v-if="current.PrimaryColor || current.SecondaryColor" class="swatches">
-              <button v-for="field in colors.filter((c) => current[c.id])" :key="field.id" type="button" :title="field.label" @click="$util.copyText(current[field.id])">
-                <span :style="{ backgroundColor: color(current[field.id]) }"></span>{{ current[field.id] }}
+            <div v-if="current.LogoVariants?.length" class="logo-choices" role="group" :aria-label="$gettext('Preview Logos')">
+              <button v-if="current.LogoAssetID" type="button" :aria-pressed="!variant" @click="loadPreview()">{{ $gettext("Official Logo") }}</button>
+              <button v-for="item in current.LogoVariants" :key="item.AssetID" type="button" :aria-pressed="variant?.AssetID === item.AssetID" @click="loadPreview(item)">
+                <bdi>{{ item.Name }}</bdi>
               </button>
             </div>
           </div>
           <dl>
-            <dt>{{ $gettext("Official Logo") }}</dt>
+            <dt>{{ variant ? $gettext("Logo Variant") : $gettext("Official Logo") }}</dt>
             <dd>
-              <bdi>{{ logoName || (current.LogoAssetID ? $gettext("Approved logo") : $gettext("No approved logo selected")) }}</bdi>
+              <bdi>{{ logoName || (variant || current.LogoAssetID ? $gettext("Approved logo") : $gettext("No approved logo selected")) }}</bdi>
             </dd>
             <dt>{{ $gettext("Typography") }}</dt>
             <dd>{{ current.Typography || "—" }}</dd>
@@ -103,6 +138,16 @@
             <router-link :to="filesRoute()">{{ $gettext("View Managed Files") }} <i class="mdi mdi-chevron-right" aria-hidden="true"></i></router-link>
           </dl>
         </div>
+        <section v-if="swatches.length" class="kit-palette">
+          <h3>{{ $gettext("Brand Colors") }}</h3>
+          <div class="swatches">
+            <button v-for="(item, index) in swatches" :key="index" type="button" :aria-label="$gettext('Copy %{name} %{hex}', { name: item.Name, hex: item.Hex })" @click="$util.copyText(item.Hex)">
+              <span class="chip" :style="{ backgroundColor: color(item.Hex) }"></span>
+              <span><bdi>{{ item.Name }}</bdi><code dir="ltr">{{ item.Hex }}</code></span>
+              <i class="mdi mdi-content-copy" aria-hidden="true"></i>
+            </button>
+          </div>
+        </section>
         <section class="campaigns">
           <div class="row">
             <h3>{{ $gettext("Campaigns") }}</h3>
@@ -115,7 +160,7 @@
             <button type="button" class="kit-secondary" :disabled="busy" @click="adding = false">{{ $gettext("Cancel") }}</button>
             <button type="submit" class="kit-primary" :disabled="busy || !campaign.trim()">{{ $gettext("Create") }}</button>
           </form>
-          <nav v-if="current.Campaigns.length" :aria-label="$gettext('Campaign files')">
+          <nav v-if="current.Campaigns?.length" :aria-label="$gettext('Campaign files')">
             <router-link v-for="entry in current.Campaigns" :key="entry.UID" :to="filesRoute(entry.UID)">
               <bdi>{{ entry.Name }}</bdi><i class="mdi mdi-chevron-right" aria-hidden="true"></i>
             </router-link>
@@ -134,6 +179,19 @@ import { assetBlob, expired, recordPath } from "common/managed-assets";
 import { brandPath, savedBrands } from "common/saved-brands";
 
 const fields = ["Name", "PrimaryColor", "SecondaryColor", "Typography", "Guidelines", "LogoAssetID"];
+const hexColor = /^#[0-9a-f]{6}$/i;
+
+// entries returns independent, ordered API values, omitting any editor-only keys.
+function entries(brand, key) {
+  const rows = brand?.[key];
+  if (!Array.isArray(rows)) {
+    return [];
+  }
+  return rows.map(item => {
+    const Name = item?.Name?.trim() || "";
+    return key === "Palette" ? { Name, Hex: item?.Hex?.toUpperCase() || "" } : { Name, AssetID: item?.AssetID || "" };
+  });
+}
 
 export default {
   name: "SavedBrandKits",
@@ -141,7 +199,7 @@ export default {
     return {
       mark, brands: [], selected: "", draft: null, options: [], campaign: "", adding: false,
       loading: true, failed: false, busy: false, error: "", notice: "",
-      preview: "", logoName: "", more: false, offset: 0, finding: false,
+      preview: "", logoName: "", variant: null, charcoal: false, more: false, offset: 0, finding: false,
     };
   },
   computed: {
@@ -156,6 +214,30 @@ export default {
     },
     colors() {
       return [{ id: "PrimaryColor", label: this.$gettext("Primary Color") }, { id: "SecondaryColor", label: this.$gettext("Secondary Color") }];
+    },
+    // swatches keeps primary and secondary colors first in older and newer kits.
+    swatches() {
+      const main = this.colors.filter(c => this.current[c.id]).map(c => ({ Name: c.label, Hex: this.current[c.id] }));
+      return main.concat(entries(this.current, "Palette"));
+    },
+    // groups exposes alternate logo selection only after the brand has an ID.
+    groups() {
+      const groups = [{
+        key: "Palette", input: "PaletteName", limit: 24, palette: true,
+        title: this.$gettext("Named Colors"), add: this.$gettext("Add Color"), label: this.$gettext("Color Name"),
+      }];
+      if (this.draft?.UID) {
+        groups.push({
+          key: "LogoVariants", input: "VariantName", limit: 12,
+          title: this.$gettext("Alternate Logos"), add: this.$gettext("Add Logo"), label: this.$gettext("Logo Name"),
+        });
+      }
+      return groups;
+    },
+    // canSave checks permissions and both lists even for keyboard submissions.
+    canSave() {
+      return !this.busy && !!this.draft?.Name.trim() && (this.draft.UID ? this.canEdit : this.canCreate) &&
+        this.groups.every(group => !this.listError(group));
     },
   },
   watch: {
@@ -178,7 +260,62 @@ export default {
   },
   methods: {
     color(value) {
-      return /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#8C8C92";
+      return hexColor.test(value) ? value : "#8C8C92";
+    },
+    // logoTaken prevents reusing the same file across logo slots.
+    logoTaken(uid, except = -1) {
+      return this.draft.LogoVariants.some((item, index) => index !== except && item.AssetID === uid);
+    },
+    // listError validates each ordered list independently before a save.
+    listError(group) {
+      const rows = entries(this.draft, group.key);
+      const names = rows.map(item => item.Name.toLowerCase());
+      if (rows.length > group.limit || rows.some(item => !item.Name || [...item.Name].length > 48) || new Set(names).size !== names.length) {
+        return this.$gettext("Use a unique name of 1 to 48 characters for each entry.");
+      }
+      if (group.palette) {
+        return rows.some(item => !hexColor.test(item.Hex)) ? this.$gettext("Choose a color or enter a six-digit hex code.") : "";
+      }
+      const available = new Set(this.options.map(item => item.UID));
+      entries(this.current, "LogoVariants").forEach(item => available.add(item.AssetID));
+      const used = new Set([this.draft.LogoAssetID]);
+      for (const { AssetID } of rows) {
+        if (!AssetID || used.has(AssetID) || !available.has(AssetID)) {
+          return this.$gettext("Choose a different approved file for each logo.");
+        }
+        used.add(AssetID);
+      }
+      return "";
+    },
+    // addEntry keeps focus on the newly inserted row.
+    addEntry(group) {
+      const rows = this.draft[group.key];
+      if (!this.canEdit || this.busy || rows.length >= group.limit) {
+        return;
+      }
+      rows.push({ key: Symbol(), Name: "", [group.palette ? "Hex" : "AssetID"]: "" });
+      this.focusEntry(group, rows.length - 1);
+    },
+    // moveEntry reorders a row by one position or removes it for a zero offset.
+    moveEntry(group, index, offset) {
+      const rows = this.draft[group.key];
+      const target = index + offset;
+      if (!this.canEdit || this.busy || target < 0 || target >= rows.length) {
+        return;
+      }
+      const [item] = rows.splice(index, 1);
+      if (offset) {
+        rows.splice(target, 0, item);
+      }
+      this.focusEntry(group, Math.min(target, rows.length - 1));
+    },
+    // focusEntry restores keyboard focus after list mutations.
+    focusEntry(group, index) {
+      this.$nextTick(() => {
+        const editor = this.$refs.editor;
+        const next = editor?.querySelectorAll('[name="' + group.input + '"]')[index] || editor?.querySelector("." + group.key + " .kit-secondary");
+        next?.focus();
+      });
     },
     filesRoute(campaign) {
       const query = { panel: "managed", brand: this.selected };
@@ -208,26 +345,32 @@ export default {
       }
       this.preview = "";
     },
-    async loadPreview() {
+    // loadPreview fetches a single approved image. Alternates require an explicit choice.
+    async loadPreview(variant = null) {
       this.logoRequest?.abort();
       this.clearPreview();
+      this.variant = variant;
       this.logoName = "";
-      if (!this.current?.LogoAssetID) {
+      const uid = variant?.AssetID || this.current?.LogoAssetID;
+      if (!uid) {
         return;
       }
       this.logoRequest = new AbortController();
       const { signal } = this.logoRequest;
       try {
-        const { data } = await api.get(recordPath({ UID: this.current.LogoAssetID }), { signal });
-        if (signal.aborted || data.BrandID !== this.selected || data.ApprovalState !== "approved" || expired(data)) {
+        const { data } = await api.get(recordPath({ UID: uid }), { signal });
+        if (signal.aborted || data.UID !== uid || data.BrandID !== this.selected || data.ApprovalState !== "approved" ||
+          !["image", "vector"].includes(data.Type) || expired(data)) {
           return;
         }
         this.logoName = data.Title || data.FileName;
-        if (!data.CanDownload || data.FileSize > 8 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"].includes(data.MimeType)) {
+        if (!data.CanDownload || !data.VersionUID || !this.$config.allow("assets", "download") || !this.$config.feature("download") ||
+          this.$config.values.settings?.download?.disabled ||
+          data.FileSize > 8 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"].includes(data.MimeType)) {
           return;
         }
         const blob = await assetBlob(data, signal, null, true);
-        if (!signal.aborted) {
+        if (!signal.aborted && !expired(data)) {
           this.preview = URL.createObjectURL(blob.slice(0, blob.size, data.MimeType));
         }
       } catch {
@@ -260,7 +403,13 @@ export default {
       }
     },
     edit(brand) {
+      if (this.busy || !(brand ? this.canEdit : this.canCreate)) {
+        return;
+      }
       this.draft = { ...brand, ...Object.fromEntries(fields.map((field) => [field, brand?.[field] || ""])) };
+      for (const key of ["Palette", "LogoVariants"]) {
+        this.draft[key] = entries(brand, key).map(item => ({ ...item, key: Symbol() }));
+      }
       this.error = "";
       this.notice = "";
       this.adding = false;
@@ -278,7 +427,7 @@ export default {
       this.draft = null;
     },
     async save() {
-      if (!this.draft || !this.canEdit || this.busy || !this.draft.Name.trim() || (!this.draft.UID && !this.canCreate)) {
+      if (!this.canSave) {
         return;
       }
       this.busy = true;
@@ -286,14 +435,23 @@ export default {
       const uid = this.draft.UID;
       const options = { signal: this.controller.signal };
       try {
-        const body = Object.fromEntries(fields.filter((key) => this.draft[key] !== (uid ? this.current[key] : "")).map((key) => [key, this.draft[key].trim()]));
+        const original = uid ? this.current : null;
+        const body = Object.fromEntries(fields.filter(key => this.draft[key] !== (original?.[key] || "")).map(key => [key, this.draft[key].trim()]));
+        for (const { key } of this.groups) {
+          const values = entries(this.draft, key);
+          if (JSON.stringify(values) !== JSON.stringify(entries(original, key))) {
+            body[key] = values;
+          }
+        }
         const { data } = uid
           ? await api.put(brandPath(uid), { ...body, Revision: this.draft.Revision }, options)
           : await api.post("brands", body, options);
         this.cancel();
         if (uid) {
           this.brands = this.brands.map((item) => item.UID === uid ? data : item);
-          this.loadPreview();
+          if (this.variant || original.LogoAssetID !== data.LogoAssetID) {
+            this.loadPreview();
+          }
         } else {
           this.brands.push(data);
           this.selected = data.UID;
@@ -323,7 +481,7 @@ export default {
       this.error = "";
       try {
         const { data } = await api.post(brandPath(this.selected) + "/campaigns", { Name: this.campaign.trim() }, { signal: this.controller.signal });
-        this.current.Campaigns.push(data);
+        (this.current.Campaigns ??= []).push(data);
         this.adding = false;
         this.notice = this.$gettext("Campaign created.");
       } catch (err) {
@@ -350,7 +508,7 @@ export default {
 h2, h3 { margin: 0; font-weight: 620; letter-spacing: -.035em; line-height: 1.22; }
 h2 { font-size: 24px; }
 h3 { font-size: 19px; }
-.buttons, .row, .campaign-form, .colors, .color-control, nav, .swatches { display: flex; gap: 10px; align-items: center; }
+.buttons, .row, .campaign-form, .colors, .color-control, nav, .logo-choices { display: flex; gap: 10px; align-items: center; }
 .row { justify-content: space-between; flex-wrap: wrap; gap: 14px; }
 .buttons, nav, .campaign-form { flex-wrap: wrap; }
 button, .saved-kits a {
@@ -377,11 +535,30 @@ button:hover, a:hover { opacity: .8; }
 .start-kit { gap: 11px; }
 .start-kit p { max-width: 45ch; color: var(--muted); margin: 0 0 10px; }
 .art { min-height: 165px; background: var(--soft); }
+.art.with-preview { position: relative; background: #fff; color: #242428; padding-block: clamp(44px, 5vw, 68px); }
+.art.dark-art { background: #242428; color: #fff; }
+.art-backdrop { position: absolute; bottom: 6px; inset-inline-end: 8px; display: flex; }
+.art-backdrop button { min-height: 36px; width: 36px; padding: 0; }
+.art-backdrop button::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px #80808666; }
+.art-backdrop .charcoal::before { background: #242428; }
+.art-backdrop [aria-pressed=true]::before { outline: 2px solid currentColor; outline-offset: 2px; }
 .art img { width: 100%; max-height: 134px; object-fit: contain; }
 .art strong { font-size: clamp(28px, 3vw, 54px); letter-spacing: -.055em; }
-.swatches { flex-wrap: wrap; margin-top: 10px; }
-.swatches button { font-size: 13px; padding-inline: 4px; gap: 8px; }
-.swatches span { width: 26px; height: 26px; box-shadow: inset 0 0 0 1px var(--line); border-radius: 50%; }
+.logo-choices { flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.logo-choices button { background: var(--soft); min-height: 36px; padding: 7px 12px; font-size: 13px; max-width: 100%; }
+.logo-choices [aria-pressed=true] { color: rgb(var(--v-theme-background)); background: rgb(var(--v-theme-on-background)); }
+.kit-palette, .extras { border: 0; border-top: 1px solid var(--line); padding: 18px 0; min-width: 0; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr)); gap: 8px; margin-top: 14px; }
+.swatches button { padding: 10px 12px; justify-content: flex-start; text-align: start; gap: 10px; font-size: 14px; border-radius: 13px; background: var(--soft); }
+.chip { width: 32px; height: 32px; flex: none; box-shadow: inset 0 0 0 1px var(--line); border-radius: 50%; }
+.swatches code { display: block; margin-top: 3px; color: var(--muted); font: 400 12px/1.25 ui-monospace, monospace; }
+.swatches i { color: var(--muted); margin-inline-start: auto; font-size: 15px; }
+.extras { display: grid; gap: 10px; }
+.entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 1fr) auto; gap: 10px; align-items: center; }
+.entry-actions { display: flex; }
+.entry-actions button { padding: 0; width: 40px; border-radius: 12px; }
+.entry-actions button:enabled:hover { background: var(--soft); }
+.entry-actions button:disabled { opacity: .25; }
 dl, dd, dt { margin: 0; }
 dt, small { font-size: 13px; color: var(--muted); font-weight: 460; }
 dd { margin: 4px 0 18px; white-space: pre-wrap; max-height: 230px; overflow: auto; }
@@ -420,7 +597,16 @@ option { background-color: rgb(var(--v-theme-background)); }
   .buttons button { padding-inline: 13px; }
   input, textarea, select { font-size: 16px; }
 }
+@container (max-width: 520px) {
+  .entry { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+  .entry > input { grid-column: 1/-1; }
+  .entry + .entry { padding-top: 10px; border-top: 1px solid var(--line); }
+  .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .swatches i { display: none; }
+}
 @container (max-width: 340px) {
   .colors { display: grid; }
+  .entry, .swatches { grid-template-columns: minmax(0, 1fr); }
+  .entry-actions { justify-self: end; }
 }
 </style>

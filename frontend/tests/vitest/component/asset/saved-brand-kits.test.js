@@ -12,6 +12,10 @@ const kit = {
 
 describe("Saved brand kits", () => {
   let wrapper, get, post, put;
+  const copyText = vi.fn();
+  const Palette = [{ Name: "Sea", Hex: "#AACCEE" }, { Name: "Ink", Hex: "#131923" }];
+  const LogoVariants = [{ Name: "Wide", AssetID: "wide" }, { Name: "Inverse", AssetID: "inverse" }];
+  const image = { UID: "wide", BrandID: "studio", Type: "image", ApprovalState: "approved", VersionUID: "v2", CanDownload: true, MimeType: "image/png", FileSize: 4 };
 
   beforeEach(() => {
     get = vi.spyOn(api, "get").mockResolvedValue({ data: [] });
@@ -20,6 +24,7 @@ describe("Saved brand kits", () => {
   });
   afterEach(() => {
     wrapper?.unmount();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -28,7 +33,7 @@ describe("Saved brand kits", () => {
     wrapper = mount(SavedBrandKits, {
       global: {
         stubs: { RouterLink: RouterLinkStub },
-        mocks: { $config: { values: { readonly }, allow: () => true, feature: () => true } },
+        mocks: { $config: { values: { readonly }, allow: () => true, feature: () => true }, $util: { copyText } },
       },
     });
     await flushPromises();
@@ -81,6 +86,142 @@ describe("Saved brand kits", () => {
     await flushPromises();
     expect(put).toHaveBeenCalledWith("brands/studio", { LogoAssetID: "image", Revision: 2 }, expect.anything());
     expect(wrapper.text()).toContain("Wordmark");
+  });
+
+  it("saves normalized colors on first creation and copies hex codes from the summary", async () => {
+    await render();
+    await wrapper.get(".new-kit").trigger("click");
+    expect(wrapper.find(".add-logo").exists()).toBe(false);
+    await wrapper.get("[name=Name]").setValue(kit.Name);
+    await wrapper.get(".add-color").trigger("click");
+    await wrapper.get("[name=PaletteName]").setValue(" Sea ");
+    await wrapper.get("[name=PaletteHex]").setValue("#aaccee");
+    const single = { Name: kit.Name, Palette: [Palette[0]] };
+    post.mockResolvedValueOnce({ data: { ...kit, ...single } });
+    await wrapper.get(".editor").trigger("submit");
+    await flushPromises();
+    expect(post).toHaveBeenCalledWith("brands", single, expect.anything());
+    const colors = wrapper.findAll(".swatches button");
+    expect(colors.map(c => c.get("bdi").text())).toEqual(["Primary Color", "Sea"]);
+    await colors[1].trigger("click");
+    expect(copyText).toHaveBeenCalledWith("#AACCEE");
+  });
+
+  it("discards edits on cancel and sends ordered lists only when changed, including explicit clears", async () => {
+    const full = { ...kit, Palette, LogoVariants };
+    await render([full]);
+    await wrapper.get(".edit-kit").trigger("click");
+    await wrapper.get("[name=PaletteName]").setValue("Changed");
+    await wrapper.get(".LogoVariants .remove-entry").trigger("click");
+    await wrapper.get(".editor .buttons button[type=button]").trigger("click");
+    expect(wrapper.findAll(".swatches bdi").map(n => n.text())).toEqual(["Primary Color", "Sea", "Ink"]);
+    expect(wrapper.findAll(".logo-choices bdi").map(n => n.text())).toEqual(["Wide", "Inverse"]);
+    expect(put).not.toHaveBeenCalled();
+
+    async function save(changes) {
+      put.mockResolvedValueOnce({ data: { ...full, ...changes } });
+      await wrapper.get(".editor").trigger("submit");
+      await flushPromises();
+      expect(put).toHaveBeenLastCalledWith("brands/studio", { ...changes, Revision: 2 }, expect.anything());
+    }
+    await wrapper.get(".edit-kit").trigger("click");
+    await wrapper.get("[name=Typography]").setValue("System");
+    await save({ Typography: "System" });
+    await wrapper.get(".edit-kit").trigger("click");
+    await wrapper.get(".Palette .move-down").trigger("click");
+    await wrapper.get(".LogoVariants .move-down").trigger("click");
+    expect(wrapper.get("[name=PaletteName]").element.value).toBe("Ink");
+    expect(wrapper.get("[name=VariantName]").element.value).toBe("Inverse");
+    await save({ Palette: [...Palette].reverse(), LogoVariants: [...LogoVariants].reverse() });
+    await wrapper.get(".edit-kit").trigger("click");
+    for (const button of wrapper.findAll(".remove-entry")) {
+      await button.trigger("click");
+    }
+    await save({ Palette: [], LogoVariants: [] });
+  });
+
+  it("rejects invalid labels and colors, and caps both lists", async () => {
+    const colors = Array.from({ length: 24 }, (_, i) => ({ Name: "Color " + i, Hex: "#AABBCC" }));
+    const logos = Array.from({ length: 12 }, (_, i) => ({ Name: "Logo " + i, AssetID: "logo-" + i }));
+    await render([{ ...kit, Palette: colors, LogoVariants: logos }]);
+    await wrapper.get(".edit-kit").trigger("click");
+    expect(wrapper.get(".add-color").element.disabled).toBe(true);
+    expect(wrapper.get(".add-logo").element.disabled).toBe(true);
+    const save = wrapper.get(".editor button[type=submit]");
+    expect(save.element.disabled).toBe(false);
+    for (const name of [" ", " COLOR 1 ", "c".repeat(49)]) {
+      await wrapper.get("[name=PaletteName]").setValue(name);
+      expect(save.element.disabled).toBe(true);
+    }
+    await wrapper.get("[name=PaletteName]").setValue("c".repeat(48));
+    expect(save.element.disabled).toBe(false);
+    await wrapper.get("[name=PaletteHex]").setValue("#abc");
+    expect(save.element.disabled).toBe(true);
+    await wrapper.get("[name=PaletteHex]").setValue("#abcdef");
+    await wrapper.get("[name=VariantName]").setValue(" logo 1 ");
+    expect(save.element.disabled).toBe(true);
+    await wrapper.get(".editor").trigger("submit");
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it("offers approved same-brand alternates and prevents reusing any selected file", async () => {
+    await render([kit]);
+    get.mockResolvedValueOnce({ data: [image, { ...image, UID: "inverse" }, { ...image, UID: "other", BrandID: "other" },
+      { ...image, UID: "draft", ApprovalState: "draft" }, { ...image, UID: "expired", ExpiresAt: "2001-05-10" }] });
+    await wrapper.get(".edit-kit").trigger("click");
+    await flushPromises();
+    await wrapper.get("[name=LogoAssetID]").setValue("inverse");
+    await wrapper.get(".add-logo").trigger("click");
+    await wrapper.get("[name=VariantName]").setValue(" Wide ");
+    const select = wrapper.get("[name=VariantAssetID]");
+    expect(select.findAll("option").map(o => o.element.value)).toEqual(["", "wide", "inverse"]);
+    expect(select.get("[value=inverse]").element.disabled).toBe(true);
+    await select.setValue("wide");
+    expect(wrapper.get("[name=LogoAssetID] [value=wide]").element.disabled).toBe(true);
+    await wrapper.get(".add-logo").trigger("click");
+    expect(wrapper.findAll("[name=VariantAssetID]")[1].get("[value=wide]").element.disabled).toBe(true);
+    await wrapper.findAll(".LogoVariants .remove-entry")[1].trigger("click");
+    const changes = { LogoAssetID: "inverse", LogoVariants: [LogoVariants[0]] };
+    put.mockResolvedValueOnce({ data: { ...kit, ...changes } });
+    await wrapper.get(".editor").trigger("submit");
+    await flushPromises();
+    expect(put).toHaveBeenCalledWith("brands/studio", { ...changes, Revision: 2 }, expect.anything());
+  });
+
+  it("loads alternates on demand, switches backgrounds locally and revokes previews before restricted selections", async () => {
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", class extends URL {
+      static createObjectURL = () => "blob:private";
+      static revokeObjectURL = revoke;
+    });
+    await render([{ ...kit, LogoVariants }], true);
+    expect(get).toHaveBeenCalledTimes(1);
+    const [wide, inverse] = wrapper.findAll(".logo-choices button");
+    get.mockResolvedValueOnce({ data: image }).mockResolvedValueOnce({ data: new Blob(["logo"]) });
+    await wide.trigger("click");
+    await flushPromises();
+    expect(get).toHaveBeenLastCalledWith("assets/wide/download", expect.objectContaining({ params: { version: "v2", approved: true } }));
+    expect(wrapper.get(".art img").attributes("src")).toBe("blob:private");
+    expect(wrapper.get(".art-backdrop .white-art").attributes("aria-pressed")).toBe("true");
+    expect(wrapper.get(".summary dt").text()).toBe("Logo Variant");
+    await wrapper.get(".art-backdrop .charcoal").trigger("click");
+    expect(wrapper.get(".art-backdrop .charcoal").attributes("aria-pressed")).toBe("true");
+    expect(wrapper.get(".art").classes()).toContain("dark-art");
+    expect(get).toHaveBeenCalledTimes(3);
+    for (const change of [{ BrandID: "other" }, { CanDownload: false }, { ApprovalState: "in_review" }]) {
+      get.mockResolvedValueOnce({ data: { ...image, UID: "inverse", ...change } });
+      await inverse.trigger("click");
+      await flushPromises();
+      expect(wrapper.find(".art img, .art-backdrop").exists()).toBe(false);
+    }
+    expect(revoke).toHaveBeenCalledWith("blob:private");
+    expect(get).toHaveBeenCalledTimes(6);
+    get.mockResolvedValueOnce({ data: image }).mockResolvedValueOnce({ data: new Blob(["logo"]) });
+    await wide.trigger("click");
+    await flushPromises();
+    expect(wrapper.get(".art-backdrop .charcoal").attributes("aria-pressed")).toBe("true");
+    await wrapper.get(".art-backdrop .white-art").trigger("click");
+    expect(wrapper.get(".art").classes()).not.toContain("dark-art");
   });
 
   it("retains unsaved edits when the kit changed concurrently", async () => {

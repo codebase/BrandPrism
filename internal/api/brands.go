@@ -27,6 +27,8 @@ type savedBrand struct {
 	UID, Name, Slug                     string
 	PrimaryColor, SecondaryColor        string
 	LogoAssetID, Typography, Guidelines string
+	Palette                             []entity.BrandColor
+	LogoVariants                        []entity.BrandLogo
 	Revision                            uint
 	Campaigns                           []entity.Campaign
 }
@@ -34,6 +36,8 @@ type savedBrand struct {
 type brandChanges struct {
 	Name, PrimaryColor, SecondaryColor  *string
 	LogoAssetID, Typography, Guidelines *string
+	Palette                             *[]entity.BrandColor
+	LogoVariants                        *[]entity.BrandLogo
 	Revision                            *uint
 }
 
@@ -135,8 +139,11 @@ func describeBrands(db *gorm.DB, rows []entity.Brand) ([]savedBrand, error) {
 			UID: b.BrandUID, Name: b.BrandName, Slug: b.BrandSlug,
 			PrimaryColor: b.PrimaryColor, SecondaryColor: b.SecondaryColor,
 			Typography: b.Typography, Guidelines: b.Guidelines, Revision: b.Revision,
-			Campaigns: []entity.Campaign{},
+			Campaigns: []entity.Campaign{}, Palette: append([]entity.BrandColor{}, b.Palette...), LogoVariants: []entity.BrandLogo{},
 		}
+	}
+	if err := attachKitVariants(db, rows, result); err != nil {
+		return nil, err
 	}
 	if len(logos) > 0 {
 		var assets []entity.Asset
@@ -268,6 +275,9 @@ func (fields brandChanges) apply(tx *gorm.DB, b *entity.Brand) error {
 		}
 		*f.dst = strings.ToUpper(v)
 	}
+	if err := fields.applyIdentity(tx, b); err != nil {
+		return err
+	}
 	if fields.LogoAssetID != nil && b.LogoAssetID != "" {
 		if !rnd.IsUID(b.LogoAssetID, entity.AssetUID) {
 			return errAssetInput
@@ -326,7 +336,8 @@ func updateSavedBrand(c *gin.Context) {
 		return
 	}
 	var fields brandChanges
-	if readAssetJSON(c, &fields) != nil || fields == (brandChanges{}) {
+	if readAssetJSON(c, &fields) != nil || fields == (brandChanges{}) ||
+		(fields.Palette != nil || fields.LogoVariants != nil) && fields.Revision == nil {
 		assetError(c, errAssetInput)
 		return
 	}

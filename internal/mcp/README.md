@@ -41,8 +41,8 @@ Use a **current source build** and the [checkout skill](../../skills/brandprism/
 
 | Guided connection | Tools | Fields and limits |
 | --- | --- | --- |
-| `mcp brands` | `list_brands`, `get_brand_kit` | Pass `items[].uid` as `brand_uid`. Read `brand`, `primary_color`, `secondary_color`, `typography` and `guidelines` where recorded. |
-| `mcp brands assets` | Also `search_assets`, `get_asset`, `list_asset_versions` | The kit can include the designated same-brand `logo` and up to 100 `campaigns` with `uid` and `name`. Check `campaigns_truncated`. |
+| `mcp brands` | `list_brands`, `get_brand_kit` | Pass `items[].uid` as `brand_uid`. Read the assigned `brand`, kit `revision`, `primary_color`, `secondary_color`, `typography` and `guidelines` where recorded. The ordered `palette` contains up to 24 swatches with `name` and `hex`. |
+| `mcp brands assets` | Also `search_assets`, `get_asset`, `list_asset_versions` | With asset permission, the kit can include the designated `logo`, up to 12 `logo_variants` and up to 100 `campaigns` with `uid` and `name`. Check `campaigns_truncated`. |
 | Asset read plus download | `download_asset` | Original downloads must be enabled. Only the current eligible version can be fetched. |
 | Asset read plus submission | `upload_asset` | Upload and editing must be enabled. Creates a new asset in the assigned brand for human review. |
 | Asset read plus submission | `get_submission_status` | Read the status of the submitting agent's exact receipt. No revision permission is required. |
@@ -52,7 +52,9 @@ All three transfer options use `mcp brands assets`. They require individual perm
 
 Use `search_assets` with optional `query`, `brand_id`, `campaign_id`, `project_id`, `type`, `mime_type` or `approval_state`. For a saved campaign, pass its UID as `campaign_id`. Only versioned, approved or published assets are eligible. Archived and expired files, records linked to deleted brands and other brands’ assets are excluded. `get_asset` takes `uid` and can return `usage_terms`, `expires_at` (valid through that UTC date), rendition metadata and `current_version_uid`. Verify the requested use before downloading. Approval applies only to the current version and cannot establish licensing rights. `list_asset_versions` takes `uid` and provides lineage, AI status and recorded models. Use `next_offset` as `offset` or `next_rendition_offset` as `rendition_offset` when present.
 
-**Earlier registrations.** The pinned `v0.1.0-preview.1` and [manual CLI OAuth registration](../../docs/brandprism/setup.md#catalog-wide-metadata-access) provide catalog-wide metadata access. `mcp brands` exposes names and palette values, `mcp assets` reads eligible asset metadata and history, and both scopes together can resolve the designated logo. These clients lack a brand policy, guidelines, typography, campaign listing, usage terms and file tools. Search filters cannot isolate a client. Keep `photos`, `places` and `people` out of a DAM-only grant. The public demo has no MCP endpoint. Public-mode PhotoPrism and stdio expose static references only.
+Each logo variant pairs a `name` with an `asset` summary in saved order. Use `asset.uid` with `get_asset` to check the current version and usage terms. A variant and its name disappear if the current image or vector lacks a matching version, moves to another brand, expires, is deleted or loses approved or published status. Read the kit again before use because asset eligibility can change independently of the kit revision.
+
+**Earlier registrations.** The pinned `v0.1.0-preview.1` and [manual CLI OAuth registration](../../docs/brandprism/setup.md#catalog-wide-metadata-access) provide catalog-wide metadata access. `mcp brands` exposes brand identifiers, names and the two base colors. `mcp assets` reads eligible asset metadata and history. Both scopes together can resolve the designated primary logo. These clients lack a brand policy, kit revision, named palette, logo variants, guidelines, typography, campaign listing, usage terms and file tools. Search filters cannot isolate a client. Keep `photos`, `places` and `people` out of a DAM-only grant. The public demo has no MCP endpoint. Public-mode PhotoPrism and stdio expose static references only.
 
 #### Transfer Helper
 

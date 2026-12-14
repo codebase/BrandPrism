@@ -275,8 +275,8 @@ When a photographer uploads a campaign folder, flag duplicates, suggest descript
 - [x] [Rotate the client ID on permission changes](../../frontend/tests/vitest/page/settings/agents.test.js#L95) and disable the old registration.
 - [x] [Inspect agent activity and revoke access](../../internal/api/agents_test.go#L119).
 - [x] Search [approved or published brand assets](../../internal/mcp/tool_assets_test.go).
-- [x] Retrieve [brand guidelines and typography](../../internal/mcp/tool_brands.go#L120).
-- [x] Retrieve the [designated logo record](../../internal/mcp/tool_brands.go#L134) when approved or published and visible to the caller.
+- [x] Retrieve [brand guidelines and typography](../../internal/mcp/tool_brands.go#L185).
+- [x] Retrieve the [designated logo record](../../internal/mcp/tool_brands.go#L205) when approved or published and visible to the caller.
 - [x] Retrieve [saved brand colors](../../internal/mcp/tool_assets_test.go#L82).
 - [x] Find approved images by filtering [`search_assets` by type and approval state](../../internal/mcp/tool_assets.go#L143).
 - [x] Retrieve [recorded terms and expiry](../../internal/mcp/tool_asset_details.go).

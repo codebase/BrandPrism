@@ -558,6 +558,7 @@ func (c *Config) MigrateDb(runFailed bool, ids []string) (err error) {
 		!migrator.HasColumn(&entity.AssetEvent{}, "FeedbackGrantUID") ||
 		!migrator.HasTable(&entity.Campaign{}) || !migrator.HasColumn(&entity.Brand{}, "Typography") ||
 		!migrator.HasColumn(&entity.Brand{}, "Guidelines") || !migrator.HasColumn(&entity.Brand{}, "PublicKit") ||
+		!migrator.HasColumn(&entity.Brand{}, "Palette") || !migrator.HasColumn(&entity.Brand{}, "LogoVariants") ||
 		!migrator.HasColumn(&entity.Brand{}, "Revision") || !migrator.HasColumn(&entity.Client{}, "ManagedAgent") ||
 		!migrator.HasTable(&entity.AgentPolicy{}) || !migrator.HasTable(&entity.AgentActivity{})
 	opt := migrate.Opt(needsMigration, runFailed, ids)
