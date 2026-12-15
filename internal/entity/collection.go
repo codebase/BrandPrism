@@ -12,6 +12,15 @@ const (
 	CollectionUID = byte('c')
 )
 
+// AssetCollection uses the numeric primary keys of the existing many-to-many
+// association. Migration ignores relationships, so register its table explicitly.
+type AssetCollection struct {
+	AssetID      uint `gorm:"primaryKey;autoIncrement:false"`
+	CollectionID uint `gorm:"primaryKey;autoIncrement:false;index"`
+}
+
+func (AssetCollection) TableName() string { return "asset_collections" }
+
 // Collection represents a hierarchical or tagged set of assets.
 type Collection struct {
 	ID                    uint   `gorm:"primaryKey" yaml:"-"`

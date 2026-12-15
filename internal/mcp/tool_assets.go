@@ -14,7 +14,7 @@ import (
 	"github.com/photoprism/photoprism/pkg/rnd"
 )
 
-const assetColumns = "asset_uid, asset_title, asset_type, approval_state, mime_type, file_size, brand_id, campaign_id, project_id, updated_at, created_at, version, version_uid, expires_at"
+const assetColumns = "asset_uid, asset_title, asset_folder, asset_type, approval_state, mime_type, file_size, brand_id, campaign_id, project_id, updated_at, created_at, version, version_uid, expires_at"
 
 var assetAccess = ToolAccess{Resource: acl.ResourceAssets, Action: acl.ActionView}
 var errAssetUnavailable = errors.New("asset not found or unavailable")
@@ -22,6 +22,7 @@ var errDAMQuery = errors.New("could not read the requested library records")
 
 // AssetSummary describes a managed record, never a filesystem location or download capability.
 type AssetSummary struct {
+	Folder            string               `json:"folder,omitempty"`
 	CurrentVersion    int                  `json:"current_version"`
 	CurrentVersionUID string               `json:"current_version_uid,omitempty"`
 	ExpiresAt         string               `json:"expires_at,omitempty" jsonschema:"valid through this date in UTC, if recorded"`
@@ -38,7 +39,7 @@ type AssetSummary struct {
 }
 
 func summarizeAsset(a *entity.Asset) AssetSummary {
-	return AssetSummary{CurrentVersion: a.Version, CurrentVersionUID: a.VersionUID, ExpiresAt: a.ExpiresAt, UID: a.AssetUID, Title: a.AssetTitle, Type: a.AssetType, ApprovalState: a.ApprovalState,
+	return AssetSummary{Folder: a.AssetFolder, CurrentVersion: a.Version, CurrentVersionUID: a.VersionUID, ExpiresAt: a.ExpiresAt, UID: a.AssetUID, Title: a.AssetTitle, Type: a.AssetType, ApprovalState: a.ApprovalState,
 		MimeType: a.MimeType, SizeBytes: a.FileSize, BrandID: a.BrandID, CampaignID: a.CampaignID, ProjectID: a.ProjectID, UpdatedAt: a.UpdatedAt}
 }
 

@@ -296,7 +296,7 @@ export default {
     managedQuery() {
       const query = this.$route.query;
       const field = (name) => typeof query[name] === "string" ? query[name] : "";
-      return { q: field("files"), brand: field("brand"), campaign: field("campaign"), status: field("status") };
+      return { q: field("files"), brand: field("brand"), campaign: field("campaign"), folder: field("folder"), collectionID: field("collection_id"), status: field("status") };
     },
     brandFiles() {
       return this.isLibrary && (this.$staticDemo || this.filter.q) ? libraryFiles(this.$staticDemo) : [];
@@ -471,9 +471,9 @@ export default {
       this.inspecting = -1;
       this.$router.push({ query: { ...this.$route.query, panel: "managed" } });
     },
-    filterManaged({ q, brand, campaign, status }) {
+    filterManaged({ q, brand, campaign, folder, collectionID, status }) {
       if (this.managedOpen) {
-        const query = { ...this.$route.query, files: q || undefined, brand: brand || undefined, campaign: campaign || undefined, status: status || undefined };
+        const query = { ...this.$route.query, files: q || undefined, brand: brand || undefined, campaign: campaign || undefined, folder: folder || undefined, collection_id: collectionID || undefined, status: status || undefined };
         this.$router.replace({ query });
       }
     },
@@ -491,7 +491,7 @@ export default {
       if (query.setup !== "guide") {
         delete query.brand;
       }
-      for (const key of ["panel", "files", "campaign", "status", "asset", "submission", "revision"]) {
+      for (const key of ["panel", "files", "campaign", "folder", "collection_id", "status", "asset", "submission", "revision"]) {
         delete query[key];
       }
       this.$router.replace({ query });

@@ -234,6 +234,9 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 			}
 			if in.ImportPath != "" {
 				a.AssetCaption = in.ImportPath
+				if cut := strings.LastIndexByte(in.ImportPath, '/'); cut >= 0 {
+					a.AssetFolder = in.ImportPath[:cut]
+				}
 				if existing, lookupErr := matchingImport(tx, s, &current, a); lookupErr != nil {
 					return lookupErr
 				} else if existing.Duplicate {

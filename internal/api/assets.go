@@ -173,6 +173,7 @@ func GetAsset(router *gin.RouterGroup) {
 // @Param q query string false "Title, filename, caption, brand, campaign or keywords"
 // @Param brand_id query string false "Brand"
 // @Param campaign_id query string false "Campaign"
+// @Param collection_id query string false "Managed collection UID"
 // @Param approval_state query string false "Approval status"
 // @Param photo_uid query string false "Linked photo"
 // @Param type query string false "File type"
@@ -203,6 +204,27 @@ func SearchAssets(router *gin.RouterGroup) {
 		}
 		db := entity.Db().WithContext(c.Request.Context())
 		q := visibleAssets(db, s)
+		if values, ok := c.GetQueryArray("collection_id"); ok {
+			if !canImportAssets(s) {
+				assetError(c, errAssetDenied)
+				return
+			}
+			if len(values) != 1 || !rnd.IsUID(values[0], entity.CollectionUID) {
+				assetError(c, errAssetInput)
+				return
+			}
+			membership := importCollections(db, s).Select("1").
+				Joins("JOIN asset_collections ac ON ac.collection_id = collections.id").
+				Where("ac.asset_id = assets.id AND collections.brand_id = assets.brand_id AND collections.collection_uid = ?", values[0])
+			q = q.Where("EXISTS (?)", membership)
+		}
+		if folder := c.Query("folder"); folder != "" {
+			if !validAssetFolder(folder) {
+				assetError(c, errAssetInput)
+				return
+			}
+			q = q.Where("(asset_folder = ? OR "+clean.SqlLikeCond(entity.DbDialect(), false, "asset_folder")+")", folder, clean.SqlLike(folder)+"/%")
+		}
 		if logo, ok := c.GetQuery("kit_logo"); ok {
 			if (logo != "true" && logo != "false") || (logo == "true" && !rnd.IsUID(c.Query("brand_id"), entity.BrandUID)) {
 				assetError(c, errAssetInput)
@@ -223,11 +245,11 @@ func SearchAssets(router *gin.RouterGroup) {
 			return
 		}
 		if len(terms) > 0 {
-			text := clean.SqlLikeAny(entity.DbDialect(), false, "asset_title", "asset_caption", "keywords", "file_name")
+			text := clean.SqlLikeAny(entity.DbDialect(), false, "asset_title", "asset_caption", "keywords", "file_name", "asset_folder")
 			ids := clean.SqlLikeAny(entity.DbDialect(), true, "brand_id", "campaign_id")
 			for _, term := range terms {
 				pattern := "%" + clean.SqlLike(term) + "%"
-				q = q.Where("("+text+" OR "+ids+")", pattern, pattern, pattern, pattern, pattern, pattern)
+				q = q.Where("("+text+" OR "+ids+")", pattern, pattern, pattern, pattern, pattern, pattern, pattern)
 			}
 		}
 		var assets []entity.Asset

@@ -217,6 +217,10 @@ func saveAssetBlob(v *entity.AssetVersion, src io.Reader, sourceHash string) (fu
 }
 
 type assetUpload struct {
+	collectionID  string
+	newCollection string
+	importHash    string
+	folder        string
 	entity.AssetVersion
 	fields         assetFields
 	expected       int
@@ -260,7 +264,7 @@ func (u *assetUpload) multipart(c *gin.Context, create bool) error {
 			}
 			continue
 		}
-		if _, dup := fields[key]; dup || len(fields) > 10 || part.FileName() != "" {
+		if _, dup := fields[key]; dup || len(fields) >= 15 || part.FileName() != "" {
 			return errAssetInput
 		}
 		data, e := io.ReadAll(io.LimitReader(part, 8193))
@@ -287,6 +291,26 @@ func (u *assetUpload) multipart(c *gin.Context, create bool) error {
 				return errAssetInput
 			}
 			switch key {
+			case "CollectionID":
+				if !rnd.IsUID(value, entity.CollectionUID) || u.newCollection != "" {
+					return errAssetInput
+				}
+				u.collectionID = value
+			case "NewCollection":
+				if !validImportCollectionName(value) || u.collectionID != "" {
+					return errAssetInput
+				}
+				u.newCollection = value
+			case "Folder":
+				if !validAssetFolder(value) {
+					return errAssetInput
+				}
+				u.folder = value
+			case "ImportSHA256":
+				if !validImportSHA256(value) {
+					return errAssetInput
+				}
+				u.importHash = value
 			case "Title":
 				u.fields.Title = &value
 			case "Caption":
@@ -314,7 +338,7 @@ func (u *assetUpload) multipart(c *gin.Context, create bool) error {
 			}
 		}
 	}
-	if u.cleanup == nil {
+	if u.cleanup == nil || (u.collectionID != "" || u.newCollection != "") && u.importHash == "" {
 		return errAssetInput
 	}
 	return nil
@@ -388,9 +412,13 @@ func currentAssetVersion(a *entity.Asset, v *entity.AssetVersion) {
 // @Tags Assets
 // @Accept mpfd,json
 // @Param file formData file false "File or JSON with PhotoUID"
+// @Param CollectionID formData string false "Managed collection UID, requires ImportSHA256"
+// @Param NewCollection formData string false "Create or reuse a named collection, requires ImportSHA256"
+// @Param ImportSHA256 formData string false "Lowercase SHA-256 of the uploaded bytes"
 // @Success 200 {object} assetResponse
 // @Router /api/v1/assets [post]
 func CreateAsset(router *gin.RouterGroup) {
+	AssetImports(router)
 	AssetVersions(router)
 	AssetLinks(router)
 	AssetStorage(router)
@@ -418,6 +446,13 @@ func CreateAsset(router *gin.RouterGroup) {
 			assetError(c, err)
 			return
 		}
+		if input.importHash != "" && input.FileHash != input.importHash {
+			assetError(c, errAssetInput)
+			return
+		}
+		var duplicate *entity.Asset
+		var collectionUID string
+		a.AssetFolder = input.folder
 		input.CreatedBy = s.UserUID
 		currentAssetVersion(a, &input.AssetVersion)
 		if err = input.fields.applyFromSession(a, s); err != nil {
@@ -427,6 +462,15 @@ func CreateAsset(router *gin.RouterGroup) {
 		err = entity.Db().Transaction(func(tx *gorm.DB) error {
 			if e := validateAssetRelations(tx, a); e != nil {
 				return e
+			}
+			if input.importHash != "" {
+				var lookupErr error
+				if duplicate, lookupErr = importedAsset(tx, s, a); lookupErr != nil {
+					return lookupErr
+				}
+				if duplicate != nil {
+					return errImportDuplicate
+				}
 			}
 			if a.PhotoUID != nil {
 				var n int64
@@ -443,17 +487,31 @@ func CreateAsset(router *gin.RouterGroup) {
 			if e := tx.Create(&input.AssetVersion).Error; e != nil {
 				return e
 			}
+			if input.collectionID != "" || input.newCollection != "" {
+				var e error
+				if collectionUID, e = assignImportCollection(tx, s, a, input.collectionID, input.newCollection); e != nil {
+					return e
+				}
+			}
 			action := "uploaded"
 			if a.PhotoUID != nil {
 				action = "linked"
 			}
 			return assetEvent(tx, s, a, action, input.ChangeNote)
 		})
+		if errors.Is(err, errImportDuplicate) && duplicate != nil {
+			c.Header("X-Import-Duplicate", "true")
+			assetDetails(c, s, duplicate.AssetUID)
+			return
+		}
 		if err != nil {
 			assetError(c, err)
 			return
 		}
 		input.cleanup = nil
+		if collectionUID != "" {
+			c.Header("X-Import-Collection", collectionUID)
+		}
 		assetDetails(c, s, a.AssetUID)
 	})
 }

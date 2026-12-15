@@ -217,7 +217,7 @@ func validAgentArchive(src io.ReaderAt, size int64) bool {
 	for i, f := range archive.File {
 		dir := strings.HasSuffix(f.Name, "/")
 		mode := f.ExternalAttrs >> 16 & 0xf000
-		if f.ReaderVersion > 20 || f.Flags&^0x080e != 0 || f.ExternalAttrs&0x4448 != 0 ||
+		if f.ReaderVersion > 20 || f.Flags&^0x080e != 0 || f.ExternalAttrs&0x0448 != 0 ||
 			(dir && (mode != 0 && mode != 0x4000 || f.UncompressedSize64 != 0 || f.CRC32 != 0)) ||
 			(!dir && (mode != 0 && mode != 0x8000 || f.ExternalAttrs&0x10 != 0)) ||
 			!tree.add(f.Name, dir) || !agentZipExtras(f.Extra, f.Name) {

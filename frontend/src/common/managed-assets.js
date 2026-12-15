@@ -20,6 +20,8 @@ export function assetFilters(query = {}) {
     q: string(query.q),
     brand: string(query.brand),
     campaign: string(query.campaign),
+    ...(string(query.collectionID) ? { collectionID: string(query.collectionID) } : {}),
+    ...(string(query.folder) ? { folder: string(query.folder) } : {}),
     status: Object.hasOwn(assetStates(), status) ? status : "",
   };
 }
@@ -39,6 +41,12 @@ export async function findAssets(filter, signal, offset = 0) {
   }
   if (filter.status) {
     params.approval_state = filter.status;
+  }
+  if (filter.collectionID) {
+    params.collection_id = filter.collectionID;
+  }
+  if (filter.folder) {
+    params.folder = filter.folder;
   }
   if (filter.photo) {
     params.photo_uid = filter.photo;

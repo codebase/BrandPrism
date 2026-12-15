@@ -42,6 +42,7 @@ type Asset struct {
 	AssetUID     string    `gorm:"type:bytes;size:42;uniqueIndex;" json:"UID" yaml:"UID"`
 	AssetType    AssetType `gorm:"type:VARCHAR(20);index;" json:"Type" yaml:"Type"`
 	AssetTitle   string    `gorm:"type:VARCHAR(255);" json:"Title" yaml:"Title"`
+	AssetFolder  string    `gorm:"type:VARCHAR(1024);" json:"Folder,omitempty" yaml:"Folder,omitempty"`
 	AssetCaption string    `gorm:"type:TEXT;" json:"Caption,omitempty" yaml:"Caption,omitempty"`
 	Keywords     string    `gorm:"type:TEXT;" json:"Keywords,omitempty" yaml:"Keywords,omitempty"`
 	MimeType     string    `gorm:"type:VARCHAR(100);" json:"MimeType" yaml:"MimeType"`

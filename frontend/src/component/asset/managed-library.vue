@@ -15,11 +15,20 @@
     <header>
       <h1>{{ $gettext("Managed Files") }}</h1>
       <input ref="upload" type="file" multiple hidden @change="picked" />
-      <button v-if="canCreate" type="button" class="action-filled upload" :disabled="!!busy || !canUpload"
+      <div v-if="canCreate" class="file-actions">
+        <button class="action-muted open-import" type="button" aria-haspopup="dialog" :disabled="!!busy || !canUpload" @click="beginImport([])">
+          <i class="mdi mdi-folder-upload-outline" aria-hidden="true"></i>{{ $gettext("Import") }}
+        </button>
+      <button type="button" class="action-filled upload" :disabled="!!busy || !canUpload"
         :aria-describedby="showDestination ? 'upload-destination' : undefined" @click="chooseUpload">
         <i class="mdi mdi-upload-outline" aria-hidden="true"></i>{{ $gettext("Upload") }}
       </button>
+      </div>
     </header>
+    <import-dialog
+      v-if="importPlan && canCreate" :files="importPlan.files" :brands="brands" :locked-brand="guiding"
+      :brand-id="importPlan.brandID" :campaign-id="importPlan.campaignID" :folder="importPlan.folder" :collection-id="importPlan.collectionID"
+      @close="importPlan = null" @complete="imported" />
     <template v-if="allowed">
       <div v-if="showDestination" class="upload-row" :class="{ 'setup-row': setupBrand }">
         <span id="upload-destination" role="status">
@@ -68,8 +77,35 @@
         </span>
         <brand-field v-if="!guiding" :model-value="filters.brand" :items="brands" search name="brand" :placeholder="$gettext('Brand')" :label="$gettext('Brand')" @update:model-value="changeBrand(filters, $event)" />
         <brand-field v-model="filters.campaign" :items="campaignsFor(brands, filters.brand)" search name="campaign" :placeholder="$gettext('Campaign')" :label="$gettext('Campaign')" />
+        <button v-if="canCreate" type="button" class="action-muted folder-toggle" :aria-expanded="foldersOpen" @click="toggleFolders">
+          <i class="mdi mdi-folder-outline" aria-hidden="true"></i>{{ $gettext("Folders & Collections") }}
+        </button>
         <button v-if="hasFilters" type="button" class="clear" @click="reset">{{ $gettext("Clear Filters") }}</button>
       </form>
+      <nav v-if="filters.folder || filters.collectionID || foldersOpen" class="folder-path" :aria-label="$gettext('Managed folders')">
+        <button v-if="filters.collectionID" class="action-muted" type="button" @click="filters.collectionID = ''">
+          <i class="mdi mdi-layers-outline" aria-hidden="true"></i>
+          <bdi>{{ savedCollections.find(c => c.UID === filters.collectionID)?.Name || $gettext("Collection") }}</bdi>
+          <i class="mdi mdi-close" :aria-label="$gettext('Clear collection')"></i>
+        </button>
+        <button type="button" @click="selectFolder('')">{{ $gettext("All folders") }}</button>
+        <template v-for="(part, index) in folderParts" :key="index">
+          <i class="mdi mdi-chevron-right" aria-hidden="true"></i>
+          <button type="button" @click="selectFolder(folderParts.slice(0, index + 1).join('/'))"><bdi>{{ part }}</bdi></button>
+        </template>
+        <span v-if="foldersOpen && loadingFolders">{{ $gettext("Loading…") }}</span>
+        <div v-else-if="foldersOpen" class="folder-choices">
+          <button v-for="c in savedCollections" :key="c.UID" type="button" class="action-muted" :aria-pressed="filters.collectionID === c.UID"
+            @click="selectCollection(c)">
+            <i class="mdi mdi-layers-outline" aria-hidden="true"></i><bdi>{{ c.Name }}</bdi>
+            <small v-if="!filters.brand && c.BrandID">{{ savedName(brands, c.BrandID) }}</small>
+          </button>
+          <span v-if="!childFolders.length && !savedCollections.length">{{ $gettext("No subfolders") }}</span>
+          <button v-for="path in childFolders" :key="path" type="button" class="action-muted" @click="selectFolder(path)">
+            <i class="mdi mdi-folder-outline" aria-hidden="true"></i><bdi>{{ path.split("/").pop() }}</bdi>
+          </button>
+        </div>
+      </nav>
       <div v-if="busy" class="progress" role="status">
         <span>{{ busy }}</span>
         <progress v-if="progress !== null" :value="progress" max="1"></progress>
@@ -110,11 +146,16 @@
               <managed-thumbnail :asset="item" />
               <span class="identity">
                 <bdi>{{ item.Title || item.FileName }}</bdi>
-                <small><bdi>{{ item.FileName }}</bdi> · {{ size(item.FileSize) }}</small>
+                <small><bdi>{{ item.Folder ? item.Folder + "/" + item.FileName : item.FileName }}</bdi> · {{ size(item.FileSize) }}</small>
                 <small v-if="item.ReferencesChanged" class="reference-warning">
                   <i class="mdi mdi-alert-outline" aria-hidden="true"></i> {{ $gettext("References Changed") }}
                 </small>
               </span>
+            </button>
+            <button v-if="canUpload && item.CanDownload && item.FileSize <= 33554432 && /\.zip$/i.test(item.FileName)"
+              class="compare-options expand-zip" type="button" aria-haspopup="dialog" :disabled="!!busy"
+              :aria-label="$gettext('Expand ZIP')" :title="$gettext('Expand ZIP')" @click="expandArchive(item)">
+              <i class="mdi mdi-folder-zip-outline" aria-hidden="true"></i><span>{{ $gettext("Expand") }}</span>
             </button>
             <button
               v-if="canCompare(item)" type="button" class="compare-options" :disabled="!!busy || loading" aria-haspopup="dialog"
@@ -159,6 +200,8 @@
 import saveAs from "file-saver";
 import $api from "common/api";
 import $util from "common/util";
+import ImportDialog from "./import-dialog.vue";
+import { collections, destinations, droppedFiles } from "common/import-destination";
 import ManagedInspector from "./managed-inspector.vue";
 import ManagedThumbnail from "./managed-thumbnail.vue";
 import ReviewOptions, { canCompare } from "./review-options.vue";
@@ -166,13 +209,13 @@ import BrandField from "./brand-field.vue";
 import { canGuideSetup, logoReady } from "common/library-setup";
 import { campaignsFor, canReadBrands, savedBrands, savedName } from "common/saved-brands";
 import {
-  approvedKit, archiveLimit, assetError, assetFilters, assetStates, eligibleForKit, rightsNotice, rightsStatus, useRightsDay,
+  approvedKit, archiveLimit, assetBlob, assetError, assetFilters, assetStates, eligibleForKit, rightsNotice, rightsStatus, useRightsDay,
   fileName, findAssets, pageSize, recordPath, updateAsset, uploadAsset, versioningDisabled,
 } from "common/managed-assets";
 
 export default {
   name: "ManagedLibrary",
-  components: { ManagedThumbnail, ManagedInspector, ReviewOptions, BrandField },
+  components: { ImportDialog, ManagedThumbnail, ManagedInspector, ReviewOptions, BrandField },
   props: {
     photo: { type: Object, default: null },
     query: { type: Object, default: () => ({}) },
@@ -190,6 +233,7 @@ export default {
       filters.brand = setupUID;
     }
     return {
+      importPlan: null, savedCollections: [], foldersOpen: false, loadingFolders: false, folders: [],
       setupUID, catalogReady: false, setupFile: null,
       filters, states: assetStates(), files: [], checked: [], active: null, comparison: null,
       loading: false, more: false, linked: false, checkingPhoto: false, dragging: false,
@@ -282,6 +326,13 @@ export default {
     canLink() {
       return this.canCreate && !this.guiding && this.$config.allow("photos", "download") && this.$config.feature?.("download") !== false && this.$config.getSettings?.()?.download?.originals !== false;
     },
+    folderParts() {
+      return this.filters.folder ? this.filters.folder.split("/") : [];
+    },
+    childFolders() {
+      const prefix = this.filters.folder ? this.filters.folder + "/" : "";
+      return this.folders.filter(path => path.startsWith(prefix) && !path.slice(prefix.length).includes("/"));
+    },
     hasFilters() {
       return Object.entries(this.filters).some(([key, value]) => value && (!this.guiding || key !== "brand"));
     },
@@ -302,7 +353,32 @@ export default {
     },
   },
   watch: {
+    "filters.collectionID": {
+      immediate: true,
+      async handler(id) {
+        this.collectionRequest?.abort();
+        if (!id || this.savedCollections.some(c => c.UID === id) || !this.canCreate) {
+          return;
+        }
+        const request = new AbortController();
+        this.collectionRequest = request;
+        try {
+          const saved = await collections({ brandID: this.filters.brand || undefined, signal: request.signal });
+          if (!request.signal.aborted) {
+            this.savedCollections = saved;
+          }
+        } catch {
+          // Keep the collection filter usable if its label is unavailable.
+        }
+      },
+    },
     query(query, previous) {
+      if (query.collectionID !== previous.collectionID) {
+        this.filters.collectionID = assetFilters(query).collectionID || "";
+      }
+      if (query.folder !== previous.folder) {
+        this.filters.folder = assetFilters(query).folder || "";
+      }
       if (!this.guiding && (query.brand !== previous.brand || query.campaign !== previous.campaign)) {
         const { brand, campaign } = assetFilters(query);
         this.filters.brand = brand;
@@ -310,6 +386,8 @@ export default {
       }
     },
     destination() {
+      this.folderRequest?.abort();
+      this.foldersOpen = false;
       this.uploadOperation?.abort();
     },
     setupBrand(brand) {
@@ -357,6 +435,8 @@ export default {
     this.loadBrands();
   },
   beforeUnmount() {
+    this.collectionRequest?.abort();
+    this.folderRequest?.abort();
     this.disposed = true;
     clearTimeout(this.timer);
     this.operation?.abort();
@@ -389,6 +469,9 @@ export default {
     changeBrand(fields, uid) {
       if (fields.brand !== uid && campaignsFor(this.brands, fields.brand).some((item) => item.UID === fields.campaign)) {
         fields.campaign = "";
+      }
+      if (fields === this.filters && fields.brand !== uid) {
+        fields.collectionID = "";
       }
       fields.brand = uid;
     },
@@ -424,7 +507,8 @@ export default {
       }
       this.$emit("filter", assetFilters(this.filters));
       this.deselect();
-      this.notice = "";
+      this.notice = this.importNotice || "";
+      this.importNotice = "";
       this.error = "";
       this.load();
     },
@@ -611,8 +695,79 @@ export default {
       this.deselect();
       this.load();
     },
+    async toggleFolders() {
+      this.foldersOpen = !this.foldersOpen;
+      this.folderRequest?.abort();
+      if (!this.foldersOpen) {
+        return;
+      }
+      this.loadingFolders = true;
+      const request = new AbortController();
+      this.folderRequest = request;
+      try {
+        const scope = { brandID: this.filters.brand || undefined, signal: request.signal };
+        const [folders, saved] = await Promise.all([destinations({ ...scope, campaignID: this.filters.campaign || undefined }), collections(scope)]);
+        if (!request.signal.aborted) {
+          this.folders = folders;
+          this.savedCollections = saved;
+        }
+      } catch {
+        if (!request.signal.aborted) {
+          this.foldersOpen = false;
+          this.error = this.$gettext("Could not load folders.");
+        }
+      } finally {
+        if (!request.signal.aborted) {
+          this.loadingFolders = false;
+        }
+      }
+    },
+    selectCollection(item) {
+      if (!this.guiding) {
+        this.changeBrand(this.filters, item.BrandID || "");
+      }
+      this.filters.folder = "";
+      this.filters.collectionID = item.UID;
+      this.foldersOpen = false;
+    },
+    selectFolder(folder) {
+      this.filters.folder = folder;
+    },
+    beginImport(files, item) {
+      if (!this.canUpload || this.importPlan) {
+        return;
+      }
+      this.importPlan = { files, collectionID: this.filters.collectionID || "", folder: item?.Folder || this.filters.folder || "",
+        brandID: this.destination.brand?.UID || this.brands.find(brand => brand.UID === item?.BrandID)?.UID || "",
+        campaignID: this.destination.campaign?.UID || (item?.BrandID && !this.destination.brand ? item.CampaignID || "" : "") };
+    },
+    expandArchive(item) {
+      const target = this.destination;
+      return this.run(this.$gettext("Opening ZIP…"), async (signal) => {
+        const blob = await assetBlob(item, signal);
+        if (!signal.aborted && target === this.destination) {
+          this.beginImport([new File([blob], item.FileName, { type: "application/zip" })], item);
+        }
+      });
+    },
+    imported({ brandID, campaignID, collectionID, folder, count }) {
+      this.importPlan = null;
+      this.foldersOpen = false;
+      this.importNotice = this.$gettext("%{n} imported", { n: count });
+      this.filters = assetFilters({ brand: this.guiding ? this.setupUID : brandID, campaign: campaignID, collectionID, folder });
+    },
     drop(event) {
       this.dragging = false;
+      const entries = Array.from(event.dataTransfer.items || [], item => item.webkitGetAsEntry?.());
+      if (entries.some(item => item?.isDirectory) && this.canUpload) {
+        const target = this.destination;
+        return this.run(this.$gettext("Reading folder…"), async (signal) => {
+          const files = await droppedFiles(entries);
+          if (!signal.aborted && target === this.destination) {
+            this.beginImport(files);
+          }
+        });
+      }
       this.upload(event.dataTransfer.files);
     },
     chooseUpload() {
@@ -635,6 +790,9 @@ export default {
         return;
       }
       const files = Array.from(input);
+      if (this.filters.folder || this.filters.collectionID || files.some(file => file.webkitRelativePath || /\.zip$/i.test(file.name))) {
+        return this.beginImport(files);
+      }
       const destination = this.destination;
       const brandID = destination.brand?.UID;
       const campaignID = destination.campaign?.UID;
@@ -775,6 +933,12 @@ button:disabled { opacity: 0.55; cursor: default; }
 header { justify-content: space-between; flex-wrap: wrap; margin: 12px 0 24px; }
 .back-link, .clear, .details { color: var(--subtle); }
 .setup-back, .setup-action { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; font-size: 14px; font-weight: 550; text-decoration: none; }
+.file-actions, .folder-path, .folder-choices { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.folder-path { margin: -8px 0 22px; color: var(--subtle); }
+.folder-choices { width: 100%; max-height: 200px; overflow: auto; padding: 3px; }
+.folder-path button { text-align: start; overflow-wrap: anywhere; max-width: 100%; }
+.folder-choices button { color: rgb(var(--v-theme-on-background)); }
+.folder-path button:hover { color: rgb(var(--v-theme-primary)); }
 .upload-row { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--subtle); font-size: 14px; margin: -10px 0 16px; }
 .upload-row bdi { font-weight: 600; overflow-wrap: anywhere; color: rgb(var(--v-theme-on-background)); }
 .setup-action { color: rgb(var(--v-theme-primary)); }

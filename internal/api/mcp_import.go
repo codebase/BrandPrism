@@ -25,6 +25,9 @@ func validImportPath(in mcp.AgentSubmission) bool {
 		len(in.ImportPath) > 1024 || strings.Count(in.ImportPath, "/") > 32 || path.Base(in.ImportPath) != in.FileName {
 		return false
 	}
+	if folder := path.Dir(in.ImportPath); folder != "." && !validAssetFolder(folder) {
+		return false
+	}
 	for _, name := range strings.Split(in.ImportPath, "/") {
 		if name == "" || strings.HasPrefix(name, ".") || !clean.PortableName(name) ||
 			len(name) > 255 || strings.TrimSpace(name) != name || strings.ContainsAny(name, "\\:") {

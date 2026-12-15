@@ -493,14 +493,37 @@ describe("managed asset library", () => {
     expect(wrapper.find(".managed-inspector").exists()).toBe(true);
   });
 
+  it("opens a dropped ZIP for selection before sending any files", async () => {
+    await render();
+    const files = [new File(["invalid archive"], "pack.zip")];
+    await wrapper.get(".managed-library").trigger("drop", { dataTransfer: { files } });
+    await flushPromises();
+    expect(wrapper.find(".import-dialog").exists()).toBe(true);
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it("can browse an imported folder and its children after closing the picker", async () => {
+    await render();
+    await wrapper.get(".open-import").trigger("click");
+    expect(wrapper.find(".import-dialog").exists()).toBe(true);
+    wrapper.vm.imported({ brandID: "", campaignID: "", collectionID: "launch", folder: "Summer/Print", count: 3 });
+    await wrapper.vm.$nextTick();
+    wrapper.vm.applyFilters();
+    await flushPromises();
+    expect(wrapper.find(".import-dialog").exists()).toBe(false);
+    expect(wrapper.get(".folder-path").text()).toContain("Print");
+    expect(get).toHaveBeenCalledWith("assets", expect.objectContaining({ params: expect.objectContaining({ folder: "Summer/Print", collection_id: "launch" }) }));
+    expect(wrapper.get("[role=status]").text()).toContain("3 imported");
+  });
+
   it("accepts binary multi-file uploads, preserving successes on partial failure", async () => {
     await render();
     post.mockRejectedValueOnce({ response: { status: 413 } });
-    const files = [new File(["big"], "big.zip"), new File(["text"], "brief.txt")];
+    const files = [new File(["big"], "big.pdf"), new File(["text"], "brief.txt")];
     await wrapper.get(".managed-library").trigger("drop", { dataTransfer: { files } });
     await flushPromises();
-    expect(post.mock.calls.map(([, body]) => body.get("file").name)).toEqual(["big.zip", "brief.txt"]);
-    expect(wrapper.get("[role=alert]").text()).toContain("big.zip");
+    expect(post.mock.calls.map(([, body]) => body.get("file").name)).toEqual(["big.pdf", "brief.txt"]);
+    expect(wrapper.get("[role=alert]").text()).toContain("big.pdf");
     expect(wrapper.get("[role=status]").text()).toContain("1 uploaded");
   });
 
