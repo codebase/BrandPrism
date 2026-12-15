@@ -1,6 +1,7 @@
 package api
 
 import (
+	"archive/zip"
 	"bytes"
 	"crypto/sha256"
 	"encoding/base64"
@@ -249,8 +250,9 @@ func TestAgentReviewFlow(t *testing.T) {
 			require.Equal(t, "in_review", result.Get("approval_state").String())
 			var v entity.AssetVersion
 			require.NoError(t, db.Where("asset_id = ? AND version_uid = ?", id, result.Get("version_uid").String()).Take(&v).Error)
-			require.True(t, v.AIGenerated)
-			require.Equal(t, "Studio", v.AIModel)
+			model, _ := args["ai_model"].(string)
+			require.Equal(t, model != "", v.AIGenerated)
+			require.Equal(t, model, v.AIModel)
 			require.Empty(t, v.AIPrompt)
 			require.Empty(t, v.SourceVersionID)
 			if v.ReviewBatchKey != nil {
@@ -329,6 +331,52 @@ func TestAgentReviewFlow(t *testing.T) {
 			require.Empty(t, plain.BriefCampaignID)
 			require.False(t, owner("GET", "assets/"+plain.AssetID, nil, 200).Get("Submission.Revisions.BriefRevision").Exists())
 		}
+		t.Run("FolderImport", func(t *testing.T) {
+			var pic bytes.Buffer
+			require.NoError(t, png.Encode(&pic, image.NewGray(image.Rect(0, 0, 12, 9))))
+			args := map[string]any{"file_name": "photo.png", "import_path": "Launch/Print/photo.png",
+				"sha256": hash(pic.Bytes()), "data_base64": encode(pic.Bytes()), "expected_kit_revision": 1}
+			for _, unsafe := range []string{"../photo.png", "Images/other.png", "/photo.png", "C:/photo.png", "x//photo.png", ".hidden/photo.png"} {
+				bad := maps.Clone(args)
+				bad["import_path"] = unsafe
+				deny(designer, "upload_asset", bad)
+			}
+			original := submit(designer, args)
+			require.Equal(t, "Launch/Print/photo.png", entity.FindAsset(original.AssetID).AssetCaption)
+			args["import_path"] = "Another/photo.png"
+			existing := call(designer, "upload_asset", args)
+			require.True(t, existing.Get("duplicate").Bool())
+			require.Equal(t, original.AssetID, existing.Get("uid").String())
+			require.NotEqual(t, original.AssetID, submit(peer, args).AssetID)
+			owner("PUT", "assets/"+original.AssetID, map[string]any{"Version": 1, "ApprovalState": "approved"}, 200)
+			require.Equal(t, "approved", call(designer, "upload_asset", args).Get("approval_state").String())
+			setAccess(original.AssetID, entity.AssetDeliveryTeamOnly, "")
+			require.NotEqual(t, original.AssetID, submit(designer, args).AssetID)
+			args["campaign_uid"] = campaign.CampaignUID
+			require.NotEqual(t, original.AssetID, submit(designer, args).AssetID)
+		})
+		t.Run("StoreZIP", func(t *testing.T) {
+			old := opts.UploadArchives
+			defer func() { opts.UploadArchives = old }()
+			var archive bytes.Buffer
+			writer := zip.NewWriter(&archive)
+			file, err := writer.Create("Brand/rails.svg")
+			require.NoError(t, err)
+			_, err = file.Write(logo)
+			require.NoError(t, err)
+			require.NoError(t, writer.Close())
+			args := map[string]any{"file_name": "kit.zip", "import_path": "kit.zip",
+				"sha256": hash(archive.Bytes()), "data_base64": encode(archive.Bytes())}
+			opts.UploadArchives = false
+			deny(designer, "upload_asset", args)
+			opts.UploadArchives = true
+			deny(reader, "upload_asset", args)
+			stored := submit(designer, args)
+			require.Equal(t, entity.AssetTypeArchive, stored.AssetType)
+			require.Equal(t, hash(archive.Bytes()), stored.FileHash)
+			delete(args, "import_path")
+			deny(designer, "upload_asset", args)
+		})
 		t.Run("Preview", func(t *testing.T) {
 			const name = "preview_asset"
 			var src bytes.Buffer

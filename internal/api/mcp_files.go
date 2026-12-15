@@ -38,6 +38,8 @@ func agentFileMatches(name string, header []byte, reviewOption bool) bool {
 		return false
 	}
 	switch ext := strings.ToLower(filepath.Ext(name)); ext {
+	case ".zip":
+		return !reviewOption && typ.Is("application/zip")
 	case ".jpeg":
 		return typ.Is("image/jpeg")
 	case ".png":
@@ -127,7 +129,7 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 	// original stream, including the header, for the immutable blob and digest.
 	buf := bufio.NewReaderSize(reader, 8192)
 	header, peekErr := buf.Peek(8192)
-	if (peekErr != nil && peekErr != io.EOF) || !in.ValidReviewBatch() || !in.ValidSources() || !agentFileMatches(in.FileName, header, in.ReviewBatch != "") {
+	if (peekErr != nil && peekErr != io.EOF) || !validImportPath(in) || !in.ValidReviewBatch() || !in.ValidSources() || !agentFileMatches(in.FileName, header, in.ReviewBatch != "") {
 		return out, errAgentSubmit
 	}
 	a := entity.NewAsset(entity.AssetTypeOther)
@@ -154,7 +156,7 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 			cleanup()
 		}
 	}()
-	if v.FileHash != in.SHA256 {
+	if v.FileHash != in.SHA256 || v.AssetType == entity.AssetTypeArchive && !validStoredArchive(v) {
 		return out, errAgentSubmit
 	}
 	commit := func() error {
@@ -230,6 +232,15 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 			} else if updating && in.CampaignUID != "" {
 				return errAssetDenied
 			}
+			if in.ImportPath != "" {
+				a.AssetCaption = in.ImportPath
+				if existing, lookupErr := matchingImport(tx, s, &current, a); lookupErr != nil {
+					return lookupErr
+				} else if existing.Duplicate {
+					out = existing
+					return errImportDuplicate
+				}
+			}
 			if in.ReviewBatch != "" {
 				if !v.AIGenerated || v.AssetType != entity.AssetTypeImage ||
 					(v.MimeType != "image/webp" && v.MimeType != "image/jpeg" && v.MimeType != "image/png") {
@@ -279,7 +290,10 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 		})
 	}
 	if err = commit(); err != nil {
-		return out, errAgentSubmit
+		if errors.Is(err, errImportDuplicate) && out.Duplicate {
+			return out, nil
+		}
+		return mcp.AgentReceipt{}, errAgentSubmit
 	}
 	cleanup = nil
 	return mcp.AgentReceipt{UID: a.AssetUID, VersionUID: a.VersionUID, Version: a.Version, State: string(a.ApprovalState)}, nil

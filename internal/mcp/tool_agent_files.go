@@ -82,6 +82,7 @@ type AgentSource struct {
 }
 
 type AgentSubmission struct {
+	ImportPath            string `json:"import_path,omitempty" jsonschema:"Optional relative path within an import, ending in file_name. On new files only. Retains the path in the caption and skips matching visible or own pending files in this brand and campaign."`
 	FileName              string `json:"file_name" jsonschema:"plain filename with extension"`
 	SHA256                string `json:"sha256" jsonschema:"lowercase SHA-256 of the complete file"`
 	Title                 string `json:"title,omitempty" jsonschema:"title for a new asset"`
@@ -175,6 +176,7 @@ func uploadSchema() *jsonschema.Schema {
 }
 
 type AgentReceipt struct {
+	Duplicate  bool   `json:"duplicate,omitempty" jsonschema:"An existing matching asset was found. No new file was created."`
 	Transfer   string `json:"upload_id,omitempty"`
 	Next       int    `json:"next_offset,omitempty"`
 	UID        string `json:"uid,omitempty"`
@@ -306,6 +308,9 @@ func registerAgentFiles(server *sdkmcp.Server, files AgentFiles) {
 			if in.CampaignUID != "" && !rnd.IsUID(in.CampaignUID, entity.CampaignUID) {
 				return nil, AgentReceipt{}, errAgentTransfer
 			}
+			if in.ImportPath != "" && (version || in.ReviewBatch != "" || len(in.Sources) != 0 || len(in.ImportPath) > 1024) {
+				return nil, AgentReceipt{}, errAgentTransfer
+			}
 			if !in.ValidSources() || !in.ValidReviewBatch() || in.ReviewBatch == "" && !omittedReviewFields(req.Params.Arguments) {
 				return nil, AgentReceipt{}, errAgentTransfer
 			}
@@ -368,6 +373,6 @@ func registerAgentFiles(server *sdkmcp.Server, files AgentFiles) {
 			return nil, receipt, err
 		})
 	}
-	register("upload_asset", acl.ActionCreate, "Submit a new graphic to the assigned brand for human review. To compare generated PNG, JPEG or WebP options, send separate uploads with ai_model, the same fresh review_batch and a different review_option (1–4) on every file. Keep all metadata identical across chunks of each file.", false)
+	register("upload_asset", acl.ActionCreate, "Submit a new file to the assigned brand for human review. For a folder or ZIP import, send supported files separately with import_path. Only libraries allowing archive uploads can store a whole ZIP as one asset with import_path. To compare generated PNG, JPEG or WebP options, send separate uploads with ai_model, the same fresh review_batch and a different review_option (1–4) on every file. Keep all metadata identical across chunks of each file.", false)
 	register("create_asset_version", acl.ActionVersion, "Append a new revision to this agent's own pending or rejected submission, with uid and expected_version_uid.", true)
 }
