@@ -44,6 +44,27 @@ node scripts/brandprism-agent.mjs start --install --open --colors
 2. On `owner_required`, leave the process running. The owner opens the local `owner_url` if the browser didn't open. The owner signs in privately, chooses one kit, registers an agent with the local callback and minimum permissions, submits the exported JSON in that local form within ten minutes, then reviews and approves within three minutes. For just colors, leave optional permissions off. Only the owner may retrieve credentials. Never request passwords, tokens, callbacks or browser cookies in chat. Never automate consent.
 3. Report success only on `connected`. The helper discovers granted tools, verifies one assigned brand and reads its kit. Return the requested result, library URL and any missing permissions. If the palette is empty and both colors are unset, report that no colors are saved and point the owner to Edit Kit. A healthy app alone proves no agent access. If the owner declines, stop.
 
+## Import a local folder or ZIP
+
+Use a computer with permission to read the source the user selected. Keep the preview and journal private. Only the local helper reads files. A remote MCP server cannot browse the computer. No connection is needed to preview.
+
+```sh
+node scripts/brandprism-agent.mjs import --source "./Launch.zip" --folder "Summer/Social"
+```
+
+Check `files`, `bytes`, `skipped`, the relative destinations and the intended brand. A preview detects matching bytes within this selection. The connected library checks for earlier uploads during submission. If the user wants individual checkboxes or a collection, use **Managed Files → Import**. In the app, expand the tree, select a saved collection or create one, and choose a folder.
+
+For an authorized submission use the same source and destination, the returned `plan` hash and a new journal folder outside the source. Use a profile registered for only the intended brand with upload access. On a first connection, omit `--profile` and have the owner choose the correct registration in the browser. Inspect the application and brand before consenting.
+
+```sh
+node scripts/brandprism-agent.mjs import --source "./Launch.zip" --folder "Summer/Social" --plan PLAN_HASH --submit --journal "./launch-receipts" --profile "./brandprism.json" --open
+```
+
+- The default preserves subfolders. Add `--flat` for one destination, `--campaign UID --brief-revision N` for an assigned brief, or `--as-archive` to keep the ZIP as a single file on a library that permits ZIP storage. Use the same options for preview and upload.
+- For one consent use `start --session`, check the connected brand, and send `{"op":"import","source":"./Launch.zip","folder":"Summer/Social"}` followed by the same request with `"submit":true,"plan":"PLAN_HASH","journal":"./launch-receipts"`. Optional keys are `flat`, `asArchive`, `campaign`, `briefRevision`, `limit` and `resume`. Require `upload_asset` with `import_path` for submission.
+- Respect the limits of 10,000 entries, 2 GiB of candidate data and 32 MiB per submitted file. Use `--limit 10` to pause after ten transfers. Resume at file boundaries with the original command plus `--resume` and the same journal, source, profile, kit and destination. Remove the limit to finish. After a connection loss, a partial transfer may need up to five minutes to expire.
+- Report each review receipt, any duplicates, skips and remaining files. A duplicate keeps its existing location. A lost response during the final chunk is marked `uncertain`. Check those drafts with the owner. Resume skips uncertain and completed files. Never replay a whole batch to recover one file.
+
 ## Continue working
 
 With `--session` send one JSON object per line on stdin after `connected`. Use `{"op":"tools"}` for schemas, follow `nextCursor` with `{"op":"tools","cursor":"..."}` and call only granted tools. Examples follow.

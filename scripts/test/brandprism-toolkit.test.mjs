@@ -12,8 +12,9 @@ const packager = new URL("../brandprism-toolkit.mjs", import.meta.url);
 const entries = [
   "LICENSE", "scripts/llms.txt", "AGENTS.md", "SKILL.md", "compose.brandprism.yaml", "docker/brandprism/image.txt", "docker/brandprism/release.json",
   "docker/brandprism/release-history/v0.1.0-preview.1.json", "docker/brandprism/release-history/v0.1.0-preview.1.yaml",
+  "docker/brandprism/release-history/v0.1.0-preview.2.json", "docker/brandprism/release-history/v0.1.0-preview.2.yaml",
   "scripts/brandprism.mjs", "scripts/installation.mjs", "scripts/recovery-volume.mjs",
-  ...["agent", "connect", "discover", "docker", "grid", "local", "mcp", "pair", "stdio", "verify"]
+  ...["agent", "connect", "discover", "docker", "grid", "import", "local", "mcp", "pair", "scan", "stdio", "verify", "zip"]
     .map(name => "scripts/brandprism-" + name + ".mjs"),
 ].sort();
 

@@ -12,6 +12,9 @@ const pinned = JSON.parse(readFileSync(new URL("../../docker/brandprism/release.
 const previewPath = "../../docker/brandprism/release-history/v0.1.0-preview.1";
 const preview = JSON.parse(readFileSync(new URL(previewPath + ".json", import.meta.url)));
 const previewCompose = readFileSync(new URL(previewPath + ".yaml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+const secondPath = "../../docker/brandprism/release-history/v0.1.0-preview.2";
+const second = JSON.parse(readFileSync(new URL(secondPath + ".json", import.meta.url)));
+const secondCompose = readFileSync(new URL(secondPath + ".yaml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const first = "brandprism-local_library";
 const sha = text => createHash("sha256").update(text).digest("hex");
 const image = release => "brandprism-local:" + release.index.slice(7);
@@ -127,11 +130,11 @@ function fixture(t, arch = "amd64") {
     }
     if (args[5] === "up") {
       const config = readFileSync(file, "utf8");
-      const volume = config.match(/^    name: (brandprism-local_library_\w+)$/m)?.[1] ?? first;
+      const volume = config.match(/^ {4}name: (brandprism-local_library_\w+)$/m)?.[1] ?? first;
       if (volume === first && !volumes.has(first)) volumes.set(first, "accounts, originals, database, managed versions");
       assert.ok(volumes.has(volume));
       sim.volume = volume;
-      sim.id = images.get(config.match(/^    image: (.+)$/m)[1]);
+      sim.id = images.get(config.match(/^ {4}image: (.+)$/m)[1]);
       assert.ok(sim.id);
       sim.enabled = true;
       sim.stopped = false;
@@ -160,12 +163,12 @@ function fixture(t, arch = "amd64") {
 }
 
 // quickInstall reproduces the preview installers' on-disk state without a local release catalog.
-function quickInstall(t, arch = "amd64") {
+function quickInstall(t, arch = "amd64", release = preview, bytes = previewCompose) {
   const f = fixture(t, arch);
-  writeFileSync(f.file, previewCompose, { mode: 0o600 });
+  writeFileSync(f.file, bytes, { mode: 0o600 });
   f.volumes.set(first, "original preview library");
-  f.images.set(image(preview), preview[arch].id);
-  Object.assign(f.sim, { enabled: true, id: preview[arch].id, volume: first });
+  f.images.set(image(release), release[arch].id);
+  Object.assign(f.sim, { enabled: true, id: release[arch].id, volume: first });
   return f;
 }
 
@@ -224,7 +227,34 @@ test("archived preview reproduces the shipped Compose bytes and rejects substitu
   assert.throws(() => compose({ ...preview, version: update.version }), /archived image/);
 });
 
+test("Preview 2 keeps its shipped manifest and exact archive identities across catalog changes", () => {
+  assert.equal(sha(secondCompose), "68f0cdb3567bf035c9fdd55719abfcc92439027d4e94fe68e162bca1ad4aa3b2");
+  assert.equal(compose(second), secondCompose);
+  if (pinned.version === second.version) assert.deepEqual(pinned, second);
+  assert.throws(() => compose({ ...second, amd64: newImage }), /archived image/);
+  assert.throws(() => compose({ ...second, arm64: { ...second.arm64, sha256: newImage.sha256 } }), /archived image/);
+  assert.throws(() => compose({ ...second, index: update.index }), /archived image/);
+  assert.throws(() => compose({ ...second, version: update.version }), /archived image/);
+});
+
 for (const arch of ["amd64", "arm64"]) {
+  test(arch + " adopts Preview 2, upgrades a copy and rolls back with the archived Compose file", async t => {
+    const f = quickInstall(t, arch, second, secondCompose);
+    assert.equal((await f.run("install")).version, second.version);
+    assert.deepEqual(f.read().current, { release: second, volume: first });
+    assert.equal((await f.run("status")).version, second.version);
+    assert.equal(f.downloads.length, 0);
+    assert.ok(f.calls.every(args => !args.includes("up") && !args.includes("stop")));
+    const upgraded = await f.run("update");
+    assert.equal(upgraded.version, tag);
+    assert.deepEqual(f.read().previous, { release: second, volume: first });
+    assert.equal(f.volumes.get(first), "original preview library");
+    const restored = await f.run("rollback", true);
+    assert.equal(restored.version, second.version);
+    assert.equal(restored.accessReset, true);
+    assert.equal(readFileSync(f.file, "utf8"), secondCompose + "    external: true\n    name: " + restored.volume + "\n");
+  });
+
   test(arch + " adopts a running preview in place with only the installed Compose file", async t => {
     const f = quickInstall(t, arch);
     assert.deepEqual(readdirSync(f.home), ["compose.yaml"]);

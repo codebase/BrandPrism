@@ -80,7 +80,7 @@ export function installationFiles(output) {
     files.set("install." + ext, script);
   }
   // The live agent guide and toolkit can advance without modifying published app archives.
-  const archived = ["v0.1.0-preview.1", "v0.1.0-preview.2"].includes(release.version) && "scripts/release/" + release.version + "/";
+  const archived = ["v0.1.0-preview.1", "v0.1.0-preview.2", "v0.1.0-preview.3"].includes(release.version) && "scripts/release/" + release.version + "/";
   files.set("llms.txt", read(archived ? archived + "llms.txt" : "scripts/llms.txt"));
   files.set("SKILL.md", Buffer.from(read(archived ? archived + "SKILL.md" : "skills/brandprism/SKILL.md")));
   files.set("brandprism-skill.zip", skillArchive(files.get("SKILL.md")));

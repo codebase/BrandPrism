@@ -26,7 +26,10 @@ const inspect = file => lstatSync(file, { throwIfNoEntry: false });
 // The original quick installers saved only compose.yaml. Keep their reviewed
 // bytes independent of changes to the checkout's Compose template and pins.
 const firstPreview = archivedRelease("v0.1.0-preview.1", "d2a1ff550e40020312833921750260e5f94d48f7ee2f6ebf49d2033eb78bf76a");
-const archived = [firstPreview];
+const archived = [
+  firstPreview,
+  archivedRelease("v0.1.0-preview.2", "68f0cdb3567bf035c9fdd55719abfcc92439027d4e94fe68e162bca1ad4aa3b2"),
+];
 
 // archivedRelease normalizes Git checkout line endings only, never installed files.
 function archivedRelease(tag, sha256) {
@@ -189,15 +192,16 @@ function localDocker(home) {
     const probe = args[0] === "context" || args[0] === "info" || (args[0] === "compose" && args[1] === "version");
     const options = { cwd: home, env, windowsHide: true, encoding: "utf8", stdio: "pipe" };
     if (probe) Object.assign(options, { timeout: 15000, killSignal: "SIGKILL" });
+    let timedOut;
     try {
       return execFileSync("docker", args, options).trim();
     } catch (error) {
-      if (probe && error.code === "ETIMEDOUT") {
-        throw new Error("Docker did not answer within 15 seconds. Check the local engine and retry.");
-      }
-      // Node does not always populate error.cmd. Never pass through stderr.
-      throw new Error("Docker operation failed. Check the local engine and review the setup guide.");
+      // Keep the Docker response and its stderr out of the public error chain.
+      timedOut = probe && error.code === "ETIMEDOUT";
     }
+    throw new Error(timedOut
+      ? "Docker did not answer within 15 seconds. Check the local engine and retry."
+      : "Docker operation failed. Check the local engine and review the setup guide.");
   };
 }
 
@@ -554,7 +558,7 @@ async function run(args) {
       rl.close();
     }
   }
-  do {
+  for (;;) {
     const result = await manage(command, { confirm: option === "--confirm" });
     console.log(JSON.stringify(result));
     if (guide) {
@@ -567,7 +571,7 @@ async function run(args) {
     }
     if (command !== "watch" || result.automaticUpdatesPaused) break;
     await sleep(24 * 60 * 60 * 1000);
-  } while (true);
+  }
 }
 
 if (import.meta.main) {

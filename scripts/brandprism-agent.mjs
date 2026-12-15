@@ -4,6 +4,7 @@ import { lstat, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { connection } from "./brandprism-connect.mjs";
+import { importSource, ImportError } from "./brandprism-import.mjs";
 import { discover } from "./brandprism-discover.mjs";
 import { pair, publicProfile } from "./brandprism-pair.mjs";
 import { frames, serveStdio } from "./brandprism-stdio.mjs";
@@ -16,6 +17,9 @@ discover [--url URL]                     Check for a private local library
 setup [--install] [--url URL]            Verify the app without connecting
 start [--install] [--url URL] [--open]  Connect with browser approval and verify one kit
       [--profile FILE | --save-profile NEW_FILE] [--colors] [--session]
+import --source FOLDER_OR_ZIP [--folder PATH] [--flat] [--as-archive]
+       [--campaign UID] [--brief-revision N]       Preview locally without connecting
+       [--submit --plan HASH --journal DIR] [--resume] [--limit N] [--profile FILE] [--open]
 config --profile FILE [--format json|vscode|codex]   Print a local MCP configuration
 stdio --profile FILE [--open]            Serve live authorized MCP tools on stdio
 
@@ -30,6 +34,8 @@ const diagnostic = value => console.error(JSON.stringify(value));
 const optionNames = {
   discover: ["url"], setup: ["url", "install"],
   start: ["url", "install", "open", "profile", "save-profile", "colors", "session"],
+  import: ["source", "folder", "flat", "as-archive", "campaign", "brief-revision", "submit", "plan", "journal",
+    "resume", "limit", "profile", "url", "open", "save-profile"],
   config: ["profile", "format"], stdio: ["profile", "open"],
 };
 
@@ -40,13 +46,15 @@ function argumentsFor(args) {
     throw new Error();
   }
   const options = Object.fromEntries(optionNames[command].map(k => [k, {
-    type: ["install", "open", "colors", "session"].includes(k) ? "boolean" : "string",
+    type: ["install", "open", "colors", "session", "flat", "as-archive", "submit", "resume"].includes(k) ? "boolean" : "string",
   }]));
   const { values, tokens } = parseArgs({ args: rest, options, tokens: true });
   if (tokens.length !== Object.keys(values).length ||
       Object.values(values).some(v => typeof v === "string" && (!v.trim() || v.startsWith("-"))) ||
       (values.install && (values.url || values.profile)) || (values.profile && values["save-profile"]) ||
       (["config", "stdio"].includes(command) && !values.profile) ||
+      (command === "import" && (!values.source || (values.submit && (!values.journal || !values.plan)) ||
+        (!values.submit && (values.open || values.profile || values.url || values["save-profile"])))) ||
       (values.format && !["json", "vscode", "codex"].includes(values.format))) {
     throw new Error();
   }
@@ -123,8 +131,11 @@ export function clientConfig(file, format = "json") {
   return { mcpServers: { brandprism: { command, args } } };
 }
 
-async function request(client, tools, input) {
+async function request(client, tools, input, context) {
   const { op, name, arguments: args = {}, asset, file, fields, receipt } = input;
+  if (op === "import" && (!input.submit || tools.includes("upload_asset"))) {
+    return importSource(input, { ...context, client });
+  }
   if (op === "tools") {
     return client.toolPage(input.cursor);
   }
@@ -151,7 +162,7 @@ async function request(client, tools, input) {
 }
 
 // Shell agents can continue within one consent. A tool response never becomes a command.
-export async function session(client, tools, input = process.stdin, report = json) {
+export async function session(client, tools, input = process.stdin, report = json, context = {}) {
   const decoder = new TextDecoder("utf-8", { fatal: true });
   for await (const frame of frames(input)) {
     try {
@@ -162,8 +173,13 @@ export async function session(client, tools, input = process.stdin, report = jso
       if (value?.op === "close") {
         break;
       }
-      report({ ok: true, result: await request(client, tools, value) });
-    } catch {
+      const result = await request(client, tools, value, context);
+      report({ ok: value?.op !== "import" || result.state !== "interrupted", result });
+    } catch (error) {
+      if (error instanceof ImportError) {
+        report({ ok: false, next: error.message });
+        continue;
+      }
       report({ ok: false, next: "Check the request, permissions, target and version. Verify any draft before retrying." });
     }
   }
@@ -198,6 +214,17 @@ export async function main(args) {
     }
     const options = argumentsFor(args);
     const { command, profile: file } = options;
+    let transfer, status = 0;
+    if (command === "import") {
+      next = "Choose an accessible folder or valid ZIP. Inspect the local preview before submitting.";
+      transfer = { ...options, asArchive: options["as-archive"],
+        limit: options.limit === undefined ? undefined : Number(options.limit),
+        briefRevision: options["brief-revision"] === undefined ? undefined : Number(options["brief-revision"]) };
+      if (!options.submit) {
+        json(await importSource(transfer));
+        return 0;
+      }
+    }
     next = "Use the exported local BrandPrism JSON profile from the selected library.";
     const saved = file && await profileFor(file);
     if (command === "config") {
@@ -229,8 +256,19 @@ export async function main(args) {
         if (command === "start") {
           json({ ...receipt, url: result.url, session: !!options.session });
         }
-        if (options.session) {
-          await session(owner.client, receipt.tools);
+        if (options.session || transfer) {
+          const { endpoint, client_id } = connection(owner.profile);
+          const context = { endpoint, client_id, brand_uid: receipt.brand_uid, kit_revision: receipt.kit_revision };
+          if (options.session) {
+            await session(owner.client, receipt.tools, process.stdin, json, context);
+          } else {
+            next = "Verify source, journal, profile and upload permission. Check uncertain drafts before retrying.";
+            const result = await importSource(transfer, { ...context, client: owner.client, progress: diagnostic });
+            json(result);
+            if (result.state === "interrupted") {
+              status = 1;
+            }
+          }
         }
         return owner.client;
       } catch (error) {
@@ -243,9 +281,9 @@ export async function main(args) {
     } else {
       await (await connect()).close();
     }
-    return 0;
-  } catch {
-    diagnostic({ ok: false, state: "failed", next });
+    return status;
+  } catch (error) {
+    diagnostic({ ok: false, state: "failed", next: error instanceof ImportError ? error.message : next });
     return 1;
   }
 }

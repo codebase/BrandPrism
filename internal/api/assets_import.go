@@ -55,7 +55,7 @@ func canImportAssets(s *entity.Session) bool {
 	}
 	provider := s.GetProvider()
 	return provider.SupportsPasswordAuthentication() && authn.GrantPassword.Equal(s.GrantType) ||
-		provider.IsOIDC() && authn.GrantAuthorizationCode.Equal(s.GrantType)
+		provider.IsFederatedLogin() && authn.GrantAuthorizationCode.Equal(s.GrantType)
 }
 
 func assetImportSession(c *gin.Context) *entity.Session {
