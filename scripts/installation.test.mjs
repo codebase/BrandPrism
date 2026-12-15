@@ -34,6 +34,10 @@ test("installers, checksums and portable agent skill agree with the actual downl
   const hash = file => createHash("sha256").update(read(file)).digest("hex");
   const sums = read("SHA256SUMS").toString().trim().split("\n");
   const release = JSON.parse(readFileSync(new URL("../docker/brandprism/release.json", import.meta.url), "utf8"));
+  if (release.version === "v0.1.0-preview.3") {
+    assert.equal(hash("SHA256SUMS"), "6be056b3ffbabd473de4222e74cdf1a26ceb150633c05d2f83eaf05a478fa087");
+    assert.ok(read("SKILL.md").includes(release.version) && read("llms.txt").includes(release.version));
+  }
   if (release.version === "v0.1.0-preview.1") {
     assert.equal(hash("SHA256SUMS"), "277c672dc22116ab93882acede7de2b1ffbbd86297051ac54583c14e6776e2ab");
   }

@@ -79,7 +79,7 @@ irm https://brandprism.app/install.ps1 | iex
 
 ### Manual install
 
-1. Check the Docker engine with `docker version --format '{{.Server.Os}}/{{.Server.Arch}}'`. From [v0.1.0-preview.2](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.2) download `compose.yaml`, `SHA256SUMS` and the matching image into a new private folder. Choose `brandprism-linux-amd64.tar.gz` for `linux/amd64` or `brandprism-linux-arm64.tar.gz` for `linux/arm64`.
+1. Check the Docker engine with `docker version --format '{{.Server.Os}}/{{.Server.Arch}}'`. From [v0.1.0-preview.3](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.3) download `compose.yaml`, `SHA256SUMS` and the matching image into a new private folder. Choose `brandprism-linux-amd64.tar.gz` for `linux/amd64` or `brandprism-linux-arm64.tar.gz` for `linux/arm64`.
 2. Compare the SHA-256 of both `compose.yaml` and the downloaded archive with their entries in `SHA256SUMS`. Use `shasum -a 256 FILE` on macOS, `sha256sum FILE` on Linux or `Get-FileHash FILE -Algorithm SHA256` in PowerShell, replacing `FILE` with each filename. Stop on any mismatch.
 3. Inspect the Compose file. Check for a `brandprism-local` image with a 64-character tag derived from the multi-platform image digest, `pull_policy: never`, a loopback port, a named volume and password authentication. If Docker already has a `brandprism-local` project or `brandprism-local_library` volume, locate the existing installation before continuing.
 4. From that folder, run `docker load -i brandprism-linux-amd64.tar.gz` for x86-64 or `docker load -i brandprism-linux-arm64.tar.gz` for ARM64. Confirm the loaded tag matches the Compose file. Then validate and start the library.
@@ -179,13 +179,24 @@ All local launchers use password authentication, session-bound previews and a se
 
 ## Brand Setup
 
-On preview 2 or a [current source build](#build-from-source), an empty library offers a setup guide to unrestricted administrators who can edit kits and upload files. Open **Settings → General → Brand Setup** to replay it, even after dismissal. The older `v0.1.0-preview.1` image lacks this guide.
+Starting with preview 2, an empty library offers a setup guide to unrestricted administrators who can edit kits and upload files. Open **Settings → General → Brand Setup** to replay it, even after dismissal. The older `v0.1.0-preview.1` image lacks this guide.
 
 1. Save a kit with your brand’s colors, typography and guidelines, or select an existing brand. Progress is specific to that saved brand. If a link is stale, choose the intended kit again.
 2. From the saved kit, choose **Add a logo**. Check **Uploads go to** in **Managed Files** before uploading an image or vector. Record the actual **Usage Rights** and any expiry, save and have a person approve the current version. If you edit the rights, review and approve the file again. Choose **Official Logo** in **Edit Kit** and save the kit. The guide checks for an approved or published, unexpired logo from this brand with recorded terms.
 3. If offered, use **Settings → Agents** to register a client for this brand with only the permissions it needs. Start OAuth in the client. The owner reviews the brand and permissions in the browser before choosing **Allow**. Use **Check connection** to verify consent. Registration alone leaves this step pending.
 
 Use **Back to setup** to check progress and **Finish Setup** when complete. Dismissal applies only to your account in this browser. You can skip connecting an agent by dismissing the guide.
+
+## Import folders, ZIPs and collections
+
+Preview 3 adds **All Assets → Managed Files → Import**. Choose a folder, individual files or a ZIP. You can also drop a folder onto Managed Files or use **Expand** beside a stored ZIP that you can download. The original stays intact. Use an ordinary ZIP without passwords or symbolic links.
+
+1. Expand branches, select the files you want and check the total size. Hidden, unsupported and duplicate files are identified before upload.
+2. Choose the brand and campaign as needed. Choose an existing collection or **New Collection**. Pick a destination folder or enter a relative path such as `Launch/Print`. Leave **Keep Folder Structure** checked to preserve subfolders.
+3. Import the selection. Pause between files or retry after a failure. If you close the window, select the same source again and check the duplicate results. A file with identical content already visible in the same brand and campaign is skipped, even in another folder. A skipped duplicate keeps its current location and collection membership.
+4. Use **Folders & Collections** to browse the imported files. Search and approval filters still apply. A collection groups files independently of their folder paths. The collection is created with its first accepted file.
+
+For an authorized local agent, follow the [folder and ZIP workflow](../../scripts/AGENTS.md#import-a-local-folder-or-zip). The command supports folders and campaigns. Collection selection is available in the app. A whole ZIP submitted with `--as-archive` requires archive uploads to be enabled. Importing its individual files does not.
 
 ## Agent Checks
 
@@ -207,7 +218,7 @@ The native `doctor` command also returns JSON. Check `checks` for required tools
 
 For optional AI image generation, follow the [AI Power Grid campaign guide](grid.md) after connecting your agent. A separate generation key and explicit cost ceiling are required for paid jobs.
 
-**Use preview 2 or a current source build for Settings → Agents.** The earlier preview 1 supports [catalog-wide DAM lookups](#catalog-wide-metadata-access). The public demo has no MCP endpoint. Local `photoprism mcp serve` over stdio offers static reference tools only.
+**Settings → Agents requires preview 2 or later.** The earlier preview 1 supports [catalog-wide DAM lookups](#catalog-wide-metadata-access). The public demo has no MCP endpoint. Local `photoprism mcp serve` over stdio offers static reference tools only.
 
 ### Prepare the Brand
 

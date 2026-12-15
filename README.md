@@ -47,6 +47,10 @@ Looking for a coastal campaign photo? Open **All Assets**, choose **Image**, the
 
 Sign in to [your local library](docs/brandprism/setup.md). Open **All Assets → Managed Files** to upload a file, or use the information button on an indexed photo and choose **Manage Versions** to make a separate managed copy. Under **Review**, submit the draft and approve it as an administrator. Create a link, then upload a replacement under **History**. The replacement starts as a draft and the previous link stops working.
 
+**Bringing a whole campaign?** Open **Managed Files → Import**. Expand a folder or ZIP, select individual files or branches, then choose a brand, campaign, collection and destination folder. Keep the source hierarchy or flatten it. Check duplicates before saving. Use **Expand** on a stored ZIP to import selected contents without changing the original.
+
+A local agent can [preview and resume a folder or ZIP import](scripts/AGENTS.md#import-a-local-folder-or-zip) with your permission. Try “Preview my Launch folder, skip duplicates, and submit the photos to Summer/Social for review.” Agent submissions stay under human review.
+
 **Version history is on by default.** Administrators can change it under **Settings → Content → Managed Files** and see the space used by current files, previous versions and archives. See [storage and retention](docs/brandprism/setup.md#versions-and-storage) before turning it off.
 
 ## Explore the Brand
@@ -77,9 +81,9 @@ The [38-area feature inventory](docs/brandprism/README.md) separates verified be
 
 ## Run Locally
 
-The **v0.1.0-preview.2** installers include saved brand kits, **Settings → Agents** and human review. [Upgrade an existing preview](docs/brandprism/setup.md#guided-install--maintenance) with the release manager. Keep the original Compose file and volume.
+The **v0.1.0-preview.3** installers include folder and ZIP imports, collections, saved brand kits, **Settings → Agents** and human review. [Upgrade an existing preview](docs/brandprism/setup.md#guided-install--maintenance) with the release manager. Keep the original Compose file and volume.
 
-Use Docker with Compose v2 and Linux containers on macOS, Windows or Linux. The [installer](https://brandprism.app/install) detects your Docker engine's architecture, verifies the x86-64 or ARM64 image archive from the [public GitHub release](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.2) and loads it into Docker. Your library starts empty. No registry login is required.
+Use Docker with Compose v2 and Linux containers on macOS, Windows or Linux. The [installer](https://brandprism.app/install) detects your Docker engine's architecture, verifies the x86-64 or ARM64 image archive from the [public GitHub release](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.3) and loads it into Docker. Your library starts empty. No registry login is required.
 
 Review the [shell script](https://brandprism.app/install.sh) or [PowerShell script](https://brandprism.app/install.ps1) before running it. For a manual install without executing a remote script, follow the [Compose instructions](docs/brandprism/setup.md#docker-compose).
 

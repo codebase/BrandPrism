@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
@@ -31,6 +31,54 @@ async function launch(entry, args, test) {
       child.kill("SIGKILL");
     }
   }
+}
+
+async function smokeImport(dir, read, send) {
+  // Verify that the published installer includes scoped duplicate checks.
+  let cursor, upload;
+  do {
+    send({ op: "tools", cursor });
+    const { result } = await read();
+    upload = result.tools.find(tool => tool.name === "upload_asset");
+    cursor = result.nextCursor;
+  } while (!upload && cursor);
+  assert.ok(upload);
+  assert.equal(upload.inputSchema.properties.import_path?.type, "string");
+
+  const source = join(dir, "artwork");
+  await mkdir(join(source, "Media"), { recursive: true });
+  const files = ["Label.svg", "Media/Logo.svg"];
+  for (const [index, name] of files.entries()) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="${index + 8}"/></svg>`;
+    await writeFile(join(source, name), svg);
+  }
+  const request = { op: "import", source, folder: "Test/Launch" };
+  send(request);
+  const { result: preview } = await read();
+  assert.equal(preview.state, "preview");
+  assert.match(preview.plan, /^[0-9a-f]{64}$/);
+  assert.deepEqual(preview.files.map(item => item.path), files);
+  assert.deepEqual(preview.files.map(item => item.destination), files.map(name => request.folder + "/" + name));
+  assert.deepEqual(preview.skipped, []);
+
+  async function submit(journal, duplicate) {
+    send({ ...request, plan: preview.plan, submit: true, journal: join(dir, journal) });
+    const { result } = await read();
+    assert.equal(result.state, "complete");
+    assert.deepEqual(result.receipts.map(item => item.path), files);
+    for (const receipt of result.receipts) {
+      assert.equal(receipt.approval_state, "in_review");
+      assert.equal(receipt.duplicate, duplicate);
+      send({ op: "status", receipt });
+      assert.equal((await read()).result.approval_state, "in_review");
+    }
+    return result.receipts.map(({ uid, version_uid }) => ({ uid, version_uid }));
+  }
+  const originals = await submit("first", false);
+  assert.notEqual(originals[0].uid, originals[1].uid);
+  // A new journal forces a second trip to the library instead of replaying local receipts.
+  assert.deepEqual(await submit("repeat", true), originals);
+  console.log("Verified nested folder preview, human review receipts and duplicate detection across journals.");
 }
 
 export async function smokeCLI(entry, { profile, url, kit, approve, file }) {
@@ -68,6 +116,7 @@ export async function smokeCLI(entry, { profile, url, kit, approve, file }) {
       assert.equal(receipt?.approval_state, "in_review");
       send({ op: "status", receipt });
       assert.equal((await read()).result.approval_state, "in_review");
+      await smokeImport(dir, read, send);
       send({ op: "close" });
     });
     await launch(entry, ["stdio", "--profile", path], async (read, errors, send) => {

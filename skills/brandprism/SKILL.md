@@ -1,6 +1,6 @@
 ---
 name: brandprism
-description: Use a BrandPrism website or GitHub link to discover, install, connect to or maintain a private BrandPrism library. Connect a brand-scoped MCP client, find approved assets by concept, follow changes, submit creative work and revise drafts after human review.
+description: Use a BrandPrism website or GitHub link to discover, install, connect to or maintain a private BrandPrism library. Connect a brand-scoped MCP client, import local folders and ZIPs, find approved assets by concept, follow changes, submit creative work and revise drafts after human review.
 ---
 
 # BrandPrism
@@ -36,7 +36,7 @@ First identify the requested server, version, existing checkout, port, Docker pr
 
 ### Prebuilt library with guided agents and review
 
-For a fresh installation use the [preview 2 release](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.2). Clone the matching public tag into a new directory with `git clone --branch v0.1.0-preview.2 --depth 1 https://github.com/codebase/BrandPrism.git brandprism-tools` or use a trusted matching checkout. Use this older tag only for the release manager. The agent helper comes from the current toolkit or main checkout.
+For a fresh installation use the [preview 3 release](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.3). Clone the matching public tag into a new directory with `git clone --branch v0.1.0-preview.3 --depth 1 https://github.com/codebase/BrandPrism.git brandprism-tools` or use a trusted matching checkout. The matching tag includes the local agent helper and release manager.
 
 For an authorized installation run `node scripts/brandprism.mjs install --yes`. The manager checks release hashes, Docker image identity, the volume and anonymous access. It uses the same location as the quick installer. Expect JSON with `ok: true` and the private URL. Use `node scripts/brandprism.mjs status` to check an existing managed release. For [manual installation](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#manual-install), verify both Compose and image archive checksums before loading anything. Avoid piping network responses into a shell.
 
@@ -79,13 +79,21 @@ If given a private, extracted copy of the inner ZIP, run `node scripts/brandpris
 
 ## Guide Brand Setup
 
-Preview 2 and current source builds offer **Settings → General → Brand Setup** to eligible administrators, including after dismissal. Preview 1 lacks this guide. Confirm the intended saved kit and the **Uploads go to** destination in **Managed Files**. If the brand is missing or ambiguous, have the owner select it. Never guess a replacement.
+Preview 2 and later releases offer **Settings → General → Brand Setup** to eligible administrators, including after dismissal. Preview 1 lacks this guide. Confirm the intended saved kit and the **Uploads go to** destination in **Managed Files**. If the brand is missing or ambiguous, have the owner select it. Never guess a replacement.
 
 Use actual license terms and expiry dates. Guide the owner to record **Usage Rights** and obtain human approval for the current version. Leave the official logo choice and browser consent to the owner. **Check connection** only reads status. Count the agent step only for a connected, enabled client on this brand. Use **Back to setup** to verify progress without broadening access.
 
+## Import local folders and ZIPs
+
+Use the [import quickstart](https://brandprism.app/AGENTS.md#import-a-local-folder-or-zip) on the user's computer. Only read the source they selected. A public demo or remote MCP connection alone cannot access their files.
+
+1. Preview with `node scripts/brandprism-agent.mjs import --source PATH --folder "Campaigns/Launch"`. Keep paths private. ZIP contents are inspected locally. Choose `--as-archive` only on request and only if the server permits storing a whole ZIP. Use `--flat` to discard subfolders. Include `--campaign UID --brief-revision N` for brief-based work. Check the plan, byte count, skips and destination.
+2. Verify the connected brand and that `upload_asset` advertises `import_path` (Preview 3 or later). Within a local `start --session`, preview via `{"op":"import","source":"PATH","folder":"Campaigns/Launch"}`. To submit with authorization repeat the same request with `"plan":"PLAN_HASH","submit":true,"journal":"NEW_PRIVATE_DIRECTORY"`. For a standalone command append `--plan PLAN_HASH --submit --journal NEW_PRIVATE_DIRECTORY --profile PROFILE_FILE` to the preview command. The journal must be outside the source. The helper pins the connected kit revision. Leave approval to the owner.
+3. Report review receipts, skipped and matching files separately. Use `--resume` or `"resume":true` with the same journal after an interruption. Check uncertain drafts with a person before any retry. The helper never resends them automatically. For selecting only some files or assigning a saved or new collection, use **Managed Files → Import** in the app.
+
 ## Connect to a Saved Brand
 
-Preview 2 and current source builds include Settings → Agents, saved kits and file transfers. Preview 1 supports catalog-wide metadata only. Preserve existing installations and ask before upgrading. Never silently switch to a broader grant or a different library.
+Preview 2 and later releases include Settings → Agents, saved kits and file transfers. Preview 1 supports catalog-wide metadata only. Preserve existing installations and ask before upgrading. Never silently switch to a broader grant or a different library.
 
 1. Connect only on request. Use the owner's trusted Streamable HTTP endpoint at `/api/v1/mcp` over HTTPS or loopback. The default local endpoint is `http://127.0.0.1:2342/api/v1/mcp`. A remote host cannot use this address. The local agent helper bridges stdio to this authenticated HTTP server. The standalone server binary’s built-in stdio mode offers static references only.
 2. For a new connection, give the owner your client's exact OAuth callback URL. The owner selects a saved brand in [Settings → Agents](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#connect-an-agent), registers the agent and supplies the server URL, client ID and scopes. Configure the client with these values, the same redirect URL and no client secret. Use OAuth authorization code with PKCE (S256). Leave sign-in and browser consent to the unrestricted administrator with MCP enabled. Never ask for passwords or pasted tokens, access a credential file or use an admin session as a shortcut.

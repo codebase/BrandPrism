@@ -9,11 +9,13 @@
 - Check only with `node scripts/brandprism-agent.mjs discover`. For an authorized new library, connection and palette request run `node scripts/brandprism-agent.mjs start --install --open --colors`. The helper reuses a compatible library. Add `--session` for continued work. Keep the process running while the owner registers a brand and approves in their browser. Check for `connected` and the correct brand before reporting success.
 - For a local MCP client use `node scripts/brandprism-agent.mjs config --profile FILE --format codex`, `vscode` or `json`. Client discovery uses tools/list after fresh owner consent. Never automate sign-in or consent.
 
+- [Import a local folder or ZIP](https://brandprism.app/AGENTS.md#import-a-local-folder-or-zip) with `node scripts/brandprism-agent.mjs import --source PATH --folder "Campaigns/Launch"`. Preview locally first. Use the plan and a private journal for authorized review submissions. For a collection or individual selections open Managed Files → Import in the app.
+
 ## Install or check a private library
 
 - [Agent skill](https://brandprism.app/SKILL.md) and [skill ZIP](https://brandprism.app/brandprism-skill.zip) cover setup, connection and supervised creative work.
 - [Install guide](https://brandprism.app/install) for macOS, Windows or Linux using Docker Compose v2 and Linux containers.
-- [Verified preview 2](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.2) ships guided agents and asset review. Match the engine architecture to the AMD64 or ARM64 archive. Verify Compose and the archive against the matching SHA256SUMS before docker load.
+- [Verified preview 3](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.3) ships managed collections, folder and ZIP imports, guided agents and asset review. Match the engine architecture to the AMD64 or ARM64 archive. Verify Compose and the archive against the matching SHA256SUMS before docker load.
 - [Public repository](https://github.com/codebase/BrandPrism) and [maintenance guide](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#guided-install--maintenance). For installation without connecting, use `node scripts/brandprism-agent.mjs setup --install`. Check an existing installation with `node scripts/brandprism.mjs status`. Never use the upstream default Compose stack.
 - Preserve existing volumes and port assignments. Plan downtime and backups with the owner before updates. Preview 1 has only catalog-wide metadata tools. Check actual capabilities before connecting.
 

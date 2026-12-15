@@ -40,6 +40,20 @@ test("creates isolated state once and passes only a password file to the app", n
   assert.ok(!JSON.stringify(env).includes(original.trim()));
 });
 
+test("passes only the sign-in client IDs, tenant and mounted secret paths to the private server", () => {
+  const allowed = {
+    BRANDPRISM_GOOGLE_CLIENT_ID: "local-demo", BRANDPRISM_GOOGLE_CLIENT_SECRET_FILE: "/private/google",
+    BRANDPRISM_GITHUB_CLIENT_ID: "test", BRANDPRISM_MICROSOFT_TENANT_ID: "tenant",
+  };
+  const env = serverEnv(localPaths("."), {
+    ...allowed, BRANDPRISM_GOOGLE_CLIENT_SECRET: "should-not-inherit", BRANDPRISM_OTHER_KEY: "should-not-inherit",
+    PHOTOPRISM_PUBLIC: "true",
+  });
+  for (const [key, value] of Object.entries(allowed)) assert.equal(env[key], value);
+  assert.equal(env.PHOTOPRISM_PUBLIC, "false");
+  assert.ok(!JSON.stringify(env).includes("should-not-inherit"));
+});
+
 test("refuses unrelated state, unprotected credentials and configuration overrides", native, t => {
   const { paths } = sandbox(t);
   mkdirSync(paths.home, { recursive: true, mode: 0o700 });
@@ -137,5 +151,14 @@ test("only a verified private build advertises guided setup and asset review", a
     });
     assert.equal(result.ok, code !== 200);
     assert.deepEqual(result.capabilities, expected);
+  }
+});
+
+test("localhost callbacks keep the native listener private", () => {
+  const env = serverEnv(localPaths(".", "24671", "localhost"));
+  assert.equal(env.PHOTOPRISM_HTTP_HOST, "127.0.0.1");
+  assert.equal(env.PHOTOPRISM_SITE_URL, "http://localhost:24671/");
+  for (const bad of ["0.0.0.0", "localhost.evil", "localhost:80", "localhost/"]) {
+    assert.throws(() => localPaths(".", "24671", bad), /BRANDPRISM_LOCAL_HOST/);
   }
 });

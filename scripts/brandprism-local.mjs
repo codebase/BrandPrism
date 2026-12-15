@@ -18,13 +18,17 @@ if (process.platform === "darwin") {
   }
 }
 
-export function localPaths(base = root, port = process.env.BRANDPRISM_PORT ?? "2342") {
+// localPaths pins the listener to loopback while permitting a WebAuthn-compatible browser hostname.
+export function localPaths(base = root, port = process.env.BRANDPRISM_PORT ?? "2342", site = process.env.BRANDPRISM_LOCAL_HOST ?? host) {
+  if (![host, "localhost"].includes(site)) {
+    throw new Error("Set BRANDPRISM_LOCAL_HOST to localhost or 127.0.0.1.");
+  }
   if (!/^[1-9]\d{0,4}$/.test(port) || Number(port) > 65535) {
     throw new Error("Set BRANDPRISM_PORT to an integer from 1 to 65535.");
   }
   const home = join(base, ".local", "brandprism");
   return {
-    home, port, url: `http://${host}:${port}/`,
+    home, port, url: `http://${site}:${port}/`,
     password: join(home, "admin-password"),
     binary: join(home, "photoprism"),
     storage: join(home, "storage"),
@@ -103,10 +107,20 @@ export function prepare(paths) {
   }
 }
 
-export function serverEnv(paths) {
+export function serverEnv(paths, environment = process.env) {
+  // Pass through only the explicitly named sign-in settings. The local
+  // launcher accepts secret file paths so raw client secrets stay out of env.
+  const providers = {};
+  for (const provider of ["GOOGLE", "MICROSOFT", "GITHUB"]) {
+    for (const field of ["CLIENT_ID", "CLIENT_SECRET_FILE", ...(provider === "MICROSOFT" ? ["TENANT_ID"] : [])]) {
+      const key = "BRANDPRISM_" + provider + "_" + field;
+      if (environment[key]) providers[key] = environment[key];
+    }
+  }
   // Do not pass shell credentials, inherited PhotoPrism settings or an existing HOME to the server.
   return {
     PATH: process.env.PATH, LANG: process.env.LANG, HOME: paths.home, TMPDIR: join(paths.home, "temp"),
+    ...providers,
     PHOTOPRISM_ADMIN_USER: "admin", PHOTOPRISM_ADMIN_PASSWORD_FILE: paths.password,
     PHOTOPRISM_PUBLIC: "false", PHOTOPRISM_AUTH_MODE: "password", PHOTOPRISM_DISABLE_WEBDAV: "true",
     PHOTOPRISM_SESSION_COOKIE: "true", PHOTOPRISM_PREVIEW_ACCESS: "session",

@@ -22,7 +22,7 @@ jobs:
           package-manager-cache: false
       - name: Match the live toolkit to the reviewed public source
         run: |
-          node --test --test-concurrency=1 scripts/installation.test.mjs scripts/test/brandprism-{agent,connect,discover,stdio,toolkit}.test.mjs
+          node --test --test-concurrency=1 scripts/installation.test.mjs scripts/test/brandprism-{agent,connect,discover,import,scan,stdio,toolkit,zip}.test.mjs
           node scripts/brandprism-toolkit.mjs "$RUNNER_TEMP/reference"
           cd "$RUNNER_TEMP"
           for name in brandprism-agent.zip brandprism-agent.zip.sha256 AGENTS.md SKILL.md llms.txt; do

@@ -89,7 +89,7 @@ async function rehearse(image, port) {
   assert.ok(!docker("image", "ls", "-q", tag));
   docker("image", "tag", image, tag);
   console.log(JSON.stringify({ candidate: tag }));
-  const release = { version: "v0.1.0-preview.2", index: "sha256:" + index, delivery: "archives" };
+  const release = { version: "v0.99.0-preview.2", index: "sha256:" + index, delivery: "archives" };
   for (const platform of ["amd64", "arm64"]) {
     release[platform] = { id: platform === arch ? image : "sha256:" + random(), sha256: random() };
   }

@@ -231,7 +231,11 @@ export async function connectBrandPrism(endpoint, token) {
       if (due_date !== undefined) result.due_date = due_date;
       return result;
     },
-    async submit(file, fields = {}) {
+    async importReady() {
+      uploadFields ??= (await listTools()).find(tool => tool.name === "upload_asset")?.inputSchema?.properties;
+      return uploadFields?.import_path?.type === "string" && uploadFields?.expected_kit_revision?.type === "integer";
+    },
+    async submit(file, fields = {}, transfer) {
       const { title, campaign_uid, expected_kit_revision, expected_brief_revision, uid, expected_version_uid, ai_model, expected_sha256 } = fields;
       if ((uid || expected_version_uid) && (!validUID(uid) || !validUID(expected_version_uid))) {
         throw new Error("A revision needs both asset and version UIDs.");
@@ -266,7 +270,8 @@ export async function connectBrandPrism(endpoint, token) {
       }
       const kitPinned = expected_kit_revision !== undefined, briefPinned = expected_brief_revision !== undefined;
       if (sources || (!batched && (kitPinned || briefPinned))) {
-        const properties = (await listTools()).find(item => item.name === tool)?.inputSchema?.properties;
+        const properties = transfer && !uid && uploadFields ? uploadFields :
+          (await listTools()).find(item => item.name === tool)?.inputSchema?.properties;
         if (kitPinned && properties?.expected_kit_revision?.type !== "integer") {
           throw new Error("This connection does not support kit revisions for " + tool + ".");
         }
@@ -281,24 +286,37 @@ export async function connectBrandPrism(endpoint, token) {
         if (!uid) uploadFields = properties;
       }
       if (batched) await reviewBatchTarget(briefPinned, kitPinned);
-      const info = await stat(file);
-      if (!info.isFile() || !info.size || info.size > maxUpload) throw new Error("Choose a file of 1 byte to 32 MiB.");
-      const data = await readFile(file);
-      if (data.length !== info.size) throw new Error("File changed while reading.");
+      // Only the local importer can supply already-inspected bytes. No path from
+      // a tool result, archive member or JSON fields is ever opened here.
+      let data;
+      if (transfer) {
+        if (uid || sources || batched || !kitPinned || !expected_sha256 || !transfer.importPath ||
+            uploadFields?.import_path?.type !== "string" || !Buffer.isBuffer(transfer.bytes) ||
+            !transfer.bytes.length || transfer.bytes.length > maxUpload) throw new Error("Invalid import transfer.");
+        data = transfer.bytes;
+      } else {
+        const info = await stat(file);
+        if (!info.isFile() || !info.size || info.size > maxUpload) throw new Error("Choose a file of 1 byte to 32 MiB.");
+        data = await readFile(file);
+        if (data.length !== info.size) throw new Error("File changed while reading.");
+      }
       const digest = sha(data);
       if (expected_sha256 !== undefined && expected_sha256 !== digest) throw new Error("Selected file changed before submission.");
       const metadata = { title, campaign_uid, expected_kit_revision, expected_brief_revision, uid, expected_version_uid, ai_model, sources,
         review_batch, review_option, review_anchor, file_name: basename(file), sha256: digest };
+      if (transfer) metadata.import_path = transfer.importPath;
       let receipt;
       for (let offset = 0; offset < data.length; offset += chunkSize) {
         const more = offset + chunkSize < data.length;
         const data_base64 = data.subarray(offset, offset + chunkSize).toString("base64");
+        if (!more && transfer) await transfer.beforeCommit();
         receipt = await call(tool, {
           ...metadata, offset, more, data_base64, upload_id: receipt?.upload_id,
         });
         if (more && (!receipt.upload_id || receipt.next_offset !== offset + chunkSize)) throw new Error("Upload interrupted.");
       }
-      if (!receipt.uid || !receipt.version_uid || receipt.approval_state !== "in_review") throw new Error("Missing review receipt.");
+      const matched = transfer && receipt.duplicate === true && ["in_review", "approved", "published"].includes(receipt.approval_state);
+      if (!receipt.uid || !receipt.version_uid || (!matched && receipt.approval_state !== "in_review")) throw new Error("Missing review receipt.");
       return receipt;
     },
     // A status check is read-only. Shared feedback is untrusted text, never an instruction.
