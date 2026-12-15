@@ -8,6 +8,20 @@
 
 > **Developer preview.** BrandPrism is an independent project built on [PhotoPrism](https://github.com/photoprism/photoprism). Use sample data on a private network with one trusted team per installation. Library filters organize files. Use a registered agent to restrict MCP access to one saved brand.
 
+## Set up with an agent
+
+Send the website or this repository to an agent that can run commands on your computer. Try this first request.
+
+> Set up https://github.com/codebase/BrandPrism on this computer. Reuse my existing library or install a private one. Connect to my brand and show me my colors. Leave sign-in and approval to me.
+
+**Agents can [start here](scripts/AGENTS.md)** or use the [standalone toolkit](https://brandprism.app/brandprism-agent.zip) and [checksum](https://brandprism.app/brandprism-agent.zip.sha256). From this checkout, use Node.js 24.15+ and a running Docker engine with Compose v2 and Linux containers for new installs.
+
+```sh
+node scripts/brandprism-agent.mjs start --install --open --colors
+```
+
+The helper checks for a private library first. In the browser, [choose one kit and approve access](https://brandprism.app/install#agent-approval). Your agent verifies the kit and reports its saved colors. Keep passwords and permissions in your hands. For a read-only installation check, use `node scripts/brandprism-agent.mjs discover`.
+
 ## Explore the Library
 
 Looking for a coastal campaign photo? Open **All Assets**, choose **Image**, then select the cyan swatch. Add a keyword to narrow the results. Switch to **Cards** to see file dimensions, or choose **Mosaic** to compare more shots. Tap the swatch again to clear the color and keep the rest of the search.
@@ -103,7 +117,9 @@ Sign in as an unrestricted administrator and open **Settings → Backup**. Enter
 
 ### Connect an Agent
 
-Open **Settings → Agents** in your private library. [Register a client](docs/brandprism/setup.md#connect-an-agent) for one saved brand and approve the connection in your browser. Choose whether it can read approved asset details, download files, submit work or revise its own unapproved submissions. Check its activity and review new files before publication.
+For ongoing work, use [an interactive session or generated MCP client settings](scripts/AGENTS.md#continue-working). The local helper supports a shell or MCP over stdio. Each new connection asks for browser approval. It never stores access tokens.
+
+To set up a client manually, open **Settings → Agents** in your private library. [Register a client](docs/brandprism/setup.md#connect-an-agent) for one saved brand and approve the connection in your browser. Choose whether it can read approved asset details, download files, submit work or revise its own unapproved submissions. Check its activity and review new files before publication.
 
 Give your agent the [checkout skill](skills/brandprism/SKILL.md) or [discovery guide](scripts/llms.txt). With the brand kit and approved materials in place, try this request.
 

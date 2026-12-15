@@ -1,0 +1,46 @@
+name: Verify agent onboarding
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  connect:
+    if: github.repository == 'codebase/BrandPrism' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Match the live toolkit to the reviewed public source
+        run: |
+          node --test --test-concurrency=1 scripts/installation.test.mjs scripts/test/brandprism-{agent,connect,discover,stdio,toolkit}.test.mjs
+          node scripts/brandprism-toolkit.mjs "$RUNNER_TEMP/reference"
+          cd "$RUNNER_TEMP"
+          for name in brandprism-agent.zip brandprism-agent.zip.sha256 AGENTS.md SKILL.md llms.txt; do
+            curl -fsSL --retry 3 "https://brandprism.app/$name" -o "$name"
+          done
+          sha256sum -c brandprism-agent.zip.sha256
+          unzip -q reference/brandprism-agent.zip -d reference
+          unzip -q brandprism-agent.zip
+          diff -r reference/brandprism brandprism
+          cmp brandprism/AGENTS.md AGENTS.md
+          cmp brandprism/SKILL.md SKILL.md
+          cmp brandprism/scripts/llms.txt llms.txt
+      - name: Install through the website toolkit and reuse from the GitHub checkout
+        run: |
+          helper="$RUNNER_TEMP/brandprism/scripts/brandprism-agent.mjs"
+          node "$helper" discover | jq -e '.state == "absent"'
+          node "$helper" setup --install | jq -e '.ok and .installed and .capabilities.guidedAgents == 1'
+          node scripts/brandprism-agent.mjs setup --install | jq -e '.ok and (.installed | not) and .capabilities.assetReview == 1'
+      - name: Test owner consent, scoped tools and human review on this disposable runner
+        run: |
+          docker compose -p brandprism-local -f "$HOME/BrandPrism/compose.yaml" exec -T app cat /data/admin-password | node scripts/test/brandprism-agent-smoke.mjs "$RUNNER_TEMP/brandprism/scripts/brandprism-agent.mjs"

@@ -1,0 +1,19 @@
+# BrandPrism
+
+> BrandPrism is a shared brand library for humans and AI agents. This self-hosted digital asset manager is a developer preview for one trusted team. The public demo serves sample data and has no MCP endpoint.
+
+## Install or check a private library
+
+- [Agent skill](https://brandprism.app/SKILL.md) and [skill ZIP](https://brandprism.app/brandprism-skill.zip) cover setup, connection and supervised creative work.
+- [Install guide](https://brandprism.app/install) for macOS, Windows or Linux using Docker Compose v2 and Linux containers.
+- [Verified preview 2](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.2) ships guided agents and asset review. Match the engine architecture to the AMD64 or ARM64 archive. Verify Compose and the archive against the matching SHA256SUMS before docker load.
+- [Public repository](https://github.com/codebase/BrandPrism) and [maintenance guide](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#guided-install--maintenance). With Node 24.15+ use a matching checkout outside ~/BrandPrism. For a requested new installation run `node scripts/brandprism.mjs install --yes`. Check an existing installation with `node scripts/brandprism.mjs status`. Never use the upstream default Compose stack.
+- Preserve existing volumes and port assignments. Plan downtime and backups with the owner before updates. Preview 1 has only catalog-wide metadata tools. Check actual capabilities before connecting.
+
+Keep self-hosted previews on loopback at http://127.0.0.1:2342/ and confirm anonymous photo and asset reads are denied. Only the owner should retrieve the initial password in a private terminal. Keep credentials out of chat and logs.
+
+## Connect and work with one brand
+
+- [Register an agent](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#connect-an-agent) in Settings → Agents. Choose a saved brand, exact callback URI and minimum permissions. Use the exported configuration, OAuth with PKCE S256 and owner consent. The Streamable HTTP endpoint is /api/v1/mcp on the private installation.
+- [Tool permissions](https://github.com/codebase/BrandPrism/blob/main/internal/mcp/README.md#brandprism-access). Check `tools/list`. Read the assigned kit, explicitly shared briefs and approved files. Use `search_assets` with `visual_query` for concept matching, `preview_asset` for PNG thumbnails and `watch_events` for authorized changes.
+- [Transfer helper](https://github.com/codebase/BrandPrism/blob/main/scripts/brandprism-mcp.mjs). Recheck rights, pin kit and brief revisions, declare exact sources and save each submission receipt. Revise only the client's own current pending or rejected drafts after reading shared feedback. People control approval, publication, deletion and administration.

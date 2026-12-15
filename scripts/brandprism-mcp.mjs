@@ -109,19 +109,34 @@ export async function connectBrandPrism(endpoint, token) {
   });
   headers["MCP-Protocol-Version"] = init.protocolVersion;
   await rpc("notifications/initialized", {}, true);
+  // call returns just the structured fields used by the transfer helpers.
   async function call(name, args = {}) {
     return (await rpc("tools/call", { name, arguments: args })).structuredContent;
   }
+  // toolPage lists one page of descriptors under the current grant.
+  async function toolPage(cursor) {
+    if (cursor !== undefined && (typeof cursor !== "string" || !cursor)) {
+      throw new Error("Invalid MCP tool cursor.");
+    }
+    const page = await rpc("tools/list", cursor ? { cursor } : {});
+    if (!Array.isArray(page.tools)) {
+      throw new Error("Invalid MCP tool list.");
+    }
+    if (page.nextCursor !== undefined && typeof page.nextCursor !== "string") {
+      throw new Error("Invalid MCP tool cursor.");
+    }
+    return page;
+  }
+  // listTools follows bounded, non-repeating cursors for local helpers.
   async function listTools() {
     const tools = [], cursors = new Set();
     let cursor;
     for (;;) {
-      const page = await rpc("tools/list", cursor ? { cursor } : {});
-      if (!Array.isArray(page.tools)) throw new Error("Invalid MCP tool list.");
+      const page = await toolPage(cursor);
       tools.push(...page.tools);
       cursor = page.nextCursor;
       if (!cursor) return tools;
-      if (typeof cursor !== "string" || cursors.has(cursor) || cursors.size >= 16) throw new Error("Invalid MCP tool cursor.");
+      if (cursors.has(cursor) || cursors.size >= 16) throw new Error("Invalid MCP tool cursor.");
       cursors.add(cursor);
     }
   }
@@ -146,6 +161,18 @@ export async function connectBrandPrism(endpoint, token) {
   }
   return {
     call,
+    toolPage,
+    // callTool preserves MCP results for agent hosts, including only verified PNG previews.
+    async callTool(name, args = {}) {
+      if (name !== "preview_asset") {
+        return rpc("tools/call", { name, arguments: args });
+      }
+      if (Object.keys(args).some(key => key !== "uid" && key !== "version_uid")) {
+        throw new Error("Invalid preview arguments.");
+      }
+      const { data, ...structuredContent } = await this.preview({ uid: args.uid, current_version_uid: args.version_uid });
+      return { content: [{ type: "image", mimeType: structuredContent.mime_type, data: data.toString("base64") }], structuredContent };
+    },
     reviewBatchTarget,
     async tools() { return (await listTools()).map(tool => tool.name); },
     // Return only the requested revision and its small inline PNG. Never follow URLs or write files.

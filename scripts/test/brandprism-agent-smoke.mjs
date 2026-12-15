@@ -6,7 +6,7 @@ import { agentProfile, localCallback } from "../../frontend/src/common/agent-pro
 import { authorize } from "../brandprism-connect.mjs";
 import { status } from "../brandprism-local.mjs";
 
-export async function smoke(url, password) {
+export async function smoke(url, password, entry) {
   assert.ok(/^http:\/\/127\.0\.0\.1:\d+\/$/.test(url));
   const health = await status({ url });
   assert.equal(health.capabilities?.guidedAgents, 1);
@@ -33,7 +33,7 @@ export async function smoke(url, password) {
   assert.equal(registration.endpoint, url + "api/v1/mcp");
   assert.equal(registration.callback, localCallback);
   console.log("Verified registration and exported profile.");
-  const client = await authorize(profile, async link => {
+  const approve = async link => {
     // This simulated owner approves only the test registration on this blank fixture.
     const redirect = await fetch(link, { redirect: "manual" });
     assert.equal(redirect.status, 302);
@@ -47,7 +47,8 @@ export async function smoke(url, password) {
     assert.ok(result.redirectUri.startsWith(localCallback + "?"));
     const callback = await fetch(result.redirectUri, { redirect: "error" });
     assert.equal(callback.status, 200);
-  }, 20000);
+  };
+  const client = await authorize(profile, approve, 20000);
   const tools = await client.tools();
   for (const name of ["watch_events", "get_brand_kit", "get_campaign_brief", "preview_asset", "upload_asset", "create_asset_version"]) {
     assert.ok(tools.includes(name), name + " missing");
@@ -65,6 +66,10 @@ export async function smoke(url, password) {
   const review = await client.submissionStatus(receipt);
   assert.equal(review.approval_state, "in_review");
   await client.close();
+  if (entry) {
+    const { smokeCLI } = await import("./brandprism-agent-cli-smoke.mjs");
+    await smokeCLI(entry, { profile, url, kit, approve, file });
+  }
   console.log("Verified consent, PKCE, scoped kit, events and a draft awaiting human review.");
 }
 
@@ -74,5 +79,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let input = "";
   for await (const chunk of process.stdin) input += chunk;
   assert.ok(/^[a-f0-9]{48}\n$/.test(input));
-  await smoke("http://127.0.0.1:2342/", input.trim());
+  await smoke("http://127.0.0.1:2342/", input.trim(), process.argv[2]);
 }

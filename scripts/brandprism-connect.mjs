@@ -31,7 +31,8 @@ export function connection(profile) {
 const random = () => randomBytes(32).toString("base64url");
 
 // Only a matching state, issuer and exact loopback listener can finish the request.
-export async function authorize(profile, showURL, timeout = 180000) {
+export async function authorize(profile, showURL, timeout = 180000, signal) {
+  signal?.throwIfAborted();
   const { endpoint, issuer, port, redirect_uri, client_id, scope } = connection(profile);
   const verifier = random(), state = random();
   const url = new URL("oauth/authorize", endpoint);
@@ -42,6 +43,9 @@ export async function authorize(profile, showURL, timeout = 180000) {
   const code = await new Promise((resolve, reject) => {
     const fail = () => finish();
     const listener = createServer((req, res) => {
+      // A browser may reconnect immediately on this same callback port.
+      // Never reuse a previous sign-in's socket and stale PKCE state.
+      res.setHeader("Connection", "close");
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("Referrer-Policy", "no-referrer");
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
@@ -60,16 +64,18 @@ export async function authorize(profile, showURL, timeout = 180000) {
     const timer = setTimeout(fail, timeout);
     function finish(value) {
       clearTimeout(timer);
+      signal?.removeEventListener("abort", fail);
       listener.close();
       listener.closeIdleConnections();
       if (value) resolve(value);
       else reject(new Error("Authorization failed or timed out."));
     }
+    signal?.addEventListener("abort", fail, { once: true });
     listener.once("error", fail);
     listener.listen(port, "127.0.0.1", () => Promise.resolve().then(() => showURL(url.href)).catch(fail));
   });
   const response = await fetch(new URL("oauth/token", endpoint), {
-    method: "POST", redirect: "error", signal: AbortSignal.timeout(15000),
+    method: "POST", redirect: "error", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
     body: new URLSearchParams({ grant_type: "authorization_code", code, client_id, redirect_uri,
       code_verifier: verifier, resource: endpoint }),
   });

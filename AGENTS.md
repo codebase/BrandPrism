@@ -1,14 +1,8 @@
-# PhotoPrism Repository Guidelines
+# BrandPrism
 
-**Last Updated:** December 13, 2026
+For a user asking to install or connect BrandPrism, **[start with the agent quickstart](scripts/AGENTS.md)**. Use `node scripts/brandprism-agent.mjs discover` in this checkout. For a requested new private library and a first color lookup use `node scripts/brandprism-agent.mjs start --install --open --colors`. No compilation or npm install is needed. Preserve existing libraries. The owner signs in privately and grants access to one brand. The public website and demo have no private MCP endpoint.
 
-## Purpose
-
-Entry point for agents. Humans read [`README.md`](README.md).
-
-## BrandPrism Local Setup
-
-Read the [BrandPrism skill](skills/brandprism/SKILL.md) and [setup guide](docs/brandprism/setup.md) for a private local library. For a fresh installation, inspect the [release Compose file](https://brandprism.app/compose.yaml) and verify both its checksum and the image archive's checksum against the matching release before using `docker load`. In this checkout use `docker compose -f compose.brandprism.yaml up --build -d --wait` and check `node scripts/brandprism-local.mjs status` when Node is available. For native development, start with `node scripts/brandprism-local.mjs doctor`. Keep credentials out of tool output and chat. MCP lookups require separate owner approval. The public demo serves read-only sample data.
+See the [full skill](skills/brandprism/SKILL.md) for agent work, the [setup guide](docs/brandprism/setup.md) for source builds and maintenance, and the [README](README.md) for the product overview. The following development rules apply when working on the PhotoPrism-based source.
 
 ## Sources of Truth
 

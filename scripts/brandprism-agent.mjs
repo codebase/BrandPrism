@@ -1,0 +1,255 @@
+#!/usr/bin/env node
+import { execFile } from "node:child_process";
+import { lstat, readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { connection } from "./brandprism-connect.mjs";
+import { discover } from "./brandprism-discover.mjs";
+import { pair, publicProfile } from "./brandprism-pair.mjs";
+import { frames, serveStdio } from "./brandprism-stdio.mjs";
+import { manage } from "./brandprism.mjs";
+
+const help = `BrandPrism · local agent tools · Node 24.15+
+node scripts/brandprism-agent.mjs <command> [options]
+
+discover [--url URL]                     Check for a private local library
+setup [--install] [--url URL]            Verify the app without connecting
+start [--install] [--url URL] [--open]  Connect with browser approval and verify one kit
+      [--profile FILE | --save-profile NEW_FILE] [--colors] [--session]
+config --profile FILE [--format json|vscode|codex]   Print a local MCP configuration
+stdio --profile FILE [--open]            Serve live authorized MCP tools on stdio
+
+Use --install only for an authorized new library. Never replaces a detected app.
+--open opens the temporary owner page on this computer. Profiles contain no tokens.
+--colors returns the kit palette. --session keeps the connection open for JSON lines.
+Send {"op":"tools"}, {"name":"list_brands","arguments":{}} or {"op":"close"}.
+See https://brandprism.app/AGENTS.md for the workflow and transfer helpers.`;
+
+const json = value => console.log(JSON.stringify(value));
+const diagnostic = value => console.error(JSON.stringify(value));
+const optionNames = {
+  discover: ["url"], setup: ["url", "install"],
+  start: ["url", "install", "open", "profile", "save-profile", "colors", "session"],
+  config: ["profile", "format"], stdio: ["profile", "open"],
+};
+
+// argumentsFor rejects typos and conflicting targets before any side effects.
+function argumentsFor(args) {
+  const [command, ...rest] = args;
+  if (!Object.hasOwn(optionNames, command)) {
+    throw new Error();
+  }
+  const options = Object.fromEntries(optionNames[command].map(k => [k, {
+    type: ["install", "open", "colors", "session"].includes(k) ? "boolean" : "string",
+  }]));
+  const { values, tokens } = parseArgs({ args: rest, options, tokens: true });
+  if (tokens.length !== Object.keys(values).length ||
+      Object.values(values).some(v => typeof v === "string" && (!v.trim() || v.startsWith("-"))) ||
+      (values.install && (values.url || values.profile)) || (values.profile && values["save-profile"]) ||
+      (["config", "stdio"].includes(command) && !values.profile) ||
+      (values.format && !["json", "vscode", "codex"].includes(values.format))) {
+    throw new Error();
+  }
+  return { command, ...values };
+}
+
+// prepareLibrary never starts, updates or replaces an existing installation.
+export async function prepareLibrary({ url, install, progress }, inspect = discover, installer = manage) {
+  const found = await inspect({ url });
+  if (found.state !== "absent" || !install || url !== undefined) {
+    return found;
+  }
+  progress?.({ state: "installing", next: "Downloading and verifying the private library. Allow time for about 900 MB." });
+  const installed = await installer("install");
+  if (!installed.ok || installed.url !== found.url) {
+    throw new Error();
+  }
+  const checked = await inspect({ url: installed.url });
+  return { ...checked, installed: true, version: installed.version };
+}
+
+// The receipt contains the verified scope and revision. Kit content is opt-in.
+export async function verifyConnection(client, colors = false) {
+  const tools = await client.tools();
+  if (!tools.includes("list_brands") || !tools.includes("get_brand_kit")) {
+    throw new Error();
+  }
+  const brands = await client.call("list_brands", { limit: 2 });
+  const uid = brands?.items?.[0]?.uid;
+  if (!uid || brands.items.length !== 1 || brands.truncated) {
+    throw new Error();
+  }
+  const kit = await client.call("get_brand_kit", { brand_uid: uid });
+  if (kit?.brand?.uid !== uid || !Number.isSafeInteger(kit.revision) || kit.revision < 1) {
+    throw new Error();
+  }
+  return { ok: true, state: "connected", brand_uid: uid, kit_revision: kit.revision, tools,
+    ...(colors ? { colors: { primary: kit.primary_color, secondary: kit.secondary_color, palette: kit.palette ?? [] } } : {}) };
+}
+
+// Only a newly generated, token-free loopback URL can be passed to the OS.
+function openPage(link) {
+  if (!/^http:\/\/127\.0\.0\.1:\d+\/connect\/[A-Za-z0-9_-]+$/.test(link)) {
+    throw new Error();
+  }
+  const [executable, ...args] = process.platform === "win32" ? ["rundll32.exe", "url.dll,FileProtocolHandler"]
+    : [process.platform === "darwin" ? "/usr/bin/open" : "xdg-open"];
+  execFile(executable, [...args, link], { windowsHide: true, timeout: 10000 }, () => {});
+}
+
+async function profileFor(file) {
+  const info = await lstat(file);
+  if (!info.isFile() || info.size > 16384) {
+    throw new Error();
+  }
+  const profile = JSON.parse(await readFile(file, "utf8"));
+  const { endpoint, issuer } = connection(profile);
+  if (!/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\/$/.test(issuer)) {
+    throw new Error();
+  }
+  return { profile: publicProfile(profile, endpoint), url: issuer };
+}
+
+// clientConfig emits only launch arguments. Nothing is written to the host's configuration.
+export function clientConfig(file, format = "json") {
+  const command = process.execPath;
+  const args = [import.meta.filename, "stdio", "--profile", resolve(file), "--open"];
+  if (format === "codex") {
+    return `[mcp_servers.brandprism]\ncommand = ${JSON.stringify(command)}\nargs = ${JSON.stringify(args)}\nstartup_timeout_sec = 180`;
+  }
+  if (format === "vscode") {
+    return { servers: { brandprism: { type: "stdio", command, args } } };
+  }
+  return { mcpServers: { brandprism: { command, args } } };
+}
+
+async function request(client, tools, input) {
+  const { op, name, arguments: args = {}, asset, file, fields, receipt } = input;
+  if (op === "tools") {
+    return client.toolPage(input.cursor);
+  }
+  if (op === "preview" && tools.includes("preview_asset")) {
+    const { data, ...meta } = await client.preview(asset);
+    await writeFile(file, data, { mode: 0o600, flag: "wx" });
+    return meta;
+  }
+  if (op === "download" && tools.includes("download_asset")) {
+    return client.download(asset, file);
+  }
+  if (op === "status" && tools.includes("get_submission_status")) {
+    return client.submissionStatus(receipt);
+  }
+  if (op === "submit" && tools.includes(fields?.uid ? "create_asset_version" : "upload_asset") &&
+      Number.isSafeInteger(fields?.expected_kit_revision)) {
+    return client.submit(file, fields);
+  }
+  if (op !== undefined || !tools.includes(name) ||
+      ["upload_asset", "create_asset_version", "download_asset", "preview_asset"].includes(name)) {
+    throw new Error();
+  }
+  return client.call(name, args);
+}
+
+// Shell agents can continue within one consent. A tool response never becomes a command.
+export async function session(client, tools, input = process.stdin, report = json) {
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  for await (const frame of frames(input)) {
+    try {
+      if (!frame) {
+        throw new Error();
+      }
+      const value = JSON.parse(decoder.decode(frame));
+      if (value?.op === "close") {
+        break;
+      }
+      report({ ok: true, result: await request(client, tools, value) });
+    } catch {
+      report({ ok: false, next: "Check the request, permissions, target and version. Verify any draft before retrying." });
+    }
+  }
+}
+
+// Answer MCP initialization immediately. Request consent on first discovery or call.
+async function bridge(connect) {
+  let pending;
+  const controller = new AbortController();
+  const get = () => pending ??= connect(controller.signal);
+  return serveStdio({
+    abort: () => controller.abort(),
+    toolPage: async cursor => (await get()).toolPage(cursor),
+    callTool: async (name, args) => (await get()).callTool(name, args),
+    close: async () => {
+      const client = await pending?.catch(() => null);
+      await client?.close();
+    },
+  });
+}
+
+export async function main(args) {
+  if (!args.length || (args.length === 1 && ["--help", "-h"].includes(args[0]))) {
+    console.log(help);
+    return 0;
+  }
+  let next = "Check options with --help. Use Node 24.15 or newer.";
+  try {
+    const [major, minor] = process.versions.node.split(".").map(Number);
+    if (major < 24 || (major === 24 && minor < 15)) {
+      throw new Error();
+    }
+    const options = argumentsFor(args);
+    const { command, profile: file } = options;
+    next = "Use the exported local BrandPrism JSON profile from the selected library.";
+    const saved = file && await profileFor(file);
+    if (command === "config") {
+      const config = clientConfig(file, options.format);
+      console.log(typeof config === "string" ? config : JSON.stringify(config, null, 2));
+      return 0;
+    }
+    next = "Check Docker, network access and the original installation. Preserve existing files and volumes.";
+    const result = await prepareLibrary({ url: options.url ?? saved?.url, install: options.install, progress: diagnostic });
+    if (!result.ok || ["discover", "setup"].includes(command)) {
+      (command === "stdio" ? diagnostic : json)(result);
+      return result.ok || (command === "discover" && result.state === "absent") ? 0 : 1;
+    }
+    next = "Check the local profile, callback port, browser approval and one saved brand. Reconnect if consent expired.";
+    async function connect(signal) {
+      const owner = await pair({ signal, url: result.url, profile: saved?.profile, fresh: result.installed, announce(link) {
+        (command === "stdio" ? diagnostic : json)({ state: "owner_required", url: result.url, owner_url: link,
+          next: "Open this temporary link on the library computer. Only the owner should sign in and approve." });
+        if (options.open) {
+          openPage(link);
+        }
+      } });
+      try {
+        const receipt = await verifyConnection(owner.client, options.colors);
+        if (options["save-profile"]) {
+          next = "Choose a new private profile path. Existing files are never replaced.";
+          await writeFile(options["save-profile"], JSON.stringify(owner.profile, null, 2) + "\n", { mode: 0o600, flag: "wx" });
+        }
+        if (command === "start") {
+          json({ ...receipt, url: result.url, session: !!options.session });
+        }
+        if (options.session) {
+          await session(owner.client, receipt.tools);
+        }
+        return owner.client;
+      } catch (error) {
+        await owner.client.close();
+        throw error;
+      }
+    }
+    if (command === "stdio") {
+      await bridge(connect);
+    } else {
+      await (await connect()).close();
+    }
+    return 0;
+  } catch {
+    diagnostic({ ok: false, state: "failed", next });
+    return 1;
+  }
+}
+
+if (import.meta.main) {
+  process.exitCode = await main(process.argv.slice(2));
+}

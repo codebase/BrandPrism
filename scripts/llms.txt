@@ -2,12 +2,19 @@
 
 > BrandPrism is a shared brand library for humans and AI agents. This self-hosted digital asset manager is a developer preview for one trusted team. The public demo serves sample data and has no MCP endpoint.
 
+## Start here with a website or repository link
+
+- [Agent quickstart](https://brandprism.app/AGENTS.md) covers local discovery, setup, owner approval, first task and MCP client configuration. Use this first for a setup or connection request.
+- [Download the standalone toolkit](https://brandprism.app/brandprism-agent.zip) and [verify SHA-256](https://brandprism.app/brandprism-agent.zip.sha256) before extraction, or use a current main checkout. Work outside ~/BrandPrism with Node.js 24.15+. No npm installation is required.
+- Check only with `node scripts/brandprism-agent.mjs discover`. For an authorized new library, connection and palette request run `node scripts/brandprism-agent.mjs start --install --open --colors`. The helper reuses a compatible library. Add `--session` for continued work. Keep the process running while the owner registers a brand and approves in their browser. Check for `connected` and the correct brand before reporting success.
+- For a local MCP client use `node scripts/brandprism-agent.mjs config --profile FILE --format codex`, `vscode` or `json`. Client discovery uses tools/list after fresh owner consent. Never automate sign-in or consent.
+
 ## Install or check a private library
 
 - [Agent skill](https://brandprism.app/SKILL.md) and [skill ZIP](https://brandprism.app/brandprism-skill.zip) cover setup, connection and supervised creative work.
 - [Install guide](https://brandprism.app/install) for macOS, Windows or Linux using Docker Compose v2 and Linux containers.
 - [Verified preview 2](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.2) ships guided agents and asset review. Match the engine architecture to the AMD64 or ARM64 archive. Verify Compose and the archive against the matching SHA256SUMS before docker load.
-- [Public repository](https://github.com/codebase/BrandPrism) and [maintenance guide](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#guided-install--maintenance). With Node 24.15+ use a matching checkout outside ~/BrandPrism. For a requested new installation run `node scripts/brandprism.mjs install --yes`. Check an existing installation with `node scripts/brandprism.mjs status`. Never use the upstream default Compose stack.
+- [Public repository](https://github.com/codebase/BrandPrism) and [maintenance guide](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#guided-install--maintenance). For installation without connecting, use `node scripts/brandprism-agent.mjs setup --install`. Check an existing installation with `node scripts/brandprism.mjs status`. Never use the upstream default Compose stack.
 - Preserve existing volumes and port assignments. Plan downtime and backups with the owner before updates. Preview 1 has only catalog-wide metadata tools. Check actual capabilities before connecting.
 
 Keep self-hosted previews on loopback at http://127.0.0.1:2342/ and confirm anonymous photo and asset reads are denied. Only the owner should retrieve the initial password in a private terminal. Keep credentials out of chat and logs.
