@@ -279,6 +279,14 @@ func resetWorkspaceAccess(tx *sql.Tx, password string) error {
 	}
 	// Later releases added publishing and managed agents. Preserve the original
 	// schema when rolling back to a preview that predates those features.
+	// A recovered copy must not retain any snapshot-era sign-in links.
+	if err := tx.QueryRow("SELECT count(*) FROM sqlite_master WHERE name='auth_social_links' COLLATE NOCASE").Scan(&count); err != nil {
+		return err
+	} else if count > 0 {
+		if _, err = tx.Exec("DELETE FROM auth_social_links"); err != nil {
+			return err
+		}
+	}
 	if err := tx.QueryRow("SELECT count(*) FROM sqlite_master WHERE name='agent_policies' COLLATE NOCASE").Scan(&count); err != nil {
 		return err
 	} else if count > 0 {

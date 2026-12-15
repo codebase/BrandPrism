@@ -28,7 +28,7 @@ export default {
     // Keep custom captions without repeating the wordmark or the upstream default tagline.
     const caption = siteCaption || siteTitle;
     return {
-      caption: ["AI-Powered Photos App", "Digital Asset Management", "BrandPrism"].includes(caption) ? "" : caption,
+      caption: ["AI-Powered Photos App", "Digital Asset Management", "Digital asset management", "BrandPrism"].includes(caption) ? "" : caption,
       legalUrl,
       legalInfo,
       loginInfo,

@@ -115,7 +115,7 @@ export function canBackup(config, session, staticDemo) {
   return Boolean(
     !staticDemo && !config.isPublic() && !config.isDemo() && !config.isPortal() &&
     session.isSuperAdmin() && !session.hasScope() && session.isAuthenticated() && !session.user?.BasePath &&
-    ["local", "default", "ldap", "oidc"].includes(session.getProvider()) &&
+    ["local", "default", "ldap", "oidc", "social"].includes(session.getProvider()) &&
     config.values.disable?.backups === false && config.values.disable.settings === false &&
     config.feature("settings") && config.feature("download") && !config.values.settings.download?.disabled &&
     config.allow("config", "manage") && config.allow("photos", "download")

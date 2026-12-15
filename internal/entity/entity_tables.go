@@ -39,6 +39,8 @@ var Entities = Tables{
 	Client{}.TableName():            &Client{},
 	AuthCode{}.TableName():          &AuthCode{},
 	Grant{}.TableName():             &Grant{},
+	SocialLink{}.TableName():        &SocialLink{},
+	Passkey{}.TableName():           &Passkey{},
 	Service{}.TableName():           &Service{},
 	Folder{}.TableName():            &Folder{},
 	Duplicate{}.TableName():         &Duplicate{},

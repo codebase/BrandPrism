@@ -87,7 +87,7 @@ func authorizeLibraryBackup(c *gin.Context, conf *config.Config) bool {
 	}
 	provider := s.GetProvider()
 	login := (provider.SupportsPasswordAuthentication() && authn.GrantPassword.Equal(s.GrantType)) ||
-		(provider.IsOIDC() && authn.GrantAuthorizationCode.Equal(s.GrantType))
+		(provider.IsFederatedLogin() && authn.GrantAuthorizationCode.Equal(s.GrantType))
 	if !login || !s.IsSuperAdmin() || s.HasScope() || s.HasClient() || s.GetUser().GetBasePath() != "" ||
 		!s.Grants(acl.ResourcePhotos, acl.ActionDownload) {
 		AbortForbidden(c)

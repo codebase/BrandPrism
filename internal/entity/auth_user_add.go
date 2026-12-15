@@ -3,6 +3,7 @@ package entity
 import (
 	"errors"
 	"fmt"
+	"time"
 
 	"gorm.io/gorm"
 
@@ -35,6 +36,19 @@ func IsUserValidationError(err error) bool {
 
 // AddUser creates a new user record and sets the password in a single transaction.
 func AddUser(frm form.User) error {
+	return addAccount(frm, time.Time{})
+}
+
+// AddInvitedUser writes the one-use credential in the same transaction as
+// the member. There is no window in which the code works as a login password.
+func AddInvitedUser(frm form.User, expires time.Time) error {
+	if !expires.After(time.Now()) || frm.Password == "" {
+		return UserValidationError{Err: authn.ErrPasswordRequired}
+	}
+	return addAccount(frm, expires)
+}
+
+func addAccount(frm form.User, expires time.Time) error {
 	// The auth ID is set after validation, since setting it clears the same ID on other accounts.
 	authForm := frm
 	frm.AuthID = ""
@@ -73,6 +87,12 @@ func AddUser(frm form.User) error {
 
 		if frm.Password != "" {
 			pw := NewPassword(user.UserUID, frm.Password, false)
+			if pw.Empty() {
+				return authn.ErrPasswordRequired
+			}
+			if !expires.IsZero() {
+				pw.MarkInvitation(expires)
+			}
 
 			if err := tx.Create(&pw).Error; err != nil {
 				return err

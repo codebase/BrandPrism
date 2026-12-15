@@ -184,7 +184,12 @@ func TestProviderType_IsApplication(t *testing.T) {
 
 func TestProviderType_IsKnown(t *testing.T) {
 	t.Run("Known", func(t *testing.T) {
-		require.Len(t, KnownProviders, 11)
+		require.Len(t, KnownProviders, 12)
+		assert.True(t, ProviderSocial.IsFederatedLogin())
+		assert.True(t, ProviderOIDC.IsFederatedLogin())
+		assert.False(t, ProviderOAuthApp.IsFederatedLogin())
+		assert.False(t, ProviderSocial.SupportsPasswordAuthentication())
+		assert.False(t, ProviderSocial.IsOIDC())
 
 		for _, p := range KnownProviders {
 			assert.True(t, p.IsKnown(), p)

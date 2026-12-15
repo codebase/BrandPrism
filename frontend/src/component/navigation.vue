@@ -296,6 +296,23 @@
                 </v-list-group>
               </div>
 
+              <v-list-item
+                v-if="canAdminister"
+                to="/admin"
+                :active="$route.name === 'admin'"
+                variant="text"
+                class="nav-administration"
+                :aria-label="$gettext('Administration')"
+                :title="isMini ? $gettext('Administration') : undefined"
+                :ripple="false"
+                @click.stop="closeMobileDrawer"
+              >
+                <v-icon v-if="isMini" class="ma-auto">mdi-account-cog-outline</v-icon>
+                <v-list-item-title v-else class="nav-menu-item">
+                  <v-icon>mdi-account-cog-outline</v-icon>
+                  <span class="nav-item-title">{{ $gettext("Administration") }}</span>
+                </v-list-item-title>
+              </v-list-item>
               <template v-if="!config.disable.settings">
                 <v-list-item
                   v-if="isMini"
@@ -329,20 +346,6 @@
                         :aria-expanded="isOpen"
                       ></v-list-item>
                     </template>
-
-                    <v-list-item
-                      v-if="canManageUsers"
-                      :to="{ path: '/admin/users' }"
-                      :exact="false"
-                      variant="text"
-                      class="nav-admin-users"
-                      :ripple="false"
-                      @click.stop=""
-                    >
-                      <v-list-item-title class="menu-item">
-                        {{ $gettext(`Users`) }}
-                      </v-list-item-title>
-                    </v-list-item>
 
                     <v-list-item
                       v-if="canManageServices"
@@ -580,6 +583,7 @@
 
 <script>
 import links from "common/links";
+import { canManageSignIn } from "component/admin/access";
 import { getAppStorage } from "common/storage";
 import PAuthMenu from "component/auth/menu.vue";
 import { brandSections } from "options/brand";
@@ -618,7 +622,6 @@ export default {
       canAccessPrivate: !isRestricted && this.$config.allow("photos", "access_private"),
       canManagePhotos: canManagePhotos,
       canManagePeople: this.$config.allow("people", "manage"),
-      canManageUsers: (!isPublic || isDemo) && this.$config.allow("users", "access_all"),
       canManageServices: this.$config.feature("services") && this.$config.allow("services", "manage"),
       appNameSuffix: appNameSuffix,
       appName: this.$config.getName(),
@@ -652,6 +655,9 @@ export default {
     };
   },
   computed: {
+    canAdminister() {
+      return canManageSignIn(this.$config, this.$session, this.$staticDemo);
+    },
     railLabel() {
       return this.isMini ? this.$gettext("Expand") : this.$gettext("Minimize");
     },

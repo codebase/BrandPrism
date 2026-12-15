@@ -7,7 +7,7 @@ function footer(values) {
 }
 
 describe("component/auth/footer", () => {
-  it.each(["AI-Powered Photos App", "Digital Asset Management", "BrandPrism"])("omits the default caption %s", (siteCaption) => {
+  it.each(["AI-Powered Photos App", "Digital Asset Management", "Digital asset management", "BrandPrism"])("omits the default caption %s", (siteCaption) => {
     const wrapper = footer({ siteCaption });
     expect(wrapper.text()).toContain("Powered by PhotoPrism®");
     expect(wrapper.text()).not.toContain(siteCaption);

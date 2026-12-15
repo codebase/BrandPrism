@@ -2,13 +2,17 @@ package entity
 
 import (
 	"fmt"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 
 	"github.com/photoprism/photoprism/pkg/authn"
 	"github.com/photoprism/photoprism/pkg/clean"
+	"github.com/photoprism/photoprism/pkg/rnd"
 	"github.com/photoprism/photoprism/pkg/txt"
 )
 
@@ -98,7 +102,7 @@ func (m *Password) Valid(s string) bool {
 
 // Invalid checks if the specified password is incorrect.
 func (m *Password) Invalid(s string) bool {
-	if m.Empty() {
+	if m.Empty() || m.InvitationPending() {
 		// Invalid, no password set.
 		return true
 	} else if s = clean.Password(s); s == "" {
@@ -113,6 +117,38 @@ func (m *Password) Invalid(s string) bool {
 	return false
 }
 
+const invitationPrefix = "workspace-invite-v1:"
+
+// MarkInvitation wraps a bcrypt code hash so it can never pass password login.
+func (m *Password) MarkInvitation(expires time.Time) {
+	m.Hash = invitationPrefix + strconv.FormatInt(expires.Unix(), 10) + ":" + m.Hash
+}
+
+// InvitationPending also includes expired codes so an owner can reissue them.
+func (m *Password) InvitationPending() bool {
+	return m != nil && strings.HasPrefix(m.Hash, invitationPrefix)
+}
+
+// VerifyInvitation checks a one-time code. The caller must consume the same
+// hash with a conditional database update to prevent concurrent redemption.
+func (m *Password) VerifyInvitation(code string, now time.Time) bool {
+	if !m.InvitationValidAt(now) || code == "" || len(code) > 64 {
+		return false
+	}
+	_, hash, _ := strings.Cut(strings.TrimPrefix(m.Hash, invitationPrefix), ":")
+	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(code)) == nil
+}
+
+// InvitationValidAt can be checked again after hashing the new password.
+func (m *Password) InvitationValidAt(now time.Time) bool {
+	if !m.InvitationPending() {
+		return false
+	}
+	raw, hash, ok := strings.Cut(strings.TrimPrefix(m.Hash, invitationPrefix), ":")
+	expiry, err := strconv.ParseInt(raw, 10, 64)
+	return ok && hash != "" && err == nil && now.Unix() < expiry
+}
+
 // Create inserts a new row to the database.
 func (m *Password) Create() error {
 	return Db().Create(m).Error
@@ -120,7 +156,18 @@ func (m *Password) Create() error {
 
 // Save updates the record in the database or inserts a new record if it does not already exist.
 func (m *Password) Save() error {
-	return Db().Save(m).Error
+	if !rnd.IsUID(m.UID, UserUID) {
+		return Db().Save(m).Error
+	}
+	return Db().Transaction(func(tx *gorm.DB) error {
+		if err := tx.Save(m).Error; err != nil {
+			return err
+		}
+		if err := deletePasskeys(tx, m.UID); err != nil {
+			return err
+		}
+		return deleteSocialLinks(tx, m.UID)
+	})
 }
 
 // Delete removes the password record from the database.
@@ -129,7 +176,18 @@ func (m *Password) Delete() error {
 		return fmt.Errorf("missing password uid")
 	}
 
-	return Db().Delete(m).Error
+	if !rnd.IsUID(m.UID, UserUID) {
+		return Db().Delete(m).Error
+	}
+	return Db().Transaction(func(tx *gorm.DB) error {
+		if err := tx.Delete(m).Error; err != nil {
+			return err
+		}
+		if err := deletePasskeys(tx, m.UID); err != nil {
+			return err
+		}
+		return deleteSocialLinks(tx, m.UID)
+	})
 }
 
 // FindPassword returns an entity pointer if exists.

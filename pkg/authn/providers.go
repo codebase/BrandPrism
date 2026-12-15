@@ -22,6 +22,7 @@ const (
 	ProviderOAuthApp    ProviderType = "oauth_app"
 	ProviderLocal       ProviderType = "local"
 	ProviderOIDC        ProviderType = "oidc"
+	ProviderSocial      ProviderType = "social" // Interactive session only, never a user authentication backend.
 	ProviderLDAP        ProviderType = "ldap"
 	ProviderLink        ProviderType = "link"
 	ProviderNone        ProviderType = "none"
@@ -153,7 +154,7 @@ func (t ProviderType) IsNot(providerType ProviderType) bool {
 
 // KnownProviders contains every provider type defined in this package.
 var KnownProviders = []ProviderType{ProviderUndefined, ProviderDefault, ProviderClient, ProviderApplication,
-	ProviderAccessToken, ProviderOAuthApp, ProviderLocal, ProviderOIDC, ProviderLDAP, ProviderLink, ProviderNone}
+	ProviderAccessToken, ProviderOAuthApp, ProviderLocal, ProviderOIDC, ProviderSocial, ProviderLDAP, ProviderLink, ProviderNone}
 
 // IsKnown checks if the provider is one of the KnownProviders.
 func (t ProviderType) IsKnown() bool {
@@ -177,6 +178,11 @@ func (t ProviderType) IsUndefined() bool {
 // IsOIDC checks if the provider is OpenID Connect (OIDC).
 func (t ProviderType) IsOIDC() bool {
 	return t == ProviderOIDC
+}
+
+// IsFederatedLogin identifies browser sign-ins eligible for authorization-code sessions.
+func (t ProviderType) IsFederatedLogin() bool {
+	return t == ProviderOIDC || t == ProviderSocial
 }
 
 // IsLocal checks if local authentication is possible.

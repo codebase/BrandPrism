@@ -42,6 +42,10 @@ func registerRoutes(router *gin.Engine, conf *config.Config) {
 
 	// User Sessions.
 	api.CreateSession(APIv1)
+	api.SocialLogin(APIv1)
+	api.Passkeys(APIv1)
+	api.Administration(APIv1)
+	api.PrivateMembers(APIv1)
 	api.GetSession(APIv1)
 	api.DeleteSession(APIv1)
 

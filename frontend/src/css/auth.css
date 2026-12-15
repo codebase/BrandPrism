@@ -93,10 +93,7 @@ main .auth-login {
 }
 
 .auth-login .auth-actions__options {
-    padding-bottom: 4px;
-    align-items: center;
-    justify-content: center;
-    display: flex;
+    margin-inline-start: -6px;
 }
 
 .auth-login a,
@@ -125,18 +122,184 @@ main .auth-login {
     padding: 6px 12px;
 }
 
-.oidc-actions .oidc-icon {
-    height: 18px;
-    width: auto;
-    align-items: center;
-    display: inline-flex;
-    font-feature-settings: "liga";
-    font-size: 24px;
+/* Keep the login layout independent of the OAuth consent and instance pages. */
+#auth-login .auth-login-form {
+    max-width: 414px;
+}
+
+#auth-login .auth-login-box {
+    border-color: rgba(var(--v-border-color), 0.09);
+    border-radius: 24px;
+    box-shadow:
+        0 18px 56px rgba(28, 28, 30, 0.06),
+        0 2px 5px rgba(28, 28, 30, 0.025);
+}
+
+#auth-login .auth-panel {
+    padding: clamp(18px, 5vw, 32px);
+}
+
+#auth-login .auth-panel > .v-row > .v-col {
+    padding-inline: 0;
+}
+
+/* The shared header's unlayered scoped styles stack the mark on consent.
+   On login it sits next to the wordmark, without its auto side margins. */
+#auth-login .auth-header {
+    margin: 0 auto 24px !important;
+}
+
+#auth-login .auth-header .logo {
+    display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    line-height: 1;
-    transition: 0.3s cubic-bezier(0.25, 0.8, 0.5, 1);
-    vertical-align: text-bottom;
-    border-style: none;
+    align-items: center;
+    column-gap: 9px;
+}
+
+#auth-login .auth-header img {
+    width: 34px;
+    height: 34px;
+    margin: 0 !important;
+}
+
+#auth-login .brandprism-title {
+    font-size: 1.875rem !important;
+    letter-spacing: -0.055em !important;
+}
+
+#auth-login .brandprism-subtitle {
+    width: 100%;
+    margin-top: 4px !important;
+}
+
+#auth-login .auth-providers {
+    display: grid;
+    gap: 9px;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+#auth-login .auth-providers .v-btn {
+    min-width: 0;
+    min-height: 46px;
+    height: auto;
+    border-color: rgba(var(--v-border-color), 0.18);
+    font-weight: 500;
+    white-space: normal;
+    padding: 10px 12px;
+}
+
+#auth-login .auth-providers .v-btn__content {
+    position: relative;
+    width: 100%;
+    padding-inline: 28px;
+    text-align: center;
+    line-height: 1.35;
+}
+
+#auth-login .v-btn__content {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#auth-login .provider-icon {
+    position: absolute;
+    inset-inline-start: 4px;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+#auth-login .action-microsoft-login .provider-icon {
+    width: 18px;
+    height: 18px;
+    inset-inline-start: 5px;
+}
+
+#auth-login .auth-separator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0 14px;
+    color: rgb(var(--v-theme-secondary));
+    font-size: 0.8125rem;
+}
+
+#auth-login .auth-separator::before,
+#auth-login .auth-separator::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+#auth-login .auth-buttons {
+    margin: 12px 0 0;
+}
+
+#auth-login .auth-buttons .v-btn {
+    flex-grow: 1;
+    height: auto;
+    min-height: 46px;
+    white-space: normal;
+}
+
+#auth-login .input-stay-signed-in .v-label {
+    font-size: 0.875rem;
+    opacity: 1;
+}
+
+#auth-login .auth-links {
+    margin-top: 14px;
+}
+
+#auth-login .auth-progress {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+#auth-login .auth-continuation {
+    margin-bottom: 18px;
+    text-align: center;
+    color: rgb(var(--v-theme-secondary));
+}
+
+#auth-login .auth-continuation h2 {
+    margin-bottom: 6px;
+    color: rgb(var(--v-theme-on-surface));
+    font-size: 1.125rem;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+}
+
+@media (max-width: 599px), (max-height: 740px) {
+    #auth-login .auth-layout {
+        padding-block: 14px;
+    }
+
+    #auth-login .auth-header {
+        margin-bottom: 18px !important;
+    }
+
+    #auth-login .auth-panel {
+        padding-block: 20px;
+    }
+
+    #auth-login .auth-separator {
+        margin: 2px 0 10px;
+    }
+}
+
+@media (max-width: 359px) {
+    #auth-login .auth-panel {
+        padding-inline: 14px;
+    }
+
+    #auth-login .auth-providers .v-btn {
+        font-size: 0.875rem;
+    }
 }
 
 /* Instance Chooser */

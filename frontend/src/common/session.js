@@ -380,6 +380,7 @@ export default class Session {
   hasPassword() {
     switch (this.getProvider()) {
       case "local":
+      case "social":
       case "ldap":
         return true;
       default:
@@ -712,12 +713,15 @@ export default class Session {
   login(username, password, code, token) {
     this.reset();
 
-    return $api.post("session", { username, password, code, token }).then((resp) => {
-      const reload = this.config.getLanguageLocale() !== resp.data?.config?.settings?.ui?.language;
-      this.setResp(resp);
-      this.onLogin();
-      return Promise.resolve(reload);
-    });
+    return $api.post("session", { username, password, code, token }).then((resp) => this.finishLogin(resp));
+  }
+
+  // Both password and social sign-in return a standard session response.
+  finishLogin(resp) {
+    const reload = this.config.getLanguageLocale() !== resp.data?.config?.settings?.ui?.language;
+    this.setResp(resp);
+    this.onLogin();
+    return reload;
   }
 
   onLogin() {

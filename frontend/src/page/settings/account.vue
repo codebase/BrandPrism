@@ -132,6 +132,10 @@
           <v-card-title class="ma-0 pa-2 text-subtitle-2">
             {{ $gettext(`Security and Access`) }}
           </v-card-title>
+          <template v-if="!isPublic && !isDemo && !$staticDemo && !$config.isPortal() && !session.hasScope() && user.Name && ['local','default','social'].includes(getProvider())">
+            <sign-in-methods />
+            <passkey-settings v-if="!user.disablePasscodeSetup(session.hasPassword())" />
+          </template>
           <v-card-actions class="ma-0 pa-0">
             <v-row class="align-start" density="compact">
               <v-col cols="12" sm="6">
@@ -140,7 +144,7 @@
                   variant="flat"
                   color="button"
                   class="action-change-password"
-                  :disabled="isPublic || isDemo || user.Name === '' || getProvider() !== 'local'"
+                  :disabled="isPublic || isDemo || user.Name === '' || !['local', 'social'].includes(getProvider())"
                   @click.stop="showDialog('password')"
                 >
                   {{ $gettext(`Change Password`) }}
@@ -338,6 +342,8 @@
 </template>
 
 <script>
+import PasskeySettings from "component/auth/passkey-settings.vue";
+import SignInMethods from "component/settings/sign-in-methods.vue";
 import PSettingsApps from "component/settings/apps.vue";
 import PSettingsConnectedApps from "component/settings/connected-apps.vue";
 import PSettingsPasscode from "component/settings/passcode.vue";
@@ -350,6 +356,8 @@ import { rules } from "common/form";
 export default {
   name: "PSettingsAccount",
   components: {
+    SignInMethods,
+    PasskeySettings,
     PSettingsApps,
     PSettingsConnectedApps,
     PSettingsPasscode,

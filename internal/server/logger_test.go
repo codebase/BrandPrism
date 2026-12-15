@@ -12,6 +12,17 @@ import (
 )
 
 func TestLogger(t *testing.T) {
+	t.Run("OmitsSignInQueries", func(t *testing.T) {
+		hook := captureRecoveryLog(t, logrus.DebugLevel)
+		router := gin.New()
+		router.Use(Logger())
+		for _, path := range []string{"/photos/api/v1/auth/github/callback", "/api/v1/oidc/redirect", "/library/login"} {
+			router.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, path+"?code=private&state=private&flow=private", nil))
+			require.NotNil(t, hook.LastEntry())
+			assert.Contains(t, hook.LastEntry().Message, path)
+			assert.NotContains(t, hook.LastEntry().Message, "private")
+		}
+	})
 	t.Run("RedactsManagedDownloads", func(t *testing.T) {
 		hook := captureRecoveryLog(t, logrus.DebugLevel)
 		router := gin.New()

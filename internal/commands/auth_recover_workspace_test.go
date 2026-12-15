@@ -59,6 +59,8 @@ func recoveryFixture(t *testing.T, preview bool) (string, *sql.DB) {
 		exec("INSERT INTO brands(brand_uid) VALUES('kept')")
 	} else {
 		require.NoError(t, g.Migrator().CreateTable(&entity.AgentPolicy{}))
+		require.NoError(t, g.Migrator().CreateTable(&entity.SocialLink{}))
+		exec("INSERT INTO auth_social_links(digest, user_uid, provider, binding) VALUES('example', 'previous', 'github', 'example')")
 		exec("INSERT INTO agent_policies(client_uid,disabled) VALUES('c000000000000005',0)")
 		exec("INSERT INTO brands(brand_uid,public_kit) VALUES('kept',1)")
 		require.NoError(t, g.Migrator().CreateTable(&entity.Campaign{}))
@@ -107,11 +109,13 @@ func TestRecoverWorkspace(t *testing.T) {
 			recoveryCount(t, db, "brands WHERE brand_uid='kept'", 1)
 			if version == "preview" {
 				recoveryCount(t, db, "sqlite_master WHERE name='agent_policies'", 0)
+				recoveryCount(t, db, "sqlite_master WHERE name='auth_social_links'", 0)
 				recoveryCount(t, db, "sqlite_master WHERE name='campaigns'", 0)
 				recoveryCount(t, db, "pragma_table_info('brands') WHERE name='public_kit'", 0)
 			} else {
 				recoveryCount(t, db, "brands WHERE public_kit=0", 1)
 				recoveryCount(t, db, "agent_policies WHERE disabled=1", 1)
+				recoveryCount(t, db, "auth_social_links", 0)
 				recoveryCount(t, db, "campaigns WHERE brand_id='kept' AND share_brief=0", 3)
 				recoveryCount(t, db, "campaigns WHERE campaign_uid='shared' AND brief='Keep this brief' AND due_date='2028-02-29' AND revision=8", 1)
 				recoveryCount(t, db, "campaigns WHERE campaign_uid='private' AND brief='Team only' AND revision=4", 1)

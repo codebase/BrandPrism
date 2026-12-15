@@ -195,7 +195,7 @@ export function canManageAgents(config, session, staticDemo) {
   return Boolean(
     !staticDemo && !config.isPublic() && !config.isDemo() && !config.isPortal() &&
     session.isSuperAdmin() && !session.hasScope() && session.isAuthenticated() && !session.user?.BasePath &&
-    ["local", "default", "ldap", "oidc"].includes(session.getProvider()) &&
+    ["local", "default", "ldap", "oidc", "social"].includes(session.getProvider()) &&
     config.values.disable?.settings === false && config.feature("settings") && config.allow("config", "manage")
   );
 }

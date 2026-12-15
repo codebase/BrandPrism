@@ -518,7 +518,16 @@ func (m *User) Delete() (err error) {
 		event.AuditErr([]string{"user %s", "delete", "failed to remove sessions", status.Error(err)}, m.RefID)
 	}
 
-	err = Db().Delete(m).Error
+	// Restoring a deleted account must never restore its sign-in links.
+	err = Db().Transaction(func(tx *gorm.DB) error {
+		if err := tx.Delete(m).Error; err != nil {
+			return err
+		}
+		if err := deletePasskeys(tx, m.UserUID); err != nil {
+			return err
+		}
+		return deleteSocialLinks(tx, m.UserUID)
+	})
 
 	FlushSessionCache()
 

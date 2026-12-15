@@ -87,7 +87,7 @@ func authorizeAgentOwner(c *gin.Context) {
 	}
 	provider := s.GetProvider()
 	login := (provider.SupportsPasswordAuthentication() && authn.GrantPassword.Equal(s.GrantType)) ||
-		(provider.IsOIDC() && authn.GrantAuthorizationCode.Equal(s.GrantType))
+		(provider.IsFederatedLogin() && authn.GrantAuthorizationCode.Equal(s.GrantType))
 	if !login || !s.IsSuperAdmin() || !s.IsRegistered() || s.IsClient() || s.IsApplication() || s.HasScope() || s.HasClient() ||
 		s.GetUser().GetBasePath() != "" || s.VerifyStored() != nil {
 		AbortForbidden(c)

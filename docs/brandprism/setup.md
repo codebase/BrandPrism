@@ -177,6 +177,10 @@ The first start installs missing dependencies, builds the client and server if n
 
 All local launchers use password authentication, session-bound previews and a separate private data directory. WebDAV and optional AI classification are disabled. If the launcher reports an ownership problem or configuration override, review the indicated file and back up existing data before changing anything.
 
+## Sign in with Google, Microsoft or GitHub
+
+In a current source build, open **Administration → Sign-In Methods** to register, test and enable providers. The [sign-in guide](sign-in.md) covers invitations, personal account links, passkeys and recovery.
+
 ## Brand Setup
 
 On preview 2 or a [current source build](#build-from-source), an empty library offers a setup guide to unrestricted administrators who can edit kits and upload files. Open **Settings → General → Brand Setup** to replay it, even after dismissal. The older `v0.1.0-preview.1` image lacks this guide.

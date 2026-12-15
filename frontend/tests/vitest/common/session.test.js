@@ -50,6 +50,26 @@ describe("common/session", () => {
     expect(session.authToken).toBe(null);
   });
 
+  it("applies a provider session to the selected storage before announcing sign-in", () => {
+    const storage = new StorageShim();
+    const session = new Session(storage, createConfig("/library", "ns-provider"));
+    session.useSessionStorage();
+    const onLogin = vi.spyOn(session, "onLogin").mockImplementation(() => {
+      expect(session.isAuthenticated()).toBe(true);
+    });
+    try {
+      session.finishLogin({ data: { session_id: "provider-session", access_token: "provider-token", provider: "social" } });
+      expect(onLogin).toHaveBeenCalledOnce();
+      expect(session.getProvider()).toBe("social");
+      expect(session.hasPassword()).toBe(true);
+      expect(session.sessionStorage.getItem("session.token")).toBe("provider-token");
+      expect(storage.getItem("session.token")).toBeNull();
+    } finally {
+      session.reset();
+      onLogin.mockRestore();
+    }
+  });
+
   it("should set, get and delete token", () => {
     const storage = new StorageShim();
     const session = new Session(storage, $config);

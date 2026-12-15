@@ -54,7 +54,7 @@ func usersResetAction(ctx *cli.Context) error {
 		}
 
 		// Drop existing user management tables.
-		if err := db.Migrator().DropTable(&entity.User{}, &entity.UserDetails{}, &entity.UserSettings{}, &entity.UserShare{}, &entity.Passcode{}, &entity.Session{}); err != nil {
+		if err := db.Migrator().DropTable(&entity.User{}, &entity.UserDetails{}, &entity.UserSettings{}, &entity.UserShare{}, &entity.Passcode{}, &entity.Session{}, &entity.SocialLink{}, &entity.Passkey{}); err != nil {
 			return cli.Exit(err, 1)
 		}
 
@@ -85,6 +85,14 @@ func usersResetAction(ctx *cli.Context) error {
 
 		// Re-create auth_sessions.
 		if err := entity.CreateTable(db, &entity.Session{}); err != nil {
+			return cli.Exit(err, 1)
+		}
+
+		if err := entity.CreateTable(db, &entity.SocialLink{}); err != nil {
+			return cli.Exit(err, 1)
+		}
+
+		if err := entity.CreateTable(db, &entity.Passkey{}); err != nil {
 			return cli.Exit(err, 1)
 		}
 

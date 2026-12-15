@@ -31,7 +31,7 @@ func Logger() gin.HandlerFunc {
 		// The URL itself grants access to one approved managed file.
 		if prefix, _, ok := strings.Cut(path, "/public/asset-links/"); ok {
 			path = prefix + "/public/asset-links/[redacted]"
-		} else if raw != "" {
+		} else if raw != "" && !strings.Contains(path, "/api/v1/auth/") && !strings.HasSuffix(path, "/oidc/redirect") && !strings.HasSuffix(path, "/login") && !strings.HasSuffix(path, "/settings/account") {
 			path = path + "?" + raw
 		}
 

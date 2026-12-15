@@ -23,6 +23,7 @@ Additional information can be found in our Developer Guide:
 
 */
 
+import { canManageSignIn } from "component/admin/access";
 import Photos from "page/photos.vue";
 import Albums from "page/albums.vue";
 import AlbumPhotos from "page/album/photos.vue";
@@ -205,7 +206,7 @@ export default [
     path: "/admin/:pathMatch(.*)*",
     component: Admin,
     meta: {
-      title: $gettext("Settings"),
+      title: $gettext("Administration"),
       requiresAuth: true,
       settings: true,
       background: "background",
@@ -213,7 +214,7 @@ export default [
     beforeEnter: (to, from, next) => {
       if ($session.loginRequired()) {
         next({ name: loginRoute });
-      } else if ($config.deny("users", "access_all")) {
+      } else if (!canManageSignIn($config, $session, $config.values?.staticDemo)) {
         next({ name: $session.getDefaultRoute() });
       } else {
         next();

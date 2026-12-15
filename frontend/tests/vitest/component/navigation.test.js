@@ -58,6 +58,9 @@ function mountNavigation({
 
   const configMock = {
     ...baseConfig,
+    isPublic: () => isPublic,
+    isDemo: () => false,
+    isPortal: () => false,
     getName: baseConfig.getName || vi.fn(() => "PhotoPrism"),
     getAbout: baseConfig.getAbout || vi.fn(() => "About"),
     getIcon: baseConfig.getIcon || vi.fn(() => "/icon.png"),
@@ -92,6 +95,8 @@ function mountNavigation({
 
   const session = {
     auth: sessionAuth,
+    getProvider: () => "local",
+    isAuthenticated: () => sessionAuth,
     isAdmin: vi.fn(() => true),
     isSuperAdmin: vi.fn(() => true),
     hasScope: vi.fn(() => false),
@@ -172,6 +177,26 @@ describe("component/navigation", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  describe("administration", () => {
+    it("keeps the labeled administration link in both sidebar sizes", async () => {
+      const { wrapper } = mountNavigation({ routeName: "admin", renderMenu: true, allowMock: () => true });
+      expect(wrapper.get(".nav-administration").attributes("data-route")).toBe("/admin");
+      expect(wrapper.get(".nav-administration").attributes("data-active")).toBe("true");
+      await wrapper.setData({ isMini: true });
+      expect(wrapper.get(".nav-administration").attributes("aria-label")).toBe("Administration");
+      wrapper.unmount();
+    });
+
+    it.each([
+      { isPublic: true }, { staticDemo: true }, { sessionOverrides: { hasScope: () => true } },
+      { sessionOverrides: { isSuperAdmin: () => false } }, { featureOverrides: { settings: false } },
+    ])("hides the administrator link for restricted sessions", (options) => {
+      const { wrapper } = mountNavigation({ renderMenu: true, allowMock: () => true, ...options });
+      expect(wrapper.find(".nav-administration").exists()).toBe(false);
+      wrapper.unmount();
+    });
   });
 
   describe("brand navigation", () => {
