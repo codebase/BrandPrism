@@ -30,6 +30,77 @@ test("only explicit permission and a missing library lead to a new install follo
   assert.deepEqual(result, { ...ready, installed: true, version: "test" });
 });
 
+test("new libraries respect storage choices and refuse to discard S3 settings", async () => {
+  const absent = { ok: false, state: "absent", url };
+  const ready = { ok: true, state: "ready", url };
+  const inspect = async query => query.url ? ready : absent;
+  const calls = [];
+  const install = async action => {
+    calls.push(action);
+    return { ok: true, version: "test", url };
+  };
+  const options = { install: true, storage: "local" };
+  for (const [storage, env] of [
+    ["s3", {}], ["local", { BRANDPRISM_S3_BUCKET: "private-value" }],
+    [undefined, { BRANDPRISM_ASSET_STORAGE: "s3" }], [undefined, { BRANDPRISM_ASSET_STORAGE: "typo" }],
+    ["local", { BRANDPRISM_ASSET_STORAGE: "local", BRANDPRISM_S3_SECRET_ACCESS_KEY_FILE: "/private-value" }],
+  ]) {
+    const result = await prepareLibrary({ ...options, storage }, inspect, install, env);
+    assert.equal(result.state, "storage_setup_required");
+    assert.equal(result.ok, false);
+    assert.equal(result.installed, false);
+    assert.doesNotMatch(JSON.stringify(result), /private-value/);
+  }
+  assert.deepEqual(calls, []);
+  const result = await prepareLibrary(options, inspect, install, { BRANDPRISM_ASSET_STORAGE: "local" });
+  assert.equal(result.installed, true);
+  assert.deepEqual(calls, ["install"]);
+});
+
+test("storage choices cannot repoint existing libraries or turn public health into backend verification", async () => {
+  const never = () => assert.fail("attempted installation");
+  for (const storage of ["s3", "local"]) {
+    for (const state of ["blocked", "ambiguous", "upgrade_required"]) {
+      const original = { ok: false, state, next: "Original guidance" };
+      assert.equal(await prepareLibrary({ storage, install: true }, async () => original, never, {}), original);
+    }
+    const ready = { ok: true, state: "ready", url, capabilities: { assetReview: 1 } };
+    const result = await prepareLibrary({ storage, install: true }, async () => ready, never, {});
+    assert.equal(result.state, "storage_confirmation_required");
+    assert.equal(result.requested, storage);
+    assert.equal(result.url, url);
+    assert.equal(result.ok, false);
+    assert.equal(await prepareLibrary({ url }, async () => ready, never, {}), ready);
+  }
+});
+
+test("storage guidance and validation are offline and disclose no local values", () => {
+  const env = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot,
+    BRANDPRISM_ASSET_STORAGE: "s3", BRANDPRISM_S3_REGION: "private-region", BRANDPRISM_S3_BUCKET: "private-bucket",
+    BRANDPRISM_S3_ACCESS_KEY_ID_FILE: "/private-missing/access", BRANDPRISM_S3_SECRET_ACCESS_KEY_FILE: "/private-missing/secret" };
+  const run = (args, extra = {}, expected = 0) => {
+    const child = spawnSync(process.execPath, ["scripts/brandprism-agent.mjs", "storage", ...args],
+      { encoding: "utf8", env: { ...env, ...extra }, timeout: 4000 });
+    assert.equal(child.status, expected, child.stderr);
+    assert.equal(child.stderr, "");
+    assert.doesNotMatch(child.stdout, /private-(?:bucket|region|missing|value)/);
+    const output = JSON.parse(child.stdout);
+    assert.equal(output.applied, false);
+    return output;
+  };
+  assert.equal(run([]).recommended, "local");
+  assert.equal(run(["local"]).quick_install, true);
+  const plan = run(["s3"]);
+  assert.equal(plan.quick_install, false);
+  assert.ok(plan.required.includes("BRANDPRISM_S3_SECRET_ACCESS_KEY_FILE"));
+  const valid = run(["s3", "--check"]);
+  assert.equal(valid.state, "storage_settings_checked");
+  assert.equal(valid.bucket_verified, false);
+  const invalid = run(["s3", "--check"], { BRANDPRISM_S3_SECRET_ACCESS_KEY: "private-value" }, 1);
+  assert.equal(invalid.state, "storage_invalid");
+  assert.ok(invalid.issues.length);
+});
+
 test("the browser form only accepts one local exported profile for the chosen library", async () => {
   assert.deepEqual(publicProfile(profile, endpoint), profile);
   for (const change of [{ client_secret: "never" }, { token: "never" }, { redirect_uri: "https://other.example/" }]) {
@@ -121,7 +192,10 @@ test("launch configuration supports spaces and contains only the local command a
 
 test("bad flags cannot start setup, select multiple libraries or disclose argument values", () => {
   for (const args of [["discover", "--install"], ["start", "--install", "--url", url], ["start", "--url", url, "--url", url],
-    ["stdio", "--install"], ["start", "--token", "private-value"]]) {
+    ["stdio", "--install"], ["start", "--token", "private-value"],
+    ["setup", "--install", "--storage", "private-value"], ["storage", "private-value"],
+    ["storage", "local", "--check"], ["storage", "s3", "--secret", "private-value"],
+    ["storage", "--check"], ["storage", "s3", "--install"], ["storage", "s3", "local"]]) {
     const result = spawnSync(process.execPath, ["scripts/brandprism-agent.mjs", ...args], { encoding: "utf8", timeout: 3000 });
     assert.equal(result.status, 1);
     assert.equal(result.stdout, "");

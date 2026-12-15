@@ -12,9 +12,13 @@
 
 Send the website or this repository to an agent that can run commands on your computer. Try this first request.
 
-> Set up https://github.com/codebase/BrandPrism on this computer. Reuse my existing library or install a private one. Connect to my brand and show me my colors. Leave sign-in and approval to me.
+> Set up https://github.com/codebase/BrandPrism on this computer. Reuse my existing library. For a new library, help me choose local disk or S3 before installing. Connect to my brand and show me my colors. Leave sign-in and approval to me.
 
 **Agents can [start here](scripts/AGENTS.md)** or use the [standalone toolkit](https://brandprism.app/brandprism-agent.zip) and [checksum](https://brandprism.app/brandprism-agent.zip.sha256). From this checkout, use Node.js 24.15+ and a running Docker engine with Compose v2 and Linux containers for new installs.
+
+**Where do files go?** Preview 3 uses local disk. Your agent can [compare storage options](scripts/AGENTS.md#choose-storage) and check S3 settings without reading credentials. S3 requires a compatible build and a private bucket. Copy a setup prompt for [local disk](https://brandprism.app/install#agent-local), [S3 planning](https://brandprism.app/install#agent-s3) or [help choosing](https://brandprism.app/install#agent).
+
+For local setup and a first color check, run
 
 ```sh
 node scripts/brandprism-agent.mjs start --install --open --colors

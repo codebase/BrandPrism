@@ -30,6 +30,28 @@ Expand-Archive $zip -DestinationPath .
 Set-Location brandprism
 ```
 
+## Choose storage
+
+Run `node scripts/brandprism-agent.mjs discover` before an installation. **Reuse an existing library as configured.** Never infer its storage from health, a connected kit or a directory name. For a requested change, confirm the project and protect both the database and the original files before planning a switch.
+
+For a new library, respect the owner's preference. If undecided, run `node scripts/brandprism-agent.mjs storage` and ask once, “Should new files stay on this computer, or do you already have a private S3-compatible bucket?” Both choices are self-hosted.
+
+- **Local disk** is the simplest start. Preview 3 stores the library in a private Docker volume. Allow space for originals, versions, previews and a separate backup. For a new library, add `--storage local` to the authorized install command below.
+- **S3-compatible storage** is for owners who already operate a bucket and accept their provider's costs. A supporting server writes new managed files and versions there. The app, database, indexed originals, cache and temporary files still need disk. Preview 3's quick installer is local only. Never silently fall back to it, edit a managed Compose file or put a `.env` file in `~/BrandPrism`.
+
+### Plan S3 with the owner
+
+1. Run `node scripts/brandprism-agent.mjs storage s3`. This is an offline plan. Confirm that the **selected revision** implements S3 and read its `docs/brandprism/storage.md`. For a source Docker build, also require its matching `compose.brandprism.s3.yaml`. If support is missing, report that limitation and offer to wait for a compatible release or use an explicitly authorized source build. The downloaded toolkit is not a server checkout.
+2. Ask which provider the owner uses. For Amazon S3, use the bucket's signing region and leave the endpoint unset. For another provider, confirm the signing region, HTTPS origin without a path or credentials, and whether path-style addressing is required. Choose a private bucket and a dedicated prefix for this library. Do not create billable resources or change access policies without permission.
+3. Have the owner set `BRANDPRISM_ASSET_STORAGE=s3`, `BRANDPRISM_S3_BUCKET`, `BRANDPRISM_S3_REGION` and a stable `BRANDPRISM_S3_PREFIX` (default `brandprism`). Use `BRANDPRISM_S3_ENDPOINT` and `BRANDPRISM_S3_PATH_STYLE` only as needed. They supply separate absolute paths in `BRANDPRISM_S3_ACCESS_KEY_ID_FILE` and `BRANDPRISM_S3_SECRET_ACCESS_KEY_FILE`. Keep the files private, outside the checkout, library, import and backup directories. The two-file Compose overlay is for long-lived credentials. Temporary credentials require a launcher that explicitly mounts and passes `BRANDPRISM_S3_SESSION_TOKEN_FILE` too. Never request, open, print, copy or commit key contents. Do not dump the environment or resolved Compose configuration.
+4. In the owner's configured shell, run `node scripts/brandprism-agent.mjs storage s3 --check`. It checks setting formats only, without reading key files or contacting storage. Resolve reported issues before proceeding. If the owner wants a plan only, stop here.
+5. For an authorized **fresh source Docker install**, verify the local engine, port and absence of a conflicting project or volume. From the matching checkout, validate with `docker compose -p brandprism -f compose.brandprism.yaml -f compose.brandprism.s3.yaml config --quiet`. If the project is new and the owner authorized this source build, follow its storage guide to launch with both files, typically `docker compose -p brandprism -f compose.brandprism.yaml -f compose.brandprism.s3.yaml up --build -d --wait`. Keep the same project and overlays on restart. The standard `setup --install` and `brandprism-source.mjs` commands do not apply this overlay.
+6. Discover the actual loopback URL, then have the owner confirm **Settings → Content → Managed Files** shows the expected destination for new uploads. Before any bulk transfer, verify an authorized, non-sensitive test file by uploading and downloading the same version and comparing hashes. For large media, include an approved sample over 16 MiB to test multipart transfers. Report configuration, startup, destination and read-back separately. A settings check alone never verifies bucket access. Continue with `start --url URL --open` only when connection is requested.
+
+A change applies to future writes. Existing versions stay where they were saved. Keep the local volume and the original S3 endpoint, region, bucket, prefix and credential access, including when switching new writes back to disk. Finish or pause imports first and verify the destination before resuming. A volume snapshot omits remote objects. Protect both stores and the matching database, keep key recovery separate, and test restoration before retiring anything.
+
+If setup returns `storage_setup_required`, follow the S3 checklist or resolve conflicting settings with the owner. On `storage_confirmation_required`, confirm the existing destination before connecting without a storage flag. Do not retry an install with the flag removed to bypass either result.
+
 ## Run the requested workflow
 
 - **Check only** with `node scripts/brandprism-agent.mjs discover`. This checks private access and server capabilities. For a specific existing library append `--url http://127.0.0.1:2342/` with its actual port.

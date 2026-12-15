@@ -14,7 +14,7 @@ const entries = [
   "docker/brandprism/release-history/v0.1.0-preview.1.json", "docker/brandprism/release-history/v0.1.0-preview.1.yaml",
   "docker/brandprism/release-history/v0.1.0-preview.2.json", "docker/brandprism/release-history/v0.1.0-preview.2.yaml",
   "scripts/brandprism.mjs", "scripts/installation.mjs", "scripts/recovery-volume.mjs",
-  ...["agent", "connect", "discover", "docker", "grid", "import", "local", "mcp", "pair", "scan", "stdio", "verify", "zip"]
+  ...["agent", "connect", "discover", "docker", "grid", "import", "local", "mcp", "pair", "scan", "stdio", "storage-check", "verify", "zip"]
     .map(name => "scripts/brandprism-" + name + ".mjs"),
 ].sort();
 
@@ -44,6 +44,12 @@ test("the agent download contains only reviewed runtime files and runs independe
     cwd, env: { PATH: dirname(process.execPath) }, encoding: "utf8",
   });
   assert.match(help, /brandprism/i);
+  const plan = JSON.parse(execFileSync("./scripts/brandprism-agent.mjs", ["storage", "s3"], {
+    cwd, env: { PATH: dirname(process.execPath) }, encoding: "utf8",
+  }));
+  assert.equal(plan.state, "storage_plan");
+  assert.equal(plan.quick_install, false);
+  assert.equal(plan.applied, false);
   for (const file of entries.filter(path => path.endsWith(".mjs"))) {
     await import(pathToFileURL(join(cwd, file)));
   }

@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { connection } from "./brandprism-connect.mjs";
 import { importSource, ImportError } from "./brandprism-import.mjs";
 import { discover } from "./brandprism-discover.mjs";
+import { checkS3 } from "./brandprism-storage-check.mjs";
 import { pair, publicProfile } from "./brandprism-pair.mjs";
 import { frames, serveStdio } from "./brandprism-stdio.mjs";
 import { manage } from "./brandprism.mjs";
@@ -14,9 +15,11 @@ const help = `BrandPrism · local agent tools · Node 24.15+
 node scripts/brandprism-agent.mjs <command> [options]
 
 discover [--url URL]                     Check for a private local library
-setup [--install] [--url URL]            Verify the app without connecting
+storage [local|s3]                       Compare destinations or plan one offline
+storage s3 --check                       Validate setting formats without reading keys
+setup [--install] [--url URL] [--storage local|s3]   Verify without connecting
 start [--install] [--url URL] [--open]  Connect with browser approval and verify one kit
-      [--profile FILE | --save-profile NEW_FILE] [--colors] [--session]
+      [--storage local|s3] [--profile FILE | --save-profile NEW_FILE] [--colors] [--session]
 import --source FOLDER_OR_ZIP [--folder PATH] [--flat] [--as-archive]
        [--campaign UID] [--brief-revision N]       Preview locally without connecting
        [--submit --plan HASH --journal DIR] [--resume] [--limit N] [--profile FILE] [--open]
@@ -24,6 +27,8 @@ config --profile FILE [--format json|vscode|codex]   Print a local MCP configura
 stdio --profile FILE [--open]            Serve live authorized MCP tools on stdio
 
 Use --install only for an authorized new library. Never replaces a detected app.
+On setup/start, --storage local|s3 expresses a preference. The quick installer
+uses local disk. An S3 request stops for owner setup before installation or login.
 --open opens the temporary owner page on this computer. Profiles contain no tokens.
 --colors returns the kit palette. --session keeps the connection open for JSON lines.
 Send {"op":"tools"}, {"name":"list_brands","arguments":{}} or {"op":"close"}.
@@ -32,8 +37,8 @@ See https://brandprism.app/AGENTS.md for the workflow and transfer helpers.`;
 const json = value => console.log(JSON.stringify(value));
 const diagnostic = value => console.error(JSON.stringify(value));
 const optionNames = {
-  discover: ["url"], setup: ["url", "install"],
-  start: ["url", "install", "open", "profile", "save-profile", "colors", "session"],
+  discover: ["url"], storage: ["check"], setup: ["url", "install", "storage"],
+  start: ["url", "install", "storage", "open", "profile", "save-profile", "colors", "session"],
   import: ["source", "folder", "flat", "as-archive", "campaign", "brief-revision", "submit", "plan", "journal",
     "resume", "limit", "profile", "url", "open", "save-profile"],
   config: ["profile", "format"], stdio: ["profile", "open"],
@@ -45,12 +50,16 @@ function argumentsFor(args) {
   if (!Object.hasOwn(optionNames, command)) {
     throw new Error();
   }
+  const backend = command === "storage" && rest.length && !rest[0].startsWith("-") ? rest.shift() : undefined;
   const options = Object.fromEntries(optionNames[command].map(k => [k, {
-    type: ["install", "open", "colors", "session", "flat", "as-archive", "submit", "resume"].includes(k) ? "boolean" : "string",
+    type: ["check", "install", "open", "colors", "session", "flat", "as-archive", "submit", "resume"].includes(k) ? "boolean" : "string",
   }]));
   const { values, tokens } = parseArgs({ args: rest, options, tokens: true });
   if (tokens.length !== Object.keys(values).length ||
       Object.values(values).some(v => typeof v === "string" && (!v.trim() || v.startsWith("-"))) ||
+      (backend !== undefined && !["local", "s3"].includes(backend)) ||
+      (values.check && backend !== "s3") ||
+      (values.storage !== undefined && !["local", "s3"].includes(values.storage)) ||
       (values.install && (values.url || values.profile)) || (values.profile && values["save-profile"]) ||
       (["config", "stdio"].includes(command) && !values.profile) ||
       (command === "import" && (!values.source || (values.submit && (!values.journal || !values.plan)) ||
@@ -58,12 +67,71 @@ function argumentsFor(args) {
       (values.format && !["json", "vscode", "codex"].includes(values.format))) {
     throw new Error();
   }
-  return { command, ...values };
+  return { command, backend, ...values };
+}
+
+const storageGuide = "https://github.com/codebase/BrandPrism/blob/main/scripts/AGENTS.md#choose-storage";
+const localSummary = "Keep managed files on this computer in the private Docker volume. Allow space for previous versions and backups.";
+const s3Summary = "A supporting build can write new managed files and versions to a private S3-compatible bucket. The database, indexed originals and working files stay local.";
+const s3Setup = "The quick installer uses local disk. For S3, use a build and launcher that explicitly support it. Keep the current library unchanged.";
+
+// storagePlan is offline, including when invoked without Docker or an installed app.
+// A syntactically valid environment says nothing about the running server or bucket.
+function storagePlan(backend, check) {
+  const common = { guide: storageGuide, applied: false };
+  if (!backend) {
+    return { ...common, ok: true, state: "storage_options", recommended: "local",
+      choices: { local: localSummary, s3: s3Summary },
+      next: "Preserve an existing library. For a new one, ask where managed files should go, then run storage local or storage s3." };
+  }
+  if (backend === "local") {
+    return { ...common, ok: true, state: "storage_plan", backend, quick_install: true, summary: localSummary,
+      next: "Run discover first. For an authorized new local library use setup --install --storage local. Keep separate backups." };
+  }
+  const remote = { ...common, backend, quick_install: false, summary: s3Summary, bucket_verified: false,
+    source: "Check the selected source revision for docs/brandprism/storage.md and compose.brandprism.s3.yaml before using Docker. The toolkit alone cannot start an S3 build." };
+  if (check) {
+    const issues = checkS3(process.env);
+    return { ...remote, ok: !issues.length, state: issues.length ? "storage_invalid" : "storage_settings_checked", issues,
+      next: issues.length ? "Correct the listed settings locally. Never paste credentials into chat." :
+        "Only setting formats passed. " + s3Setup + " Confirm the destination in Settings and verify an authorized test upload and download." };
+  }
+  return { ...remote, ok: true, state: "storage_plan",
+    questions: ["Amazon S3 or a compatible service?", "Which private bucket, region and dedicated prefix?",
+      "For a compatible service, what HTTPS origin and path style does the provider require?"],
+    required: ["BRANDPRISM_ASSET_STORAGE=s3", "BRANDPRISM_S3_BUCKET", "BRANDPRISM_S3_REGION",
+      "BRANDPRISM_S3_ACCESS_KEY_ID_FILE", "BRANDPRISM_S3_SECRET_ACCESS_KEY_FILE"],
+    optional: ["BRANDPRISM_S3_ENDPOINT", "BRANDPRISM_S3_PATH_STYLE", "BRANDPRISM_S3_PREFIX", "BRANDPRISM_S3_SESSION_TOKEN_FILE"],
+    credentials: "Use separate absolute file paths. Temporary credentials require a launcher that also mounts the session token.",
+    next: s3Setup + " The owner supplies private key files outside the library. Run storage s3 --check in the configured shell. Existing versions stay in their original store." };
+}
+
+// The pinned installer has a single local volume. Never let it silently discard
+// a requested object store or settings retained to read earlier remote versions.
+function storageGate(found, storage, install, env) {
+  if (found.state === "ready" && storage) {
+    return { ok: false, state: "storage_confirmation_required", requested: storage, url: found.url, guide: storageGuide,
+      next: "Keep this library. Ask its owner to verify the destination in Settings → Content → Managed Files. After confirmation, connect with start --url URL without a storage flag." };
+  }
+  if (found.state !== "absent" || (!install && storage !== "s3")) {
+    return null;
+  }
+  const custom = Object.keys(env).some(key => /^BRANDPRISM_(S3|ASSET_STORAGE)/i.test(key) && env[key] &&
+    !(key === "BRANDPRISM_ASSET_STORAGE" && env[key] === "local"));
+  if (storage === "s3" || custom) {
+    return { ok: false, state: "storage_setup_required", guide: storageGuide, installed: false,
+      next: s3Setup + " Review the selected storage and run storage s3 for the setup checklist." };
+  }
+  return null;
 }
 
 // prepareLibrary never starts, updates or replaces an existing installation.
-export async function prepareLibrary({ url, install, progress }, inspect = discover, installer = manage) {
+export async function prepareLibrary({ url, install, storage, progress }, inspect = discover, installer = manage, env = process.env) {
   const found = await inspect({ url });
+  const gate = storageGate(found, storage, install, env);
+  if (gate) {
+    return gate;
+  }
   if (found.state !== "absent" || !install || url !== undefined) {
     return found;
   }
@@ -214,6 +282,11 @@ export async function main(args) {
     }
     const options = argumentsFor(args);
     const { command, profile: file } = options;
+    if (command === "storage") {
+      const report = storagePlan(options.backend, options.check);
+      json(report);
+      return report.ok ? 0 : 1;
+    }
     let transfer, status = 0;
     if (command === "import") {
       next = "Choose an accessible folder or valid ZIP. Inspect the local preview before submitting.";
@@ -233,7 +306,7 @@ export async function main(args) {
       return 0;
     }
     next = "Check Docker, network access and the original installation. Preserve existing files and volumes.";
-    const result = await prepareLibrary({ url: options.url ?? saved?.url, install: options.install, progress: diagnostic });
+    const result = await prepareLibrary({ url: options.url ?? saved?.url, install: options.install, storage: options.storage, progress: diagnostic });
     if (!result.ok || ["discover", "setup"].includes(command)) {
       (command === "stdio" ? diagnostic : json)(result);
       return result.ok || (command === "discover" && result.state === "absent") ? 0 : 1;

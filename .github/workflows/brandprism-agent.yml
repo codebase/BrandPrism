@@ -22,7 +22,7 @@ jobs:
           package-manager-cache: false
       - name: Match the live toolkit to the reviewed public source
         run: |
-          node --test --test-concurrency=1 scripts/installation.test.mjs scripts/test/brandprism-{agent,connect,discover,import,scan,stdio,toolkit,zip}.test.mjs
+          node --test --test-concurrency=1 scripts/installation.test.mjs scripts/test/brandprism-{agent,connect,discover,import,scan,stdio,storage-check,toolkit,zip}.test.mjs
           node scripts/brandprism-toolkit.mjs "$RUNNER_TEMP/reference"
           cd "$RUNNER_TEMP"
           for name in brandprism-agent.zip brandprism-agent.zip.sha256 AGENTS.md SKILL.md llms.txt; do
@@ -39,7 +39,14 @@ jobs:
         run: |
           helper="$RUNNER_TEMP/brandprism/scripts/brandprism-agent.mjs"
           node "$helper" discover | jq -e '.state == "absent"'
-          node "$helper" setup --install | jq -e '.ok and .installed and .capabilities.guidedAgents == 1'
+          node "$helper" storage s3 | jq -e '.state == "storage_plan" and .quick_install == false and .applied == false'
+          if node "$helper" setup --install --storage s3 > "$RUNNER_TEMP/storage.json"; then
+            echo "Unexpected automatic S3 setup"
+            exit 1
+          fi
+          jq -e '.state == "storage_setup_required" and .installed == false' "$RUNNER_TEMP/storage.json"
+          node "$helper" discover | jq -e '.state == "absent"'
+          node "$helper" setup --install --storage local | jq -e '.ok and .installed and .capabilities.guidedAgents == 1'
           node scripts/brandprism-agent.mjs setup --install | jq -e '.ok and (.installed | not) and .capabilities.assetReview == 1'
       - name: Test owner consent, scoped tools and human review on this disposable runner
         run: |

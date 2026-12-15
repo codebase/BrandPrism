@@ -31,6 +31,7 @@ const files = [
   "scripts/brandprism-pair.mjs",
   "scripts/brandprism-scan.mjs",
   "scripts/brandprism-stdio.mjs",
+  "scripts/brandprism-storage-check.mjs",
   "scripts/brandprism-verify.mjs",
   "scripts/brandprism-zip.mjs",
   "scripts/brandprism.mjs",

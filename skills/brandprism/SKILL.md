@@ -1,6 +1,6 @@
 ---
 name: brandprism
-description: Use a BrandPrism website or GitHub link to discover, install, connect to or maintain a private BrandPrism library. Connect a brand-scoped MCP client, import local folders and ZIPs, find approved assets by concept, follow changes, submit creative work and revise drafts after human review.
+description: Use a BrandPrism website or GitHub link to discover, install, connect to or maintain a private BrandPrism library. Guide local disk or S3-compatible storage setup, connect a brand-scoped MCP client, import local folders and ZIPs, find approved assets by concept, follow changes, submit creative work and revise drafts after human review.
 ---
 
 # BrandPrism
@@ -10,6 +10,16 @@ Use the user's specified server or checkout. A lookup on an existing library nee
 ## Start from a website or repository link
 
 Use the [quickstart](https://brandprism.app/AGENTS.md) from the user's computer. A current main checkout or [verified toolkit](https://brandprism.app/brandprism-agent.zip) includes `scripts/brandprism-agent.mjs`. If you only have the skill, follow the quickstart to verify the [checksum](https://brandprism.app/brandprism-agent.zip.sha256) and extract the toolkit outside `~/BrandPrism` first. Use Node.js 24.15+ without installing packages.
+
+### Choose storage before installing
+
+Run `node scripts/brandprism-agent.mjs discover` first. Reuse the existing library without changing storage. For a new install, follow a stated preference or run `node scripts/brandprism-agent.mjs storage` and ask whether managed files should stay on this computer or go to a private S3-compatible bucket. Both are self-hosted. The Preview 3 quick installer uses a local Docker volume.
+
+- For local disk, use the requested install command below. Add `--storage local` for a fresh installation. Leave space for versions and an independent backup.
+- For S3, follow the [storage checklist](https://github.com/codebase/BrandPrism/blob/main/scripts/AGENTS.md#choose-storage). Run `node scripts/brandprism-agent.mjs storage s3`. Verify that the chosen build and launcher support S3. Never fall back to a local installation or change an existing library. The owner supplies private credential files outside the library and checkout. Never ask for raw credentials or open the files. Run `node scripts/brandprism-agent.mjs storage s3 --check` in the configured shell for format checks only. After an authorized setup, verify the owner-visible write destination and an authorized sample upload and download before importing.
+- A storage change only affects new managed writes. Earlier files still need the original volume or bucket and access configuration. Keep a matching database backup and protect the bucket separately. A local volume snapshot alone cannot restore remote objects.
+
+### Install or connect
 
 - Inspect an existing library with `node scripts/brandprism-agent.mjs discover`. For an explicit loopback address add `--url URL`. For an authorized install alone use `node scripts/brandprism-agent.mjs setup --install`.
 - For a requested installation, connection and first color lookup run `node scripts/brandprism-agent.mjs start --install --open --colors`. Omit `--install` for connection only and `--colors` unless requested. Reuse the approved registration with `--profile FILE`. To keep working add `--session` and use a terminal that keeps stdin open. Use the returned `owner_url` on this computer if the browser cannot open. Only the owner signs in, chooses a kit, provides the exported public profile in the local form and approves. Never handle passwords or tokens. Wait for `connected`, the verified brand UID, revision and tool list.
