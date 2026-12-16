@@ -18,6 +18,7 @@ import (
 	"github.com/photoprism/photoprism/internal/entity"
 	"github.com/photoprism/photoprism/internal/photoprism/get"
 	"github.com/photoprism/photoprism/pkg/clean"
+	"github.com/photoprism/photoprism/pkg/dsn"
 	"github.com/photoprism/photoprism/pkg/i18n"
 	"github.com/photoprism/photoprism/pkg/rnd"
 )
@@ -411,6 +412,22 @@ func recordAssetEvent(tx *gorm.DB, s *entity.Session, a *entity.Asset, action, n
 		return errAssetInput
 	}
 	return tx.Create(&entity.AssetEvent{AssetID: a.AssetUID, CreatedBy: s.UserUID, Version: a.Version, Action: action, Note: strings.TrimSpace(note), FeedbackGrantUID: feedbackGrant}).Error
+}
+
+// assetWriteTransaction reserves SQLite's writer before validation reads.
+// A deferred read-to-write upgrade can fail immediately with SQLITE_BUSY,
+// even with a busy timeout. This zero-row statement takes the write lock
+// without changing any row, firing triggers, or forcing read transactions
+// elsewhere to use BEGIN IMMEDIATE. Stage all blob I/O before calling it.
+func assetWriteTransaction(db *gorm.DB, write func(*gorm.DB) error) error {
+	return db.Transaction(func(tx *gorm.DB) error {
+		if tx.Dialector.Name() == dsn.DialectSQLite {
+			if err := tx.Exec("UPDATE assets SET id = id WHERE 0").Error; err != nil {
+				return err
+			}
+		}
+		return write(tx)
+	})
 }
 
 // Keep metadata, the current revision pointer and its activity event atomic.

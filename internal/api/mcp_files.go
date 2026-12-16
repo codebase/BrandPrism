@@ -160,7 +160,7 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 		return out, errAgentSubmit
 	}
 	commit := func() error {
-		return entity.Db().WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		return assetWriteTransaction(entity.Db().WithContext(ctx), func(tx *gorm.DB) error {
 			// Match the policy and client lock order used when disabling an agent.
 			lock := clause.Locking{Strength: "UPDATE"}
 			var current entity.AgentPolicy

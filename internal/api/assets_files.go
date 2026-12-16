@@ -477,7 +477,7 @@ func CreateAsset(router *gin.RouterGroup) {
 			assetError(c, err)
 			return
 		}
-		err = entity.Db().Transaction(func(tx *gorm.DB) error {
+		err = assetWriteTransaction(entity.Db().WithContext(c.Request.Context()), func(tx *gorm.DB) error {
 			if e := validateAssetRelations(tx, a); e != nil {
 				return e
 			}
