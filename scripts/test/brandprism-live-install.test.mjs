@@ -2,7 +2,28 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { composeFile } from "../installation.mjs";
-import { fixtureInstaller, verifyEmptyEngine } from "./brandprism-live-install.mjs";
+import { fixtureInstaller, verifyEmptyEngine, verifyPrivateNetwork } from "./brandprism-live-install.mjs";
+
+test("accepts unbound EXPOSE entries but only publishes the app on loopback", () => {
+  const network = "brandprism-local_default";
+  const loopback = { HostIp: "127.0.0.1", HostPort: "2342" };
+  const app = {
+    HostConfig: { NetworkMode: network, PublishAllPorts: false, PortBindings: { "2342/tcp": [loopback] } },
+    NetworkSettings: { Networks: { [network]: {} }, Ports: { "2342/tcp": [loopback], "2442/tcp": null, "2443/tcp": null } },
+  };
+  verifyPrivateNetwork(app);
+  for (const property of ["HostConfig", "NetworkSettings"]) {
+    for (const ports of [{}, { "2342/tcp": [{ ...loopback, HostIp: "0.0.0.0" }] },
+      { "2342/tcp": [loopback], "2443/tcp": [{ ...loopback, HostPort: "2443" }] }]) {
+      const wrong = structuredClone(app);
+      wrong[property][property === "HostConfig" ? "PortBindings" : "Ports"] = ports;
+      assert.throws(() => verifyPrivateNetwork(wrong));
+    }
+  }
+  assert.throws(() => verifyPrivateNetwork({ ...app, HostConfig: { ...app.HostConfig, PublishAllPorts: true } }));
+  app.NetworkSettings.Networks.extra = {};
+  assert.throws(() => verifyPrivateNetwork(app));
+});
 
 const image = "sha256:" + "1".repeat(64);
 const index = "2".repeat(64);

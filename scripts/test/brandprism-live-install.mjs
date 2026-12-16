@@ -13,6 +13,7 @@ import { homedir, tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { promisify } from "node:util";
 import { status } from "../brandprism-local.mjs";
+import { onlyLocalPort } from "../brandprism-docker.mjs";
 import { testLibrary } from "../brandprism-rehearsal.mjs";
 import { composeFile } from "../installation.mjs";
 
@@ -22,6 +23,17 @@ const url = "http://127.0.0.1:2342/";
 const idPattern = /^sha256:[a-f0-9]{64}$/;
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
 class Refusal extends Error {}
+
+// Linux engines can list unbound EXPOSE entries from the base image as null.
+// Verify both the requested bindings and what Docker actually published.
+export function verifyPrivateNetwork({ HostConfig, NetworkSettings }) {
+  assert.equal(HostConfig.NetworkMode, project + "_default");
+  assert.equal(HostConfig.PublishAllPorts, false);
+  assert.deepEqual(Object.keys(NetworkSettings.Networks), [project + "_default"]);
+  for (const bindings of [HostConfig.PortBindings, NetworkSettings.Ports]) {
+    assert.ok(onlyLocalPort(JSON.stringify(bindings), "2342"));
+  }
+}
 
 export function verifyEmptyEngine(docker, image, tag) {
   if (!idPattern.test(image)) throw new Refusal("Provide the full local image ID.");
@@ -100,8 +112,10 @@ async function live(image, powershell, checkOnly) {
     console.log(JSON.stringify({ context, home, arch, tag, project, volume, shell, host: process.platform }));
     docker("image", "tag", image, tag);
     async function install() {
+      console.log(downloads ? "Reinstall on the stopped project" : "Install on the empty engine");
       const args = powershell ? ["-NoProfile", "-NonInteractive", "-File", installer] : [installer];
       await run(shell, args, { env, cwd: home, windowsHide: true });
+      console.log("Check manifest, project identity and healthy image");
       assert.equal(downloads, 1);
       assert.equal(readFileSync(file, "utf8"), compose);
       const id = docker("ps", "-aq", "--no-trunc");
@@ -112,20 +126,25 @@ async function live(image, powershell, checkOnly) {
       assert.equal(relative(file, labels["com.docker.compose.project.config_files"]), "");
       assert.equal(app.Image, image);
       assert.equal(app.State.Health.Status, "healthy");
-      assert.deepEqual(app.NetworkSettings.Ports, { "2342/tcp": [{ HostIp: "127.0.0.1", HostPort: "2342" }] });
+      console.log("Check private network and persistent volume");
+      verifyPrivateNetwork(app);
       assert.deepEqual(app.Mounts.map(m => [m.Type, m.Name, m.Destination, m.RW]), [["volume", volume, "/data", true]]);
+      console.log("Check readiness and anonymous access");
       assert.ok((await status({ url })).ok);
       return id;
     }
     const library = testLibrary(url);
     const id = await install();
+    console.log("Check administrator sign-in");
     const password = docker("exec", id, "cat", "/data/admin-password");
     assert.ok(/^[a-f0-9]{48}$/.test(password));
     const session = await library.signIn(password);
+    console.log("Upload and verify synthetic file");
     const asset = await library.upload(session, "native-install");
     await library.verify(session, asset);
     docker("stop", id);
     const restarted = await install();
+    console.log("Verify original file after restart");
     await library.verify(await library.signIn(password), asset);
     docker("stop", restarted);
     console.log("Fresh install, private access, upload, stopped reinstall and SHA-256 readback passed. Test resources retained.");
