@@ -9,7 +9,16 @@ case "$profile" in
   *) echo "Expected lean or full" >&2; exit 2 ;;
 esac
 
+image=$(docker image inspect "$image" --format '{{.Id}}')
 docker image inspect "$image" --format '{{.Architecture}} {{.Size}} bytes'
+# Inspect the image before the test's tmpfs hides anything baked into /data.
+docker run --pull=never --rm --network none --read-only --cap-drop ALL \
+  --security-opt no-new-privileges --user 10001:10001 -e HOME=/tmp --entrypoint /bin/sh "$image" -ec '
+    test -d /data && test ! -L /data || exit 1
+    test "$(stat -c %u:%g:%a /data)" = 10001:10001:700
+    entries=$(ls -A /data)
+    test -z "$entries" || { echo "Expected an empty /data in the image. Rebuild before creating a library." >&2; exit 1; }
+  '
 container=$(docker run --pull=never --detach --rm --network none --read-only --cap-drop ALL \
   --security-opt no-new-privileges --memory 4g --cpus 2 \
   --tmpfs /data:rw,uid=10001,gid=10001,mode=0700 --tmpfs /tmp:rw,mode=1777 \
