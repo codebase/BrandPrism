@@ -14,7 +14,8 @@ const random = (bytes = 32) => randomBytes(bytes).toString("hex");
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const baselines = ["v0.1.0-preview.1", "v0.1.0-preview.3"];
 
-function testLibrary(url) {
+export function testLibrary(url) {
+  assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
   async function api(path, token, body) {
     const headers = { Origin: new URL(url).origin, Connection: "close" };
     if (token) headers.Authorization = "Bearer " + token;

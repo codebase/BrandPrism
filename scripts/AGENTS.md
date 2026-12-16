@@ -36,8 +36,8 @@ Run `node scripts/brandprism-agent.mjs discover` before an installation. **Reuse
 
 For a new library, respect the owner's preference. If undecided, run `node scripts/brandprism-agent.mjs storage` and ask once, “Should new files stay on this computer, or do you already have a private S3-compatible bucket?” Both choices are self-hosted.
 
-- **Local disk** is the simplest start. Preview 3 stores the library in a private Docker volume. Allow space for originals, versions, previews and a separate backup. For a new library, add `--storage local` to the authorized install command below.
-- **S3-compatible storage** is for owners who already operate a bucket and accept their provider's costs. A supporting server writes new managed files and versions there. The app, database, indexed originals, cache and temporary files still need disk. Preview 3's quick installer is local only. Never silently fall back to it, edit a managed Compose file or put a `.env` file in `~/BrandPrism`.
+- **Local disk** is the simplest start. The quick installer stores the library in a private Docker volume. Allow space for originals, versions, previews and a separate backup. For a new library, add `--storage local` to the authorized install command below.
+- **S3-compatible storage** is for owners who already operate a bucket and accept their provider's costs. A supporting server writes new managed files and versions there. The app, database, indexed originals, cache and temporary files still need disk. The quick installer is local only. Never silently fall back to it, edit a managed Compose file or put a `.env` file in `~/BrandPrism`.
 
 ### Plan S3 with the owner
 

@@ -13,7 +13,7 @@ Use the [quickstart](https://brandprism.app/AGENTS.md) from the user's computer.
 
 ### Choose storage before installing
 
-Run `node scripts/brandprism-agent.mjs discover` first. Reuse the existing library without changing storage. For a new install, follow a stated preference or run `node scripts/brandprism-agent.mjs storage` and ask whether managed files should stay on this computer or go to a private S3-compatible bucket. Both are self-hosted. The Preview 3 quick installer uses a local Docker volume.
+Run `node scripts/brandprism-agent.mjs discover` first. Reuse the existing library without changing storage. For a new install, follow a stated preference or run `node scripts/brandprism-agent.mjs storage` and ask whether managed files should stay on this computer or go to a private S3-compatible bucket. Both are self-hosted. The quick installer uses a local Docker volume.
 
 - For local disk, use the requested install command below. Add `--storage local` for a fresh installation. Leave space for versions and an independent backup.
 - For S3, follow the [storage checklist](https://github.com/codebase/BrandPrism/blob/main/scripts/AGENTS.md#choose-storage). Run `node scripts/brandprism-agent.mjs storage s3`. Verify that the chosen build and launcher support S3. Never fall back to a local installation or change an existing library. The owner supplies private credential files outside the library and checkout. Never ask for raw credentials or open the files. Run `node scripts/brandprism-agent.mjs storage s3 --check` in the configured shell for format checks only. After an authorized setup, verify the owner-visible write destination and an authorized sample upload and download before importing.
@@ -46,7 +46,7 @@ First identify the requested server, version, existing checkout, port, Docker pr
 
 ### Prebuilt library with guided agents and review
 
-For a fresh installation use the [preview 3 release](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.3). Clone the matching public tag into a new directory with `git clone --branch v0.1.0-preview.3 --depth 1 https://github.com/codebase/BrandPrism.git brandprism-tools` or use a trusted matching checkout. The matching tag includes the local agent helper and release manager.
+For a new library use the signed toolkit from the matching [public release](https://github.com/codebase/BrandPrism/releases) when available. Check the version in `docker/brandprism/release.json` against the chosen release before running the bundled manager. A release tag can predate publication of its final installer catalog. If the versions differ, stop and obtain the matching toolkit. Keep the toolkit outside the installation directory.
 
 For an authorized installation run `node scripts/brandprism.mjs install --yes`. The manager checks release hashes, Docker image identity, the volume and anonymous access. It uses the same location as the quick installer. Expect JSON with `ok: true` and the private URL. Use `node scripts/brandprism.mjs status` to check an existing managed release. For [manual installation](https://github.com/codebase/BrandPrism/blob/main/docs/brandprism/setup.md#manual-install), verify both Compose and image archive checksums before loading anything. Avoid piping network responses into a shell.
 
