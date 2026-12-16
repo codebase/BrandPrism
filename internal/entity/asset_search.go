@@ -160,8 +160,11 @@ func (*Asset) AfterSave(tx *gorm.DB) error {
 	return nil
 }
 
-// FilterAssetTerms selects candidate rows using literal substring phrases on indexed SQLite databases.
-func FilterAssetTerms(db, q *gorm.DB, terms []string, readOnly bool) *gorm.DB {
+// FilterAssetTerms selects candidates without writing. Refreshing from a search
+// can block a concurrent upload when its SQLite transaction promotes a read
+// lock to a write lock. AfterSave batches the work. Until then, the dirty IDs
+// and the caller's exact LIKE predicates cover both new and stale postings.
+func FilterAssetTerms(db, q *gorm.DB, terms []string) *gorm.DB {
 	phrases := make([]string, 0, len(terms))
 	for _, t := range terms {
 		if utf8.ValidString(t) && utf8.RuneCountInString(t) >= 3 && !strings.ContainsRune(t, 0) {
@@ -170,11 +173,6 @@ func FilterAssetTerms(db, q *gorm.DB, terms []string, readOnly bool) *gorm.DB {
 	}
 	if len(phrases) == 0 || !assetIndexAvailable(db) {
 		return q
-	}
-	if !readOnly {
-		if err := refreshAssetIndex(db, 1); err != nil {
-			return q
-		}
 	}
 	// A common phrase or large import backlog can produce almost every row.
 	// In that case the ordered page index with the original LIKE predicates

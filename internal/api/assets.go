@@ -261,7 +261,7 @@ func SearchAssets(router *gin.RouterGroup) {
 			return
 		}
 		if len(terms) > 0 {
-			q = entity.FilterAssetTerms(db, q, terms, get.Config().ReadOnly())
+			q = entity.FilterAssetTerms(db, q, terms)
 			text := clean.SqlLikeAny(entity.DbDialect(), false, "asset_title", "asset_caption", "keywords", "file_name", "asset_folder")
 			ids := clean.SqlLikeAny(entity.DbDialect(), true, "brand_id", "campaign_id")
 			for _, term := range terms {

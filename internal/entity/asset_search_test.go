@@ -30,33 +30,35 @@ func TestAssetTermIndex(t *testing.T) {
 	var enabled bool
 	require.NoError(t, db.Raw("SELECT sqlite_compileoption_used('ENABLE_FTS5')").Row().Scan(&enabled))
 	require.Equal(t, enabled, assetIndexAvailable(db))
-	ids := func(readOnly bool, terms ...string) []int {
+	ids := func(terms ...string) []int {
 		var rows []int
-		q := FilterAssetTerms(db, db.Table("assets"), terms, readOnly)
+		q := FilterAssetTerms(db, db.Table("assets"), terms)
 		require.NoError(t, q.Order("id").Pluck("id", &rows).Error)
 		return rows
 	}
-	require.Equal(t, []int{1, 2}, ids(false, "ox"))
+	require.Equal(t, []int{1, 2}, ids("ox"))
 	if !enabled {
-		require.Equal(t, []int{1, 2}, ids(false, "carpet"))
+		require.Equal(t, []int{1, 2}, ids("carpet"))
 		return
 	}
-	require.Equal(t, []int{1}, ids(false, "ARP", "TOWN"))
+	require.Equal(t, []int{1}, ids("ARP", "TOWN"))
 	require.NoError(t, db.Exec("UPDATE assets SET asset_folder = 'identity/packaging' WHERE id = 2").Error)
-	require.Equal(t, []int{2}, ids(false, "packaging"))
+	require.Equal(t, []int{2}, ids("packaging"))
 	require.NoError(t, db.Exec("UPDATE assets SET asset_folder = 'design' WHERE id = 2").Error)
-	require.Empty(t, ids(false, "packaging"))
+	require.NoError(t, refreshAssetIndex(db, 1))
+	require.Empty(t, ids("packaging"))
 	require.NoError(t, db.Exec("UPDATE assets SET keywords = ? WHERE id = 2", `he"llo`).Error)
-	require.Equal(t, []int{2}, ids(true, `he"llo`))
-	require.Equal(t, []int{2}, ids(false, `he"llo`))
+	require.Equal(t, []int{2}, ids(`he"llo`))
+	require.NoError(t, refreshAssetIndex(db, 1))
+	require.Equal(t, []int{2}, ids(`he"llo`))
 	require.NoError(t, db.Exec("INSERT INTO assets(id,asset_caption) VALUES(3,'carpet')").Error)
-	require.Equal(t, []int{1, 3}, ids(false, "carpet"))
+	require.Equal(t, []int{1, 3}, ids("carpet"))
 	require.NoError(t, db.Exec("DELETE FROM assets WHERE id=1").Error)
-	require.Equal(t, []int{3}, ids(false, "carpet"))
+	require.Equal(t, []int{3}, ids("carpet"))
 	require.NoError(t, db.Exec("DROP TRIGGER asset_mark_edit").Error)
 	require.False(t, assetIndexAvailable(db))
 	require.NoError(t, installAssetIndex(db))
-	require.Equal(t, []int{3}, ids(false, "carpet"))
+	require.Equal(t, []int{3}, ids("carpet"))
 }
 
 // TestValidRecoverySearchSchema rejects partial indexes and every unrecognized trigger or view.
@@ -131,7 +133,7 @@ func assetPageQuery(db *gorm.DB, term string, indexed bool, offset int, cursor *
 	}
 	if term != "" {
 		if indexed {
-			q = FilterAssetTerms(db, q, []string{term}, false)
+			q = FilterAssetTerms(db, q, []string{term})
 		}
 		text := clean.SqlLikeAny(dsn.DialectSQLite, false, "asset_title", "asset_caption", "keywords", "file_name", "asset_folder")
 		ids := clean.SqlLikeAny(dsn.DialectSQLite, true, "brand_id", "campaign_id")
@@ -201,6 +203,45 @@ func TestAssetSearchMigration(t *testing.T) {
 	require.NoError(t, db.Delete(&matches[0]).Error)
 	require.NoError(t, assetPageQuery(db, "needle", true, 0, nil).Find(&matches).Error)
 	require.Empty(t, matches)
+}
+
+// TestAssetSearchLeavesWriterSnapshotValid interleaves a search with a real
+// SQLite upload transaction after validation but before its first write. A
+// read-side FTS refresh would invalidate that snapshot and return SQLITE_BUSY.
+func TestAssetSearchLeavesWriterSnapshotValid(t *testing.T) {
+	db := assetSearchFixture(t, 2)
+	require.NoError(t, db.Exec("PRAGMA journal_mode=WAL").Error)
+	require.NoError(t, installAssetIndex(db))
+	if !assetIndexAvailable(db) {
+		t.Skip("requires -tags sqlite_fts5")
+	}
+	pool, err := db.DB()
+	require.NoError(t, err)
+	pool.SetMaxOpenConns(2)
+	require.NoError(t, db.Exec("UPDATE assets SET asset_title='rebranded' WHERE id=1").Error)
+	require.NoError(t, db.Exec("INSERT INTO assets(id,asset_uid,asset_title,version) VALUES(3,'a000000000000003','fresh needle',1)").Error)
+	writer := db.Begin()
+	require.NoError(t, writer.Error)
+	defer writer.Rollback()
+	var count int
+	require.NoError(t, writer.Raw("SELECT COUNT(*) FROM assets").Row().Scan(&count))
+	require.Equal(t, 3, count)
+	check := func() {
+		t.Helper()
+		for term, want := range map[string]uint{"needle": 3, "rebranded": 1} {
+			var found []Asset
+			require.NoError(t, assetPageQuery(db, term, true, 0, nil).Find(&found).Error)
+			require.Len(t, found, 1, term)
+			require.EqualValues(t, want, found[0].ID)
+		}
+	}
+	check()
+	require.NoError(t, writer.Exec("UPDATE assets SET version=2 WHERE id=2").Error)
+	require.NoError(t, writer.Commit().Error)
+	require.NoError(t, db.Raw("SELECT COUNT(*) FROM asset_index_dirty").Row().Scan(&count))
+	require.Equal(t, 2, count)
+	require.NoError(t, refreshAssetIndex(db, 1))
+	check()
 }
 
 // TestAssetSearchWrites verifies that imports keep the queue bounded, even
