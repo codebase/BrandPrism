@@ -1,12 +1,14 @@
 // Only invoke against an offline, disposable clone. A historical database can
 // contain credentials, sessions and grants that were revoked after its backup.
 const isolated = ["run", "--rm", "--pull", "never", "--network", "none", "--read-only", "--cap-drop", "ALL",
-  "--security-opt", "no-new-privileges", "--user", "10001:10001", "--workdir", "/data"];
+  "--security-opt", "no-new-privileges", "--user", "10001:10001", "--workdir", "/data",
+  "--env", "HOME=/tmp", "--env", "XDG_CACHE_HOME=/tmp/.cache"];
 
 export const copyData = `set -eu
 test -s /before/admin-password
 test -s /before/storage/index.db
-test -z "$(ls -A /data)"
+entries=$(ls -Aq /data)
+test -z "$entries"
 cp -a /before/. /data/
 diff -qr --no-dereference /before /data
 test "$(stat -c '%a:%u:%g' /before/admin-password)" = "$(stat -c '%a:%u:%g' /data/admin-password)"`;

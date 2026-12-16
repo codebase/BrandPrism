@@ -98,6 +98,9 @@ function fixture(t, arch = "amd64", rehearsal) {
       assert.ok(args.includes("--read-only"));
       assert.equal(args[args.indexOf("--network") + 1], "none");
       assert.equal(args[args.indexOf("--user") + 1], "10001:10001");
+      for (const variable of ["HOME=/tmp", "XDG_CACHE_HOME=/tmp/.cache"]) {
+        assert.equal(args[args.indexOf(variable) - 1], "--env", "recovery caches stay outside the library");
+      }
       const [source, dest] = args.filter(arg => arg.startsWith("type=volume,"));
       if (args.includes("recover-workspace")) {
         assert.deepEqual(args.slice(-3), ["auth", "recover-workspace", "--confirm"]);
@@ -113,6 +116,7 @@ function fixture(t, arch = "amd64", rehearsal) {
         return "Workspace access reset.";
       }
       assert.match(source, /,target=\/before,readonly$/);
+      assert.ok(last.includes('entries=$(ls -Aq /data)\ntest -z "$entries"\ncp -a'), "verify an empty destination before copying");
       const name = mount => mount.split("source=")[1].split(",")[0];
       assert.ok(volumes.get(name(source)));
       assert.equal(volumes.get(name(dest)), "");
