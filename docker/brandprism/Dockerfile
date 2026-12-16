@@ -29,17 +29,23 @@ RUN CUSTOM_NAME=BrandPrism npm run build --workspace frontend && \
     cp -r assets /opt/brandprism/ && chmod -R a+rX /opt/brandprism/assets
 
 FROM photoprism/develop:stonking-slim@sha256:b8a374a8667f06d5f996fd85f0d8ff1eeda0029cd59ea2708e7be4b54a97742b
-ENV HOME=/data LD_LIBRARY_PATH=/opt/brandprism/lib:/usr/local/lib:/usr/lib
+# Build tools and architecture emulators may create caches before a RUN starts.
+# Docker copies image contents at /data into fresh named volumes.
+ENV HOME=/tmp LD_LIBRARY_PATH=/opt/brandprism/lib:/usr/local/lib:/usr/lib
 WORKDIR /opt/brandprism
 COPY --from=build /opt/brandprism/ ./
 COPY LICENSE NOTICE ./
 COPY frontend/NOTICE ./frontend/NOTICE
 COPY docker/brandprism/start.sh ./start.sh
 # A private checkout may supply these files with mode 0600. Keep them root-owned.
-RUN sed -i 's/\r$//' start.sh && chmod 0555 start.sh && chmod 0444 LICENSE NOTICE frontend/NOTICE && \
+RUN --mount=type=tmpfs,target=/tmp \
+    sed -i 's/\r$//' start.sh && chmod 0555 start.sh && chmod 0444 LICENSE NOTICE frontend/NOTICE && \
     install -d -o 10001 -g 10001 -m 700 /data && \
     command -v ffmpeg && command -v exiftool && ./bin/photoprism --version
 USER 10001:10001
-RUN test -r start.sh && test -x start.sh && test -r LICENSE && test -r NOTICE && test -r frontend/NOTICE && \
-    test -r assets/static/build/assets.json && test -s assets/static/build/assets.json
+RUN --mount=type=tmpfs,target=/tmp \
+    test -r start.sh && test -x start.sh && test -r LICENSE && test -r NOTICE && test -r frontend/NOTICE && \
+    test -r assets/static/build/assets.json && test -s assets/static/build/assets.json && \
+    test "$(stat -c %u:%g:%a /data)" = 10001:10001:700 && entries="$(ls -A /data)" && test -z "$entries"
+ENV HOME=/data
 ENTRYPOINT ["/bin/sh", "/opt/brandprism/start.sh"]
