@@ -112,9 +112,11 @@ export async function updateAssetBatch(items, signal) {
 
 // Admit the first file alone before starting a second worker. Large bodies
 // have the staging budget to themselves. Never queue a request per file.
+// Returning false stops new uploads while allowing in-flight files to finish.
 export async function uploadFiles(files, signal, upload, report) {
   let index = 0;
   let complete = 0;
+  let stopped = false;
   const small = (file) => file.size <= 16 * 1024 * 1024;
   const active = new Map();
   async function send() {
@@ -128,24 +130,27 @@ export async function uploadFiles(files, signal, upload, report) {
     active.set(position, 0);
     update();
     try {
-      await upload(files[position], update);
+      if ((await upload(files[position], update)) === false) {
+        stopped = true;
+      }
     } finally {
       active.delete(position);
       complete++;
     }
   }
   async function worker() {
-    while (!signal.aborted && index < files.length && small(files[index])) {
+    while (!stopped && !signal.aborted && index < files.length && small(files[index])) {
       await send();
     }
   }
-  while (!signal.aborted && index < files.length) {
+  while (!stopped && !signal.aborted && index < files.length) {
     if (!index || !small(files[index])) {
       await send();
     } else {
       await Promise.all([worker(), worker()]);
     }
   }
+  return complete;
 }
 
 export async function updateAsset(asset, changes, signal) {
@@ -261,7 +266,14 @@ export async function approvedKit(assets, signal) {
   return zipArchive(files);
 }
 
+export function storageFull(error) {
+  return error?.response?.status === 507 && error.response.data?.details === "storage_full";
+}
+
 export function assetError(error) {
+  if (storageFull(error)) {
+    return $gettext("Server storage is full. Ask an administrator to free up space, then try again.");
+  }
   switch (error.response?.status) {
     case 403:
       return $gettext("You don't have permission for this action.");

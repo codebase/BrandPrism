@@ -516,6 +516,36 @@ describe("managed asset library", () => {
     expect(wrapper.get("[role=status]").text()).toContain("3 imported");
   });
 
+  it("stops the queue when the server fills up and counts only completed files", async () => {
+    await render();
+    post.mockRejectedValueOnce({ response: { status: 507, data: { details: "storage_full" } } });
+    const files = ["first.pdf", "second.pdf", "third.pdf"].map((name) => new File(["test"], name));
+    await wrapper.get(".managed-library").trigger("drop", { dataTransfer: { files } });
+    await flushPromises();
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(wrapper.get("[role=alert]").text()).toContain("first.pdf — Server storage is full");
+    expect(wrapper.get("[role=status]").text()).toContain("0 uploaded · 2 skipped");
+    expect(wrapper.get(".file-open").element.disabled).toBe(false);
+  });
+
+  it("keeps confirmed uploads and waits for the other active file when storage fills up", async () => {
+    await render();
+    let finish;
+    post.mockResolvedValueOnce({ data: row });
+    post.mockRejectedValueOnce({ response: { status: 507, data: { details: "storage_full" } } });
+    post.mockReturnValueOnce(new Promise((resolve) => {
+      finish = resolve;
+    }));
+    const files = ["first.pdf", "second.pdf", "third.pdf", "fourth.pdf"].map((name) => new File(["test"], name));
+    await wrapper.get(".managed-library").trigger("drop", { dataTransfer: { files } });
+    await flushPromises();
+    finish({ data: row });
+    await flushPromises();
+    expect(post).toHaveBeenCalledTimes(3);
+    expect(wrapper.get("[role=alert]").text()).toContain("second.pdf");
+    expect(wrapper.get("[role=status]").text()).toContain("2 uploaded · 1 skipped");
+  });
+
   it("accepts binary multi-file uploads, preserving successes on partial failure", async () => {
     await render();
     post.mockRejectedValueOnce({ response: { status: 413 } });
