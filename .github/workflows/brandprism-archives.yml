@@ -9,8 +9,8 @@ on:
         type: string
 
       index:
-        description: Verified multi-platform digest from the image workflow (defaults to the published image)
-        required: false
+        description: Verified multi-platform digest from the image workflow for this commit
+        required: true
         type: string
 
 permissions:
@@ -47,16 +47,12 @@ jobs:
           [[ "$RELEASE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-preview\.[0-9]+)?$ ]]
           test "$(gh release view "$RELEASE" --json isDraft -q .isDraft)" = true
           # Build the draft assets before advancing the public update catalog.
-          if [[ -n "$INDEX" ]]; then
-            image="ghcr.io/codebase/brandprism@$INDEX"
-          else
-            image=$(cat docker/brandprism/image.txt)
-          fi
+          image="ghcr.io/codebase/brandprism@$INDEX"
           [[ "$image" =~ ^ghcr.io/codebase/brandprism@sha256:[0-9a-f]{64}$ ]]
           tag="brandprism-local:${image##*:}"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           gh attestation verify "oci://$image" -R "$GITHUB_REPOSITORY" --deny-self-hosted-runners \
-            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/brandprism-image.yml" --source-ref refs/heads/main
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/brandprism-image.yml" --source-ref refs/heads/main --source-digest "$GITHUB_SHA"
           docker pull "$image"
           docker logout ghcr.io
           docker tag "$image" "$tag"
@@ -66,6 +62,7 @@ jobs:
           sha256sum "$file" > "$file.sha256"
           cat "$file.sha256"
           docker image inspect --format '{{.Id}}' "$tag" > "$file.id"
+          printf '%s\n' "$INDEX" > "$file.index"
       - name: Inventory the exact image saved to the archive
         run: |
           set -euo pipefail
@@ -102,4 +99,62 @@ jobs:
           gh attestation verify "$file" -R "$GITHUB_REPOSITORY" --bundle "$file.sigstore.jsonl" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/brandprism-archives.yml" --deny-self-hosted-runners
           test "$(gh release view "$RELEASE" --json isDraft -q .isDraft)" = true
-          gh release upload "$RELEASE" "$file" "$file.sha256" "$file.id" "$file.spdx.json" "$file.sigstore.jsonl"
+          gh release upload "$RELEASE" "$file" "$file.sha256" "$file.id" "$file.index" "$file.spdx.json" "$file.sigstore.jsonl"
+
+  installers:
+    needs: archive
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RELEASE: ${{ inputs.release }}
+      INDEX: ${{ inputs.index }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify both signed archive descriptions before building the installers
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view "$RELEASE" --json isDraft -q .isDraft)" = true
+          gh release download "$RELEASE" --dir "$RUNNER_TEMP/sidecars" \
+            --pattern '*.tar.gz.id' --pattern '*.tar.gz.index' --pattern '*.tar.gz.sha256' --pattern '*.tar.gz.sigstore.jsonl'
+          for arch in amd64 arm64; do
+            file="$RUNNER_TEMP/sidecars/brandprism-linux-$arch.tar.gz"
+            for sidecar in id index sha256; do
+              gh attestation verify "$file.$sidecar" -R "$GITHUB_REPOSITORY" --bundle "$file.sigstore.jsonl" \
+                --deny-self-hosted-runners --source-ref refs/heads/main --source-digest "$GITHUB_SHA" \
+                --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/brandprism-archives.yml"
+            done
+          done
+          node scripts/brandprism-package.mjs
+          node --test scripts/installation.test.mjs scripts/test/brandprism-{package,toolkit}.test.mjs
+          cd "$RUNNER_TEMP/downloads"
+          sha256sum -c brandprism-agent.zip.sha256
+          unzip -t brandprism-skill.zip
+          docker compose -f compose.yaml config --quiet
+      - name: Sign the installers, Compose file, agent tools, catalog and checksums
+        id: sign
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: ${{ runner.temp }}/downloads/*
+      - name: Verify and attach installer files to the draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUNDLE: ${{ steps.sign.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/downloads"
+          for file in install.sh install.ps1 compose.yaml SHA256SUMS release.json brandprism-agent.zip; do
+            gh attestation verify "$file" -R "$GITHUB_REPOSITORY" --bundle "$BUNDLE" \
+              --deny-self-hosted-runners --source-ref refs/heads/main --source-digest "$GITHUB_SHA" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/brandprism-archives.yml"
+          done
+          cp "$BUNDLE" installers.sigstore.jsonl
+          test "$(gh release view "$RELEASE" -R "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" = true
+          gh release upload "$RELEASE" -R "$GITHUB_REPOSITORY" ./*

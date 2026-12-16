@@ -14,6 +14,30 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  clients:
+    name: Installer client (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Test PowerShell and Windows filesystem behavior with a simulated engine
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/test/brandprism-windows.ps1
+      - name: Test the macOS installer clients with a simulated engine
+        if: runner.os == 'macOS'
+        run: node --test scripts/test/brandprism-install.test.mjs
+
   secrets:
     name: Check for new secrets
     runs-on: ubuntu-24.04
@@ -73,6 +97,8 @@ jobs:
           go mod verify
       - name: Verify access reset, identity, storage and agent workflows
         run: |
+          export PHOTOPRISM_STORAGE_PATH
+          PHOTOPRISM_STORAGE_PATH="$(mktemp -d "$RUNNER_TEMP/brandprism-tests.XXXXXXXX")"
           go test -mod=readonly -p 1 -race -count=1 ./internal/assetstore
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 \
             ./internal/commands ./internal/api ./internal/entity ./internal/service \
