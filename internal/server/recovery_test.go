@@ -26,9 +26,7 @@ var unreportedValues = map[string]string{
 	"Path":          "samplepathvalue",
 }
 
-// panicValue returns the value the test handlers panic with. It is assembled at run time so that
-// the source line the stack trace echoes does not contain it, and a test asserting that the message
-// holds it is asserting about the panic value rather than about the trace.
+// panicValue returns a synthetic value that must never appear in diagnostics.
 func panicValue() string {
 	return fmt.Sprintf("%s %s", strings.Repeat("z", 4), "0xbeef")
 }
@@ -75,10 +73,22 @@ func recoveryRouter(aborted *bool) *gin.Engine {
 	return router
 }
 
+// recoveryError detects accidental formatting even when the result would be masked.
+type recoveryError struct {
+	formatted bool
+}
+
+// Error records any call made while handling the panic.
+func (e *recoveryError) Error() string {
+	e.formatted = true
+	return panicValue()
+}
+
 // requireUnreported fails the test when a rendered message contains one of the unreported values.
 func requireUnreported(t *testing.T, msg string) {
 	t.Helper()
 
+	assert.NotContains(t, msg, panicValue())
 	for where, value := range unreportedValues {
 		assert.NotContains(t, msg, value, "%s value", where)
 	}
@@ -101,16 +111,42 @@ func TestRecovery(t *testing.T) {
 		lines := strings.Split(entry.Message, "\n")
 		require.Greater(t, len(lines), 1)
 
-		// The summary line holds the panic value and the route template, and nothing the request
-		// supplied outside the allowlist.
 		assert.Equal(t,
-			"server: '"+panicValue()+"' (192.0.2.1, 'GET' '/s/:token/:shared/preview', Content-Length: 0, "+
+			"server: recovered panic (192.0.2.1, 'GET' '/s/:token/:shared/preview', Content-Length: 0, "+
 				"Accept: 'image/jpeg', User-Agent: 'Mozilla/5.0 (Test)')",
 			lines[0])
 
 		// The trace starts at the handler that panicked, so the skipped frames are the recovery
 		// machinery rather than the frames a reader needs.
-		assert.Contains(t, lines[1], "recovery_test.go")
+		assert.Regexp(t, `^recovery_test[.]go:[0-9]+$`, lines[1])
+		assert.Empty(t, w.Body.String())
+	})
+	t.Run("NoExceptionOrSourceData", func(t *testing.T) {
+		hook := captureRecoveryLog(t, logrus.TraceLevel)
+		router := gin.New()
+		router.Use(Recovery())
+		value := &recoveryError{}
+		router.GET("/private", func(c *gin.Context) {
+			panic(value) // synthetic-source-marker
+		})
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/private", nil))
+
+		assert.Equal(t, http.StatusInternalServerError, w.Code)
+		assert.Empty(t, w.Body.String())
+		assert.False(t, value.formatted)
+		require.Len(t, hook.AllEntries(), 1)
+		entry := hook.LastEntry()
+		requireUnreported(t, entry.Message)
+		assert.NotContains(t, entry.Message, "synthetic-source-marker")
+		assert.Empty(t, entry.Data)
+		_, trace, ok := strings.Cut(entry.Message, "\n")
+		require.True(t, ok)
+		frames := strings.Split(strings.TrimSpace(trace), "\n")
+		assert.LessOrEqual(t, len(frames), 24)
+		for _, frame := range frames {
+			assert.Regexp(t, `^[^/\\:]+:[0-9]+$`, frame)
+		}
 	})
 	t.Run("UnmatchedRoute", func(t *testing.T) {
 		aborted := false

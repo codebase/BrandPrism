@@ -100,6 +100,7 @@ jobs:
           export PHOTOPRISM_STORAGE_PATH
           PHOTOPRISM_STORAGE_PATH="$(mktemp -d "$RUNNER_TEMP/brandprism-tests.XXXXXXXX")"
           go test -mod=readonly -p 1 -race -count=1 ./internal/assetstore
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/server -run '^(TestRecovery|TestRequestSummary)$'
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 \
             ./internal/commands ./internal/api ./internal/entity ./internal/service \
             -run '^(Test(RecoverWorkspace|RenewWorkspace|ValidateManagedStorage|S3|Asset|ManagedAsset|Agent|Passkey|Social|PrivateMember|Brand|Campaign|Workspace|StorageLedger|BackupManaged|WriteLibraryBackup|GetLibraryBackup|NewHTTPClient|ValidateURLHost|IPAllowed))'
