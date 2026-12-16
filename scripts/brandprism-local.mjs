@@ -108,14 +108,18 @@ export function prepare(paths) {
 }
 
 export function serverEnv(paths, environment = process.env) {
-  // Pass through only the explicitly named sign-in settings. The local
-  // launcher accepts secret file paths so raw client secrets stay out of env.
+  // Allow only explicit sign-in and storage settings, with secrets supplied by file.
   const providers = {};
   for (const provider of ["GOOGLE", "MICROSOFT", "GITHUB"]) {
     for (const field of ["CLIENT_ID", "CLIENT_SECRET_FILE", ...(provider === "MICROSOFT" ? ["TENANT_ID"] : [])]) {
       const key = "BRANDPRISM_" + provider + "_" + field;
       if (environment[key]) providers[key] = environment[key];
     }
+  }
+  for (const name of ["ASSET_STORAGE", "S3_BUCKET", "S3_REGION", "S3_PREFIX", "S3_ENDPOINT", "S3_PATH_STYLE",
+    "S3_ACCESS_KEY_ID_FILE", "S3_SECRET_ACCESS_KEY_FILE", "S3_SESSION_TOKEN_FILE"]) {
+    const key = "BRANDPRISM_" + name;
+    if (environment[key]) providers[key] = environment[key];
   }
   // Do not pass shell credentials, inherited PhotoPrism settings or an existing HOME to the server.
   return {

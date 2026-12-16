@@ -11,6 +11,8 @@ import (
 	"github.com/photoprism/photoprism/pkg/fs"
 )
 
+var assetsPath = fs.Abs("../../../assets")
+
 // Resize Operation Tests
 var allOperations = []ResizeOperation{
 	UndefinedResizeOperation,

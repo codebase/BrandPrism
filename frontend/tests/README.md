@@ -33,6 +33,12 @@ From `frontend/`:
 - `npm run lint` runs ESLint.
 - `npm run fmt` runs ESLint with `--fix`.
 
+### Large gallery smoke test
+
+Run `node frontend/scripts/gallery-smoke.mjs` from the repository root after installing the frontend dependencies. The script uses Playwright's Chromium. If that browser is unavailable, point `CHROMIUM_PATH` at a local Chromium executable.
+
+This offline check mounts the gallery templates with 100,000 synthetic results. It jumps through tiles, masonry, photo lists, cards, demo lists and managed files at 1280 × 800 and 388 × 800. It verifies the visible positions, including the final item, and fails if any sample mounts 250 or more rows or tiles. The script prints mounted counts at each stop. It uses fixture data and stubbed services, so it measures DOM behavior independently of API latency, thumbnail delivery and storage throughput.
+
 ### Test Suite Layout
 
 - Unit and component tests: `frontend/tests/vitest/**/*`

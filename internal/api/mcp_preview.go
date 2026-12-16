@@ -14,7 +14,7 @@ func (managedAgentFiles) Preview(ctx context.Context, s *entity.Session, p *enti
 	if err != nil || v.AssetType != entity.AssetTypeImage {
 		return nil, errAgentFile
 	}
-	file, err := assetBlob(v)
+	file, err := assetBlobContext(ctx, v)
 	if err != nil {
 		return nil, errAgentFile
 	}

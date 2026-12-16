@@ -9,7 +9,6 @@ import (
 	"io"
 	"net/http"
 	"sync"
-	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -65,10 +64,9 @@ func assetThumbnail(ctx context.Context, src io.Reader, v *entity.AssetVersion) 
 	return assetPreview(ctx, src, v, false)
 }
 
-// The larger preview is bounded to a single comparison. Keep only the small
-// list thumbnails in the shared cache, even when the file is the same.
+// assetPreview caches only small PNGs in memory. Both preview sizes can reuse disk entries.
 func assetPreview(ctx context.Context, src io.Reader, v *entity.AssetVersion, compare bool) []byte {
-	if v.FileSize < 1 || v.FileSize > assetThumbnailMaxBytes || len(v.FileHash) != 64 {
+	if ctx.Err() != nil || v.FileSize < 1 || v.FileSize > assetThumbnailMaxBytes || len(v.FileHash) != 64 {
 		return nil
 	}
 	switch v.MimeType {
@@ -81,17 +79,22 @@ func assetPreview(ctx context.Context, src io.Reader, v *entity.AssetVersion, co
 			return hit
 		}
 	}
-	select {
-	case assetDecodeSlots <- struct{}{}:
-		defer func() { <-assetDecodeSlots }()
-	case <-ctx.Done():
-		return nil
-	case <-time.After(5 * time.Second):
+	variant := "list"
+	if compare {
+		variant = "compare"
+	}
+	entry := derivativeCache(src, v, variant)
+	if hit := entry.load(); hit != nil {
+		if !compare {
+			assetThumbnails.remember(v, hit)
+		}
+		return hit
+	}
+	release, err := acquireAssetDecode(ctx)
+	if err != nil {
 		return nil
 	}
-	if ctx.Err() != nil {
-		return nil
-	}
+	defer release()
 	if !compare {
 		if hit := assetThumbnails.lookup(v); hit != nil {
 			return hit
@@ -127,6 +130,7 @@ func assetPreview(ctx context.Context, src io.Reader, v *entity.AssetVersion, co
 		return nil
 	}
 	encoded := output.Bytes()
+	entry.store(encoded)
 	if !compare {
 		assetThumbnails.remember(v, encoded)
 	}
@@ -175,7 +179,7 @@ func GetAssetThumbnail(router *gin.RouterGroup) {
 			c.Status(http.StatusNoContent)
 			return
 		}
-		file, err := assetBlob(v)
+		file, err := assetBlobContext(c.Request.Context(), v)
 		if err != nil {
 			assetError(c, err)
 			return

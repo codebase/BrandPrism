@@ -104,6 +104,8 @@ Stop with `docker compose -p brandprism-local -f compose.yaml down`. The named v
 
 ## Build from Source
 
+The [runtime profiles](runtime.md) cover the default lean build, optional native FaceNet, an isolated Docker smoke test and shared captioning.
+
 Use this path for [Brand Setup](#brand-setup), **Settings → Agents** and human review. On macOS, Windows or Linux, use Git, Node.js 24.15+ and local Docker with Compose v2 or newer and Linux containers on AMD64 or ARM64. The first build downloads base images and locked dependencies, including FFmpeg and ExifTool. Use the original `compose.brandprism.yaml` in a trusted checkout without a root `.env` file.
 
 The source project `brandprism` has its own volume, `brandprism_library`. The pinned release uses `brandprism-local` and a separate library. Both default to [127.0.0.1:2342](http://127.0.0.1:2342/). To run them together, choose a free port **before** launching the source app and keep that setting for later checks. For example, use `export BRANDPRISM_PORT=24500` on macOS or Linux, or `$env:BRANDPRISM_PORT = "24500"` in PowerShell.
@@ -340,6 +342,8 @@ Use the returned ID, matching scopes and server URL with the browser consent flo
 
 ## Versions and Storage
 
+Self-hosted source builds default to local storage. To send new managed uploads and revisions to a private bucket, follow the [local and S3 storage guide](storage.md). Check the active destination under **Settings → Content → Managed Files**. Switching modes leaves all existing versions in place.
+
 In the signed-in app choose **All Assets → Managed Files**. Upload documents, logos and videos here. To start from an indexed photo, open its information button and choose **Manage Versions → Add to Managed Files**. This takes a snapshot. Changes to the managed file leave the indexed original alone and later edits to the original do not sync automatically. If an indexed photo is missing, check **Review** and the **Quality Filter** under **Settings → Content**.
 
 **Version History** is on by default under **Settings → Content → Managed Files**. An unrestricted super administrator can change it for this installation. With history enabled, uploading a replacement preserves the previous file. Restoring a saved version makes it the current draft and reuses the stored bytes. Versions have sequential numbers and an activity log.
@@ -348,7 +352,8 @@ When history is off, an upload or restore requires confirmation before it replac
 
 The storage display adds up distinct stored files in the managed library. The retained total includes earlier versions and archived files. A file shared by a restored and a historical version counts once as current. Separate uploads of identical content can consume space separately. The display omits originals outside this library, thumbnails, backups, database files and filesystem overhead. It does not charge anyone.
 
-To back up the app, stop it and copy the entire private volume or native data directory, including the database, configuration, originals and `storage/managed-assets`. Keep the copy private. An export of the indexed media alone will miss managed versions. Verify recovery on a separate installation before relying on a backup.
+> [!WARNING]
+> **Back up daily, after large imports and before upgrades.** Stop writes and save the entire volume, database, configuration, originals and any S3 objects at the same recovery point. A volume snapshot alone misses files stored in S3, even after switching back to local. Keep an encrypted off-site copy and [test a full restore](storage.md#recover-a-complete-installation).
 
 ## Usage Rights
 
@@ -402,7 +407,7 @@ Use a single trusted team for this preview. Managed file permissions depend on r
 4. Confirm a unique 12–128 character password and store it separately. BrandPrism cannot recover it.
 5. Choose **Download Backup** and keep the page open. Use desktop Chrome or Edge above 256 MiB. That limit applies to browsers without direct file saving.
 
-The AES-256 ZIP includes supported originals, even private assets, managed files and their retained versions, including archived files, plus available sidecars, album YAML and photo metadata. Hidden files, symlinks and unsupported formats are skipped. For full recovery including accounts, settings and the database, stop the server and separately back up the entire Compose volume or native `.local/brandprism/` directory.
+The AES-256 ZIP includes supported originals, even private assets, managed files and their retained versions, including archived files, plus available sidecars, album YAML and photo metadata. Hidden files, symlinks and unsupported formats are skipped. For [full recovery](storage.md#recover-a-complete-installation), stop the server and separately back up the entire Compose volume or native `.local/brandprism/` directory, any external database and all referenced S3 objects together.
 
 ### Verify Managed Files Offline
 

@@ -60,14 +60,11 @@ func assetRoot() (*os.Root, error) {
 	return os.OpenRoot(base)
 }
 
-func assetPath(v *entity.AssetVersion) (string, error) {
-	if !rnd.IsUID(v.AssetID, entity.AssetUID) || !rnd.IsUID(v.StoragePath, entity.AssetVersionUID) {
-		return "", errAssetInput
+// openLocalAsset validates an immutable local revision or a private staging file.
+func openLocalAsset(v *entity.AssetVersion) (*os.File, error) {
+	if isS3Asset(v) {
+		return nil, errAssetInput
 	}
-	return filepath.Join(v.AssetID, v.StoragePath), nil
-}
-
-func assetBlob(v *entity.AssetVersion) (*os.File, error) {
 	name, err := assetPath(v)
 	if err != nil {
 		return nil, err
@@ -77,12 +74,19 @@ func assetBlob(v *entity.AssetVersion) (*os.File, error) {
 		return nil, err
 	}
 	defer root.Close()
+	if d, e := root.Lstat(v.AssetID); e != nil || !d.IsDir() {
+		return nil, gorm.ErrRecordNotFound
+	}
+	before, e := root.Lstat(name)
+	if e != nil || !before.Mode().IsRegular() {
+		return nil, gorm.ErrRecordNotFound
+	}
 	f, err := root.Open(name)
 	if err != nil {
 		return nil, gorm.ErrRecordNotFound
 	}
 	info, err := f.Stat()
-	if err != nil || !info.Mode().IsRegular() || info.Size() != v.FileSize {
+	if err != nil || !info.Mode().IsRegular() || !os.SameFile(before, info) || info.Size() != v.FileSize {
 		_ = f.Close()
 		return nil, gorm.ErrRecordNotFound
 	}
@@ -147,9 +151,9 @@ func assetSizeLimit() int64 {
 	return limit
 }
 
-// Store immutable bytes under server-generated IDs. The returned cleanup
+// saveLocalAssetBlob stores immutable bytes under server-generated IDs. The returned cleanup
 // function removes the new blob if metadata validation or the SQL commit fails.
-func saveAssetBlob(v *entity.AssetVersion, src io.Reader, sourceHash string) (func(), error) {
+func saveLocalAssetBlob(v *entity.AssetVersion, src io.Reader, sourceHash string) (func(), error) {
 	conf := get.Config()
 	if !clean.PortableName(v.FileName) || strings.HasPrefix(v.FileName, ".") || strings.Contains(v.FileName, "/") || strings.TrimSpace(v.FileName) == "" || len(v.FileName) > 255 {
 		return nil, errAssetInput
@@ -158,6 +162,9 @@ func saveAssetBlob(v *entity.AssetVersion, src io.Reader, sourceHash string) (fu
 	ext := filepath.Ext(v.FileName)
 	if conf.UploadAllow().Excludes(ext) || (v.AssetType == entity.AssetTypeArchive && !conf.UploadArchives()) || conf.DisableRaw() && fs.FileType(v.FileName) == fs.ImageRaw {
 		return nil, errAssetDenied
+	}
+	if !rnd.IsUID(v.VersionUID, entity.AssetVersionUID) {
+		return nil, errAssetInput
 	}
 	v.StoragePath = v.VersionUID
 	key, err := assetPath(v)
@@ -179,10 +186,21 @@ func saveAssetBlob(v *entity.AssetVersion, src io.Reader, sourceHash string) (fu
 	cleanup := func() {
 		if dir, e := assetRoot(); e == nil {
 			defer dir.Close()
-			_ = dir.Remove(key)
+			if err := dir.Remove(key); err != nil && !errors.Is(err, os.ErrNotExist) {
+				log.Errorf("assets: failed to remove staged file %s: %v", key, err)
+			}
 			_ = dir.Remove(v.AssetID) // Only succeeds if this was the last blob.
 		}
 	}
+	// Until this function returns ownership, even a panic in a streaming
+	// reader must close and discard the unfinished file.
+	transferred := false
+	defer func() {
+		if !transferred {
+			_ = out.Close()
+			cleanup()
+		}
+	}()
 	digest := sha256.New()
 	original := sha1.New() //nolint:gosec // Checks against an existing index value, never used for authorization.
 	limit := assetSizeLimit()
@@ -208,11 +226,11 @@ func saveAssetBlob(v *entity.AssetVersion, src io.Reader, sourceHash string) (fu
 		}
 	}
 	if err != nil {
-		cleanup()
 		return nil, err
 	}
 	v.FileSize = n
 	v.FileHash = hex.EncodeToString(digest.Sum(nil))
+	transferred = true
 	return cleanup, nil
 }
 
@@ -258,7 +276,7 @@ func (u *assetUpload) multipart(c *gin.Context, create bool) error {
 		key := part.FormName()
 		if key == "file" && part.FileName() != "" && u.cleanup == nil {
 			u.FileName = part.FileName()
-			u.cleanup, e = saveAssetBlob(&u.AssetVersion, part, "")
+			u.cleanup, e = saveAssetBlobContext(c.Request.Context(), &u.AssetVersion, part, "")
 			if e != nil {
 				return e
 			}
@@ -391,7 +409,7 @@ func (u *assetUpload) photo(c *gin.Context, s *entity.Session, a *entity.Asset) 
 	a.AssetCaption = photo.PhotoCaption
 	u.fields = request.assetFields
 	u.FileName = filepath.Base(file.FileName)
-	u.cleanup, e = saveAssetBlob(&u.AssetVersion, src, file.FileHash)
+	u.cleanup, e = saveAssetBlobContext(c.Request.Context(), &u.AssetVersion, src, file.FileHash)
 	return e
 }
 
@@ -520,7 +538,7 @@ func CreateAsset(router *gin.RouterGroup) {
 // the previous current version. Requiring a matching mode and version prevents
 // a settings change or a stale tab from silently discarding someone else's work.
 func changeAssetVersion(s *entity.Session, uid string, expected int, replaceCurrent bool, change func(*gorm.DB, *entity.Asset) error) error {
-	var obsolete string
+	var obsolete *entity.AssetVersion
 	err := mutateAsset(s, uid, expected, func(tx *gorm.DB, a *entity.Asset) error {
 		if !describeAsset(*a, s).CanRestore {
 			return errAssetDenied
@@ -557,22 +575,23 @@ func changeAssetVersion(s *entity.Session, uid string, expected int, replaceCurr
 			return err
 		}
 		if references == 0 {
-			name, e := assetPath(&previous)
+			_, e := assetPath(&previous)
 			if e != nil {
 				return e
 			}
-			obsolete = name
+			if isS3Asset(&previous) {
+				if _, _, e = remoteAssetStore(&previous); e != nil {
+					return e
+				}
+			}
+			obsolete = &previous
 		}
 		return nil
 	})
 	// Remove unreferenced bytes only after SQL has successfully committed.
 	// A cleanup failure must not roll back or delete the replacement file.
-	if err == nil && obsolete != "" {
-		root, e := assetRoot()
-		if e == nil {
-			defer root.Close()
-			e = root.Remove(obsolete)
-		}
+	if err == nil && obsolete != nil {
+		e := removeAssetBlob(obsolete)
 		if e != nil && !errors.Is(e, os.ErrNotExist) {
 			log.Errorf("assets: cannot remove superseded version of %s: %v", uid, e)
 		}
@@ -679,7 +698,7 @@ func restoreAssetVersion(c *gin.Context) {
 		if err := tx.Where("asset_id = ? AND version_uid = ?", uid, source).First(&original).Error; err != nil {
 			return err
 		}
-		file, e := assetBlob(&original)
+		file, e := assetBlobContext(c.Request.Context(), &original)
 		if e != nil {
 			return e
 		}

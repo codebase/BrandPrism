@@ -247,9 +247,17 @@ func NewConfig(ctx *cli.Context) *Config {
 	return c
 }
 
+// initNativeModels limits configured runtimes to those included in this binary.
+func (c *Config) initNativeModels() {
+	if !face.TensorFlowCompiled {
+		c.options.DisableTensorFlow = true
+	}
+}
+
 // Init creates directories, parses additional config files, opens the database connection, and initializes dependent subsystems.
 func (c *Config) Init() error {
 	start := time.Now()
+	c.initNativeModels()
 
 	// Fail if the originals and storage path are identical.
 	if c.OriginalsPath() == c.StoragePath() {
@@ -390,6 +398,7 @@ func (c *Config) reportDevelopMode() {
 // or running cluster bootstrap tasks.
 func (c *Config) InitCore() error {
 	start := time.Now()
+	c.initNativeModels()
 
 	// Fail if the originals and storage path are identical.
 	if c.OriginalsPath() == c.StoragePath() {

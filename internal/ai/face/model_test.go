@@ -20,6 +20,10 @@ var modelPath = filepath.Join(assetsModelsPath, "facenet")
 var detectorModelPath = DefaultDetector().Path(assetsModelsPath)
 
 func TestNet(t *testing.T) {
+	if !TensorFlowCompiled {
+		t.Skip("FaceNet requires the TensorFlow build")
+	}
+
 	prev := UseEngine(nil)
 	t.Cleanup(func() {
 		current := UseEngine(prev)

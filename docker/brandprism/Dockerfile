@@ -10,8 +10,18 @@ RUN npm ci --include=dev --ignore-scripts --no-audit --no-fund
 COPY cmd ./cmd
 COPY internal ./internal
 COPY pkg ./pkg
-RUN go build -trimpath -buildvcs=false -o /opt/brandprism/bin/photoprism ./cmd/photoprism && \
-    mkdir -p /opt/brandprism/lib && cp -a /usr/lib/libtensorflow*.so* /opt/brandprism/lib/
+# Keep native FaceNet optional. ONNX, remote vision, FFmpeg and ExifTool remain available.
+ARG BRANDPRISM_INFERENCE=lean
+RUN set -eu; \
+    case "$BRANDPRISM_INFERENCE" in \
+      lean) tags=sqlite_fts5,no_tensorflow ;; \
+      full) tags=sqlite_fts5; mkdir -p /opt/brandprism/lib; cp -a /usr/lib/libtensorflow*.so* /opt/brandprism/lib/ ;; \
+      *) echo "BRANDPRISM_INFERENCE must be lean or full" >&2; exit 1 ;; \
+    esac; \
+    go build -tags "$tags" -trimpath -buildvcs=false -ldflags="-s -w" -o /opt/brandprism/bin/photoprism ./cmd/photoprism; \
+    if [ "$BRANDPRISM_INFERENCE" = lean ] && ldd /opt/brandprism/bin/photoprism | grep -q libtensorflow; then \
+      echo "Unexpected TensorFlow dependency" >&2; exit 1; \
+    fi
 COPY frontend ./frontend
 COPY assets ./assets
 # Host checkouts can have a private umask. The runtime user must be able to read public assets.

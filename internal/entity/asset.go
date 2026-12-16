@@ -38,7 +38,7 @@ const (
 
 // Asset represents a generic digital asset with version control and metadata.
 type Asset struct {
-	ID           uint      `gorm:"primaryKey" yaml:"-"`
+	ID           uint      `gorm:"primaryKey;index:idx_asset_live_page,priority:3" yaml:"-"`
 	AssetUID     string    `gorm:"type:bytes;size:42;uniqueIndex;" json:"UID" yaml:"UID"`
 	AssetType    AssetType `gorm:"type:VARCHAR(20);index;" json:"Type" yaml:"Type"`
 	AssetTitle   string    `gorm:"type:VARCHAR(255);" json:"Title" yaml:"Title"`
@@ -72,8 +72,8 @@ type Asset struct {
 	CreatedBy string    `gorm:"type:bytes;size:42;index" json:"CreatedBy,omitempty" yaml:"CreatedBy,omitempty"`
 	UpdatedBy string    `gorm:"type:bytes;size:42;index" json:"UpdatedBy,omitempty" yaml:"UpdatedBy,omitempty"`
 	CreatedAt time.Time `json:"CreatedAt" yaml:"CreatedAt"`
-	UpdatedAt time.Time `json:"UpdatedAt" yaml:"UpdatedAt"`
-	DeletedAt DeletedAt `gorm:"index" json:"DeletedAt,omitempty" yaml:"DeletedAt,omitempty"`
+	UpdatedAt time.Time `gorm:"index:idx_asset_live_page,priority:2" json:"UpdatedAt" yaml:"UpdatedAt"`
+	DeletedAt DeletedAt `gorm:"index;index:idx_asset_live_page,priority:1" json:"DeletedAt,omitempty" yaml:"DeletedAt,omitempty"`
 
 	// Associations
 	Versions    []AssetVersion `gorm:"foreignKey:AssetID;references:AssetUID" json:"Versions,omitempty" yaml:"-"`

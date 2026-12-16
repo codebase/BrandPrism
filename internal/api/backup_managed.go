@@ -4,9 +4,11 @@ import (
 	"archive/zip"
 	"context"
 	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -18,6 +20,7 @@ import (
 	"github.com/photoprism/photoprism/internal/entity"
 	"github.com/photoprism/photoprism/internal/photoprism/get"
 	"github.com/photoprism/photoprism/pkg/clean"
+	"github.com/photoprism/photoprism/pkg/fs"
 	"github.com/photoprism/photoprism/pkg/rnd"
 )
 
@@ -44,9 +47,9 @@ type managedRevision struct {
 }
 
 type managedBackupFile struct {
-	name     string
-	size     int64
-	checksum string
+	assetID, storagePath string
+	size                 int64
+	checksum             string
 }
 
 // managedEntry never places a user-supplied filename or internal storage key in a ZIP path.
@@ -83,30 +86,87 @@ func backupManaged(ctx context.Context, z *zip.Writer, c *config.Config, db *gor
 	if c.StoragePath() != get.Config().StoragePath() {
 		return errors.New("managed storage configuration changed")
 	}
-	if dir, e := os.Lstat(filepath.Join(c.StoragePath(), "managed-assets")); e != nil || !dir.IsDir() {
-		return errors.New("managed storage unavailable")
-	}
-	root, err := assetRoot()
-	if err != nil {
-		return err
-	}
-	defer root.Close()
+	var root *os.Root
 	buf := make([]byte, 128*1024)
 	for i, file := range files {
 		if err = ctx.Err(); err != nil {
 			return err
 		}
-		if dir, e := root.Lstat(filepath.Dir(file.name)); e != nil || !dir.IsDir() {
+		entry := managedEntry(i + 1)
+		v := &entity.AssetVersion{AssetID: file.assetID, StoragePath: file.storagePath, FileSize: file.size, FileHash: file.checksum}
+		if isS3Asset(v) {
+			if err = backupManagedS3(ctx, z, entry, v, buf); err != nil {
+				return err
+			}
+			m.ManagedFiles++
+			continue
+		}
+		// An S3-only library need not have a local managed-assets directory.
+		if root == nil {
+			if dir, e := os.Lstat(filepath.Join(c.StoragePath(), "managed-assets")); e != nil || !dir.IsDir() {
+				return errors.New("managed storage unavailable")
+			}
+			if root, err = assetRoot(); err != nil {
+				return err
+			}
+			defer root.Close()
+		}
+		if dir, e := root.Lstat(file.assetID); e != nil || !dir.IsDir() {
 			return errors.New("invalid managed asset directory")
 		}
-		before, e := root.Lstat(file.name)
+		// Both components were checked by assetPath when building the inventory.
+		name := filepath.Join(file.assetID, file.storagePath)
+		before, e := root.Lstat(name)
 		if e != nil || !before.Mode().IsRegular() || before.Size() != file.size {
 			return errors.New("managed file unavailable or changed")
 		}
-		if err = backupFile(ctx, z, root, file.name, managedEntry(i+1), before, buf, file.checksum); err != nil {
+		if err = backupFile(ctx, z, root, name, entry, before, buf, file.checksum); err != nil {
 			return err
 		}
 		m.ManagedFiles++
+	}
+	return nil
+}
+
+// backupManagedS3 copies an object through the configured store, never via a public URL.
+// Keep transport errors, which may contain endpoints or credentials, out of backup logs.
+func backupManagedS3(ctx context.Context, z *zip.Writer, entry string, v *entity.AssetVersion, buf []byte) error {
+	src, err := assetBlobContext(ctx, v)
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return errors.New("managed S3 object unavailable")
+	}
+	defer src.Close()
+	return backupManagedStream(ctx, z, entry, src, v, buf)
+}
+
+// backupManagedStream stores only the bytes verified against the database revision.
+// Any read, size or checksum failure invalidates the whole temporary archive.
+func backupManagedStream(ctx context.Context, z *zip.Writer, entry string, src io.Reader, v *entity.AssetVersion, buf []byte) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	header := zip.FileHeader{Name: entry, Method: zip.Store}
+	header.SetMode(fs.ModeBackupFile)
+	out, err := z.CreateHeader(&header)
+	if err != nil {
+		return err
+	}
+	digest := sha256.New()
+	n, err := io.CopyBuffer(io.MultiWriter(out, digest), io.LimitReader(src, v.FileSize), buf)
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	if err != nil || n != v.FileSize {
+		return errors.New("managed S3 object unavailable or changed")
+	}
+	if extra, e := src.Read(buf[:1]); extra != 0 || e != io.EOF {
+		return errors.New("managed S3 object length mismatch")
+	}
+	if !strings.EqualFold(hex.EncodeToString(digest.Sum(nil)), v.FileHash) {
+		return errors.New("managed file checksum mismatch")
 	}
 	return nil
 }
@@ -179,7 +239,7 @@ func backupManagedInventory(ctx context.Context, z *zip.Writer, db *gorm.DB, m *
 			m.ManagedAssets++
 		}
 		current = current || r.Current
-		file := managedBackupFile{name, r.SizeBytes, r.SHA256}
+		file := managedBackupFile{r.AssetUID, key, r.SizeBytes, r.SHA256}
 		index, ok := seen[name]
 		if !ok {
 			files = append(files, file)

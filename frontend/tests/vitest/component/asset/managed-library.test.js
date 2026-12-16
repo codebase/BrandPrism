@@ -929,18 +929,107 @@ describe("managed asset library", () => {
     expect(put.mock.calls[0][1]).toMatchObject({ BrandID: "Cloud", CampaignID: "Fall" });
   });
 
+  it("retains selections across windows of files without mounting all thumbnails", async () => {
+    list = Array.from({ length: 50 }, (_, index) => ({ ...row, UID: "f" + index }));
+    let top = 0;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => ({ top, width: 800, height: 100 }));
+    await render();
+    wrapper.vm.measureWindow();
+    await flushPromises();
+    await wrapper.get('[data-index="0"] input').setValue(true);
+    top = -4000;
+    wrapper.vm.measureWindow();
+    await flushPromises();
+    expect(wrapper.find('[data-index="0"]').exists()).toBe(false);
+    expect(wrapper.findAll(".file-open").length).toBeLessThan(35);
+    await wrapper.get('[data-index="40"] input').setValue(true);
+    expect(wrapper.vm.selected.map((asset) => asset.UID)).toEqual(["f0", "f40"]);
+    top = 0;
+    wrapper.vm.measureWindow();
+    await flushPromises();
+    expect(wrapper.get('[data-index="0"] input').element.checked).toBe(true);
+    await wrapper.get(".column-labels input").setValue(true);
+    expect(wrapper.vm.selected).toHaveLength(50);
+  });
+
+  it("uses the opaque cursor, deduplicates overlapping rows and stops on an empty header", async () => {
+    const rows = Array.from({ length: 50 }, (_, i) => ({ ...row, UID: "record" + i }));
+    get.mockImplementation(async (url, { params }) => url === "assets"
+      ? { data: params.cursor ? [rows[49], ...rows.slice(1).map((item) => ({ ...item, UID: "new" + item.UID }))] : rows,
+        headers: { "x-next-cursor": params.cursor ? "" : "after/+1" } }
+      : { data: [] });
+    await render();
+    await wrapper.get(".load-more").trigger("click");
+    await flushPromises();
+    expect(get.mock.lastCall[1].params).toEqual({ count: 50, cursor: "after/+1" });
+    expect(wrapper.vm.files).toHaveLength(99);
+    expect(wrapper.find(".load-more").exists()).toBe(false);
+  });
+
+  it("accepts legacy offsets and edits offscreen selections in ordered groups of 50", async () => {
+    list = Array.from({ length: 50 }, (_, i) => ({ ...row, UID: "record" + i }));
+    await render();
+    list = [row];
+    await wrapper.get(".load-more").trigger("click");
+    await flushPromises();
+    expect(get.mock.lastCall[1].params.offset).toBe(50);
+    put.mockImplementation(async (url, { Items }) => ({ data: { Results: Items.map(({ UID }) => ({ UID, Status: 200 })) } }));
+    await wrapper.get(".column-labels input").setValue(true);
+    await wrapper.get(".actions .action-muted").trigger("click");
+    await wrapper.get(".bulk > input:last-of-type").setValue("press");
+    await wrapper.get(".bulk").trigger("submit");
+    await flushPromises();
+    expect(put.mock.calls.map(([, body]) => body.Items.length)).toEqual([50, 1]);
+    expect(wrapper.get("[role=status]").text()).toContain("51 updated");
+  });
+
+  it("never replays edits when batch receipts cannot be matched", async () => {
+    await render();
+    put.mockResolvedValueOnce({ data: { Results: [{ UID: "different", Status: 200 }] } });
+    await wrapper.get(".column-labels input").setValue(true);
+    await wrapper.get(".actions .action-muted").trigger("click");
+    await wrapper.get(".bulk > input:last-of-type").setValue("press");
+    await wrapper.get(".bulk").trigger("submit");
+    await flushPromises();
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(wrapper.get("[role=alert]").text()).toContain("Could not confirm");
+  });
+
+  it("bounds staging to two small files after the first and stages large files alone", async () => {
+    await render();
+    const pending = Array.from({ length: 5 }, () => Promise.withResolvers());
+    for (const upload of pending) {
+      post.mockReturnValueOnce(upload.promise);
+    }
+    const files = pending.map((_, i) => new File(["abc"], i + ".jpg"));
+    Object.defineProperty(files[3], "size", { value: 20 * 1024 * 1024 });
+    const upload = wrapper.vm.upload(files);
+    expect(post).toHaveBeenCalledTimes(1);
+    for (const [i, expected] of [3, 3, 4, 5, 5].entries()) {
+      pending[i].resolve({ data: row });
+      await flushPromises();
+      expect(post).toHaveBeenCalledTimes(expected);
+    }
+    await upload;
+    expect(wrapper.get("[role=status]").text()).toContain("5 uploaded");
+  });
+
   it("merges tags and changes only explicit fields in a batch", async () => {
-    list = [row, { ...row, UID: "asset2", Keywords: "logo" }];
+    list = [row, { ...row, UID: "asset2", FileName: "other.pdf", Keywords: "logo" }];
+    put.mockResolvedValueOnce({ data: { Results: [{ UID: row.UID, Status: 200 }, { UID: "asset2", Status: 409 }] } });
     await render();
     await wrapper.get(".column-labels input").setValue(true);
     await wrapper.get(".actions .action-muted").trigger("click");
     await wrapper.get(".bulk > input:last-of-type").setValue("print, ad");
     await wrapper.get(".bulk").trigger("submit");
     await flushPromises();
-    expect(put.mock.calls.map(([, data]) => data)).toEqual([
-      { Keywords: "logo, ad, print", Version: 2 },
-      { Keywords: "logo, print, ad", Version: 2 },
-    ]);
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(put).toHaveBeenCalledWith("assets/batch", { Items: [
+      { UID: "asset1", Keywords: "logo, ad, print", Version: 2 },
+      { UID: "asset2", Keywords: "logo, print, ad", Version: 2 },
+    ] }, expect.anything());
+    expect(wrapper.get("[role=status]").text()).toContain("1 updated");
+    expect(wrapper.get("[role=alert]").text()).toContain("other.pdf");
   });
 
   it("rechecks approval server-side and pins versions for a selected brand kit", async () => {

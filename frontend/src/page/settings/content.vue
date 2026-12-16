@@ -24,9 +24,28 @@
                 <template v-if="storage">
                   <span>{{ usage(storage.Bytes) }}</span>
                   <small>{{ $gettext("%{current} current · %{retained} previous and archived", { current: usage(storage.CurrentBytes), retained: usage(storage.RetainedBytes) }) }}</small>
+                  <template v-if="storageDestination">
+                    <span class="asset-destination">
+                      <i :class="['mdi', storage.Backend === 's3' ? 'mdi-cloud-outline' : 'mdi-harddisk']" aria-hidden="true"></i>
+                      {{ storageDestination }}
+                    </span>
+                    <small v-if="hasBothStores" class="asset-locations">
+                      {{ $gettext("%{local} local · %{remote} in S3", { local: usage(storage.LocalBytes), remote: usage(storage.S3Bytes) }) }}
+                    </small>
+                  </template>
                 </template>
                 <small v-else>{{ storageFailed ? $gettext("Storage usage is unavailable.") : $gettext("Checking storage…") }}</small>
               </div>
+            </v-col>
+            <v-col v-if="selfHosted" cols="12" class="px-3">
+              <aside class="storage-reminder">
+                <i class="mdi mdi-backup-restore" aria-hidden="true"></i>
+                <div>
+                  <strong>{{ $gettext("Back Up Daily") }}</strong>
+                  <p>{{ $gettext("Keep a separate copy of your managed files and your server’s database, indexed originals and configuration.") }}</p>
+                </div>
+                <router-link v-if="showBackupLink" to="/settings/backup">{{ $gettext("Backup & Recovery") }}</router-link>
+              </aside>
             </v-col>
           </v-row>
         </v-card-actions>
@@ -280,6 +299,7 @@ import api from "common/api";
 import Util from "common/util";
 import * as options from "options/options";
 import PAboutFooter from "component/about/footer.vue";
+import { canBackup } from "page/settings/backup.vue";
 
 export default {
   name: "PSettingsContent",
@@ -310,7 +330,32 @@ export default {
   },
   computed: {
     canConfigureVersions() {
-      return this.isSuperAdmin && !this.isDemo && !this.config.public && !this.$session.hasScope() && this.$config.allow("settings", "manage");
+      return this.isSuperAdmin && !this.isDemo && !this.$staticDemo && !this.config.public && !this.$session.hasScope() && this.$config.allow("settings", "manage");
+    },
+    selfHosted() {
+      return !this.$config.values.workspace?.hosted && !this.$config.isPortal();
+    },
+    showBackupLink() {
+      return canBackup(this.$config, this.$session, this.$staticDemo);
+    },
+    // A rolling upgrade can return a usage count before the server reports its destination.
+    storageDestination() {
+      if (!this.selfHosted) {
+        return "";
+      }
+      switch (this.storage?.Backend) {
+        case "s3":
+          return this.$gettext("New uploads go to S3.");
+        case "local":
+          return this.$gettext("New uploads go to local storage.");
+        default:
+          return "";
+      }
+    },
+    // Show the split whenever a previous destination still holds files, even before the first new upload.
+    hasBothStores() {
+      const { Backend, LocalBytes, S3Bytes } = this.storage;
+      return Number.isSafeInteger(LocalBytes) && Number.isSafeInteger(S3Bytes) && (Backend === "s3" ? LocalBytes > 0 : S3Bytes > 0);
     },
   },
   created() {
@@ -399,5 +444,51 @@ export default {
   grid-column: 1 / -1;
   font-size: 12px;
   opacity: 0.76;
+}
+.asset-destination {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.asset-destination i {
+  font-size: 16px;
+}
+.storage-reminder {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  background: rgba(var(--v-theme-on-background), 0.045);
+}
+.storage-reminder i {
+  align-self: start;
+  font-size: 20px;
+}
+.storage-reminder p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  opacity: 0.78;
+}
+.storage-reminder a {
+  padding-block: 8px;
+  color: rgb(var(--v-theme-primary));
+  font-weight: 550;
+}
+@media (max-width: 640px) {
+  .storage-reminder {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .storage-reminder a {
+    grid-column: 2;
+  }
 }
 </style>

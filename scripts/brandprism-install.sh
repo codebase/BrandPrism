@@ -31,27 +31,51 @@
   [ -n "$(find "$dir" -prune -type d -user "$(id -u)" ! -perm -002 ! -perm -020 -print)" ] ||
     fail 'Use a private, owned BrandPrism directory without links.'
   cd "$dir"
-  containers=$(docker ps -aq --filter label=com.docker.compose.project=brandprism-local)
-  if [ -e compose.yaml ] || [ -L compose.yaml ]; then
+  # A saved manifest means the library must already exist on this engine.
+  # Recheck after any downloads, before Compose can create a replacement.
+  check_library() {
+    [ ! -e maintenance.lock ] && [ ! -L maintenance.lock ] || fail 'Maintenance in progress. Finish it in the guided installer first.'
+    [ ! -e .env ] && [ ! -L .env ] || fail 'Review the existing .env before installing.'
+    containers=$(docker ps -aq --no-trunc --filter label=com.docker.compose.project=brandprism-local)
+    matching=$(docker ps -aq --no-trunc --filter "label=com.docker.compose.project.config_files=$dir/compose.yaml" --filter label=com.docker.compose.service=app)
+    [ "$matching" = "$containers" ] || fail 'Another Compose file owns the brandprism-local containers. Locate the original installation.'
+    volume=$(docker volume ls -q --filter 'name=^brandprism-local_library$')
+    if [ "$fresh" = yes ]; then
+      [ -z "$containers$volume" ] || fail 'A brandprism-local installation already exists in Docker. Locate its original Compose file.'
+      return
+    fi
     [ -n "$(find compose.yaml -prune -type f -links 1 -user "$(id -u)" ! -perm -002 ! -perm -020 -print)" ] ||
       fail 'Refusing a linked or untrusted compose.yaml.'
-    [ ! -e .env ] && [ ! -L .env ] || fail 'Review the existing .env before installing.'
     verify compose.yaml "$expected"
+    [ "$volume" = brandprism-local_library ] ||
+      fail 'Missing data volume. Keep compose.yaml and switch back to the original Docker context or restore a verified backup.'
+    labels=$(docker volume inspect --format '{{.Driver}} {{len .Options}} {{index .Labels "com.docker.compose.project"}} {{index .Labels "com.docker.compose.volume"}}' "$volume")
+    [ "$labels" = 'local 0 brandprism-local library' ] ||
+      fail 'Unexpected data volume. Check the original Docker context and volume ownership before starting.'
     if [ -n "$containers" ]; then
-      matching=$(docker ps -aq --filter "label=com.docker.compose.project.config_files=$dir/compose.yaml")
-      [ "$matching" = "$containers" ] || fail 'Another Compose file owns the brandprism-local containers.'
+      case "$containers" in *[!a-f0-9]*) fail 'Expected one BrandPrism app container.' ;; esac
+      [ "${#containers}" = 64 ] || fail 'Expected one BrandPrism app container.'
+      mount=$(docker inspect --format '{{len .Mounts}} {{range .Mounts}}{{.Type}} {{.Name}} {{.Destination}} {{.RW}}{{end}}' "$containers")
+      [ "$mount" = "1 volume $volume /data true" ] || fail 'The app mounts different data. Locate its original library before starting.'
     fi
-  else
+    users=$(docker ps -aq --no-trunc --filter "volume=$volume")
+    [ -z "$users" ] || [ "$users" = "$containers" ] ||
+      fail 'Another container is attached to the library. Review it before starting BrandPrism.'
+  }
+
+  fresh=no
+  if [ ! -e compose.yaml ] && [ ! -L compose.yaml ]; then
     [ -z "$(find . ! -name . -prune -print)" ] || fail 'The BrandPrism directory already contains other files.'
-    volumes=$(docker volume ls -q --filter 'name=^brandprism-local_library$')
-    [ -z "$containers$volumes" ] || fail 'A brandprism-local installation already exists in Docker. Locate its original Compose file.'
+    fresh=yes
+  fi
+  check_library
+  stage=''
+  archive=''
+  trap 'if [ -n "$stage" ]; then rm -f "$stage"; fi; if [ -n "$archive" ]; then rm -f "$archive"; fi' EXIT
+  if [ "$fresh" = yes ]; then
     stage=$(mktemp ./compose.XXXXXXXX)
-    trap 'rm -f "$stage"' EXIT
     curl -q -fsS --proto '=https' --max-time 60 https://brandprism.app/compose.yaml -o "$stage"
     verify "$stage" "$expected"
-    ln "$stage" compose.yaml
-    rm -f "$stage"
-    trap - EXIT
   fi
 
   if [ "$mode" = archives ]; then
@@ -65,18 +89,24 @@
     if [ -z "$existing" ]; then
       printf 'Downloading BrandPrism for Linux %s...\n' "$arch"
       archive=$(mktemp ./image.XXXXXXXX)
-      trap 'rm -f "$archive"' EXIT
       curl -q -fSL --proto '=https' --proto-redir '=https' --retry 2 \
         "https://github.com/codebase/BrandPrism/releases/download/__RELEASE_TAG__/brandprism-linux-$arch.tar.gz" -o "$archive"
       verify "$archive" "$checksum"
       docker load -i "$archive"
       rm -f "$archive"
-      trap - EXIT
+      archive=''
     fi
     [ "$(docker image inspect --format '{{.Id}}' "$image")" = "$id" ] ||
       fail 'The local image ID does not match the release. Check the Docker image tag.'
   fi
 
+  check_library
+  if [ "$fresh" = yes ]; then
+    verify "$stage" "$expected"
+    ln "$stage" compose.yaml
+    rm -f "$stage"
+    stage=''
+  fi
   docker compose -p brandprism-local -f compose.yaml up --no-build -d --wait
   cat <<'END'
 Open http://127.0.0.1:2342/ and sign in as admin.

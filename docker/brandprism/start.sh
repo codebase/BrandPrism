@@ -2,6 +2,19 @@
 set -eu
 umask 077
 cd /data
+if [ -n "${BRANDPRISM_VISION_URL:-}" ]; then
+  case "$BRANDPRISM_VISION_URL" in
+    https://?*) ;;
+    *) echo "The shared vision gateway requires HTTPS." >&2; exit 1 ;;
+  esac
+  if [ ! -s "${PHOTOPRISM_VISION_YAML:-}" ] || [ ! -r "$PHOTOPRISM_VISION_YAML" ] ||
+     [ ! -s "${OLLAMA_API_KEY_FILE:-}" ] || [ ! -r "$OLLAMA_API_KEY_FILE" ] ||
+     [ -n "${OLLAMA_API_KEY:-}" ] || ! grep -q '[^[:space:]]' "$OLLAMA_API_KEY_FILE" ||
+     { [ -n "${SSL_CERT_FILE:-}" ] && ! grep -q '^-----BEGIN CERTIFICATE-----' "$SSL_CERT_FILE"; }; then
+    echo "Check the shared vision configuration, CA and token files." >&2
+    exit 1
+  fi
+fi
 if [ "${PHOTOPRISM_PUBLIC:-}" != false ] || [ "${PHOTOPRISM_AUTH_MODE:-}" != password ] || [ "${PHOTOPRISM_ADMIN_PASSWORD_FILE:-}" != /data/admin-password ]; then
   echo "The local launcher requires password authentication and its private credential file." >&2
   exit 1

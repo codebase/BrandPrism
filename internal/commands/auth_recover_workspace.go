@@ -244,10 +244,11 @@ func writeRecoverySecret(path string, value []byte) error {
 	return os.Rename(f.Name(), path)
 }
 
+// resetWorkspaceAccess revokes restored grants after validating the owner and schema.
 func resetWorkspaceAccess(tx *sql.Tx, password string) error {
 	var count int
 	var owner string
-	if err := tx.QueryRow("SELECT count(*) FROM sqlite_master WHERE type IN ('trigger','view')").Scan(&count); err != nil || count != 0 {
+	if !entity.ValidRecoverySearchSchema(tx) {
 		return errRecoveryTarget
 	}
 	if err := tx.QueryRow(`SELECT count(*) FROM auth_users WHERE lower(user_name)='admin' OR id=1`).Scan(&count); err != nil || count != 1 {
@@ -284,6 +285,13 @@ func resetWorkspaceAccess(tx *sql.Tx, password string) error {
 		return err
 	} else if count > 0 {
 		if _, err = tx.Exec("DELETE FROM auth_social_links"); err != nil {
+			return err
+		}
+	}
+	if err := tx.QueryRow("SELECT count(*) FROM sqlite_master WHERE name='auth_passkeys' COLLATE NOCASE").Scan(&count); err != nil {
+		return err
+	} else if count > 0 {
+		if _, err = tx.Exec("DELETE FROM auth_passkeys"); err != nil {
 			return err
 		}
 	}

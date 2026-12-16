@@ -155,7 +155,7 @@ func createAssetLink(c *gin.Context) {
 		if e != nil {
 			return e
 		}
-		file, e := assetBlob(v)
+		file, e := assetBlobContext(c.Request.Context(), v)
 		if e != nil {
 			return e
 		}
@@ -258,7 +258,7 @@ func downloadAssetLink(c *gin.Context) {
 		deny()
 		return
 	}
-	f, err := assetBlob(v)
+	f, err := assetBlobContext(c.Request.Context(), v)
 	if err != nil {
 		deny()
 		return

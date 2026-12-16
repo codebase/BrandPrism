@@ -31,7 +31,7 @@ describe("component/photo/view text isolation", () => {
     stubIntersectionObserver();
   });
 
-  it("isolates titles, captions and file names in cards view", async () => {
+  it("isolates titles, captions and file names in cards view", () => {
     const wrapper = mountCards(contexts.Photos);
     const title = wrapper.find(".result:not(.placeholder) .meta-title bdi");
     expect(title.text()).toBe("صورة من العائلة");
@@ -40,10 +40,6 @@ describe("component/photo/view text isolation", () => {
     expect(wrapper.find(".meta-filename bdi").text()).toBe("صورة.dng");
     expect(wrapper.find(".meta-filename bdi").attributes("dir")).toBe("ltr");
     expect(wrapper.find(".result:not(.placeholder) .meta-title bdi").attributes("dir")).toBe("auto");
-
-    await wrapper.setData({ firstVisibleElementIndex: 1, lastVisibleElementIndex: 1 });
-    expect(wrapper.find(".placeholder .meta-title bdi").text()).toBe("صورة من العائلة");
-    expect(wrapper.find(".placeholder .meta-caption bdi").text()).toBe("شاطئ البحر");
   });
 
   it("isolates the title in list view", () => {

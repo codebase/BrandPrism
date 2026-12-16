@@ -36,6 +36,14 @@ func TestMain(m *testing.M) {
 }
 
 func runTestMain(m *testing.M) int {
+	// Never write API fixtures to an operator's bucket. S3 tests supply their own store.
+	for _, pair := range os.Environ() {
+		key, _, _ := strings.Cut(pair, "=")
+		if key == "BRANDPRISM_ASSET_STORAGE" || strings.HasPrefix(key, "BRANDPRISM_S3_") {
+			_ = os.Unsetenv(key)
+		}
+	}
+
 	// Init test logger.
 	log = logrus.StandardLogger()
 	log.SetLevel(logrus.TraceLevel)

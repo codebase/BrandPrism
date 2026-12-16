@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -182,7 +183,9 @@ func GetAsset(router *gin.RouterGroup) {
 // @Param options_version query string false "Current revision UID of the file being compared"
 // @Param count query int false "Maximum results (1-1000)" default(100)
 // @Param offset query int false "Offset (>=0)" default(0)
+// @Param cursor query string false "Continue a filtered page using X-Next-Cursor, without an offset"
 // @Success 200 {array} assetResponse
+// @Header 200 {string} X-Next-Cursor "Empty after the last page"
 // @Router /api/v1/assets [get]
 func SearchAssets(router *gin.RouterGroup) {
 	router.GET("/assets", func(c *gin.Context) {
@@ -198,6 +201,11 @@ func SearchAssets(router *gin.RouterGroup) {
 		}
 		_, anchor := c.GetQuery("options_for")
 		_, version := c.GetQuery("options_version")
+		cursor, paged := c.GetQuery("cursor")
+		if paged && (anchor || version || offset != 0 || len(c.Request.URL.Query()["cursor"]) != 1) {
+			assetError(c, errAssetInput)
+			return
+		}
 		if anchor || version {
 			searchReviewOptions(c, s, count, offset)
 			return
@@ -217,6 +225,14 @@ func SearchAssets(router *gin.RouterGroup) {
 				Joins("JOIN asset_collections ac ON ac.collection_id = collections.id").
 				Where("ac.asset_id = assets.id AND collections.brand_id = assets.brand_id AND collections.collection_uid = ?", values[0])
 			q = q.Where("EXISTS (?)", membership)
+		}
+		if paged {
+			pos, err := readAssetCursor(cursor, c.Request.URL.Query())
+			if err != nil {
+				assetError(c, err)
+				return
+			}
+			q = q.Where("(assets.updated_at, assets.id) < (?, ?)", pos.At, pos.ID)
 		}
 		if folder := c.Query("folder"); folder != "" {
 			if !validAssetFolder(folder) {
@@ -245,6 +261,7 @@ func SearchAssets(router *gin.RouterGroup) {
 			return
 		}
 		if len(terms) > 0 {
+			q = entity.FilterAssetTerms(db, q, terms, get.Config().ReadOnly())
 			text := clean.SqlLikeAny(entity.DbDialect(), false, "asset_title", "asset_caption", "keywords", "file_name", "asset_folder")
 			ids := clean.SqlLikeAny(entity.DbDialect(), true, "brand_id", "campaign_id")
 			for _, term := range terms {
@@ -253,10 +270,16 @@ func SearchAssets(router *gin.RouterGroup) {
 			}
 		}
 		var assets []entity.Asset
-		if err := q.Limit(count).Offset(offset).Order("updated_at DESC, id DESC").Find(&assets).Error; err != nil {
+		if err := q.Limit(count + 1).Offset(offset).Order("updated_at DESC, id DESC").Find(&assets).Error; err != nil {
 			assetError(c, err)
 			return
 		}
+		next := ""
+		if len(assets) > count {
+			assets = assets[:count]
+			next = assetCursor(assets[count-1], c.Request.URL.Query())
+		}
+		c.Header("X-Next-Cursor", next)
 		result := make([]assetResponse, len(assets))
 		for i, a := range assets {
 			result[i] = describeAsset(a, s)
@@ -283,6 +306,9 @@ var (
 func assetError(c *gin.Context, err error) {
 	var limit *http.MaxBytesError
 	switch {
+	case errors.Is(err, context.DeadlineExceeded), errors.Is(err, errAssetBackend):
+		c.Header("Retry-After", "2")
+		Abort(c, http.StatusServiceUnavailable, i18n.ErrBusy)
 	case errors.Is(err, gorm.ErrRecordNotFound):
 		AbortEntityNotFound(c)
 	case errors.Is(err, errAssetDenied):
@@ -410,6 +436,46 @@ func mutateAsset(s *entity.Session, uid string, version int, fn func(*gorm.DB, *
 	})
 }
 
+// applyAssetEdit enforces the same grants, review rules and audit trail for single and batch changes.
+func applyAssetEdit(s *entity.Session, uid string, edit assetEdit, permission acl.Permission) error {
+	return mutateAsset(s, uid, edit.Version, func(tx *gorm.DB, a *entity.Asset) error {
+		rights := describeAsset(*a, s)
+		if edit.assetFields != (assetFields{}) {
+			if !rights.CanEdit {
+				return errAssetDenied
+			}
+			if err := edit.applyFromSession(a, s); err != nil {
+				return err
+			}
+			if err := validateAssetRelations(tx, a); err != nil {
+				return err
+			}
+		}
+		action := "updated"
+		if permission != acl.ActionUpdate {
+			if edit.Version <= 0 {
+				return errAssetConflict
+			}
+			if !rights.CanApprove || !a.RightsActive(assetDate()) {
+				return errAssetDenied
+			}
+		} else if !rights.CanEdit {
+			return errAssetDenied
+		}
+		recipient, err := feedbackRecipient(tx, s, a, edit)
+		if err != nil {
+			return err
+		}
+		if edit.ApprovalState != "" {
+			a.ApprovalState = edit.ApprovalState
+			action = string(edit.ApprovalState)
+		} else if edit.assetFields != (assetFields{}) && a.ApprovalState != entity.ApprovalStateDraft {
+			a.ApprovalState = entity.ApprovalStateDraft
+		}
+		return recordAssetEvent(tx, s, a, action, edit.ChangeNote, recipient)
+	})
+}
+
 // UpdateAsset updates metadata or signs off on one exact revision.
 //
 // @Summary Update a managed asset
@@ -445,42 +511,7 @@ func UpdateAsset(router *gin.RouterGroup) {
 			return
 		}
 		uid := c.Param("uid")
-		err := mutateAsset(s, uid, edit.Version, func(tx *gorm.DB, a *entity.Asset) error {
-			rights := describeAsset(*a, s)
-			if edit.assetFields != (assetFields{}) {
-				if !rights.CanEdit {
-					return errAssetDenied
-				}
-				if err := edit.applyFromSession(a, s); err != nil {
-					return err
-				}
-				if err := validateAssetRelations(tx, a); err != nil {
-					return err
-				}
-			}
-			action := "updated"
-			if permission != acl.ActionUpdate {
-				if edit.Version <= 0 {
-					return errAssetConflict
-				}
-				if !rights.CanApprove || !a.RightsActive(assetDate()) {
-					return errAssetDenied
-				}
-			} else if !rights.CanEdit {
-				return errAssetDenied
-			}
-			recipient, err := feedbackRecipient(tx, s, a, edit)
-			if err != nil {
-				return err
-			}
-			if edit.ApprovalState != "" {
-				a.ApprovalState = edit.ApprovalState
-				action = string(edit.ApprovalState)
-			} else if edit.assetFields != (assetFields{}) && a.ApprovalState != entity.ApprovalStateDraft {
-				a.ApprovalState = entity.ApprovalStateDraft
-			}
-			return recordAssetEvent(tx, s, a, action, edit.ChangeNote, recipient)
-		})
+		err := applyAssetEdit(s, uid, edit, permission)
 		if err != nil {
 			assetError(c, err)
 			return

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -13,6 +14,7 @@ import (
 )
 
 func TestManagedAssetStorage(t *testing.T) {
+	t.Setenv("BRANDPRISM_ASSET_STORAGE", "local")
 	app, router, conf := NewApiTest()
 	prepareConfigOptionsSuccessTest(t, conf)
 	conf.Options().StoragePath = t.TempDir()
@@ -48,7 +50,7 @@ func TestManagedAssetStorage(t *testing.T) {
 		// Exact keys ensure the API returns aggregates only.
 		require.JSONEq(t, expected, w.Body.String())
 	}
-	check(`{"Versions":0,"Bytes":0,"CurrentBytes":0,"RetainedBytes":0}`)
+	check(`{"Versions":0,"Bytes":0,"CurrentBytes":0,"RetainedBytes":0,"S3Bytes":0,"LocalBytes":0,"Backend":"local"}`)
 	base := filepath.Join(conf.StoragePath(), "managed-assets")
 	require.NoDirExists(t, base)
 
@@ -86,9 +88,36 @@ func TestManagedAssetStorage(t *testing.T) {
 	for _, v := range []*entity.AssetVersion{first, second, missing, invalid, restored} {
 		require.NoError(t, db.Create(v).Error)
 	}
-	check(`{"Versions":2,"Bytes":7,"CurrentBytes":5,"RetainedBytes":2}`)
+	check(`{"Versions":2,"Bytes":7,"CurrentBytes":5,"RetainedBytes":2,"S3Bytes":0,"LocalBytes":7,"Backend":"local"}`)
 	require.NoError(t, db.Delete(a).Error)
-	check(`{"Versions":2,"Bytes":7,"CurrentBytes":0,"RetainedBytes":7}`)
+	check(`{"Versions":2,"Bytes":7,"CurrentBytes":0,"RetainedBytes":7,"S3Bytes":0,"LocalBytes":7,"Backend":"local"}`)
 	require.NoError(t, os.Remove(filepath.Join(dir, first.StoragePath)))
-	check(`{"Versions":1,"Bytes":2,"CurrentBytes":0,"RetainedBytes":2}`)
+	check(`{"Versions":1,"Bytes":2,"CurrentBytes":0,"RetainedBytes":2,"S3Bytes":0,"LocalBytes":2,"Backend":"local"}`)
+
+	// Old S3 references remain billable after switching the write backend.
+	// Multiple revisions still share one immutable object.
+	b := entity.NewAsset(entity.AssetTypeDocument)
+	remote := entity.NewAssetVersion(b.AssetUID, 1)
+	remote.StoragePath = "s3-" + strings.Repeat("a", 32) + "-" + remote.VersionUID
+	remote.FileName, remote.FileSize = "press.pdf", 11
+	copyVersion := entity.NewAssetVersion(b.AssetUID, 2)
+	copyVersion.StoragePath, copyVersion.FileSize = remote.StoragePath, remote.FileSize
+	copyVersion.SourceVersionID = remote.VersionUID
+	currentAssetVersion(b, copyVersion)
+	require.NoError(t, db.Create(b).Error)
+	t.Cleanup(func() {
+		db.Where("asset_id = ?", b.AssetUID).Delete(&entity.AssetVersion{})
+		db.Unscoped().Delete(b)
+	})
+	require.NoError(t, db.Create(remote).Error)
+	require.NoError(t, db.Create(copyVersion).Error)
+	check(`{"Versions":2,"Bytes":13,"CurrentBytes":11,"RetainedBytes":2,"S3Bytes":11,"LocalBytes":2,"Backend":"local"}`)
+	conf.Options().StoragePath = t.TempDir()
+	check(`{"Versions":1,"Bytes":11,"CurrentBytes":11,"RetainedBytes":0,"S3Bytes":11,"LocalBytes":0,"Backend":"local"}`)
+	require.NoDirExists(t, filepath.Join(conf.StoragePath(), "managed-assets"))
+	require.NoError(t, db.Delete(b).Error)
+	check(`{"Versions":1,"Bytes":11,"CurrentBytes":0,"RetainedBytes":11,"S3Bytes":11,"LocalBytes":0,"Backend":"local"}`)
+	require.NoError(t, db.Model(copyVersion).Update("file_size", 12).Error)
+	_, err := measureAssetStorage(t.Context())
+	require.ErrorContains(t, err, "invalid managed S3 object size")
 }

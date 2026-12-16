@@ -8,6 +8,7 @@ import {
   assetName,
   chunkName,
   cleanOnce,
+  deferredChunks,
   emitStatic,
   entryCss,
   findFile,
@@ -441,6 +442,24 @@ describe("vite.plugins", () => {
   });
 
   describe("serviceWorkerOptions", () => {
+    it("keeps shared static dependencies and skips routes only reached by dynamic imports", () => {
+      const bundle = {
+        "app.js": { type: "chunk", name: "app", fileName: "app.js", isEntry: true, imports: ["chunk/ui.js"], dynamicImports: ["chunk/admin.js"] },
+        "chunk/ui.js": { type: "chunk", fileName: "chunk/ui.js", imports: ["chunk/common.js"], viteMetadata: { importedCss: new Set(["base.css"]) } },
+        "chunk/common.js": { type: "chunk", fileName: "chunk/common.js", imports: ["chunk/ui.js"] },
+        "chunk/admin.js": {
+          type: "chunk", fileName: "chunk/admin.js", imports: ["chunk/common.js", "chunk/private.js"],
+          viteMetadata: { importedCss: new Set(["base.css", "admin.css"]) },
+        },
+        "chunk/private.js": { type: "chunk", fileName: "chunk/private.js" },
+      };
+      const deferred = deferredChunks(bundle);
+      expect(deferred).toEqual(["chunk/admin.js", "admin.css", "chunk/private.js"]);
+      expect(deferredChunks({})).toEqual([]);
+      expect(serviceWorkerOptions({ outDir: "/tmp/build", deferred }).globIgnores).toEqual(expect.arrayContaining(deferred));
+      expect(serviceWorkerOptions({ outDir: "/tmp/build" }).globIgnores).toEqual(expect.arrayContaining(["**/*.eot", "pdf-worker.*.js", "maplibre/**/*.mjs"]));
+    });
+
     it("excludes on-demand files and does not revision hashed files", () => {
       const o = serviceWorkerOptions({ outDir: "/tmp/build", importScripts: ["sw-scope-cleanup.js"] });
       expect(o.globIgnores).toEqual(expect.arrayContaining(["chunk/*-json.*.js", "share.*.js", "share.*.css", "assets.json", "**/*.map", "**/*.ttf", "**/*.woff"]));

@@ -139,43 +139,51 @@
           <span>{{ $gettext("Status") }}</span>
           <span></span>
         </div>
-        <div v-for="item in files" :key="item.UID" class="file-row" :class="{ chosen: checked.includes(item.UID) }">
-          <input v-model="checked" type="checkbox" :aria-label="$gettext('Select %{name}', { name: item.Title || item.FileName })" :value="item.UID" :disabled="!!busy" />
-          <div class="file-name">
-            <button type="button" class="file-open" :disabled="!!busy" @click="inspect(item)">
-              <managed-thumbnail :asset="item" />
-              <span class="identity">
-                <bdi>{{ item.Title || item.FileName }}</bdi>
-                <small><bdi>{{ item.Folder ? item.Folder + "/" + item.FileName : item.FileName }}</bdi> · {{ size(item.FileSize) }}</small>
-                <small v-if="item.ReferencesChanged" class="reference-warning">
-                  <i class="mdi mdi-alert-outline" aria-hidden="true"></i> {{ $gettext("References Changed") }}
-                </small>
-              </span>
-            </button>
-            <button v-if="canUpload && item.CanDownload && item.FileSize <= 33554432 && /\.zip$/i.test(item.FileName)"
-              class="compare-options expand-zip" type="button" aria-haspopup="dialog" :disabled="!!busy"
-              :aria-label="$gettext('Expand ZIP')" :title="$gettext('Expand ZIP')" @click="expandArchive(item)">
-              <i class="mdi mdi-folder-zip-outline" aria-hidden="true"></i><span>{{ $gettext("Expand") }}</span>
-            </button>
-            <button
-              v-if="canCompare(item)" type="button" class="compare-options" :disabled="!!busy || loading" aria-haspopup="dialog"
-              :aria-label="$gettext('Compare options for %{name}', { name: item.Title || item.FileName })"
-              :title="$gettext('Compare Options')" @click="compare(item, $event)"
+        <div ref="windowRoot" role="list">
+          <template v-for="{ item, index, key, style } in windowItems" :key="key">
+            <div v-if="style" aria-hidden="true" :style="style"></div>
+            <div
+              v-else role="listitem" :aria-posinset="index + 1" :aria-setsize="files.length"
+              :data-index="index" class="file-row" :class="{ chosen: checked.has(item.UID) }"
             >
-              <i class="mdi mdi-compare-horizontal" aria-hidden="true"></i><span>{{ $gettext("Compare") }}</span>
-            </button>
-          </div>
-          <span class="classification">
-            <bdi>{{ savedName(brands, item.BrandID) || "—" }}</bdi>
-            <small v-if="item.CampaignID"><bdi>{{ savedName(campaignsFor(brands, item.BrandID), item.CampaignID) }}</bdi></small>
-          </span>
-          <span class="version">v{{ item.Version }}</span>
-          <span class="status" :class="rightsStatus(item, today) || item.ApprovalState" :title="rightsNotice(item, today) || undefined">
-            {{ statusLabel(item) }}
-          </span>
-          <button type="button" class="details" :disabled="!!busy" :aria-label="$gettext('Details for %{name}', { name: item.Title || item.FileName })" @click="inspect(item)">
-            <i class="mdi mdi-chevron-right" aria-hidden="true"></i>
-          </button>
+              <input v-model="checked" type="checkbox" :aria-label="$gettext('Select %{name}', { name: item.Title || item.FileName })" :value="item.UID" :disabled="!!busy" />
+              <div class="file-name">
+                <button type="button" class="file-open" :disabled="!!busy" @click="inspect(item)">
+                  <managed-thumbnail :asset="item" />
+                  <span class="identity">
+                    <bdi>{{ item.Title || item.FileName }}</bdi>
+                    <small><bdi>{{ item.Folder ? item.Folder + "/" + item.FileName : item.FileName }}</bdi> · {{ size(item.FileSize) }}</small>
+                    <small v-if="item.ReferencesChanged" class="reference-warning">
+                      <i class="mdi mdi-alert-outline" aria-hidden="true"></i> {{ $gettext("References Changed") }}
+                    </small>
+                  </span>
+                </button>
+                <button v-if="canUpload && item.CanDownload && item.FileSize <= 33554432 && /\.zip$/i.test(item.FileName)"
+                  class="compare-options expand-zip" type="button" aria-haspopup="dialog" :disabled="!!busy"
+                  :aria-label="$gettext('Expand ZIP')" :title="$gettext('Expand ZIP')" @click="expandArchive(item)">
+                  <i class="mdi mdi-folder-zip-outline" aria-hidden="true"></i><span>{{ $gettext("Expand") }}</span>
+                </button>
+                <button
+                  v-if="canCompare(item)" type="button" class="compare-options" :disabled="!!busy || loading" aria-haspopup="dialog"
+                  :aria-label="$gettext('Compare options for %{name}', { name: item.Title || item.FileName })"
+                  :title="$gettext('Compare Options')" @click="compare(item, $event)"
+                >
+                  <i class="mdi mdi-compare-horizontal" aria-hidden="true"></i><span>{{ $gettext("Compare") }}</span>
+                </button>
+              </div>
+              <span class="classification">
+                <bdi>{{ savedName(brands, item.BrandID) || "—" }}</bdi>
+                <small v-if="item.CampaignID"><bdi>{{ savedName(campaignsFor(brands, item.BrandID), item.CampaignID) }}</bdi></small>
+              </span>
+              <span class="version">v{{ item.Version }}</span>
+              <span class="status" :class="rightsStatus(item, today) || item.ApprovalState" :title="rightsNotice(item, today) || undefined">
+                {{ statusLabel(item) }}
+              </span>
+              <button type="button" class="details" :disabled="!!busy" :aria-label="$gettext('Details for %{name}', { name: item.Title || item.FileName })" @click="inspect(item)">
+                <i class="mdi mdi-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </template>
         </div>
       </div>
       <div v-else-if="!loading && !error && (!guiding || setupBrand)" class="empty">
@@ -206,16 +214,18 @@ import ManagedInspector from "./managed-inspector.vue";
 import ManagedThumbnail from "./managed-thumbnail.vue";
 import ReviewOptions, { canCompare } from "./review-options.vue";
 import BrandField from "./brand-field.vue";
+import { resultWindow } from "common/result-window";
 import { canGuideSetup, logoReady } from "common/library-setup";
 import { campaignsFor, canReadBrands, savedBrands, savedName } from "common/saved-brands";
 import {
   approvedKit, archiveLimit, assetBlob, assetError, assetFilters, assetStates, eligibleForKit, rightsNotice, rightsStatus, useRightsDay,
-  fileName, findAssets, pageSize, recordPath, updateAsset, uploadAsset, versioningDisabled,
+  fileName, findAssetPage, findAssets, pageSize, recordPath, updateAssetBatch, uploadAsset, uploadFiles, versioningDisabled,
 } from "common/managed-assets";
 
 export default {
   name: "ManagedLibrary",
   components: { ImportDialog, ManagedThumbnail, ManagedInspector, ReviewOptions, BrandField },
+  mixins: [resultWindow("files")],
   props: {
     photo: { type: Object, default: null },
     query: { type: Object, default: () => ({}) },
@@ -235,8 +245,8 @@ export default {
     return {
       importPlan: null, savedCollections: [], foldersOpen: false, loadingFolders: false, folders: [],
       setupUID, catalogReady: false, setupFile: null,
-      filters, states: assetStates(), files: [], checked: [], active: null, comparison: null,
-      loading: false, more: false, linked: false, checkingPhoto: false, dragging: false,
+      filters, states: assetStates(), files: [], checked: new Set(), active: null, comparison: null,
+      loading: false, more: false, cursor: "", offset: 0, linked: false, checkingPhoto: false, dragging: false,
       error: "", notice: "", busy: "", progress: null, operation: null, request: null,
       editing: false, bulk: { brand: "", campaign: "", tags: "" },
       brands: [],
@@ -337,7 +347,15 @@ export default {
       return Object.entries(this.filters).some(([key, value]) => value && (!this.guiding || key !== "brand"));
     },
     selected() {
-      return this.files.filter((asset) => this.checked.includes(asset.UID));
+      if (!this.checked.size) {
+        return [];
+      }
+      if (this.checked.size < this.files.length / 2) {
+        // Preserve library order without scanning a large list for a small selection.
+        return [...this.checked].map((uid) => this.rowIndex.get(uid)).filter((index) => index !== undefined)
+          .sort((a, b) => a - b).map((index) => this.files[index]);
+      }
+      return this.files.filter((asset) => this.checked.has(asset.UID));
     },
     allSelected() {
       return this.files.length > 0 && this.selected.length === this.files.length;
@@ -489,7 +507,7 @@ export default {
       }
     },
     deselect() {
-      this.checked = [];
+      this.checked = new Set();
       this.editing = false;
       this.bulk = { brand: "", campaign: "", tags: "" };
     },
@@ -497,7 +515,7 @@ export default {
       if (this.allSelected) {
         this.deselect();
       } else {
-        this.checked = this.files.map((item) => item.UID);
+        this.checked = new Set(this.files.map((item) => item.UID));
       }
     },
     applyFilters() {
@@ -520,24 +538,45 @@ export default {
       if (this.disposed || !this.allowed || (this.guiding && !this.setupBrand)) {
         return;
       }
+      const filter = assetFilters(this.filters);
+      const filterKey = JSON.stringify(filter);
+      if (append && this.pageFilter !== filterKey) {
+        return;
+      }
       this.request?.abort();
       const request = new AbortController();
       this.request = request;
       this.loading = true;
       try {
-        const rows = await findAssets(assetFilters(this.filters), request.signal, append ? this.files.length : 0);
+        const { rows, cursor, more } = await findAssetPage(filter, request.signal, append ? this.offset : 0, append ? this.cursor : "");
         if (request.signal.aborted) {
           return;
         }
-        this.files = append ? this.files.concat(rows) : rows;
-        this.more = rows.length === pageSize;
+        if (!append) {
+          this.files = [];
+          this.pageFilter = filterKey;
+          this.rowIndex = new Map();
+          this.offset = 0;
+        }
+        for (const row of rows) {
+          const index = this.rowIndex.get(row.UID);
+          if (index === undefined) {
+            this.rowIndex.set(row.UID, this.files.length);
+            this.files.push(row);
+          } else {
+            this.files[index] = row;
+          }
+        }
+        this.offset += rows.length;
+        this.cursor = cursor;
+        this.more = more;
       } catch (error) {
         if (!request.signal.aborted) {
           this.error = assetError(error);
           if (!append) {
             this.files = [];
+            this.more = false;
           }
-          this.more = false;
         }
       } finally {
         if (!request.signal.aborted) {
@@ -803,23 +842,22 @@ export default {
         this.uploadOperation = this.operation;
         const failures = [];
         let last;
-        for (const [index, file] of files.entries()) {
+        await uploadFiles(files, signal, async (file, update) => {
           if (signal.aborted || destination !== this.destination || !this.canUpload) {
             this.operation?.abort();
-            break;
+            return;
           }
-          this.busy = this.$gettext("Uploading %{i} of %{total}", { i: index + 1, total: files.length });
-          this.progress = 0;
           try {
-            last = await uploadAsset(file, { brandID, campaignID, signal, onUploadProgress: ({ progress }) => {
-              this.progress = progress ?? null;
-            } });
+            last = await uploadAsset(file, { brandID, campaignID, signal, onUploadProgress: ({ progress }) => update(progress) });
           } catch (error) {
             if (!signal.aborted) {
               failures.push(file.name + " — " + assetError(error));
             }
           }
-        }
+        }, (i, progress) => {
+          this.busy = this.$gettext("Uploading %{i} of %{total}", { i, total: files.length });
+          this.progress = progress;
+        });
         this.error = failures.join(" · ");
         this.notice = signal.aborted ? this.$gettext("Upload canceled. Completed files have been kept.") : this.$gettext("%{n} uploaded", { n: files.length - failures.length });
         if (files.length === 1 && last && !signal.aborted && this.canUpload && destination === this.destination &&
@@ -839,10 +877,9 @@ export default {
       return this.run(this.$gettext("Saving changes…"), async (signal) => {
         const failed = [];
         let updated = 0;
+        const changes = [];
+        const addedTags = tags.split(",").map((tag) => tag.trim()).filter(Boolean);
         for (const item of items) {
-          if (signal.aborted) {
-            break;
-          }
           const updates = {};
           if (brand && brand !== item.BrandID) {
             updates.BrandID = brand;
@@ -856,22 +893,37 @@ export default {
           if (tags) {
             const list = (value) => (value || "").split(",").map((tag) => tag.trim()).filter(Boolean);
             const current = new Set(list(item.Keywords));
-            const merged = new Set([...current, ...list(tags)]);
+            const merged = new Set([...current, ...addedTags]);
             if (merged.size !== current.size) {
               updates.Keywords = [...merged].join(", ");
             }
           }
-          if (!Object.keys(updates).length) {
-            continue;
+          if (Object.keys(updates).length) {
+            changes.push({ item, update: { UID: item.UID, Version: item.Version, ...updates } });
           }
+        }
+        for (let start = 0; start < changes.length && !signal.aborted; start += pageSize) {
+          const chunk = changes.slice(start, start + pageSize);
+          let results;
           try {
-            await updateAsset(item, updates, signal);
-            updated++;
+            results = await updateAssetBatch(chunk.map(({ update }) => update), signal);
           } catch {
-            if (!signal.aborted) {
-              failed.push(item.FileName);
+            // Earlier batches may have committed. Reconcile without replay.
+            if (!this.disposed) {
+              this.deselect();
+              await this.load();
+              this.error = this.$gettext("Could not confirm all changes. Check the files before retrying.");
             }
+            return;
           }
+          results.forEach(({ Status }, i) => {
+            if (Status >= 200 && Status < 300) {
+              updated++;
+            } else {
+              failed.push(chunk[i].item.FileName);
+            }
+          });
+          this.progress = (start + results.length) / changes.length;
         }
         this.error = failed.length ? this.$gettext("Could not update %{files}", { files: failed.join(", ") }) : "";
         this.notice = signal.aborted ? this.$gettext("Canceled. Completed changes have been kept.") : this.$gettext("%{n} updated", { n: updated });

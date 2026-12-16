@@ -33,7 +33,7 @@ func agentReviewRecipient(db *gorm.DB, s *entity.Session, a *entity.Asset) (revi
 	var to reviewRecipient
 	provider := s.GetProvider()
 	interactive := provider.SupportsPasswordAuthentication() && authn.GrantPassword.Equal(s.GrantType) ||
-		provider.IsOIDC() && authn.GrantAuthorizationCode.Equal(s.GrantType)
+		provider.IsFederatedLogin() && authn.GrantAuthorizationCode.Equal(s.GrantType)
 	if a.ApprovalState != entity.ApprovalStateReview || a.BrandID == "" || !interactive || s.IsClient() || s.IsApplication() || s.HasScope() || s.HasClient() || get.Config().DisableMCP() {
 		return to, nil
 	}
