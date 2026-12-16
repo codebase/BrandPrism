@@ -45,7 +45,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           [[ "$RELEASE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-preview\.[0-9]+)?$ ]]
-          test "$(gh release view "$RELEASE" --json isDraft -q .isDraft)" = true
+          sh "$GITHUB_WORKSPACE/scripts/test/brandprism-release-target.sh"
           # Build the draft assets before advancing the public update catalog.
           image="ghcr.io/codebase/brandprism@$INDEX"
           [[ "$image" =~ ^ghcr.io/codebase/brandprism@sha256:[0-9a-f]{64}$ ]]
@@ -98,7 +98,7 @@ jobs:
           cp "$BUNDLE" "$file.sigstore.jsonl"
           gh attestation verify "$file" -R "$GITHUB_REPOSITORY" --bundle "$file.sigstore.jsonl" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/brandprism-archives.yml" --deny-self-hosted-runners
-          test "$(gh release view "$RELEASE" --json isDraft -q .isDraft)" = true
+          sh "$GITHUB_WORKSPACE/scripts/test/brandprism-release-target.sh"
           gh release upload "$RELEASE" "$file" "$file.sha256" "$file.id" "$file.index" "$file.spdx.json" "$file.sigstore.jsonl"
 
   installers:
@@ -121,7 +121,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          test "$(gh release view "$RELEASE" --json isDraft -q .isDraft)" = true
+          sh "$GITHUB_WORKSPACE/scripts/test/brandprism-release-target.sh"
           gh release download "$RELEASE" --dir "$RUNNER_TEMP/sidecars" \
             --pattern '*.tar.gz.id' --pattern '*.tar.gz.index' --pattern '*.tar.gz.sha256' --pattern '*.tar.gz.sigstore.jsonl'
           for arch in amd64 arm64; do
@@ -156,5 +156,5 @@ jobs:
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/brandprism-archives.yml"
           done
           cp "$BUNDLE" installers.sigstore.jsonl
-          test "$(gh release view "$RELEASE" -R "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" = true
+          sh "$GITHUB_WORKSPACE/scripts/test/brandprism-release-target.sh"
           gh release upload "$RELEASE" -R "$GITHUB_REPOSITORY" ./*

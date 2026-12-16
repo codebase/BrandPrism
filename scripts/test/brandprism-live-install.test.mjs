@@ -60,7 +60,9 @@ for (const ext of ["ps1", "sh"]) {
     const hash = createHash("sha256").update(compose).digest("hex");
     assert.ok(script.includes(hash) && script.includes(tag) && script.includes(image));
     assert.ok(compose.includes("image: " + tag + "\n    pull_policy: never"));
-    assert.match(script, /http:\/\/127\.0\.0\.1:24716\/compose\.yaml/);
+    assert.ok(script.includes("'http://127.0.0.1:24716'"));
+    assert.match(script, /\$release_?[Uu]rl\/compose\.yaml/);
+    assert.doesNotMatch(script, /--max-redirs 5|-MaximumRedirection 5/);
     assert.match(script, ext === "sh" ? /--proto '=http' --noproxy '\*'/ : /Invoke-WebRequest -NoProxy/);
     assert.doesNotMatch(script, /github\.com|https:\/\/brandprism\.app\/compose\.yaml|docker (?:volume rm|rm |system prune)/);
     assert.throws(() => fixtureInstaller(ext, image, tag, compose, "other.host"));

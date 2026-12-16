@@ -15,7 +15,8 @@ const app = checksum("brandprism-local app");
 const extra = checksum("other app");
 const stopped = { EXISTING: volume, LABELS: "local 0 brandprism-local library" };
 const running = { ...stopped, PROJECT: app, MATCH: app, MOUNT: "1 volume " + volume + " /data true", USERS: app };
-const url = "https://github.com/codebase/BrandPrism/releases/download/" + release + "/brandprism-linux-";
+const releaseURL = "https://github.com/codebase/BrandPrism/releases/download/" + release;
+const url = releaseURL + "/brandprism-linux-";
 const image = "brandprism-local:" + checksum("local");
 const imageId = arch => "sha256:" + checksum(arch + " image");
 const docker = `#!/bin/sh
@@ -77,8 +78,10 @@ if [ "$2" = -fSL ]; then
   printf %s "$ARCHIVE" > "$3"
   exit
 fi
-test "$*" = "-q -fsS --proto =https --max-time 60 https://brandprism.app/compose.yaml -o $9" || exit 5
-printf %s "$DOWNLOAD" > "$9"`;
+test "$1 $2 $3 $4 $5 $6" = '-q -fsSL --proto =https --proto-redir =https' || exit 6
+shift 6
+test "$*" = "--max-redirs 5 --max-time 60 ${releaseURL}/compose.yaml -o $7" || exit 5
+printf %s "$DOWNLOAD" > "$7"`;
 const powershell = `
 function Invoke-WebRequest {
     param([switch]$UseBasicParsing, $Uri, $OutFile, $TimeoutSec, $MaximumRedirection)
@@ -86,7 +89,7 @@ function Invoke-WebRequest {
         [IO.File]::WriteAllText($OutFile, $env:ARCHIVE)
         return
     }
-    if ($Uri -ne 'https://brandprism.app/compose.yaml') { throw 'Unexpected URL' }
+    if ($Uri -ne '${releaseURL}/compose.yaml' -or $MaximumRedirection -ne 5 -or $TimeoutSec -ne 60) { throw 'Unexpected URL' }
     [IO.File]::WriteAllText($OutFile, $env:DOWNLOAD)
 }
 if ($HOME -ne $env:HOME) { throw 'Missing test home' }
@@ -109,6 +112,7 @@ function sandbox(t, shell) {
     .replace("__ARM64_SHA256__", checksum("arm64"))
     .replace("__AMD64_ID__", imageId("amd64"))
     .replace("__ARM64_ID__", imageId("arm64"));
+  assert.doesNotMatch(script, /__RELEASE_TAG__|brandprism\.app\/compose\.yaml/);
   function run(env = {}, ok = false) {
     const result = spawnSync(shell, shell === "sh" ? [] : ["-NoProfile", "-NonInteractive", "-Command", powershell], {
       input: script.replace("__REGISTRY_MODE__", env.ARCH ? "archives" : "registry"),

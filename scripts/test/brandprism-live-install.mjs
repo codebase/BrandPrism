@@ -51,17 +51,19 @@ export function fixtureInstaller(ext, image, tag, compose, port) {
   const source = readFileSync(new URL("../brandprism-install." + ext, import.meta.url), "utf8");
   let script = source.replace("__COMPOSE_SHA256__", sha(compose)).replace("__REGISTRY_MODE__", "archives")
     .replace("__IMAGE_TAG__", tag).replace(/__(AMD64|ARM64)_ID__/g, image)
-    .replace(/__(AMD64|ARM64)_SHA256__/g, "0".repeat(64)).replace("__RELEASE_TAG__", "disabled")
-    .replace("https://brandprism.app/compose.yaml", base + "/compose.yaml")
-    .replace("https://github.com/", base + "/disabled/");
+    .replace(/__(AMD64|ARM64)_SHA256__/g, "0".repeat(64))
+    .replace("https://github.com/codebase/BrandPrism/releases/download/__RELEASE_TAG__", base);
   if (ext === "sh") {
-    script = script.replace("--proto '=https' --max-time 60", "--proto '=http' --noproxy '*' --max-time 60");
+    script = script.replace("-fsSL --proto '=https' --proto-redir '=https' --max-redirs 5", "-fsS --proto '=http' --noproxy '*'");
+    assert.ok(script.includes("release_url='" + base + "'") && script.includes("$release_url/compose.yaml"));
   } else {
     script = script.replace("Join-Path $HOME 'BrandPrism'", "Join-Path $env:BRANDPRISM_TEST_HOME 'BrandPrism'")
-      .replaceAll("Invoke-WebRequest -UseBasicParsing", "Invoke-WebRequest -NoProxy -UseBasicParsing");
+      .replaceAll("Invoke-WebRequest -UseBasicParsing", "Invoke-WebRequest -NoProxy -UseBasicParsing")
+      .replaceAll("-MaximumRedirection 5", "-MaximumRedirection 0");
+    assert.ok(script.includes("$releaseUrl = '" + base + "'") && script.includes("$releaseUrl/compose.yaml"));
     assert.ok(script.includes("$dir = Join-Path $env:BRANDPRISM_TEST_HOME 'BrandPrism'"));
   }
-  assert.ok(script.includes(base + "/compose.yaml") && script.includes(tag));
+  assert.ok(script.includes(tag));
   assert.doesNotMatch(script, /__[A-Z0-9_]+__|https:\/\/github\.com|https:\/\/brandprism\.app\/compose\.yaml/);
   return script;
 }

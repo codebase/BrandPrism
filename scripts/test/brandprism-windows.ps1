@@ -9,7 +9,7 @@ try {
     $source = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../brandprism-install.ps1')
     if (!$source.Contains("Join-Path " + '$HOME' + " 'BrandPrism'")) { throw 'Expected a local installation directory' }
     $source = $source.Replace('$HOME', '$fixture').Replace('__COMPOSE_SHA256__', $hash).Replace('__REGISTRY_MODE__', 'archives')
-    $source = $source.Replace('__AMD64_ID__', 'sha256:' + ('1' * 64))
+    $source = $source.Replace('__AMD64_ID__', 'sha256:' + ('1' * 64)).Replace('__RELEASE_TAG__', 'v0.1.0-preview.4')
     [IO.File]::WriteAllText($target, $source)
     $script:starts = 0
     $script:mounted = $false
@@ -17,7 +17,7 @@ try {
     $global:LASTEXITCODE = 0
     function Invoke-WebRequest {
         param([switch]$UseBasicParsing, $Uri, $OutFile, $TimeoutSec, $MaximumRedirection)
-        if ($Uri -ne 'https://brandprism.app/compose.yaml') { throw 'Unexpected download' }
+        if ($Uri -ne 'https://github.com/codebase/BrandPrism/releases/download/v0.1.0-preview.4/compose.yaml' -or $MaximumRedirection -ne 5) { throw 'Unexpected download' }
         $script:downloads++
         [IO.File]::WriteAllBytes($OutFile, $compose)
     }
