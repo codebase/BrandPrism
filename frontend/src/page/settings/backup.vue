@@ -2,6 +2,13 @@
   <section class="p-tab p-settings-backup" aria-labelledby="backup-title">
     <h1 id="backup-title">{{ $gettext("Library Backup") }}</h1>
     <template v-if="eligible">
+      <aside v-if="!$config.values.workspace?.hosted" class="backup-reminder" aria-labelledby="backup-reminder-title">
+        <i class="mdi mdi-shield-alert-outline" aria-hidden="true"></i>
+        <div>
+          <h2 id="backup-reminder-title">{{ $gettext("Back Up Your Library Every Day") }}</h2>
+          <p>{{ $gettext("Losing a disk or S3 bucket can erase every version of a file. Keep an independent, encrypted copy off-site. Back up again after large imports and before upgrades. Test your restores regularly.") }}</p>
+        </div>
+      </aside>
       <p>{{ $gettext("Pause edits and uploads. The server needs temporary space for the full AES-256 encrypted ZIP.") }}</p>
       <form v-if="secure" autocomplete="off" novalidate @submit.prevent="download">
         <div class="backup-contents">
@@ -42,7 +49,11 @@
           <p>{{ $gettext("Open the encrypted ZIP with 7-Zip in a private folder. The inner BrandPrism-library.zip and extracted files are unencrypted.") }}</p>
           <p>{{ $gettext("Read manifest.json before restoring into an empty library. Verify managed files against their checksums and upload them again for review.") }}</p>
           <p>{{ $gettext("Use the optional records to rebuild kits and campaigns manually. Check rights before reassigning files or sharing briefs.") }}</p>
-          <p>{{ $gettext("For a complete snapshot, stop the workspace and copy its entire data volume. It contains credentials. Keep an encrypted copy off the server and test recovery on a separate installation.") }}</p>
+          <template v-if="!$config.values.workspace?.hosted">
+            <p>{{ $gettext("For a complete snapshot, stop the workspace and back up its entire data volume. Include the database, configuration, credentials, indexed originals and local managed files, even if new uploads go to S3.") }}</p>
+            <p>{{ $gettext("Copy all S3 objects used by the library at the same point in time, including files left in S3 after switching to local storage. Encrypt the copies and test recovery on an isolated installation.") }}</p>
+          </template>
+          <p v-else>{{ $gettext("For a complete snapshot, stop the workspace and copy its entire data volume. It contains credentials. Keep an encrypted copy off the server and test recovery on a separate installation.") }}</p>
         </details>
         <div class="backup-fields">
           <label for="backup-password">
@@ -288,6 +299,26 @@ h2, .backup-contents label {
 p {
   color: rgba(var(--v-theme-on-background), 0.72);
   margin: 6px 0 0;
+}
+.backup-reminder {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 18px 0;
+  padding: 16px clamp(14px, 3vw, 20px);
+  border-radius: 16px;
+  background: rgba(232, 153, 24, 0.1);
+}
+.backup-reminder i {
+  flex: none;
+  font-size: 22px;
+  line-height: 1.1;
+  color: color-mix(in srgb, #e89918 68%, currentColor);
+}
+.backup-reminder p {
+  margin: 3px 0 0;
+  font-size: 14px;
+  color: rgba(var(--v-theme-on-background), 0.84);
 }
 .backup-contents {
   border: 1px solid rgba(var(--v-theme-on-background), 0.1);

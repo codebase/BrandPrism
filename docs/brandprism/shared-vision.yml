@@ -1,0 +1,12 @@
+# Optional per-library caption model. Supply the URL and token file outside this profile.
+Models:
+  - Type: caption
+    Name: brandprism-caption
+    Model: brandprism-caption:latest
+    Engine: ollama
+    Resolution: 720
+    Run: newly-indexed
+    Service:
+      Uri: ${BRANDPRISM_VISION_URL}/api/generate
+      Key: ${OLLAMA_API_KEY}
+      FileScheme: base64

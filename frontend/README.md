@@ -69,12 +69,16 @@ Run these commands from the repository root unless noted otherwise. Bare `npm ru
 | Override                           | Reason                                                                                                                            |
 |------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
 | `"serialize-javascript": "^7.1.2"` | Keeps the Workbox minification dependency on the reviewed maintenance range and above every release a published advisory affects. |
+| `editorconfig@3` → `minimatch@11.0.12` | Replaces the affected 10.x matcher for EditorConfig. Check that file patterns still select indentation settings. |
+| `js-beautify@2` → `glob@14.0.6` | Replaces the affected 13.x matcher. Check formatting with a recursive file pattern and EditorConfig enabled. |
+| `vue3-gettext@4` → `glob@14.0.6` | Replaces the affected 13.x matcher. Check locale discovery and extraction from nested source files. |
+| `workbox-build@7` → `glob@14.0.6` | Replaces the affected 11.x matcher. Check the production service worker and manifest inclusion and exclusion patterns. |
 
 Retire an override only when upstream dependency ranges select an acceptable version without it, then rerun `make audit` and the build/test checks.
 
 ### Known Advisories
 
-`make audit` may report advisories in build or test tooling whose fix exists only in a new major that the affected libraries do not declare support for, or not at all. Do not force such a major with an override: semver allows it to break the libraries that depend on it. Recheck on each upgrade pass instead, and let upstream releases select a fixed version.
+`make audit` may report advisories in build or test tooling whose fix requires an unsupported major version. Prefer a compatible upstream release. The four parent-specific overrides above are temporary exceptions. They cover the current glob and minimatch advisories while keeping unrelated consumers on their declared ranges. Each exception requires the compatibility check in the table, a clean `npm ci`, a valid `npm ls --all` tree, frontend tests and a production build. Recheck the upstream ranges at each upgrade.
 
 ## Major-Version Upgrade Constraints
 

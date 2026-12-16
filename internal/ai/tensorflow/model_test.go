@@ -1,3 +1,5 @@
+//go:build !no_tensorflow
+
 package tensorflow
 
 import (
@@ -8,7 +10,6 @@ import (
 	"github.com/photoprism/photoprism/pkg/fs"
 )
 
-var assetsPath = fs.Abs("../../../assets")
 var testDataPath = fs.Abs("testdata")
 
 // nasnetModelPath returns the TensorFlow NASNet model directory, or skips the test when the

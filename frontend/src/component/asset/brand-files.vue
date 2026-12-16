@@ -47,7 +47,7 @@
 <script>
 import saveAs from "file-saver";
 import api from "common/api";
-import { assetBlob, fileName, findAssets, pageSize, recordPath, rightsStatus, useRightsDay } from "common/managed-assets";
+import { assetBlob, fileName, findAssetPage, recordPath, rightsStatus, useRightsDay } from "common/managed-assets";
 import { canDownloadIdentity, canReadBrands } from "common/saved-brands";
 import util from "common/util";
 import ManagedRights, { rightsFields } from "./managed-rights.vue";
@@ -75,7 +75,7 @@ export default {
     return { today: useRightsDay() };
   },
   data() {
-    return { files: [], loading: false, failed: false, error: "", offset: 0, more: false, skipped: false, downloading: "" };
+    return { files: [], loading: false, failed: false, error: "", offset: 0, cursor: "", more: false, skipped: false, downloading: "" };
   },
   computed: {
     source() {
@@ -98,6 +98,7 @@ export default {
       this.controller?.abort();
       this.files = [];
       this.offset = 0;
+      this.cursor = "";
       this.loading = false;
       this.failed = false;
       this.more = false;
@@ -137,12 +138,9 @@ export default {
         // Search beyond title-only hits without running through the whole catalog in one click.
         const byUID = new Map(this.files.map(file => [file.UID, file]));
         for (let page = 0; page < scanPages; page++) {
-          const rows = await findAssets(filter, signal, this.offset);
+          const { rows, cursor, more } = await findAssetPage(filter, signal, this.offset, this.cursor);
           if (signal.aborted) {
             return;
-          }
-          if (!Array.isArray(rows) || rows.length > pageSize) {
-            throw new Error("Invalid asset page");
           }
           let found = false;
           for (const file of rows) {
@@ -155,7 +153,8 @@ export default {
           }
           this.files = Array.from(byUID.values());
           this.offset += rows.length;
-          this.more = rows.length === pageSize;
+          this.cursor = cursor;
+          this.more = more;
           if (found || !this.more) {
             return;
           }

@@ -26,30 +26,37 @@
         <span>{{ $gettext("Format") }}</span>
         <span>{{ $gettext("Variations") }}</span>
       </div>
-      <div
-        v-for="(m, index) in photos"
-        :key="m.UID"
-        class="demo-row result"
-        :data-index="index"
-        :data-uid="m.UID"
-        :data-id="m.ID"
-      >
-        <button class="row-preview" type="button" :aria-label="m.Title || m.FileName" @click.stop="openPhoto(index)"></button>
-        <img class="demo-thumb" :src="m.thumbnailUrl('tile_224')" alt="" loading="lazy" />
-        <span class="demo-info">
-          <bdi class="meta-title">{{ $util.balanceBidi(m.Title || m.FileName || m.getOriginalName()) }}</bdi>
-          <bdi v-if="m.Caption" class="meta-caption">{{ $util.balanceBidi(m.Caption) }}</bdi>
-        </span>
-        <span class="demo-details">
-          <span v-if="m.Width && m.Height" dir="ltr">{{ m.Width }} × {{ m.Height }} px</span>
-          <span class="demo-format" dir="ltr">{{ assetFormat(m) }}</span>
-        </span>
-        <span v-if="m.Variants?.length > 1" class="demo-count">
-          <i class="mdi mdi-image-multiple-outline" aria-hidden="true"></i>
-          <span aria-hidden="true">{{ m.Variants.length }}</span>
-          <span class="visually-hidden">{{ $gettext("View %{count} Variations", { count: m.Variants.length }) }}</span>
-        </span>
-        <asset-inspect-button v-if="inspectPhoto" :title="m.Title || m.FileName" @inspect="inspectPhoto(index)" />
+      <div ref="windowRoot" role="list">
+        <template v-for="{ item: m, index, key, style } in windowItems" :key="key">
+          <div v-if="style" aria-hidden="true" :style="style"></div>
+          <div
+            v-else
+            role="listitem"
+            :aria-posinset="index + 1"
+            :aria-setsize="photos.length"
+            class="demo-row result"
+            :data-index="index"
+            :data-uid="m.UID"
+            :data-id="m.ID"
+          >
+            <button class="row-preview" type="button" :aria-label="m.Title || m.FileName" @click.stop="openPhoto(index)"></button>
+            <img class="demo-thumb" :src="m.thumbnailUrl('tile_224')" alt="" loading="lazy" />
+            <span class="demo-info">
+              <bdi class="meta-title">{{ $util.balanceBidi(m.Title || m.FileName || m.getOriginalName()) }}</bdi>
+              <bdi v-if="m.Caption" class="meta-caption">{{ $util.balanceBidi(m.Caption) }}</bdi>
+            </span>
+            <span class="demo-details">
+              <span v-if="m.Width && m.Height" dir="ltr">{{ m.Width }} × {{ m.Height }} px</span>
+              <span class="demo-format" dir="ltr">{{ assetFormat(m) }}</span>
+            </span>
+            <span v-if="m.Variants?.length > 1" class="demo-count">
+              <i class="mdi mdi-image-multiple-outline" aria-hidden="true"></i>
+              <span aria-hidden="true">{{ m.Variants.length }}</span>
+              <span class="visually-hidden">{{ $gettext("View %{count} Variations", { count: m.Variants.length }) }}</span>
+            </span>
+            <asset-inspect-button v-if="inspectPhoto" :title="m.Title || m.FileName" @inspect="inspectPhoto(index)" />
+          </div>
+        </template>
       </div>
     </div>
     <div v-else class="search-results photo-results list-view" :class="{ 'asset-list': isAssetLibrary }">
@@ -58,7 +65,7 @@
         class="v-table v-table--density-default v-table v-table--gridlines-horizontal v-table--hover v-datatable"
       >
         <div class="v-table__wrapper">
-          <table>
+          <table :aria-rowcount="photos.length + 1">
             <thead :class="{ 'hidden-xs': !isAssetLibrary }">
               <tr>
                 <th v-if="!$staticDemo" class="col-select"></th>
@@ -83,102 +90,97 @@
                 <th v-if="!isSharedView && featFavorites" class="col-xs text-center"></th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="(m, index) in photos" :key="m.ID" ref="items" :data-index="index">
-                <td v-if="!$staticDemo" :data-id="m.ID" :data-uid="m.UID" class="col-select" :class="{ 'is-selected': isSelected(m) }">
-                  <button
-                    class="input-select"
-                    :aria-label="$gettext('Select')"
-                    :aria-pressed="isSelected(m)"
-                    @touchstart.passive="onMouseDown($event, index)"
-                    @touchend.stop="onClick($event, index, true)"
-                    @mousedown="onMouseDown($event, index)"
-                    @contextmenu.stop="onContextMenu($event, index)"
-                    @click.stop.prevent="onClick($event, index, true)"
-                  >
-                    <i class="mdi mdi-checkbox-marked select-on" />
-                    <i class="mdi mdi-checkbox-blank-outline select-off" />
-                  </button>
-                </td>
-                <td :data-id="m.ID" :data-uid="m.UID" class="media result col-preview" :class="m.classes()">
-                  <div v-if="index < firstVisibleElementIndex || index > lastVisibleElementIndex" class="preview"></div>
-                  <div
-                    v-else
-                    :style="`background-image: url(${m.thumbnailUrl('tile_224')})`"
-                    class="preview"
-                    :tabindex="isAssetLibrary ? 0 : undefined"
-                    :role="isAssetLibrary ? 'button' : undefined"
-                    :aria-label="isAssetLibrary ? $gettext('Preview') : undefined"
-                    @keydown.enter.self.prevent="openPhoto(index)"
-                    @keydown.space.self.prevent="openPhoto(index)"
-                    @touchstart.passive="onMouseDown($event, index)"
-                    @touchend.stop="onClick($event, index, false)"
-                    @mousedown="onMouseDown($event, index)"
-                    @contextmenu.stop="onContextMenu($event, index)"
-                    @click.stop.prevent="onClick($event, index, false)"
-                  >
-                    <div class="preview__overlay"></div>
+            <tbody ref="windowRoot">
+              <template v-for="{ item: m, index, key, style } in windowItems" :key="key">
+                <tr v-if="style" aria-hidden="true" :style="style"></tr>
+                <tr v-else :data-index="index" :aria-rowindex="index + 2">
+                  <td v-if="!$staticDemo" :data-id="m.ID" :data-uid="m.UID" class="col-select" :class="{ 'is-selected': isSelected(m) }">
                     <button
-                      v-if="m.Type === 'video' || m.Type === 'live' || m.Type === 'animated'"
-                      class="input-open"
-                      @click.stop.prevent="openPhoto(index, false)"
+                      class="input-select"
+                      :aria-label="$gettext('Select')"
+                      :aria-pressed="isSelected(m)"
+                      @touchstart.passive="onMouseDown($event, index)"
+                      @touchend.stop="onClick($event, index, true)"
+                      @mousedown="onMouseDown($event, index)"
+                      @contextmenu.stop="onContextMenu($event, index)"
+                      @click.stop.prevent="onClick($event, index, true)"
                     >
-                      <i v-if="m.Type === 'live'" class="action-live" :title="$gettext('Live')"><icon-live-photo /></i>
-                      <i v-else-if="m.Type === 'animated'" class="mdi mdi-file-gif-box" :title="$gettext('Animated')" />
-                      <i v-else-if="m.Type === 'video'" class="mdi mdi-play" :title="$gettext('Video')" />
+                      <i class="mdi mdi-checkbox-marked select-on" />
+                      <i class="mdi mdi-checkbox-blank-outline select-off" />
                     </button>
-                  </div>
-                </td>
-                <td
-                  class="meta-data meta-title col-auto text-start clickable"
-                  :title="m.Title"
-                  :tabindex="isAssetLibrary ? 0 : undefined"
-                  @keydown.enter.prevent="isSharedView ? openPhoto(index) : editPhoto(index)"
-                  @keydown.space.prevent="isSharedView ? openPhoto(index) : editPhoto(index)"
-                  @click.exact="isSharedView ? openPhoto(index) : editPhoto(index)"
-                >
-                  <div class="text-truncate"><bdi :dir="showTitles && m.Title ? 'auto' : 'ltr'">{{ showTitles && m.Title ? $util.balanceBidi(m.Title) : m.getOriginalName() }}</bdi></div>
-                  <div v-if="isAssetLibrary && fileDetails[index].note" class="asset-note text-truncate">
-                    <bdi>{{ fileDetails[index].note }}</bdi>
-                  </div>
-                  <div v-if="context === contexts.Hidden && hiddenReason(m)" :title="hiddenReason(m)" class="meta-error text-truncate">
-                    {{ hiddenReason(m) }}
-                  </div>
-                </td>
-                <template v-if="isAssetLibrary">
-                  <td class="col-format text-start">
-                    <div class="asset-format text-truncate">{{ fileDetails[index].format }}</div>
-                    <div v-if="fileDetails[index].size" class="asset-note text-truncate" dir="ltr">{{ fileDetails[index].size }}</div>
-                    <div v-if="fileDetails[index].dimensions" class="asset-note compact-dimensions" dir="ltr">{{ fileDetails[index].dimensions }}</div>
                   </td>
-                  <td class="col-dimensions text-start"><bdi dir="ltr">{{ fileDetails[index].dimensions || "—" }}</bdi></td>
-                </template>
-                <td v-if="showDate" class="meta-data meta-date hidden-xs text-start col-taken" :title="m.getDateString()">
-                  <span class="text-truncate clickable" @click.stop.prevent="openDate(index)">
-                    {{ m.shortDateString() }}
-                  </span>
-                </td>
-                <td v-if="showCamera" class="meta-data hidden-sm-and-down text-start col-md">
-                  <span class="text-truncate clickable" @click.stop.prevent="editPhoto(index)"> {{ m.CameraMake }} {{ m.CameraModel }} </span>
-                </td>
-                <td v-if="showPlace" class="meta-data hidden-md-and-down text-start col-lg">
-                  <span v-if="m.Country !== 'zz' && showLocation" class="text-truncate clickable" @click.stop.prevent="openLocation(index)">
-                    {{ m.locationInfo() }}
-                  </span>
-                  <span v-else class="text-truncate">
-                    {{ m.locationInfo() }}
-                  </span>
-                </td>
-                <td v-if="inspectPhoto" class="col-xs">
-                  <asset-inspect-button :title="m.Title || m.getOriginalName()" @inspect="inspectPhoto(index)" />
-                </td>
-                <td v-if="!isSharedView && featFavorites" class="text-center col-xs">
-                  <div class="table-actions">
-                    <template v-if="index < firstVisibleElementIndex || index > lastVisibleElementIndex">
-                      <div class="v-btn v-btn--icon v-btn--small" />
-                    </template>
-
-                    <template v-else>
+                  <td :data-id="m.ID" :data-uid="m.UID" class="media result col-preview" :class="m.classes()">
+                    <div
+                      :style="`background-image: url(${m.thumbnailUrl('tile_224')})`"
+                      class="preview"
+                      :tabindex="isAssetLibrary ? 0 : undefined"
+                      :role="isAssetLibrary ? 'button' : undefined"
+                      :aria-label="isAssetLibrary ? $gettext('Preview') : undefined"
+                      @keydown.enter.self.prevent="openPhoto(index)"
+                      @keydown.space.self.prevent="openPhoto(index)"
+                      @touchstart.passive="onMouseDown($event, index)"
+                      @touchend.stop="onClick($event, index, false)"
+                      @mousedown="onMouseDown($event, index)"
+                      @contextmenu.stop="onContextMenu($event, index)"
+                      @click.stop.prevent="onClick($event, index, false)"
+                    >
+                      <div class="preview__overlay"></div>
+                      <button
+                        v-if="m.Type === 'video' || m.Type === 'live' || m.Type === 'animated'"
+                        class="input-open"
+                        @click.stop.prevent="openPhoto(index, false)"
+                      >
+                        <i v-if="m.Type === 'live'" class="action-live" :title="$gettext('Live')"><icon-live-photo /></i>
+                        <i v-else-if="m.Type === 'animated'" class="mdi mdi-file-gif-box" :title="$gettext('Animated')" />
+                        <i v-else-if="m.Type === 'video'" class="mdi mdi-play" :title="$gettext('Video')" />
+                      </button>
+                    </div>
+                  </td>
+                  <td
+                    class="meta-data meta-title col-auto text-start clickable"
+                    :title="m.Title"
+                    :tabindex="isAssetLibrary ? 0 : undefined"
+                    @keydown.enter.prevent="isSharedView ? openPhoto(index) : editPhoto(index)"
+                    @keydown.space.prevent="isSharedView ? openPhoto(index) : editPhoto(index)"
+                    @click.exact="isSharedView ? openPhoto(index) : editPhoto(index)"
+                  >
+                    <div class="text-truncate"><bdi :dir="showTitles && m.Title ? 'auto' : 'ltr'">{{ showTitles && m.Title ? $util.balanceBidi(m.Title) : m.getOriginalName() }}</bdi></div>
+                    <div v-if="isAssetLibrary && fileDetails[index].note" class="asset-note text-truncate">
+                      <bdi>{{ fileDetails[index].note }}</bdi>
+                    </div>
+                    <div v-if="context === contexts.Hidden && hiddenReason(m)" :title="hiddenReason(m)" class="meta-error text-truncate">
+                      {{ hiddenReason(m) }}
+                    </div>
+                  </td>
+                  <template v-if="isAssetLibrary">
+                    <td class="col-format text-start">
+                      <div class="asset-format text-truncate">{{ fileDetails[index].format }}</div>
+                      <div v-if="fileDetails[index].size" class="asset-note text-truncate" dir="ltr">{{ fileDetails[index].size }}</div>
+                      <div v-if="fileDetails[index].dimensions" class="asset-note compact-dimensions" dir="ltr">{{ fileDetails[index].dimensions }}</div>
+                    </td>
+                    <td class="col-dimensions text-start"><bdi dir="ltr">{{ fileDetails[index].dimensions || "—" }}</bdi></td>
+                  </template>
+                  <td v-if="showDate" class="meta-data meta-date hidden-xs text-start col-taken" :title="m.getDateString()">
+                    <span class="text-truncate clickable" @click.stop.prevent="openDate(index)">
+                      {{ m.shortDateString() }}
+                    </span>
+                  </td>
+                  <td v-if="showCamera" class="meta-data hidden-sm-and-down text-start col-md">
+                    <span class="text-truncate clickable" @click.stop.prevent="editPhoto(index)"> {{ m.CameraMake }} {{ m.CameraModel }} </span>
+                  </td>
+                  <td v-if="showPlace" class="meta-data hidden-md-and-down text-start col-lg">
+                    <span v-if="m.Country !== 'zz' && showLocation" class="text-truncate clickable" @click.stop.prevent="openLocation(index)">
+                      {{ m.locationInfo() }}
+                    </span>
+                    <span v-else class="text-truncate">
+                      {{ m.locationInfo() }}
+                    </span>
+                  </td>
+                  <td v-if="inspectPhoto" class="col-xs">
+                    <asset-inspect-button :title="m.Title || m.getOriginalName()" @inspect="inspectPhoto(index)" />
+                  </td>
+                  <td v-if="!isSharedView && featFavorites" class="text-center col-xs">
+                    <div class="table-actions">
                       <v-btn
                         icon
                         density="comfortable"
@@ -192,10 +194,10 @@
                         <v-icon v-if="m.Favorite" icon="mdi-star" color="favorite" class="favorite-on"></v-icon>
                         <v-icon v-else icon="mdi-star-outline" color="on-surface" class="favorite-off"></v-icon>
                       </v-btn>
-                    </template>
-                  </div>
-                </td>
-              </tr>
+                    </div>
+                  </td>
+                </tr>
+              </template>
             </tbody>
           </table>
         </div>
@@ -208,7 +210,7 @@ import { orderKey } from "common/sort";
 import download from "common/download";
 import Util from "common/util";
 import $notify from "common/notify";
-import { virtualizationTools } from "common/virtualization-tools";
+import { resultWindow } from "common/result-window";
 import IconLivePhoto from "component/icon/live-photo.vue";
 import { PhotoClipboard } from "common/clipboard";
 import AssetInspectButton from "component/asset/inspect-button.vue";
@@ -220,6 +222,7 @@ export default {
     AssetInspectButton,
     IconLivePhoto,
   },
+  mixins: [resultWindow()],
   props: {
     inspectPhoto: { type: Function, default: null },
     photos: {
@@ -287,9 +290,6 @@ export default {
         scrollY: window.scrollY,
         timeStamp: -1,
       },
-      firstVisibleElementIndex: 0,
-      lastVisibleElementIndex: 0,
-      visibleElementIndices: new Set(),
     };
   },
   computed: {
@@ -306,47 +306,29 @@ export default {
       return !this.isAssetLibrary || this.photos.some((m) => m.Country && m.Country !== "zz");
     },
     fileDetails() {
-      return this.photos.map((photo) => {
+      const details = {};
+      for (const { item: photo, index } of this.windowItems) {
+        if (!photo) {
+          continue;
+        }
         const file = photo.originalFile?.() || photo.Files?.[0];
         const width = file?.Width || photo.Width;
         const height = file?.Height || photo.Height;
         const fileName = this.showTitles && photo.Title ? photo.getOriginalName() : "";
-        return {
+        details[index] = {
           note: this.showCaptions && photo.Caption ? Util.balanceBidi(photo.Caption) : fileName,
           format: this.assetFormat(photo, file),
           dimensions: width && height ? width + " × " + height : "",
           size: file?.Size > 0 ? Util.formatBytes(file.Size) : "",
         };
-      });
+      }
+      return details;
     },
 
     // sortedByEdited reports whether the pictures are sorted by their edit time.
     sortedByEdited() {
       return orderKey(this.filter?.order) === "edited";
     },
-  },
-  watch: {
-    photos: {
-      handler() {
-        this.$nextTick(() => {
-          this.observeItems();
-        });
-      },
-      immediate: true,
-    },
-  },
-  beforeCreate() {
-    this.intersectionObserver = new IntersectionObserver(
-      (entries) => {
-        this.visibilitiesChanged(entries);
-      },
-      {
-        rootMargin: "100% 0px",
-      }
-    );
-  },
-  beforeUnmount() {
-    this.intersectionObserver.disconnect();
   },
   methods: {
     assetFormat(photo, file) {
@@ -362,37 +344,6 @@ export default {
     },
     isSelected(m) {
       return PhotoClipboard.has(m);
-    },
-    observeItems() {
-      if (this.$refs.items === undefined) {
-        return;
-      }
-
-      /**
-       * observing only every 5th item reduces the amount of time
-       * spent computing intersection by 80%. me might render up to
-       * 8 items more than required, but the time saved computing
-       * intersections is far greater than the time lost rendering
-       * a couple more items
-       */
-      for (let i = 0; i < this.$refs.items.length; i += 5) {
-        this.intersectionObserver.observe(this.$refs.items[i]);
-      }
-    },
-    elementIndexFromIntersectionObserverEntry(entry) {
-      return parseInt(entry.target.getAttribute("data-index"));
-    },
-    visibilitiesChanged(entries) {
-      const [smallestIndex, largestIndex] = virtualizationTools.updateVisibleElementIndices(
-        this.visibleElementIndices,
-        entries,
-        this.elementIndexFromIntersectionObserverEntry
-      );
-
-      // we observe only every 5th item, so we increase the rendered
-      // range here by 4 items in every directio just to be safe
-      this.firstVisibleElementIndex = smallestIndex - 4;
-      this.lastVisibleElementIndex = largestIndex + 4;
     },
     downloadFile(index) {
       $notify.success(this.$gettext("Downloading…"));

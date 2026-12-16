@@ -1,3 +1,5 @@
+//go:build !no_tensorflow
+
 package tensorflow
 
 import (

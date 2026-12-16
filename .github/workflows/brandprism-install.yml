@@ -31,6 +31,7 @@ jobs:
       - name: Install twice on a clean Linux Docker host without registry credentials
         run: |
           for attempt in 1 2; do
+            echo "Installer attempt $attempt"
             if [ "$SCRIPT" = install.ps1 ]; then
               pwsh -NoProfile -File "$RUNNER_TEMP/live-$SCRIPT"
             else

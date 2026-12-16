@@ -25,30 +25,32 @@ Additional information can be found in our Developer Guide:
 
 import { canManageSignIn } from "component/admin/access";
 import Photos from "page/photos.vue";
-import Albums from "page/albums.vue";
-import AlbumPhotos from "page/album/photos.vue";
-import Places from "page/places.vue";
-import Browse from "page/library/browse.vue";
-import Errors from "page/library/errors.vue";
-import Labels from "page/labels.vue";
-import People from "page/people.vue";
-import Library from "page/library.vue";
-import Settings from "page/settings.vue";
-import Services from "page/services.vue";
-import Admin from "page/admin.vue";
-import Cluster from "page/cluster.vue";
 import Login from "page/auth/login.vue";
-import Instances from "page/auth/instances.vue";
-import Consent from "page/auth/consent.vue";
-import Discover from "page/discover.vue";
-import About from "page/about/about.vue";
-import License from "page/about/license.vue";
-import Help from "page/help.vue";
-import Connect from "page/connect.vue";
-import BrandResources from "page/brand-resources.vue";
 import { brandSections } from "options/brand";
 import { $gettext, $pgettext } from "common/gettext";
 import { $config, $session } from "./session";
+
+// Vue Router loads these views only after their navigation guards pass.
+const Albums = () => import("page/albums.vue");
+const AlbumPhotos = () => import("page/album/photos.vue");
+const Places = () => import("page/places.vue");
+const Browse = () => import("page/library/browse.vue");
+const Errors = () => import("page/library/errors.vue");
+const Labels = () => import("page/labels.vue");
+const People = () => import("page/people.vue");
+const Library = () => import("page/library.vue");
+const Settings = () => import("page/settings.vue");
+const Services = () => import("page/services.vue");
+const Admin = () => import("page/admin.vue");
+const Cluster = () => import("page/cluster.vue");
+const Instances = () => import("page/auth/instances.vue");
+const Consent = () => import("page/auth/consent.vue");
+const Discover = () => import("page/discover.vue");
+const About = () => import("page/about/about.vue");
+const License = () => import("page/about/license.vue");
+const Help = () => import("page/help.vue");
+const Connect = () => import("page/connect.vue");
+const BrandResources = () => import("page/brand-resources.vue");
 
 const c = window.__CONFIG__;
 const siteTitle = c.siteTitle ? c.siteTitle : c.name;

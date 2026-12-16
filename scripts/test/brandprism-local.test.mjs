@@ -54,6 +54,22 @@ test("passes only the sign-in client IDs, tenant and mounted secret paths to the
   assert.ok(!JSON.stringify(env).includes("should-not-inherit"));
 });
 
+test("forwards managed storage settings and secret file paths only", () => {
+  const allowed = {
+    BRANDPRISM_ASSET_STORAGE: "s3", BRANDPRISM_S3_BUCKET: "brand-assets", BRANDPRISM_S3_REGION: "us-east-1",
+    BRANDPRISM_S3_PREFIX: "studio", BRANDPRISM_S3_ENDPOINT: "https://storage.example.org", BRANDPRISM_S3_PATH_STYLE: "true",
+    BRANDPRISM_S3_ACCESS_KEY_ID_FILE: "/private/id", BRANDPRISM_S3_SECRET_ACCESS_KEY_FILE: "/private/key",
+    BRANDPRISM_S3_SESSION_TOKEN_FILE: "/private/token",
+  };
+  const env = serverEnv(localPaths("."), {
+    ...allowed, BRANDPRISM_S3_SECRET_ACCESS_KEY: "blocked", AWS_ACCESS_KEY_ID: "blocked", AWS_PROFILE: "blocked",
+    BRANDPRISM_S3_SESSION_TOKEN: "blocked", BRANDPRISM_S3_INSECURE: "blocked",
+  });
+  for (const [key, value] of Object.entries(allowed)) assert.equal(env[key], value);
+  assert.ok(!JSON.stringify(env).includes("blocked"));
+  assert.equal(serverEnv(localPaths("."), {}).BRANDPRISM_ASSET_STORAGE, undefined);
+});
+
 test("refuses unrelated state, unprotected credentials and configuration overrides", native, t => {
   const { paths } = sandbox(t);
   mkdirSync(paths.home, { recursive: true, mode: 0o700 });
@@ -122,6 +138,7 @@ test("status requires password auth, a private instance and rejected anonymous p
     const calls = [];
     const result = await status(paths, async (url, options) => {
       assert.equal(options.redirect, "error");
+      assert.equal(options.headers.Connection, "close");
       calls.push(url);
       if (url.endsWith("/status")) return Response.json({ status: health });
       if (url.endsWith("/assets?count=1")) return new Response(null, { status: assetCode });

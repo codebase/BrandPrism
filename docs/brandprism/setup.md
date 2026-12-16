@@ -8,6 +8,26 @@ Choose the [prebuilt release](#docker-compose) for saved brand kits, guided agen
 
 Start Docker with Compose v2 or newer on macOS, Windows or Linux. On Windows select Linux containers in Docker Desktop. Use a local Docker engine. The prebuilt release works without Git, Node.js, Python or a registry account.
 
+### Your first ten minutes
+
+1. **Check for an existing library.** If you already have a BrandPrism folder or Docker project, keep it. Run `node scripts/brandprism.mjs status` from a trusted public checkout. If the installer reports a missing volume, stop. Check Docker Desktop's selected engine and the original computer before doing anything else.
+2. **Start small.** For a new library, use the guided install below. Keep the default local disk unless you have a private bucket and have read the [storage guide](storage.md). The quick installers use a local Docker volume.
+3. **Secure access.** [Sign in](#first-sign-in-and-shutdown), change the initial password, enroll a second factor and save your recovery code privately. Test sign-in in a second browser before closing the first one.
+4. **Prove you can get a file back.** Add one sample logo, save a second version, then download and compare each version. Check anonymous access in a signed-out browser. Take a snapshot with `node scripts/brandprism.mjs backup` and keep an independent encrypted backup off the computer. A Docker snapshot on the same disk cannot protect against losing the disk.
+
+### Which recovery command do I need?
+
+First pause uploads, imports, agents and edits. Keep every volume and the installation folder. A replacement app can accept new writes even when the update was interrupted. Preserve those writes separately before switching back.
+
+| What happened | What to do |
+| --- | --- |
+| The update process stopped halfway | Check [interrupted maintenance](#guided-install--maintenance) below. When the manager reports a pending switch and the original volume is intact, run `node scripts/brandprism.mjs recover --confirm`. |
+| The update finished, but the new version is unusable | Run `node scripts/brandprism.mjs rollback --confirm`. This returns to the previous version and its data. |
+| Someone deleted or changed files after a good snapshot | Run `node scripts/brandprism.mjs restore --confirm` to copy the most recent manager snapshot. |
+| The computer or disk failed | Locate the independent backup first. Follow [restore into an empty library](#restore-into-an-empty-library). Preserve the only surviving copy. |
+
+Rollback and restore reset access. [Get the replacement admin password](#first-sign-in-and-shutdown), enroll two-factor authentication again and review permissions before inviting anyone back. Compare the recovered library with any edits on the displaced volume.
+
 ### Guided Install & Maintenance
 
 With a [public checkout](https://github.com/codebase/BrandPrism), Node.js 24.15+ and Docker, run one command from the project root on Windows, macOS or Linux. No npm install is required. Keep the checkout separate from the installation directory, for example in `~/brandprism-source`.
@@ -79,6 +99,8 @@ irm https://brandprism.app/install.ps1 | iex
 
 ### Manual install
 
+For Preview 4 and later, [verify the release signatures](verify-release.md) before opening a download.
+
 1. Check the Docker engine with `docker version --format '{{.Server.Os}}/{{.Server.Arch}}'`. From [v0.1.0-preview.3](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.3) download `compose.yaml`, `SHA256SUMS` and the matching image into a new private folder. Choose `brandprism-linux-amd64.tar.gz` for `linux/amd64` or `brandprism-linux-arm64.tar.gz` for `linux/arm64`.
 2. Compare the SHA-256 of both `compose.yaml` and the downloaded archive with their entries in `SHA256SUMS`. Use `shasum -a 256 FILE` on macOS, `sha256sum FILE` on Linux or `Get-FileHash FILE -Algorithm SHA256` in PowerShell, replacing `FILE` with each filename. Stop on any mismatch.
 3. Inspect the Compose file. Check for a `brandprism-local` image with a 64-character tag derived from the multi-platform image digest, `pull_policy: never`, a loopback port, a named volume and password authentication. If Docker already has a `brandprism-local` project or `brandprism-local_library` volume, locate the existing installation before continuing.
@@ -103,6 +125,8 @@ Change the password after signing in. The file contains only the initial passwor
 Stop with `docker compose -p brandprism-local -f compose.yaml down`. The named volume retains the originals, database, configuration and bootstrap credential. Never add `-v` when keeping your library. Reuse the same file and project name to start again. Before changing releases, stop the server and take a complete backup of the volume.
 
 ## Build from Source
+
+The [runtime profiles](runtime.md) cover the default lean build, optional native FaceNet, an isolated Docker smoke test and shared captioning.
 
 Use this path for [Brand Setup](#brand-setup), **Settings → Agents** and human review. On macOS, Windows or Linux, use Git, Node.js 24.15+ and local Docker with Compose v2 or newer and Linux containers on AMD64 or ARM64. The first build downloads base images and locked dependencies, including FFmpeg and ExifTool. Use the original `compose.brandprism.yaml` in a trusted checkout without a root `.env` file.
 
@@ -152,15 +176,16 @@ Compare `build/brandprism-install/SHA256SUMS` with the file attached to the [Git
 
 ### Rehearse an Upgrade and Recovery
 
-Maintainers can run a [Docker integration test](../../scripts/brandprism-rehearsal.mjs) on a disposable local Docker engine. It starts the checksum-pinned first preview, downloading it from GitHub if necessary. Use the full image ID of a trusted build for the same architecture and a free port above 1023 other than 2342. For example, in a POSIX shell run
+Maintainers can run a [Docker integration test](../../scripts/brandprism-rehearsal.mjs) on a disposable local Docker engine. The default baseline is Preview 1. Use `--from v0.1.0-preview.3` for Preview 3. The manager checks the baseline's SHA-256 when downloading it. Use the full image ID of a trusted build for the same architecture and a free port above 1023 other than 2342.
 
 ```sh
 docker build -f docker/brandprism/Dockerfile -t brandprism-recovery-test .
 image=$(docker image inspect --format '{{.Id}}' brandprism-recovery-test)
 node scripts/brandprism-rehearsal.mjs --run "$image" 24714
+node scripts/brandprism-rehearsal.mjs --run "$image" 24715 --from v0.1.0-preview.3
 ```
 
-The test uses a random project, a temporary directory and synthetic PDFs. A local catalog points at the candidate image for this run only. The test checks a failed upgrade, paused automatic updates, a successful migration, rollback, two restores and a second rollback. Every historical switch must preserve the expected bytes and reject earlier credentials and sessions. This does not test publication or download of the candidate.
+The test uses a random project, a temporary directory and synthetic PDFs. A local catalog points at the candidate image for this run only. It checks a failed upgrade, paused automatic updates, successful migration, rollback, repeated restores and a backup made and restored by the candidate itself. Every historical switch must preserve the expected SHA-256 hashes and reject earlier credentials and sessions. Test the published downloads separately.
 
 Success stops the test app. A failed run may leave it running. The printed project, directory, candidate tag and volumes with the exact project prefix remain for inspection. Use a disposable engine or review those exact resources before cleanup. Never prune the host to remove a rehearsal.
 
@@ -340,6 +365,8 @@ Use the returned ID, matching scopes and server URL with the browser consent flo
 
 ## Versions and Storage
 
+Self-hosted source builds default to local storage. To send new managed uploads and revisions to a private bucket, follow the [local and S3 storage guide](storage.md). Check the active destination under **Settings → Content → Managed Files**. Switching modes leaves all existing versions in place.
+
 In the signed-in app choose **All Assets → Managed Files**. Upload documents, logos and videos here. To start from an indexed photo, open its information button and choose **Manage Versions → Add to Managed Files**. This takes a snapshot. Changes to the managed file leave the indexed original alone and later edits to the original do not sync automatically. If an indexed photo is missing, check **Review** and the **Quality Filter** under **Settings → Content**.
 
 **Version History** is on by default under **Settings → Content → Managed Files**. An unrestricted super administrator can change it for this installation. With history enabled, uploading a replacement preserves the previous file. Restoring a saved version makes it the current draft and reuses the stored bytes. Versions have sequential numbers and an activity log.
@@ -348,7 +375,8 @@ When history is off, an upload or restore requires confirmation before it replac
 
 The storage display adds up distinct stored files in the managed library. The retained total includes earlier versions and archived files. A file shared by a restored and a historical version counts once as current. Separate uploads of identical content can consume space separately. The display omits originals outside this library, thumbnails, backups, database files and filesystem overhead. It does not charge anyone.
 
-To back up the app, stop it and copy the entire private volume or native data directory, including the database, configuration, originals and `storage/managed-assets`. Keep the copy private. An export of the indexed media alone will miss managed versions. Verify recovery on a separate installation before relying on a backup.
+> [!WARNING]
+> **Back up daily, after large imports and before upgrades.** Stop writes and save the entire volume, database, configuration, originals and any S3 objects at the same recovery point. A volume snapshot alone misses files stored in S3, even after switching back to local. Keep an encrypted off-site copy and [test a full restore](storage.md#recover-a-complete-installation).
 
 ## Usage Rights
 
@@ -402,7 +430,7 @@ Use a single trusted team for this preview. Managed file permissions depend on r
 4. Confirm a unique 12–128 character password and store it separately. BrandPrism cannot recover it.
 5. Choose **Download Backup** and keep the page open. Use desktop Chrome or Edge above 256 MiB. That limit applies to browsers without direct file saving.
 
-The AES-256 ZIP includes supported originals, even private assets, managed files and their retained versions, including archived files, plus available sidecars, album YAML and photo metadata. Hidden files, symlinks and unsupported formats are skipped. For full recovery including accounts, settings and the database, stop the server and separately back up the entire Compose volume or native `.local/brandprism/` directory.
+The AES-256 ZIP includes supported originals, even private assets, managed files and their retained versions, including archived files, plus available sidecars, album YAML and photo metadata. Hidden files, symlinks and unsupported formats are skipped. For [full recovery](storage.md#recover-a-complete-installation), stop the server and separately back up the entire Compose volume or native `.local/brandprism/` directory, any external database and all referenced S3 objects together.
 
 ### Verify Managed Files Offline
 

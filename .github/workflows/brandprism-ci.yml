@@ -1,0 +1,111 @@
+name: BrandPrism CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  clients:
+    name: Installer client (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Test PowerShell and Windows filesystem behavior with a simulated engine
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/test/brandprism-windows.ps1
+      - name: Test the macOS installer clients with a simulated engine
+        if: runner.os == 'macOS'
+        run: node --test scripts/test/brandprism-install.test.mjs
+
+  secrets:
+    name: Check for new secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Inspect every incoming commit with Gitleaks
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/gl.tgz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gl.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gl.tgz" -C "$RUNNER_TEMP" gitleaks
+          if [[ -z "$BASE" || "$BASE" == 0000000000000000000000000000000000000000 ]]; then BASE="$(git rev-parse "$HEAD^")"; fi
+          git cat-file -e "$BASE^{commit}"
+          git cat-file -e "$HEAD^{commit}"
+          printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/check.toml"
+          touch "$RUNNER_TEMP/empty.ignore"
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --no-banner --config "$RUNNER_TEMP/check.toml" \
+            --gitleaks-ignore-path "$RUNNER_TEMP/empty.ignore" --ignore-gitleaks-allow --log-opts="--full-history -m $BASE..$HEAD"
+
+  regression:
+    name: Verify BrandPrism
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PHOTOPRISM_TEST_DRIVER: sqlite
+      NPM_CONFIG_IGNORE_SCRIPTS: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+      - name: Install native media headers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y libvips-dev
+          pkg-config --modversion vips
+      - name: Validate installers and deployment tools
+        run: |
+          node --test --test-concurrency=1 scripts/installation.test.mjs scripts/test/*.test.mjs
+      - name: Build the lean app and verify its dependencies
+        run: |
+          go build -mod=readonly -tags sqlite_fts5,no_tensorflow -o "$RUNNER_TEMP/brandprism" ./cmd/photoprism
+          go mod verify
+      - name: Verify access reset, identity, storage and agent workflows
+        run: |
+          export PHOTOPRISM_STORAGE_PATH
+          PHOTOPRISM_STORAGE_PATH="$(mktemp -d "$RUNNER_TEMP/brandprism-tests.XXXXXXXX")"
+          go test -mod=readonly -p 1 -race -count=1 ./internal/assetstore
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/server -run '^(TestRecovery|TestRequestSummary)$'
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 \
+            ./internal/commands ./internal/api ./internal/entity ./internal/service \
+            -run '^(Test(RecoverWorkspace|RenewWorkspace|ValidateManagedStorage|S3|Asset|ManagedAsset|Agent|Passkey|Social|PrivateMember|Brand|Campaign|Workspace|StorageLedger|BackupManaged|WriteLibraryBackup|GetLibraryBackup|NewHTTPClient|ValidateURLHost|IPAllowed))'
+      - name: Verify frontend
+        run: |
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm test --workspace frontend -- --maxWorkers=2
+          CUSTOM_NAME=BrandPrism npm run build --workspace frontend

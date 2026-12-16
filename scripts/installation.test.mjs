@@ -5,7 +5,20 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { composeFile, installationFiles } from "./installation.mjs";
+import { composeFile, installationFiles, installerTemplate } from "./installation.mjs";
+
+test("the new volume checks ship from Preview 4 without changing earlier release downloads", () => {
+  for (const ext of ["sh", "ps1"]) {
+    const active = readFileSync(new URL("./brandprism-install." + ext, import.meta.url), "utf8").replaceAll("\r\n", "\n");
+    assert.match(active, /Missing data volume/);
+    for (const version of ["v0.1.0-preview.4", "v0.1.0-preview.10", "v0.1.0"]) {
+      assert.equal(installerTemplate(version, ext), active);
+    }
+    for (const patch of [1, 2, 3]) {
+      assert.notEqual(installerTemplate("v0.1.0-preview." + patch, ext), active);
+    }
+  }
+});
 
 test("the published library requires a pinned image and keeps private local defaults", () => {
   const name = "ghcr.io/codebase/brandprism";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -9,7 +9,12 @@ import test from "node:test";
 // Both clients use a fake local engine and a byte-for-byte Compose fixture.
 const compose = "name: brandprism-local\nservices:\n  app:\n    image: example.invalid/brandprism\n";
 const checksum = bytes => createHash("sha256").update(bytes).digest("hex");
-const release = "v0.1.0-preview.1";
+const release = "v0.1.0-preview.4";
+const volume = "brandprism-local_library";
+const app = checksum("brandprism-local app");
+const extra = checksum("other app");
+const stopped = { EXISTING: volume, LABELS: "local 0 brandprism-local library" };
+const running = { ...stopped, PROJECT: app, MATCH: app, MOUNT: "1 volume " + volume + " /data true", USERS: app };
 const url = "https://github.com/codebase/BrandPrism/releases/download/" + release + "/brandprism-linux-";
 const image = "brandprism-local:" + checksum("local");
 const imageId = arch => "sha256:" + checksum(arch + " image");
@@ -28,12 +33,36 @@ case "$1 $2" in
   'image inspect') test "$4 $5" = "{{.Id}} ${image}" || exit 7; echo "$IMAGE_ID" ;;
   'load -i') test -s "$3" || exit 7; exit "$LOAD_STATUS" ;;
   'ps -aq')
-    case "$4" in
+    test "$3 $4" = '--no-trunc --filter' || exit 5
+    case "$5" in
       label=com.docker.compose.project=brandprism-local) echo "$PROJECT" ;;
-      label=com.docker.compose.project.config_files="$HOME/BrandPrism/compose.yaml") echo "$MATCH" ;;
+      label=com.docker.compose.project.config_files="$HOME/BrandPrism/compose.yaml")
+        test "$6 $7" = '--filter label=com.docker.compose.service=app' || exit 5
+        echo "$MATCH" ;;
+      volume=${volume}) echo "$USERS" ;;
       *) exit 5 ;;
     esac ;;
-  'volume ls') echo "$EXISTING" ;;
+  'volume ls')
+    test "$3 $4 $5" = '-q --filter name=^${volume}$' || exit 6
+    if [ "$CHANGE_VOLUME" = yes ] && grep -q '^image inspect' "$HOME/docker.log"; then
+      echo "$AFTER"
+    else
+      echo "$EXISTING"
+    fi ;;
+  'volume inspect')
+    test "$3 $5" = '--format ${volume}' || exit 6
+    case "$4" in
+      *'.Driver'*'.Options'*'.Labels'*'com.docker.compose.project'*'com.docker.compose.volume'*) ;;
+      *) exit 6 ;;
+    esac
+    echo "$LABELS"
+    if [ "$FAIL_INSPECT" = yes ]; then exit 3; fi ;;
+  'inspect --format')
+    test "$4" = '${app}' || exit 7
+    case "$3" in
+      *'.Mounts'*'.Type'*'.Name'*'.Destination'*'.RW'*) echo "$MOUNT" ;;
+      *) exit 7 ;;
+    esac ;;
   'compose -p')
     test "$*" = 'compose -p brandprism-local -f compose.yaml up --no-build -d --wait' || exit 2
     test "$PWD" -ef "$HOME/BrandPrism" || exit 3
@@ -90,6 +119,7 @@ function sandbox(t, shell) {
     assert.equal(result.status === 0, ok, result.stdout + result.stderr);
     assert.equal(result.stdout.includes("http://127.0.0.1:2342/"), ok);
     if (ok) assert.match(result.stdout, /exec -T app cat \/data\/admin-password/);
+    return result.stderr;
   }
   return { run, dir, file, calls: () => readFileSync(log, "utf8") };
 }
@@ -103,11 +133,43 @@ for (const shell of ["sh", "pwsh"]) {
     assert.ok(!existsSync(file));
     run({}, true);
     assert.equal(readFileSync(file, "utf8"), compose);
-    run({ PROJECT: "app", MATCH: "app", DOWNLOAD: "must not download" }, true);
-    run({ PROJECT: "other" });
-    run({ UP_STATUS: "1" });
-    assert.equal(calls().match(/up --no-build -d --wait/g).length, 3);
+    run({ ...running, DOWNLOAD: "must not download" }, true);
+    run({ ...stopped, DOWNLOAD: "must not download" }, true);
+    run({ ...running, PROJECT: extra });
+    run({ ...stopped, UP_STATUS: "1" });
+    assert.equal(calls().match(/up --no-build -d --wait/g).length, 4);
     assert.doesNotMatch(calls(), /exec|down|rm |logs/);
+  });
+
+  test(shell + " refuses a missing or mismatched volume and unexpected writers on reinstall", { skip }, t => {
+    const { run, dir, file, calls } = sandbox(t, shell);
+    mkdirSync(dir);
+    writeFileSync(file, compose);
+    assert.match(run(), /Missing data volume/);
+    assert.match(run({ ...running, EXISTING: "" }), /Missing data volume/);
+    for (const LABELS of ["", "local 0 other library", "local 0 brandprism-local backups", "local 1 brandprism-local library", "remote 0 brandprism-local library"]) {
+      assert.match(run({ ...stopped, LABELS }), /Unexpected data volume/);
+    }
+    run({ ...running, FAIL_INSPECT: "yes" });
+    assert.match(run({ ...stopped, USERS: extra }), /Another container/);
+    assert.match(run({ ...running, USERS: app + "\n" + extra }), /Another container/);
+    assert.match(run({ ...running, MOUNT: "1 volume other /data true" }), /different data/);
+    assert.match(run({ ...running, MOUNT: "2 volume " + volume + " /data truebind /backup false" }), /different data/);
+    assert.match(run({ ...running, PROJECT: app + "\n" + extra, MATCH: app + "\n" + extra }), /one BrandPrism app/);
+    writeFileSync(join(dir, "maintenance.lock"), "");
+    assert.match(run(stopped), /Maintenance in progress/);
+    assert.equal(readFileSync(file, "utf8"), compose);
+    assert.doesNotMatch(calls(), /up --no-build|exec |down|rm |logs/);
+  });
+
+  test(shell + " rechecks library identity after image preparation and before starting", { skip }, t => {
+    const { run, file, calls } = sandbox(t, shell);
+    const opts = { CHANGE_VOLUME: "yes", ARCH: "amd64", CACHE: "existing", IMAGE_ID: imageId("amd64") };
+    run({ ...opts, AFTER: volume });
+    assert.ok(!existsSync(file));
+    writeFileSync(file, compose);
+    assert.match(run({ ...stopped, ...opts }), /Missing data volume/);
+    assert.doesNotMatch(calls(), /up --no-build/);
   });
 
   test(shell + " rejects other engines, existing data, modified manifests and links", { skip }, t => {
@@ -131,7 +193,7 @@ for (const shell of ["sh", "pwsh"]) {
       const { run, calls, dir } = sandbox(t, shell);
       const opts = { ARCH, ARCHIVE_URL: url + arch + ".tar.gz", ARCHIVE: arch, IMAGE_ID: imageId(arch) };
       run(opts, true);
-      run({ ...opts, CACHE: "existing", ARCHIVE: "must not download" }, true);
+      run({ ...running, ...opts, CACHE: "existing", ARCHIVE: "must not download" }, true);
       assert.equal(calls().match(/load -i/g).length, 1);
       assert.equal(calls().match(/image inspect/g).length, 2);
       assert.deepEqual(readdirSync(dir), ["compose.yaml"]);
@@ -148,6 +210,8 @@ for (const shell of ["sh", "pwsh"]) {
     run({ ...opts, LOAD_STATUS: "1" });
     run({ ...opts, IMAGE_ID: imageId("arm64") });
     assert.doesNotMatch(calls(), /up --no-build/);
+    assert.deepEqual(readdirSync(dir), []);
+    run(opts, true);
     assert.deepEqual(readdirSync(dir), ["compose.yaml"]);
   });
 }

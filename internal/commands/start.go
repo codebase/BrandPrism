@@ -329,6 +329,10 @@ func startAction(ctx *cli.Context) error {
 		return err
 	}
 
+	if err = validateManagedStorage(conf); err != nil {
+		return err
+	}
+
 	if ctx.IsSet("config") {
 		// Create config report.
 		cols := []string{"Name", "Value"}

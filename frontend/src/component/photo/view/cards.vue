@@ -19,258 +19,207 @@
         </div>
       </v-alert>
     </div>
-    <div v-else class="v-row search-results photo-results cards-view" :class="{ 'select-results': selectMode }">
-      <div v-for="(m, index) in photos" :key="m.ID" ref="items" :data-index="index" class="v-col-12 v-col-sm-6 v-col-md-4 v-col-lg-3 v-col-xl-2">
-        <div v-if="index < firstVisibleElementIndex || index > lastVisibleElementIndex" :data-id="m.ID" :data-uid="m.UID" class="media result placeholder">
-          <div class="preview" />
-          <div v-if="!isSharedView && m.Quality < 3 && context === contexts.Review" class="review" />
-          <div class="meta">
-            <button v-if="!showTitles || m.Title" class="action-title-edit meta-title text-truncate">
-              <bdi :dir="showTitles ? 'auto' : 'ltr'">{{ showTitles ? $util.balanceBidi(m.Title) : m.getOriginalName() }}</bdi>
-            </button>
-            <button v-if="showCaptions && m.Caption" class="meta-caption">
-              <bdi>{{ $util.balanceBidi(m.Caption) }}</bdi>
-            </button>
-            <span v-if="$staticDemo" class="meta-details" dir="ltr">{{ m.Width }} × {{ m.Height }}</span>
-            <div v-else class="meta-details">
-              <button v-if="m.Year > 0" class="action-open-date meta-date text-truncate">
-                <i :title="$gettext('Taken')" class="mdi mdi-calendar-range" />
-                {{ m.getDateString(true) }}
-              </button>
-              <button v-if="m.CameraID > 1 || m.Iso" class="meta-camera action-camera-edit text-truncate">
-                <i class="mdi" :class="m.Type === 'video' ? 'mdi-video-vintage' : 'mdi-camera'" />
-                {{ m.getCameraInfo() }}
-              </button>
-              <button v-if="m.LensID > 1 || m.FocalLength" class="meta-lens action-lens-edit text-truncate">
-                <i class="mdi mdi-camera-iris" />
-                {{ m.getLensInfo() }}
-              </button>
-              <button v-if="m.Type === 'video'" class="meta-video text-truncate">
-                <i class="mdi mdi-movie" />
-                {{ m.getVideoInfo() }}
-              </button>
-              <button v-else-if="m.Type === 'live'" class="meta-live text-truncate">
-                <i class="mdi mdi-play-circle-outline" />
-                {{ m.getVideoInfo() }}
-              </button>
-              <button v-else-if="m.Type === 'animated'" class="meta-animated text-truncate">
-                <i class="mdi mdi-file-gif-box" />
-                {{ m.getVideoInfo() }}
-              </button>
-              <button v-else-if="m.Type === 'document' || m.Type === 'vector'" class="meta-vector text-truncate">
-                <i class="mdi" :class="m.Type === 'document' ? 'mdi-text-box' : 'mdi-vector-polyline'" />
-                {{ m.getVectorInfo() }}
-              </button>
-              <button v-else class="meta-image text-truncate">
-                <i class="mdi mdi-image" />
-                {{ m.getImageInfo() }}
-              </button>
-              <button v-if="showTitles" class="meta-filename text-truncate">
-                <i class="mdi" :class="m.Type === 'video' || m.Type === 'live' ? 'mdi-filmstrip' : 'mdi-film'" />
-                <bdi dir="ltr">{{ m.getOriginalName() }}</bdi>
-              </button>
-              <template v-if="featPlaces && m.Country !== 'zz'">
-                <button class="meta-location action-location">
-                  <i class="mdi mdi-map-marker" />
-                  {{ m.locationInfo() }}
-                </button>
-              </template>
-              <button v-if="context === contexts.Hidden && hiddenReason(m)" class="meta-error text-truncate">
-                <i class="mdi mdi-alert-circle" />
-                {{ hiddenReason(m) }}
-              </button>
-            </div>
-          </div>
-        </div>
-        <div v-else :data-id="m.ID" :data-uid="m.UID" class="media result" :class="m.classes()" @contextmenu.stop="onContextMenu($event, index)">
-          <div
-            :title="showTitles && m.Title ? m.Title : m.getOriginalName()"
-            :style="previewStyle(m)"
-            class="preview"
-            @touchstart.passive="input.touchStart($event, index)"
-            @touchend.stop="onClick($event, index)"
-            @mousedown.stop="input.mouseDown($event, index)"
-            @click.stop.prevent="onClick($event, index)"
-            @mouseover="playLive(m)"
-            @mouseleave="pauseLive(m)"
-          >
-            <div class="preview__overlay"></div>
-            <p-variant-badge v-if="$staticDemo && m.Variants?.length > 1" :count="m.Variants.length" @open="openPhoto(index)" />
-            <asset-inspect-button v-if="inspectPhoto && !selectMode" :title="m.Title || m.getOriginalName()" @inspect="inspectPhoto(index)" />
-            <div v-if="m.Type === 'live' || m.Type === 'animated'" class="live-player">
-              <video :id="'live-player-' + m.ID" width="500" height="500" preload="none" loop muted playsinline>
-                <source :type="m.videoContentType()" :src="m.videoUrl()" />
-              </video>
-            </div>
-
-            <button
-              v-if="(m.Type !== 'image' && m.Type !== 'video') || selectMode || m.isStack()"
-              class="input-open"
-              @touchstart.stop="input.touchStart($event, index)"
-              @touchend.stop="onOpen($event, index, !isSharedView)"
-              @touchmove.stop
-              @click.stop.prevent="onOpen($event, index, !isSharedView)"
+    <div v-else ref="windowRoot" role="list" class="v-row search-results photo-results cards-view" :class="{ 'select-results': selectMode }">
+      <template v-for="{ item: m, index, key, style } in windowItems" :key="key">
+        <span v-if="style" aria-hidden="true" :style="style"></span>
+        <div
+          v-else
+          role="listitem"
+          :aria-posinset="index + 1"
+          :aria-setsize="photos.length"
+          :data-index="index"
+          class="v-col-12 v-col-sm-6 v-col-md-4 v-col-lg-3 v-col-xl-2"
+        >
+          <div :data-id="m.ID" :data-uid="m.UID" class="media result" :class="m.classes()" @contextmenu.stop="onContextMenu($event, index)">
+            <div
+              :title="showTitles && m.Title ? m.Title : m.getOriginalName()"
+              :style="previewStyle(m)"
+              class="preview"
+              @touchstart.passive="input.touchStart($event, index)"
+              @touchend.stop="onClick($event, index)"
+              @mousedown.stop="input.mouseDown($event, index)"
+              @click.stop.prevent="onClick($event, index)"
+              @mouseover="playLive(m)"
+              @mouseleave="pauseLive(m)"
             >
-              <i v-if="m.Type === 'raw'" class="action-raw mdi mdi-raw" :title="$gettext('RAW')" />
-              <i v-else-if="m.Type === 'live'" class="action-live" :title="$gettext('Live')"><icon-live-photo /></i>
-              <i v-else-if="m.Type === 'animated'" class="mdi mdi-file-gif-box" :title="$gettext('Animated')" />
-              <i v-else-if="m.Type === 'vector'" class="action-vector mdi mdi-vector-polyline" :title="$gettext('Vector')"></i>
-              <i v-else-if="m.Type === 'document'" class="action-document mdi mdi-file-pdf-box" :title="$gettext('Document')" />
-              <i v-else-if="m.Type === 'image' && !selectMode" class="mdi mdi-camera-burst" :title="$gettext('Stack')" />
-              <i v-else class="mdi mdi-magnify-plus-outline" :title="$gettext('View')" />
-            </button>
+              <div class="preview__overlay"></div>
+              <p-variant-badge v-if="$staticDemo && m.Variants?.length > 1" :count="m.Variants.length" @open="openPhoto(index)" />
+              <asset-inspect-button v-if="inspectPhoto && !selectMode" :title="m.Title || m.getOriginalName()" @inspect="inspectPhoto(index)" />
+              <div v-if="m.Type === 'live' || m.Type === 'animated'" class="live-player">
+                <video :id="'live-player-' + m.ID" width="500" height="500" preload="none" loop muted playsinline>
+                  <source :type="m.videoContentType()" :src="m.videoUrl()" />
+                </video>
+              </div>
 
-            <div class="preview-details">
-              <div v-if="!isSharedView && featPrivate && m.Private" class="info-icon"><i class="mdi mdi-lock" /></div>
-              <div v-if="m.Type === 'video'" :title="$gettext('Video')" class="info-text">
-                {{ m.getDurationInfo() }}
+              <button
+                v-if="(m.Type !== 'image' && m.Type !== 'video') || selectMode || m.isStack()"
+                class="input-open"
+                @touchstart.stop="input.touchStart($event, index)"
+                @touchend.stop="onOpen($event, index, !isSharedView)"
+                @touchmove.stop
+                @click.stop.prevent="onOpen($event, index, !isSharedView)"
+              >
+                <i v-if="m.Type === 'raw'" class="action-raw mdi mdi-raw" :title="$gettext('RAW')" />
+                <i v-else-if="m.Type === 'live'" class="action-live" :title="$gettext('Live')"><icon-live-photo /></i>
+                <i v-else-if="m.Type === 'animated'" class="mdi mdi-file-gif-box" :title="$gettext('Animated')" />
+                <i v-else-if="m.Type === 'vector'" class="action-vector mdi mdi-vector-polyline" :title="$gettext('Vector')"></i>
+                <i v-else-if="m.Type === 'document'" class="action-document mdi mdi-file-pdf-box" :title="$gettext('Document')" />
+                <i v-else-if="m.Type === 'image' && !selectMode" class="mdi mdi-camera-burst" :title="$gettext('Stack')" />
+                <i v-else class="mdi mdi-magnify-plus-outline" :title="$gettext('View')" />
+              </button>
+
+              <div class="preview-details">
+                <div v-if="!isSharedView && featPrivate && m.Private" class="info-icon"><i class="mdi mdi-lock" /></div>
+                <div v-if="m.Type === 'video'" :title="$gettext('Video')" class="info-text">
+                  {{ m.getDurationInfo() }}
+                </div>
+              </div>
+
+              <!--
+                We'd usually use v-if here to only render the button if needed.
+                Because the button is supposed to be visible when the result is
+                being hovered over, implementing the v-if would require the use of
+                a <v-hover> element around the result.
+
+                Because rendering the plain HTML-Button is faster than rendering
+                the v-hover component we instead hide the button by default and
+                use css to show it when it is being hovered.
+              -->
+              <button
+                v-if="!$staticDemo"
+                class="input-select"
+                @touchstart.stop="input.touchStart($event, index)"
+                @touchend.stop="onSelect($event, index)"
+                @touchmove.stop
+                @click.stop.prevent="onSelect($event, index)"
+              >
+                <i class="mdi mdi-check-circle select-on" />
+                <i class="mdi mdi-circle-outline select-off" />
+              </button>
+
+              <button
+                v-if="!isSharedView && featFavorites"
+                class="input-favorite"
+                @touchstart.stop="input.touchStart($event, index)"
+                @touchend.stop="toggleLike($event, index)"
+                @touchmove.stop
+                @click.stop.prevent="toggleLike($event, index)"
+              >
+                <i v-if="m.Favorite" class="mdi mdi-star text-favorite favorite-on" />
+                <i v-else class="mdi mdi-star-outline favorite-off" />
+              </button>
+            </div>
+
+            <div v-if="!isSharedView && m.Quality < 3 && context === contexts.Review" class="review">
+              <button
+                v-if="featArchive"
+                type="button"
+                class="v-btn v-btn--flat bg-button v-btn--variant-tonal action-archive text-center"
+                :title="$pgettext('Verb', 'Archive')"
+                @click.stop="m.archive()"
+              >
+                <span class="v-btn__overlay"></span>
+                <span class="v-btn__underlay"></span>
+                <span class="v-btn__content" data-no-activator=""
+                  ><i class="mdi-close mdi v-icon notranslate v-theme--default v-icon--size-default" aria-hidden="true"></i
+                ></span>
+              </button>
+              <button
+                type="button"
+                class="v-btn v-btn--flat bg-button v-btn--variant-tonal action-approve text-center"
+                :title="$gettext('Approve')"
+                @click.stop="m.approve()"
+              >
+                <span class="v-btn__overlay"></span>
+                <span class="v-btn__underlay"></span>
+                <span class="v-btn__content" data-no-activator=""><i class="mdi-check mdi v-icon notranslate v-icon--size-default" aria-hidden="true"></i></span>
+              </button>
+            </div>
+            <div class="meta">
+              <button
+                v-if="!showTitles || m.Title"
+                :title="showTitles ? m.Title : m.getOriginalName()"
+                class="action-title-edit meta-title text-truncate"
+                @click.exact="isSharedView ? openPhoto(index) : editPhoto(index)"
+              >
+                <bdi :dir="showTitles ? 'auto' : 'ltr'">{{ showTitles ? $util.balanceBidi(m.Title) : m.getOriginalName() }}</bdi>
+              </button>
+              <button v-if="showCaptions && m.Caption" :title="$gettext('Caption')" class="meta-caption" @click.exact="isSharedView ? openPhoto(index) : editPhoto(index)">
+                <bdi>{{ $util.balanceBidi(m.Caption) }}</bdi>
+              </button>
+              <span v-if="$staticDemo" class="meta-details" dir="ltr">{{ m.Width }} × {{ m.Height }}</span>
+              <div v-else class="meta-details">
+                <button v-if="m.Year > 0" class="action-open-date meta-date text-truncate" @click.exact="openDate(index)">
+                  <i :title="$gettext('Taken')" class="mdi mdi-calendar-range" />
+                  {{ m.getDateString(true) }}
+                </button>
+                <button
+                  v-if="m.CameraID > 1 || m.Iso"
+                  :title="$gettext('Camera')"
+                  class="meta-camera action-camera-edit text-truncate"
+                  @click.exact="editPhoto(index, 'details')"
+                >
+                  <i class="mdi" :class="m.Type === 'video' ? 'mdi-video-vintage' : 'mdi-camera'" />
+                  {{ m.getCameraInfo() }}
+                </button>
+                <button
+                  v-if="m.LensID > 1 || m.FocalLength"
+                  :title="$gettext('Lens')"
+                  class="meta-lens action-lens-edit text-truncate"
+                  @click.exact="editPhoto(index, 'details')"
+                >
+                  <i class="mdi mdi-camera-iris" />
+                  {{ m.getLensInfo() }}
+                </button>
+                <button v-if="m.Type === 'video'" :title="$gettext('Video')" class="meta-video text-truncate" @click.exact="editPhoto(index, 'details')">
+                  <i class="mdi mdi-movie" />
+                  {{ m.getVideoInfo() }}
+                </button>
+                <button v-else-if="m.Type === 'live'" :title="$gettext('Live')" class="meta-live text-truncate" @click.exact="editPhoto(index, 'details')">
+                  <i class="mdi mdi-play-circle-outline" />
+                  {{ m.getVideoInfo() }}
+                </button>
+                <button
+                  v-else-if="m.Type === 'animated'"
+                  :title="$gettext('Animated') + ' GIF'"
+                  class="meta-animated text-truncate"
+                  @click.exact="editPhoto(index, 'details')"
+                >
+                  <i class="mdi mdi-file-gif-box" />
+                  {{ m.getVideoInfo() }}
+                </button>
+                <button
+                  v-else-if="m.Type === 'document' || m.Type === 'vector'"
+                  :title="m.Type === 'document' ? $gettext('Document') : $gettext('Vector')"
+                  class="meta-vector text-truncate"
+                  @click.exact="editPhoto(index)"
+                >
+                  <i class="mdi" :class="m.Type === 'document' ? 'mdi-text-box' : 'mdi-vector-polyline'" />
+                  {{ m.getVectorInfo() }}
+                </button>
+                <button v-else :title="$gettext('Image')" class="meta-image text-truncate" @click.exact="editPhoto(index)">
+                  <i class="mdi mdi-image" />
+                  {{ m.getImageInfo() }}
+                </button>
+                <button v-if="showTitles" :title="m.getOriginalName()" class="meta-filename text-truncate" @click.exact="editPhoto(index, 'files')">
+                  <i class="mdi" :class="m.Type === 'video' || m.Type === 'live' ? 'mdi-filmstrip' : 'mdi-film'" />
+                  <bdi dir="ltr">{{ m.getOriginalName() }}</bdi>
+                </button>
+                <template v-if="featPlaces && m.Country !== 'zz'">
+                  <button :title="$gettext('Location')" class="meta-location action-location" @click.exact="openLocation(index)">
+                    <i class="mdi mdi-map-marker" />
+                    {{ m.locationInfo() }}
+                  </button>
+                </template>
+                <button v-if="context === contexts.Hidden && hiddenReason(m)" :title="hiddenReason(m)" class="meta-error text-truncate">
+                  <i class="mdi mdi-alert-circle" />
+                  {{ hiddenReason(m) }}
+                </button>
               </div>
             </div>
-
-            <!--
-              We'd usually use v-if here to only render the button if needed.
-              Because the button is supposed to be visible when the result is
-              being hovered over, implementing the v-if would require the use of
-              a <v-hover> element around the result.
-
-              Because rendering the plain HTML-Button is faster than rendering
-              the v-hover component we instead hide the button by default and
-              use css to show it when it is being hovered.
-            -->
-            <button
-              v-if="!$staticDemo"
-              class="input-select"
-              @touchstart.stop="input.touchStart($event, index)"
-              @touchend.stop="onSelect($event, index)"
-              @touchmove.stop
-              @click.stop.prevent="onSelect($event, index)"
-            >
-              <i class="mdi mdi-check-circle select-on" />
-              <i class="mdi mdi-circle-outline select-off" />
-            </button>
-
-            <button
-              v-if="!isSharedView && featFavorites"
-              class="input-favorite"
-              @touchstart.stop="input.touchStart($event, index)"
-              @touchend.stop="toggleLike($event, index)"
-              @touchmove.stop
-              @click.stop.prevent="toggleLike($event, index)"
-            >
-              <i v-if="m.Favorite" class="mdi mdi-star text-favorite favorite-on" />
-              <i v-else class="mdi mdi-star-outline favorite-off" />
-            </button>
-          </div>
-
-          <div v-if="!isSharedView && m.Quality < 3 && context === contexts.Review" class="review">
-            <button
-              v-if="featArchive"
-              type="button"
-              class="v-btn v-btn--flat bg-button v-btn--variant-tonal action-archive text-center"
-              :title="$pgettext('Verb', 'Archive')"
-              @click.stop="m.archive()"
-            >
-              <span class="v-btn__overlay"></span>
-              <span class="v-btn__underlay"></span>
-              <span class="v-btn__content" data-no-activator=""
-                ><i class="mdi-close mdi v-icon notranslate v-theme--default v-icon--size-default" aria-hidden="true"></i
-              ></span>
-            </button>
-            <button
-              type="button"
-              class="v-btn v-btn--flat bg-button v-btn--variant-tonal action-approve text-center"
-              :title="$gettext('Approve')"
-              @click.stop="m.approve()"
-            >
-              <span class="v-btn__overlay"></span>
-              <span class="v-btn__underlay"></span>
-              <span class="v-btn__content" data-no-activator=""><i class="mdi-check mdi v-icon notranslate v-icon--size-default" aria-hidden="true"></i></span>
-            </button>
-          </div>
-          <div class="meta">
-            <button
-              v-if="!showTitles || m.Title"
-              :title="showTitles ? m.Title : m.getOriginalName()"
-              class="action-title-edit meta-title text-truncate"
-              @click.exact="isSharedView ? openPhoto(index) : editPhoto(index)"
-            >
-              <bdi :dir="showTitles ? 'auto' : 'ltr'">{{ showTitles ? $util.balanceBidi(m.Title) : m.getOriginalName() }}</bdi>
-            </button>
-            <button v-if="showCaptions && m.Caption" :title="$gettext('Caption')" class="meta-caption" @click.exact="isSharedView ? openPhoto(index) : editPhoto(index)">
-              <bdi>{{ $util.balanceBidi(m.Caption) }}</bdi>
-            </button>
-            <span v-if="$staticDemo" class="meta-details" dir="ltr">{{ m.Width }} × {{ m.Height }}</span>
-            <div v-else class="meta-details">
-              <button v-if="m.Year > 0" class="action-open-date meta-date text-truncate" @click.exact="openDate(index)">
-                <i :title="$gettext('Taken')" class="mdi mdi-calendar-range" />
-                {{ m.getDateString(true) }}
-              </button>
-              <button
-                v-if="m.CameraID > 1 || m.Iso"
-                :title="$gettext('Camera')"
-                class="meta-camera action-camera-edit text-truncate"
-                @click.exact="editPhoto(index, 'details')"
-              >
-                <i class="mdi" :class="m.Type === 'video' ? 'mdi-video-vintage' : 'mdi-camera'" />
-                {{ m.getCameraInfo() }}
-              </button>
-              <button
-                v-if="m.LensID > 1 || m.FocalLength"
-                :title="$gettext('Lens')"
-                class="meta-lens action-lens-edit text-truncate"
-                @click.exact="editPhoto(index, 'details')"
-              >
-                <i class="mdi mdi-camera-iris" />
-                {{ m.getLensInfo() }}
-              </button>
-              <button v-if="m.Type === 'video'" :title="$gettext('Video')" class="meta-video text-truncate" @click.exact="editPhoto(index, 'details')">
-                <i class="mdi mdi-movie" />
-                {{ m.getVideoInfo() }}
-              </button>
-              <button v-else-if="m.Type === 'live'" :title="$gettext('Live')" class="meta-live text-truncate" @click.exact="editPhoto(index, 'details')">
-                <i class="mdi mdi-play-circle-outline" />
-                {{ m.getVideoInfo() }}
-              </button>
-              <button
-                v-else-if="m.Type === 'animated'"
-                :title="$gettext('Animated') + ' GIF'"
-                class="meta-animated text-truncate"
-                @click.exact="editPhoto(index, 'details')"
-              >
-                <i class="mdi mdi-file-gif-box" />
-                {{ m.getVideoInfo() }}
-              </button>
-              <button
-                v-else-if="m.Type === 'document' || m.Type === 'vector'"
-                :title="m.Type === 'document' ? $gettext('Document') : $gettext('Vector')"
-                class="meta-vector text-truncate"
-                @click.exact="editPhoto(index)"
-              >
-                <i class="mdi" :class="m.Type === 'document' ? 'mdi-text-box' : 'mdi-vector-polyline'" />
-                {{ m.getVectorInfo() }}
-              </button>
-              <button v-else :title="$gettext('Image')" class="meta-image text-truncate" @click.exact="editPhoto(index)">
-                <i class="mdi mdi-image" />
-                {{ m.getImageInfo() }}
-              </button>
-              <button v-if="showTitles" :title="m.getOriginalName()" class="meta-filename text-truncate" @click.exact="editPhoto(index, 'files')">
-                <i class="mdi" :class="m.Type === 'video' || m.Type === 'live' ? 'mdi-filmstrip' : 'mdi-film'" />
-                <bdi dir="ltr">{{ m.getOriginalName() }}</bdi>
-              </button>
-              <template v-if="featPlaces && m.Country !== 'zz'">
-                <button :title="$gettext('Location')" class="meta-location action-location" @click.exact="openLocation(index)">
-                  <i class="mdi mdi-map-marker" />
-                  {{ m.locationInfo() }}
-                </button>
-              </template>
-              <button v-if="context === contexts.Hidden && hiddenReason(m)" :title="hiddenReason(m)" class="meta-error text-truncate">
-                <i class="mdi mdi-alert-circle" />
-                {{ hiddenReason(m) }}
-              </button>
-            </div>
           </div>
         </div>
-      </div>
+      </template>
     </div>
   </div>
 </template>
@@ -279,7 +228,7 @@ import { orderKey } from "common/sort";
 import download from "common/download";
 import $notify from "common/notify";
 import { Input, InputInvalid, ClickShort, ClickLong } from "common/input";
-import { virtualizationTools } from "common/virtualization-tools";
+import { resultWindow } from "common/result-window";
 import * as contexts from "options/contexts";
 import PVariantBadge from "component/asset/variant-badge.vue";
 import AssetInspectButton from "component/asset/inspect-button.vue";
@@ -292,6 +241,7 @@ export default {
     PVariantBadge,
     AssetInspectButton,
   },
+  mixins: [resultWindow()],
   props: {
     inspectPhoto: { type: Function, default: null },
     photos: {
@@ -357,9 +307,6 @@ export default {
       debug,
       trace,
       contexts,
-      firstVisibleElementIndex: 0,
-      lastVisibleElementIndex: 0,
-      visibleElementIndices: new Set(),
     };
   },
   computed: {
@@ -367,29 +314,6 @@ export default {
     sortedByEdited() {
       return orderKey(this.filter?.order) === "edited";
     },
-  },
-  watch: {
-    photos: {
-      handler() {
-        this.$nextTick(() => {
-          this.observeItems();
-        });
-      },
-      immediate: true,
-    },
-  },
-  beforeCreate() {
-    this.intersectionObserver = new IntersectionObserver(
-      (entries) => {
-        this.visibilitiesChanged(entries);
-      },
-      {
-        rootMargin: "50% 0px",
-      }
-    );
-  },
-  beforeUnmount() {
-    this.intersectionObserver.disconnect();
   },
   methods: {
     previewStyle(photo) {
@@ -411,35 +335,6 @@ export default {
       }
 
       return photo.getHiddenReason();
-    },
-    observeItems() {
-      if (this.$refs.items === undefined) {
-        return;
-      }
-
-      /**
-       * observing only every 5th item doesn't work here, because on small
-       * screens there aren't >= 5 elements in the viewport at all times.
-       * observing every second element should work.
-       */
-      for (let i = 0; i < this.$refs.items.length; i += 2) {
-        this.intersectionObserver.observe(this.$refs.items[i]);
-      }
-    },
-    elementIndexFromIntersectionObserverEntry(entry) {
-      return parseInt(entry.target.getAttribute("data-index"));
-    },
-    visibilitiesChanged(entries) {
-      const [smallestIndex, largestIndex] = virtualizationTools.updateVisibleElementIndices(
-        this.visibleElementIndices,
-        entries,
-        this.elementIndexFromIntersectionObserverEntry
-      );
-
-      // we observe only every 5th item, so we increase the rendered
-      // range here by 4 items in every direction just to be safe
-      this.firstVisibleElementIndex = smallestIndex - 4;
-      this.lastVisibleElementIndex = largestIndex + 4;
     },
     livePlayer(photo) {
       return document.querySelector("#live-player-" + photo.ID);

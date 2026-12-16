@@ -107,6 +107,26 @@ describe("Library backup", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it("reminds self-hosted admins to protect all stores without triggering a backup or storage scan", () => {
+    render();
+    const reminder = wrapper.get(".backup-reminder").text();
+    for (const phrase of ["Every Day", "encrypted copy off-site", "after large imports", "before upgrades", "Test your restores"]) {
+      expect(reminder).toContain(phrase);
+    }
+    const recovery = wrapper.get(".backup-recovery").text();
+    for (const phrase of ["database", "configuration", "indexed originals", "S3 objects", "same point in time", "isolated installation"]) {
+      expect(recovery).toContain(phrase);
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("keeps self-hosting instructions off hosted backup screens", () => {
+    render({ config: { values: { disable: { backups: false, settings: false }, workspace: { hosted: true }, settings: {} } } });
+    expect(wrapper.find(".backup-reminder").exists()).toBe(false);
+    expect(wrapper.get(".backup-recovery").text()).not.toContain("S3");
+    expect(wrapper.find(".action-backup").exists()).toBe(true);
+  });
+
   it("explains the private fields and recovery limits before an optional export", async () => {
     render();
     const choice = wrapper.get("#backup-brand-records");

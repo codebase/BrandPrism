@@ -133,6 +133,371 @@
             },
             "type": "object"
         },
+        "api.assetBatchRequest": {
+            "properties": {
+                "Items": {
+                    "items": {
+                        "properties": {
+                            "BrandID": {
+                                "type": "string"
+                            },
+                            "CampaignID": {
+                                "type": "string"
+                            },
+                            "Keywords": {
+                                "type": "string"
+                            },
+                            "UID": {
+                                "type": "string"
+                            },
+                            "Version": {
+                                "minimum": 1,
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "UID",
+                            "Version"
+                        ],
+                        "type": "object"
+                    },
+                    "type": "array"
+                }
+            },
+            "required": [
+                "Items"
+            ],
+            "type": "object"
+        },
+        "api.assetBatchResponse": {
+            "properties": {
+                "Results": {
+                    "items": {
+                        "$ref": "#/definitions/api.assetBatchResult"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "api.assetBatchResult": {
+            "properties": {
+                "Status": {
+                    "type": "integer"
+                },
+                "UID": {
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "api.assetEdit": {
+            "properties": {
+                "approvalState": {
+                    "$ref": "#/definitions/entity.ApprovalState"
+                },
+                "brandID": {
+                    "type": "string"
+                },
+                "campaignID": {
+                    "type": "string"
+                },
+                "caption": {
+                    "type": "string"
+                },
+                "changeNote": {
+                    "type": "string"
+                },
+                "creditLine": {
+                    "type": "string"
+                },
+                "delivery": {
+                    "type": "string"
+                },
+                "expiresAt": {
+                    "type": "string"
+                },
+                "keywords": {
+                    "type": "string"
+                },
+                "license": {
+                    "type": "string"
+                },
+                "reviewVersionUID": {
+                    "type": "string"
+                },
+                "rightsOwner": {
+                    "type": "string"
+                },
+                "shareWithAgent": {
+                    "type": "boolean"
+                },
+                "startsAt": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        },
+        "api.assetLinkRequest": {
+            "properties": {
+                "days": {
+                    "type": "integer"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        },
+        "api.assetLinkResult": {
+            "properties": {
+                "UID": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "createdBy": {
+                    "type": "string"
+                },
+                "expiresAt": {
+                    "type": "string"
+                },
+                "path": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        },
+        "api.assetResponse": {
+            "properties": {
+                "ApprovalState": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.ApprovalState"
+                        }
+                    ],
+                    "description": "Approval workflow"
+                },
+                "BrandID": {
+                    "type": "string"
+                },
+                "CampaignID": {
+                    "type": "string"
+                },
+                "CanCompare": {
+                    "type": "boolean"
+                },
+                "Caption": {
+                    "type": "string"
+                },
+                "Collections": {
+                    "items": {
+                        "$ref": "#/definitions/entity.Collection"
+                    },
+                    "type": "array"
+                },
+                "CreatedAt": {
+                    "type": "string"
+                },
+                "CreatedBy": {
+                    "description": "Audit fields",
+                    "type": "string"
+                },
+                "CreditLine": {
+                    "type": "string"
+                },
+                "DeletedAt": {
+                    "type": "string"
+                },
+                "Delivery": {
+                    "type": "string"
+                },
+                "ExpiresAt": {
+                    "type": "string"
+                },
+                "FileHash": {
+                    "type": "string"
+                },
+                "FileName": {
+                    "type": "string"
+                },
+                "FileSize": {
+                    "type": "integer"
+                },
+                "Folder": {
+                    "type": "string"
+                },
+                "History": {
+                    "items": {
+                        "$ref": "#/definitions/entity.AssetEvent"
+                    },
+                    "type": "array"
+                },
+                "Keywords": {
+                    "type": "string"
+                },
+                "License": {
+                    "type": "string"
+                },
+                "MimeType": {
+                    "type": "string"
+                },
+                "PhotoUID": {
+                    "description": "Relationships",
+                    "type": "string"
+                },
+                "ProjectID": {
+                    "type": "string"
+                },
+                "ReferencesChanged": {
+                    "type": "boolean"
+                },
+                "ReviewAgent": {
+                    "type": "string"
+                },
+                "RightsOwner": {
+                    "type": "string"
+                },
+                "StartsAt": {
+                    "type": "string"
+                },
+                "Submission": {
+                    "$ref": "#/definitions/api.assetSubmission"
+                },
+                "Title": {
+                    "type": "string"
+                },
+                "Type": {
+                    "$ref": "#/definitions/entity.AssetType"
+                },
+                "UID": {
+                    "type": "string"
+                },
+                "UpdatedAt": {
+                    "type": "string"
+                },
+                "UpdatedBy": {
+                    "type": "string"
+                },
+                "Version": {
+                    "type": "integer"
+                },
+                "VersionUID": {
+                    "type": "string"
+                },
+                "Versions": {
+                    "description": "Associations",
+                    "items": {
+                        "$ref": "#/definitions/entity.AssetVersion"
+                    },
+                    "type": "array"
+                },
+                "canApprove": {
+                    "type": "boolean"
+                },
+                "canDelete": {
+                    "type": "boolean"
+                },
+                "canDownload": {
+                    "type": "boolean"
+                },
+                "canDownloadHistory": {
+                    "type": "boolean"
+                },
+                "canEdit": {
+                    "type": "boolean"
+                },
+                "canRestore": {
+                    "type": "boolean"
+                },
+                "canShare": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        },
+        "api.assetRestore": {
+            "properties": {
+                "changeNote": {
+                    "type": "string"
+                },
+                "replaceCurrent": {
+                    "type": "boolean"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        },
+        "api.assetStorageUsage": {
+            "properties": {
+                "Backend": {
+                    "description": "Destination for new uploads. Existing files may still use either backend.",
+                    "type": "string"
+                },
+                "Bytes": {
+                    "format": "int64",
+                    "type": "integer"
+                },
+                "CurrentBytes": {
+                    "format": "int64",
+                    "type": "integer"
+                },
+                "LocalBytes": {
+                    "description": "Measured size of distinct local files, including retained revisions.",
+                    "format": "int64",
+                    "type": "integer"
+                },
+                "RetainedBytes": {
+                    "format": "int64",
+                    "type": "integer"
+                },
+                "S3Bytes": {
+                    "description": "Recorded size of distinct S3 objects, including retained revisions.",
+                    "format": "int64",
+                    "type": "integer"
+                },
+                "Versions": {
+                    "format": "int64",
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        },
+        "api.assetSubmission": {
+            "properties": {
+                "AIModel": {
+                    "type": "string"
+                },
+                "Revisions": {
+                    "$ref": "#/definitions/entity.SubmissionRevisions"
+                },
+                "Sources": {
+                    "items": {
+                        "$ref": "#/definitions/entity.AssetSourceInfo"
+                    },
+                    "type": "array"
+                },
+                "agent": {
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
         "api.libraryBackupRequest": {
             "properties": {
                 "password": {
@@ -1377,6 +1742,357 @@
             },
             "type": "object"
         },
+        "entity.ApprovalState": {
+            "enum": [
+                "draft",
+                "in_review",
+                "approved",
+                "rejected",
+                "published"
+            ],
+            "type": "string",
+            "x-enum-varnames": [
+                "ApprovalStateDraft",
+                "ApprovalStateReview",
+                "ApprovalStateApproved",
+                "ApprovalStateRejected",
+                "ApprovalStatePublished"
+            ]
+        },
+        "entity.Asset": {
+            "properties": {
+                "ApprovalState": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.ApprovalState"
+                        }
+                    ],
+                    "description": "Approval workflow"
+                },
+                "BrandID": {
+                    "type": "string"
+                },
+                "CampaignID": {
+                    "type": "string"
+                },
+                "Caption": {
+                    "type": "string"
+                },
+                "Collections": {
+                    "items": {
+                        "$ref": "#/definitions/entity.Collection"
+                    },
+                    "type": "array"
+                },
+                "CreatedAt": {
+                    "type": "string"
+                },
+                "CreatedBy": {
+                    "description": "Audit fields",
+                    "type": "string"
+                },
+                "CreditLine": {
+                    "type": "string"
+                },
+                "DeletedAt": {
+                    "type": "string"
+                },
+                "Delivery": {
+                    "type": "string"
+                },
+                "ExpiresAt": {
+                    "type": "string"
+                },
+                "FileHash": {
+                    "type": "string"
+                },
+                "FileName": {
+                    "type": "string"
+                },
+                "FileSize": {
+                    "type": "integer"
+                },
+                "Folder": {
+                    "type": "string"
+                },
+                "History": {
+                    "items": {
+                        "$ref": "#/definitions/entity.AssetEvent"
+                    },
+                    "type": "array"
+                },
+                "Keywords": {
+                    "type": "string"
+                },
+                "License": {
+                    "type": "string"
+                },
+                "MimeType": {
+                    "type": "string"
+                },
+                "PhotoUID": {
+                    "description": "Relationships",
+                    "type": "string"
+                },
+                "ProjectID": {
+                    "type": "string"
+                },
+                "RightsOwner": {
+                    "type": "string"
+                },
+                "StartsAt": {
+                    "type": "string"
+                },
+                "Title": {
+                    "type": "string"
+                },
+                "Type": {
+                    "$ref": "#/definitions/entity.AssetType"
+                },
+                "UID": {
+                    "type": "string"
+                },
+                "UpdatedAt": {
+                    "type": "string"
+                },
+                "UpdatedBy": {
+                    "type": "string"
+                },
+                "Version": {
+                    "type": "integer"
+                },
+                "VersionUID": {
+                    "type": "string"
+                },
+                "Versions": {
+                    "description": "Associations",
+                    "items": {
+                        "$ref": "#/definitions/entity.AssetVersion"
+                    },
+                    "type": "array"
+                },
+                "id": {
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        },
+        "entity.AssetEvent": {
+            "properties": {
+                "SharedWithAgent": {
+                    "type": "boolean"
+                },
+                "action": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "createdBy": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        },
+        "entity.AssetLink": {
+            "properties": {
+                "UID": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "createdBy": {
+                    "type": "string"
+                },
+                "expiresAt": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        },
+        "entity.AssetRendition": {
+            "properties": {
+                "AssetID": {
+                    "type": "string"
+                },
+                "CreatedAt": {
+                    "description": "Audit",
+                    "type": "string"
+                },
+                "FileHash": {
+                    "type": "string"
+                },
+                "FileSize": {
+                    "type": "integer"
+                },
+                "Height": {
+                    "type": "integer"
+                },
+                "MimeType": {
+                    "type": "string"
+                },
+                "Preset": {
+                    "$ref": "#/definitions/entity.RenditionPreset"
+                },
+                "StoragePath": {
+                    "type": "string"
+                },
+                "UID": {
+                    "type": "string"
+                },
+                "VersionID": {
+                    "type": "string"
+                },
+                "WatermarkApplied": {
+                    "description": "Watermarking",
+                    "type": "boolean"
+                },
+                "WatermarkID": {
+                    "type": "string"
+                },
+                "Width": {
+                    "description": "Dimensions",
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        },
+        "entity.AssetSourceInfo": {
+            "properties": {
+                "Attribution": {
+                    "type": "string"
+                },
+                "Title": {
+                    "type": "string"
+                },
+                "UID": {
+                    "type": "string"
+                },
+                "Version": {
+                    "type": "integer"
+                },
+                "VersionUID": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "entity.AssetType": {
+            "enum": [
+                "image",
+                "video",
+                "document",
+                "vector",
+                "audio",
+                "archive",
+                "other"
+            ],
+            "type": "string",
+            "x-enum-varnames": [
+                "AssetTypeImage",
+                "AssetTypeVideo",
+                "AssetTypeDocument",
+                "AssetTypeVector",
+                "AssetTypeAudio",
+                "AssetTypeArchive",
+                "AssetTypeOther"
+            ]
+        },
+        "entity.AssetVersion": {
+            "properties": {
+                "AIGenerated": {
+                    "description": "AI generation tracking",
+                    "type": "boolean"
+                },
+                "AIModel": {
+                    "type": "string"
+                },
+                "AIPrompt": {
+                    "type": "string"
+                },
+                "AssetID": {
+                    "type": "string"
+                },
+                "ChangeNote": {
+                    "type": "string"
+                },
+                "CreatedAt": {
+                    "type": "string"
+                },
+                "CreatedBy": {
+                    "description": "Audit",
+                    "type": "string"
+                },
+                "FileHash": {
+                    "type": "string"
+                },
+                "FileName": {
+                    "type": "string"
+                },
+                "FileSize": {
+                    "type": "integer"
+                },
+                "MimeType": {
+                    "type": "string"
+                },
+                "Renditions": {
+                    "description": "Associations",
+                    "items": {
+                        "$ref": "#/definitions/entity.AssetRendition"
+                    },
+                    "type": "array"
+                },
+                "Revisions": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.SubmissionRevisions"
+                        }
+                    ],
+                    "description": "Filled only for authorized reviewers from a matching submission receipt."
+                },
+                "SourceVersionID": {
+                    "type": "string"
+                },
+                "Sources": {
+                    "items": {
+                        "$ref": "#/definitions/entity.AssetSourceInfo"
+                    },
+                    "type": "array"
+                },
+                "SubmittedByAgent": {
+                    "type": "string"
+                },
+                "Type": {
+                    "$ref": "#/definitions/entity.AssetType"
+                },
+                "UID": {
+                    "type": "string"
+                },
+                "VersionNumber": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                }
+            },
+            "type": "object"
+        },
         "entity.Camera": {
             "properties": {
                 "Description": {
@@ -1431,6 +2147,64 @@
                 },
                 "UpdatedAt": {
                     "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "entity.Collection": {
+            "properties": {
+                "AssetCount": {
+                    "type": "integer"
+                },
+                "Assets": {
+                    "description": "Associations",
+                    "items": {
+                        "$ref": "#/definitions/entity.Asset"
+                    },
+                    "type": "array"
+                },
+                "BrandID": {
+                    "description": "Ownership",
+                    "type": "string"
+                },
+                "CoverAssetID": {
+                    "description": "Metadata",
+                    "type": "string"
+                },
+                "CreatedAt": {
+                    "type": "string"
+                },
+                "CreatedBy": {
+                    "description": "Audit",
+                    "type": "string"
+                },
+                "DeletedAt": {
+                    "type": "string"
+                },
+                "Description": {
+                    "type": "string"
+                },
+                "Name": {
+                    "type": "string"
+                },
+                "ParentID": {
+                    "description": "Hierarchy",
+                    "type": "string"
+                },
+                "Slug": {
+                    "type": "string"
+                },
+                "UID": {
+                    "type": "string"
+                },
+                "UpdatedAt": {
+                    "type": "string"
+                },
+                "UpdatedBy": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
                 }
             },
             "type": "object"
@@ -2252,6 +3026,33 @@
             },
             "type": "object"
         },
+        "entity.RenditionPreset": {
+            "enum": [
+                "small",
+                "medium",
+                "large",
+                "full"
+            ],
+            "type": "string",
+            "x-enum-comments": {
+                "RenditionFull": "Original size",
+                "RenditionLarge": "1920x1080",
+                "RenditionMedium": "800x600",
+                "RenditionSmall": "240x240"
+            },
+            "x-enum-descriptions": [
+                "240x240",
+                "800x600",
+                "1920x1080",
+                "Original size"
+            ],
+            "x-enum-varnames": [
+                "RenditionSmall",
+                "RenditionMedium",
+                "RenditionLarge",
+                "RenditionFull"
+            ]
+        },
         "entity.Service": {
             "properties": {
                 "AccError": {
@@ -2473,6 +3274,26 @@
                 },
                 "Verified": {
                     "type": "boolean"
+                }
+            },
+            "type": "object"
+        },
+        "entity.SubmissionRevisions": {
+            "properties": {
+                "BriefChanged": {
+                    "type": "boolean"
+                },
+                "BriefRevision": {
+                    "type": "integer"
+                },
+                "KitChanged": {
+                    "type": "boolean"
+                },
+                "kitPinned": {
+                    "type": "boolean"
+                },
+                "kitRevision": {
+                    "type": "integer"
                 }
             },
             "type": "object"
@@ -6889,6 +7710,624 @@
                 "tags": [
                     "Images",
                     "Albums"
+                ]
+            }
+        },
+        "/api/v1/assets": {
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Title, filename, caption, brand, campaign or keywords",
+                        "in": "query",
+                        "name": "q",
+                        "type": "string"
+                    },
+                    {
+                        "description": "Brand",
+                        "in": "query",
+                        "name": "brand_id",
+                        "type": "string"
+                    },
+                    {
+                        "description": "Campaign",
+                        "in": "query",
+                        "name": "campaign_id",
+                        "type": "string"
+                    },
+                    {
+                        "description": "Approval status",
+                        "in": "query",
+                        "name": "approval_state",
+                        "type": "string"
+                    },
+                    {
+                        "description": "Linked photo",
+                        "in": "query",
+                        "name": "photo_uid",
+                        "type": "string"
+                    },
+                    {
+                        "description": "File type",
+                        "in": "query",
+                        "name": "type",
+                        "type": "string"
+                    },
+                    {
+                        "description": "Only current, eligible marks for the specified brand_id",
+                        "in": "query",
+                        "name": "kit_logo",
+                        "type": "boolean"
+                    },
+                    {
+                        "description": "Compare visible options for this file, requires options_version and no other filters",
+                        "in": "query",
+                        "name": "options_for",
+                        "type": "string"
+                    },
+                    {
+                        "description": "Current revision UID of the file being compared",
+                        "in": "query",
+                        "name": "options_version",
+                        "type": "string"
+                    },
+                    {
+                        "default": 100,
+                        "description": "Maximum results (1-1000)",
+                        "in": "query",
+                        "name": "count",
+                        "type": "integer"
+                    },
+                    {
+                        "default": 0,
+                        "description": "Offset (\u003e=0)",
+                        "in": "query",
+                        "name": "offset",
+                        "type": "integer"
+                    },
+                    {
+                        "description": "Continue a filtered page using X-Next-Cursor, without an offset",
+                        "in": "query",
+                        "name": "cursor",
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "headers": {
+                            "X-Next-Cursor": {
+                                "description": "Empty after the last page",
+                                "type": "string"
+                            }
+                        },
+                        "schema": {
+                            "items": {
+                                "$ref": "#/definitions/api.assetResponse"
+                            },
+                            "type": "array"
+                        }
+                    }
+                },
+                "summary": "Search managed assets",
+                "tags": [
+                    "Assets"
+                ]
+            },
+            "post": {
+                "consumes": [
+                    "multipart/form-data",
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "description": "File or JSON with PhotoUID",
+                        "in": "formData",
+                        "name": "file",
+                        "type": "file"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.assetResponse"
+                        }
+                    }
+                },
+                "summary": "Create a draft asset with revision 1",
+                "tags": [
+                    "Assets"
+                ]
+            }
+        },
+        "/api/v1/assets/batch": {
+            "put": {
+                "consumes": [
+                    "application/json"
+                ],
+                "description": "Each result contains UID and HTTP Status in input order. Saved items are committed independently. Refresh before retrying an interrupted batch.",
+                "parameters": [
+                    {
+                        "description": "Edits with expected revision numbers",
+                        "in": "body",
+                        "name": "batch",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.assetBatchRequest"
+                        }
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.assetBatchResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/i18n.Response"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/i18n.Response"
+                        }
+                    }
+                },
+                "summary": "Change brands, campaigns or keywords for up to 50 managed assets",
+                "tags": [
+                    "Assets"
+                ]
+            }
+        },
+        "/api/v1/assets/storage": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.assetStorageUsage"
+                        }
+                    },
+                    "401": {
+                        "description": "Administrator access required"
+                    },
+                    "403": {
+                        "description": "Administrator access required"
+                    },
+                    "500": {
+                        "description": "Storage unavailable"
+                    }
+                },
+                "summary": "Show managed file storage including retained revisions",
+                "tags": [
+                    "Assets"
+                ]
+            }
+        },
+        "/api/v1/assets/{uid}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "description": "Asset UID",
+                        "in": "path",
+                        "name": "uid",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                },
+                "summary": "Archive an asset",
+                "tags": [
+                    "Assets"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Asset UID",
+                        "in": "path",
+                        "name": "uid",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.assetResponse"
+                        }
+                    }
+                },
+                "summary": "Get a managed asset",
+                "tags": [
+                    "Assets"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "description": "Asset UID",
+                        "in": "path",
+                        "name": "uid",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "description": "Metadata or review decision",
+                        "in": "body",
+                        "name": "asset",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.assetEdit"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.assetResponse"
+                        }
+                    }
+                },
+                "summary": "Update a managed asset",
+                "tags": [
+                    "Assets"
+                ]
+            }
+        },
+        "/api/v1/assets/{uid}/download": {
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Asset UID",
+                        "in": "path",
+                        "name": "uid",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "description": "Version UID, defaults to current",
+                        "in": "query",
+                        "name": "version",
+                        "type": "string"
+                    },
+                    {
+                        "description": "Require current approval",
+                        "in": "query",
+                        "name": "approved",
+                        "type": "boolean"
+                    },
+                    {
+                        "description": "Also accept published files when checking current approval",
+                        "in": "query",
+                        "name": "allow_published",
+                        "type": "boolean"
+                    },
+                    {
+                        "description": "small, medium, large for JPEG/PNG, or full",
+                        "in": "query",
+                        "name": "size",
+                        "type": "string"
+                    }
+                ],
+                "produces": [
+                    "application/octet-stream"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                },
+                "summary": "Download a managed revision or JPEG rendition",
+                "tags": [
+                    "Assets"
+                ]
+            }
+        },
+        "/api/v1/assets/{uid}/links": {
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Asset UID",
+                        "in": "path",
+                        "name": "uid",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "default": 100,
+                        "description": "Maximum results, 1 to 1000",
+                        "in": "query",
+                        "name": "count",
+                        "type": "integer"
+                    },
+                    {
+                        "default": 0,
+                        "description": "Result offset, zero or greater",
+                        "in": "query",
+                        "name": "offset",
+                        "type": "integer"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "items": {
+                                "$ref": "#/definitions/entity.AssetLink"
+                            },
+                            "type": "array"
+                        }
+                    }
+                },
+                "summary": "List active managed asset links without their download tokens",
+                "tags": [
+                    "Assets"
+                ]
+            },
+            "post": {
+                "parameters": [
+                    {
+                        "description": "Asset UID",
+                        "in": "path",
+                        "name": "uid",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "description": "Current version and lifetime of 1 to 30 days",
+                        "in": "body",
+                        "name": "link",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.assetLinkRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/api.assetLinkResult"
+                        }
+                    }
+                },
+                "summary": "Issue a one-time-visible link to the approved revision",
+                "tags": [
+                    "Assets"
+                ]
+            }
+        },
+        "/api/v1/assets/{uid}/links/{link}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "description": "Asset UID",
+                        "in": "path",
+                        "name": "uid",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "description": "Link UID",
+                        "in": "path",
+                        "name": "link",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                },
+                "summary": "Revoke a download link",
+                "tags": [
+                    "Assets"
+                ]
+            }
+        },
+        "/api/v1/assets/{uid}/renditions": {
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Asset UID",
+                        "in": "path",
+                        "name": "uid",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "items": {
+                                "$ref": "#/definitions/entity.AssetRendition"
+                            },
+                            "type": "array"
+                        }
+                    }
+                },
+                "summary": "List asset renditions",
+                "tags": [
+                    "Assets"
+                ]
+            },
+            "post": {
+                "parameters": [
+                    {
+                        "description": "Asset UID",
+                        "in": "path",
+                        "name": "uid",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "description": "Preset (small, medium, large)",
+                        "in": "body",
+                        "name": "preset",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.AssetRendition"
+                        }
+                    }
+                },
+                "summary": "Generate a rendition",
+                "tags": [
+                    "Assets"
+                ]
+            }
+        },
+        "/api/v1/assets/{uid}/thumbnail": {
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Asset UID",
+                        "in": "path",
+                        "name": "uid",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "description": "Current version UID",
+                        "in": "query",
+                        "name": "version",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "description": "128 for the list, 720 to compare current review options",
+                        "in": "query",
+                        "name": "size",
+                        "type": "integer"
+                    }
+                ],
+                "produces": [
+                    "image/png"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "204": {
+                        "description": "Preview unavailable"
+                    }
+                },
+                "summary": "Preview a managed file in the library",
+                "tags": [
+                    "Assets"
+                ]
+            }
+        },
+        "/api/v1/assets/{uid}/versions": {
+            "post": {
+                "parameters": [
+                    {
+                        "description": "Asset UID",
+                        "in": "path",
+                        "name": "uid",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "description": "Replacement file",
+                        "in": "formData",
+                        "name": "file",
+                        "required": true,
+                        "type": "file"
+                    },
+                    {
+                        "description": "Expected current version, required in overwrite mode",
+                        "in": "formData",
+                        "name": "Version",
+                        "type": "integer"
+                    },
+                    {
+                        "description": "Must match the server overwrite setting",
+                        "in": "formData",
+                        "name": "ReplaceCurrent",
+                        "type": "boolean"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.assetResponse"
+                        }
+                    }
+                },
+                "summary": "Append an asset version",
+                "tags": [
+                    "Assets"
+                ]
+            }
+        },
+        "/api/v1/assets/{uid}/versions/{versionUID}/restore": {
+            "post": {
+                "parameters": [
+                    {
+                        "description": "Asset UID",
+                        "in": "path",
+                        "name": "uid",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "description": "Version UID",
+                        "in": "path",
+                        "name": "versionUID",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "description": "Expected version and confirmation when overwriting",
+                        "in": "body",
+                        "name": "restore",
+                        "schema": {
+                            "$ref": "#/definitions/api.assetRestore"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.assetResponse"
+                        }
+                    }
+                },
+                "summary": "Restore a managed asset version",
+                "tags": [
+                    "Assets"
                 ]
             }
         },

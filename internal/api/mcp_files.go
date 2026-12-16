@@ -83,7 +83,7 @@ func (managedAgentFiles) Read(ctx context.Context, s *entity.Session, p *entity.
 	if err != nil {
 		return out, errAgentFile
 	}
-	file, err := assetBlob(v)
+	file, err := assetBlobContext(ctx, v)
 	if err != nil {
 		return out, errAgentFile
 	}
@@ -147,7 +147,7 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 	v.AIModel = strings.TrimSpace(in.AIModel)
 	v.AIGenerated = v.AIModel != ""
 	v.ChangeNote = "Submitted for human review by " + s.GetClientName()
-	cleanup, err := saveAssetBlob(v, buf, "")
+	cleanup, err := saveAssetBlobContext(ctx, v, buf, "")
 	if err != nil {
 		return out, errAgentSubmit
 	}
@@ -156,11 +156,11 @@ func (managedAgentFiles) Submit(ctx context.Context, s *entity.Session, p *entit
 			cleanup()
 		}
 	}()
-	if v.FileHash != in.SHA256 || v.AssetType == entity.AssetTypeArchive && !validStoredArchive(v) {
+	if v.FileHash != in.SHA256 || v.AssetType == entity.AssetTypeArchive && !validStoredArchive(ctx, v) {
 		return out, errAgentSubmit
 	}
 	commit := func() error {
-		return entity.Db().WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		return assetWriteTransaction(entity.Db().WithContext(ctx), func(tx *gorm.DB) error {
 			// Match the policy and client lock order used when disabling an agent.
 			lock := clause.Locking{Strength: "UPDATE"}
 			var current entity.AgentPolicy

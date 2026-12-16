@@ -2,7 +2,11 @@
   "name": "photoprism",
   "private": true,
   "overrides": {
-    "serialize-javascript": "^7.1.2"
+    "serialize-javascript": "^7.1.2",
+    "editorconfig@3": { "minimatch": "11.0.12" },
+    "js-beautify@2": { "glob": "14.0.6" },
+    "vue3-gettext@4": { "glob": "14.0.6" },
+    "workbox-build@7": { "glob": "14.0.6" }
   },
   "workspaces": [
     "frontend"

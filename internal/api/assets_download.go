@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"image"
@@ -49,9 +50,9 @@ func downloadableAsset(c *gin.Context, s *entity.Session) (*entity.Asset, *entit
 	return &a, &v, nil
 }
 
-// Only decode known raster data, with bounded pixel and input sizes. Re-encode
-// on demand so a rendition can never silently fall back to the source file.
-func renderAsset(src io.ReadSeeker, v *entity.AssetVersion, preset entity.RenditionPreset) (*entity.AssetRendition, []byte, error) {
+// renderAsset returns a verified cached JPEG or re-encodes a bounded raster source.
+// A failed conversion never falls back to sending the original file.
+func renderAsset(ctx context.Context, src io.ReadSeeker, v *entity.AssetVersion, preset entity.RenditionPreset) (*entity.AssetRendition, []byte, error) {
 	var width, height int
 	switch preset {
 	case entity.RenditionSmall:
@@ -73,8 +74,22 @@ func renderAsset(src io.ReadSeeker, v *entity.AssetVersion, preset entity.Rendit
 	default:
 		return nil, nil, errAssetInput
 	}
-	if v.FileSize > 64<<20 {
+	if v.FileSize < 1 || v.FileSize > 64<<20 {
 		return nil, nil, errAssetLarge
+	}
+	entry := derivativeCache(src, v, "jpeg-"+string(preset))
+	if data := entry.load(); data != nil {
+		if cfg, err := jpeg.DecodeConfig(bytes.NewReader(data)); err == nil && cfg.Width <= width && cfg.Height <= height {
+			return describeRendition(v, preset, cfg.Width, cfg.Height, data), data, nil
+		}
+	}
+	release, err := acquireAssetDecode(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer release()
+	if err := verifiedAssetSource(ctx, src, v); err != nil {
+		return nil, nil, err
 	}
 	info, err := config(src)
 	if err != nil || info.Width < 1 || info.Height < 1 || info.Width > 32768 || info.Height > 32768 || info.Width*info.Height > 32_000_000 {
@@ -92,14 +107,23 @@ func renderAsset(src io.ReadSeeker, v *entity.AssetVersion, preset entity.Rendit
 	if err = jpeg.Encode(buf, scaled, &jpeg.Options{Quality: 90}); err != nil {
 		return nil, nil, err
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, nil, err
+	}
+	entry.store(buf.Bytes())
+	return describeRendition(v, preset, scaled.Bounds().Dx(), scaled.Bounds().Dy(), buf.Bytes()), buf.Bytes(), nil
+}
+
+// describeRendition computes the same metadata for fresh and cached JPEGs.
+func describeRendition(v *entity.AssetVersion, preset entity.RenditionPreset, width, height int, data []byte) *entity.AssetRendition {
 	r := entity.NewAssetRendition(v.AssetID, preset)
 	r.VersionID = v.VersionUID
-	r.Width, r.Height = scaled.Bounds().Dx(), scaled.Bounds().Dy()
-	r.FileSize = int64(buf.Len())
+	r.Width, r.Height = width, height
+	r.FileSize = int64(len(data))
 	r.MimeType = "image/jpeg"
-	hash := sha256.Sum256(buf.Bytes())
+	hash := sha256.Sum256(data)
 	r.FileHash = hex.EncodeToString(hash[:])
-	return r, buf.Bytes(), nil
+	return r
 }
 
 // DownloadAsset returns a controlled attachment, never arbitrary inline content.
@@ -125,7 +149,7 @@ func DownloadAsset(router *gin.RouterGroup) {
 			assetError(c, err)
 			return
 		}
-		file, err := assetBlob(v)
+		file, err := assetBlobContext(c.Request.Context(), v)
 		if err != nil {
 			assetError(c, err)
 			return
@@ -135,9 +159,13 @@ func DownloadAsset(router *gin.RouterGroup) {
 		var stream io.ReadSeeker = file
 		preset := entity.RenditionPreset(c.DefaultQuery("size", "full"))
 		if preset != entity.RenditionFull {
-			_, data, e := renderAsset(file, v, preset)
+			_, data, e := renderAsset(c.Request.Context(), file, v, preset)
 			if e != nil {
 				assetError(c, e)
+				return
+			}
+			if _, check, err := downloadableAsset(c, s); err != nil || check.VersionUID != v.VersionUID || check.FileHash != v.FileHash {
+				assetError(c, errAssetDenied)
 				return
 			}
 			name = strings.TrimSuffix(name, filepath.Ext(name)) + "_" + string(preset) + ".jpg"
@@ -213,15 +241,20 @@ func CreateAssetRendition(router *gin.RouterGroup) {
 			assetError(c, errAssetInput)
 			return
 		}
-		file, err := assetBlob(v)
+		file, err := assetBlobContext(c.Request.Context(), v)
 		if err != nil {
 			assetError(c, err)
 			return
 		}
 		defer file.Close()
-		generated, _, err := renderAsset(file, v, request.Preset)
+		generated, _, err := renderAsset(c.Request.Context(), file, v, request.Preset)
 		if err != nil {
 			assetError(c, err)
+			return
+		}
+		current, check, err := downloadableAsset(c, s)
+		if err != nil || check.VersionUID != v.VersionUID || check.FileHash != v.FileHash || !describeAsset(*current, s).CanEdit {
+			assetError(c, errAssetDenied)
 			return
 		}
 		var result entity.AssetRendition

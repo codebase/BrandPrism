@@ -1,0 +1,22 @@
+# Self-hosted source build. See docs/brandprism/storage.md before enabling.
+# Keep the overlay and bucket settings when switching new writes back to local.
+services:
+  app:
+    environment:
+      BRANDPRISM_ASSET_STORAGE: "${BRANDPRISM_ASSET_STORAGE:-s3}"
+      BRANDPRISM_S3_BUCKET: "${BRANDPRISM_S3_BUCKET:?Set the private bucket name}"
+      BRANDPRISM_S3_REGION: "${BRANDPRISM_S3_REGION:?Set the signing region}"
+      BRANDPRISM_S3_PREFIX: "${BRANDPRISM_S3_PREFIX:-brandprism}"
+      BRANDPRISM_S3_ENDPOINT: "${BRANDPRISM_S3_ENDPOINT:-}"
+      BRANDPRISM_S3_PATH_STYLE: "${BRANDPRISM_S3_PATH_STYLE:-false}"
+      BRANDPRISM_S3_ACCESS_KEY_ID_FILE: /run/secrets/asset_access_id
+      BRANDPRISM_S3_SECRET_ACCESS_KEY_FILE: /run/secrets/asset_secret_key
+    secrets:
+      - asset_access_id
+      - asset_secret_key
+
+secrets:
+  asset_access_id:
+    file: "${BRANDPRISM_S3_ACCESS_KEY_ID_FILE:?Use an absolute path to the access ID file}"
+  asset_secret_key:
+    file: "${BRANDPRISM_S3_SECRET_ACCESS_KEY_FILE:?Use an absolute path to the secret key file}"

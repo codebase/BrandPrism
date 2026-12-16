@@ -28,8 +28,9 @@ export function assetFilters(query = {}) {
 
 export const pageSize = 50;
 
-export async function findAssets(filter, signal, offset = 0) {
-  const params = { count: pageSize, offset };
+// An empty header means end of list. Only older servers omit it entirely.
+export async function findAssetPage(filter, signal, offset = 0, cursor = "") {
+  const params = cursor ? { count: pageSize, cursor } : { count: pageSize, offset };
   if (filter.q) {
     params.q = filter.q;
   }
@@ -51,8 +52,19 @@ export async function findAssets(filter, signal, offset = 0) {
   if (filter.photo) {
     params.photo_uid = filter.photo;
   }
-  const { data } = await $api.get("assets", { params, signal });
-  return data || [];
+  const { data, headers } = await $api.get("assets", { params, signal });
+  if (!Array.isArray(data) || data.length > pageSize) {
+    throw new Error("Invalid asset page");
+  }
+  const next = headers?.["x-next-cursor"] ?? headers?.["X-Next-Cursor"] ?? headers?.get?.("X-Next-Cursor");
+  if (cursor && next === cursor) {
+    throw new Error("Unchanged asset cursor");
+  }
+  return { rows: data, cursor: next || "", more: next == null ? data.length === pageSize : Boolean(next) };
+}
+
+export async function findAssets(filter, signal, offset = 0) {
+  return (await findAssetPage(filter, signal, offset)).rows;
 }
 
 export function recordPath(asset) {
@@ -84,6 +96,56 @@ export async function uploadAsset(file, options = {}) {
   const url = asset ? recordPath(asset) + "/versions" : "assets";
   const { data } = await $api.post(url, form, { signal, onUploadProgress });
   return data;
+}
+
+// Validate ordered receipts before attributing successes. A lost response is
+// ambiguous: retrying as individual PUTs could apply the same edit twice.
+export async function updateAssetBatch(items, signal) {
+  const { data } = await $api.put("assets/batch", { Items: items }, { signal });
+  const results = data?.Results;
+  if (!Array.isArray(results) || results.length !== items.length ||
+    results.some((row, i) => row?.UID !== items[i].UID || !Number.isInteger(row.Status))) {
+    throw new Error("Invalid batch receipt");
+  }
+  return results;
+}
+
+// Admit the first file alone before starting a second worker. Large bodies
+// have the staging budget to themselves. Never queue a request per file.
+export async function uploadFiles(files, signal, upload, report) {
+  let index = 0;
+  let complete = 0;
+  const small = (file) => file.size <= 16 * 1024 * 1024;
+  const active = new Map();
+  async function send() {
+    const position = index++;
+    const update = (fraction = 0) => {
+      if (!signal.aborted && active.has(position)) {
+        active.set(position, fraction);
+        report(complete + 1, (complete + [...active.values()].reduce((sum, n) => sum + n, 0)) / files.length);
+      }
+    };
+    active.set(position, 0);
+    update();
+    try {
+      await upload(files[position], update);
+    } finally {
+      active.delete(position);
+      complete++;
+    }
+  }
+  async function worker() {
+    while (!signal.aborted && index < files.length && small(files[index])) {
+      await send();
+    }
+  }
+  while (!signal.aborted && index < files.length) {
+    if (!index || !small(files[index])) {
+      await send();
+    } else {
+      await Promise.all([worker(), worker()]);
+    }
+  }
 }
 
 export async function updateAsset(asset, changes, signal) {

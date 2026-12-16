@@ -1,4 +1,4 @@
-//go:build nsfwbaseline
+//go:build nsfwbaseline && !no_tensorflow
 
 package nsfw
 

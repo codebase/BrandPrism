@@ -45,6 +45,14 @@ function skillArchive(bytes) {
   }
 }
 
+// Keep the original installer bytes for the published preview checksums.
+export function installerTemplate(version, ext) {
+  assert(["sh", "ps1"].includes(ext));
+  return /^v0\.1\.0-preview\.[123]$/.test(version)
+    ? read("scripts/release/preview-1-3/install." + ext + ".txt")
+    : read("scripts/brandprism-install." + ext);
+}
+
 // Publish the same bytes with the installers and the corresponding GitHub release.
 export function installationFiles(output) {
   const image = read("docker/brandprism/image.txt").trim();
@@ -70,7 +78,7 @@ export function installationFiles(output) {
   }
   files.set("compose.yaml", compose);
   for (const ext of ["sh", "ps1"]) {
-    let script = read("scripts/brandprism-install." + ext);
+    let script = installerTemplate(release.version, ext);
     for (const [key, value] of Object.entries(values)) {
       const token = "__" + key + "__";
       assert.equal(script.split(token).length, 2, "Check " + token + " in " + ext);

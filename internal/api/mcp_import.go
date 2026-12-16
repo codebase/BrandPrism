@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"path"
 	"strings"
@@ -39,8 +40,8 @@ func validImportPath(in mcp.AgentSubmission) bool {
 
 // validStoredArchive inspects the immutable staged ZIP without extracting it.
 // saveAssetBlob has already enforced the library's archive and extension policy.
-func validStoredArchive(v *entity.AssetVersion) bool {
-	file, err := assetBlob(v)
+func validStoredArchive(ctx context.Context, v *entity.AssetVersion) bool {
+	file, err := assetBlobContext(ctx, v)
 	if err != nil {
 		return false
 	}

@@ -3,6 +3,8 @@ package api
 import (
 	"archive/zip"
 	"bytes"
+	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -318,4 +320,73 @@ func TestBackupManagedMissingIndex(t *testing.T) {
 	require.NoError(t, os.Mkdir(filepath.Join(c.StoragePath(), "managed-assets"), 0700))
 	require.ErrorContains(t, writeLibraryBackup(t.Context(), c, io.Discard, false), "managed file index unavailable")
 	require.ErrorContains(t, writeLibraryBackup(t.Context(), c, io.Discard, true), "brand records unavailable")
+}
+
+// TestBackupManagedStream checks the streamed object before the archive is accepted.
+func TestBackupManagedStream(t *testing.T) {
+	payload := strings.Repeat("sample", 64)
+	v := &entity.AssetVersion{FileSize: int64(len(payload)), FileHash: fmt.Sprintf("%x", sha256.Sum256([]byte(payload)))}
+	write := func(ctx context.Context, body string) (*bytes.Buffer, error) {
+		out := new(bytes.Buffer)
+		z := zip.NewWriter(out)
+		err := backupManagedStream(ctx, z, managedEntry(1), strings.NewReader(body), v, make([]byte, 19))
+		require.NoError(t, z.Close())
+		return out, err
+	}
+	data, err := write(t.Context(), payload)
+	require.NoError(t, err)
+	z, err := zip.NewReader(bytes.NewReader(data.Bytes()), int64(data.Len()))
+	require.NoError(t, err)
+	require.Len(t, z.File, 1)
+	require.EqualValues(t, zip.Store, z.File[0].Method)
+	raw, err := iofs.ReadFile(z, managedEntry(1))
+	require.NoError(t, err)
+	require.Equal(t, payload, string(raw))
+	for _, bad := range []string{payload[:3], payload + "!", strings.Repeat("!", len(payload))} {
+		_, err = write(t.Context(), bad)
+		require.Error(t, err)
+	}
+	canceled, cancel := context.WithCancel(t.Context())
+	cancel()
+	_, err = write(canceled, payload)
+	require.ErrorIs(t, err, context.Canceled)
+}
+
+// TestBackupManagedRemoteUnavailable verifies that removing S3 access prevents
+// a partial backup, even when a same-named local file exists.
+func TestBackupManagedRemoteUnavailable(t *testing.T) {
+	_, _, c := NewApiTest()
+	prepareConfigOptionsSuccessTest(t, c)
+	c.Options().StoragePath = t.TempDir()
+	c.Options().ImportPath = t.TempDir()
+	c.Options().OriginalsPath = t.TempDir()
+	t.Setenv("BRANDPRISM_ASSET_STORAGE", "local")
+	t.Setenv("BRANDPRISM_S3_BUCKET", "")
+	db := entity.Db()
+	a := entity.NewAsset(entity.AssetTypeDocument)
+	v := entity.NewAssetVersion(a.AssetUID, 1)
+	v.StoragePath = "s3-" + strings.Repeat("b", 32) + "-" + v.VersionUID
+	v.FileName, v.MimeType, v.AssetType = "catalog.pdf", "application/pdf", a.AssetType
+	v.FileSize, v.FileHash = 5, fmt.Sprintf("%x", sha256.Sum256([]byte("bytes")))
+	currentAssetVersion(a, v)
+	require.NoError(t, db.Create(a).Error)
+	t.Cleanup(func() {
+		db.Where("asset_id = ?", a.AssetUID).Delete(&entity.AssetVersion{})
+		db.Unscoped().Delete(a)
+	})
+	require.NoError(t, db.Create(v).Error)
+	test := func() {
+		t.Helper()
+		z := zip.NewWriter(io.Discard)
+		defer z.Close()
+		m := &libraryManifest{}
+		require.EqualError(t, backupManaged(t.Context(), z, c, db, m), "managed S3 object unavailable")
+		require.Zero(t, m.ManagedFiles)
+	}
+	test()
+	base := filepath.Join(c.StoragePath(), "managed-assets", a.AssetUID)
+	require.NoDirExists(t, base)
+	require.NoError(t, os.MkdirAll(base, 0700))
+	require.NoError(t, os.WriteFile(filepath.Join(base, v.StoragePath), []byte("bytes"), 0600))
+	test()
 }

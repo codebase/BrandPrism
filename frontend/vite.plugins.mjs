@@ -363,10 +363,35 @@ export function cleanOnce(outDir) {
   };
 }
 
+// deferredChunks keeps the app's entire static import graph available offline. Dynamic
+// routes and viewers download on first use, including dependencies only they import.
+export function deferredChunks(bundle) {
+  const chunks = Object.values(bundle).filter((item) => item.type === "chunk");
+  const app = chunks.find((chunk) => chunk.isEntry && chunk.name === "app");
+  if (!app) {
+    return [];
+  }
+  const initial = new Set();
+  const styles = new Set(entryCss(app, bundle, initial));
+  const deferred = new Set();
+  for (const item of chunks) {
+    if (initial.has(item.fileName) || !item.fileName.startsWith("chunk/")) {
+      continue;
+    }
+    deferred.add(item.fileName);
+    for (const css of item.viteMetadata?.importedCss || []) {
+      if (!styles.has(css)) {
+        deferred.add(css);
+      }
+    }
+  }
+  return [...deferred];
+}
+
 // serviceWorkerOptions returns the Workbox options for sw.js: precache the build except the files
 // only needed on demand (locale chunks, share page assets, fonts in legacy formats, source maps,
 // text files, the manifest), with a separate runtime and the scope cleanup helper imported.
-export function serviceWorkerOptions({ outDir, importScripts }) {
+export function serviceWorkerOptions({ outDir, importScripts, deferred = [] }) {
   return {
     globDirectory: outDir,
     globPatterns: ["**/*"],
@@ -374,6 +399,7 @@ export function serviceWorkerOptions({ outDir, importScripts }) {
       "**/*.map",
       "**/*.txt",
       "**/*.ttf",
+      "**/*.eot",
       "**/*.woff",
       "**/*.gz",
       "**/*.zst",
@@ -381,8 +407,11 @@ export function serviceWorkerOptions({ outDir, importScripts }) {
       "sw.js",
       "workbox-*.js",
       "chunk/*-json.*.js",
+      "pdf-worker.*.js",
+      "maplibre/**/*.mjs",
       "share.*.js",
       "share.*.css",
+      ...deferred,
     ],
     swDest: path.join(outDir, "sw.js"),
     cleanupOutdatedCaches: false,
@@ -404,15 +433,19 @@ export function serviceWorkerOptions({ outDir, importScripts }) {
 // serviceWorker generates sw.js and its separate Workbox runtime (workbox-<hash>.js) in the
 // build directory after the bundle is written.
 export function serviceWorker({ outDir, importScripts, enabled = true }) {
+  let deferred = [];
   return {
     name: "photoprism:service-worker",
     apply: "build",
+    writeBundle(_options, bundle) {
+      deferred = deferredChunks(bundle);
+    },
     async closeBundle() {
       if (!enabled) {
         return;
       }
 
-      const { count, size, warnings } = await generateSW(serviceWorkerOptions({ outDir, importScripts }));
+      const { count, size, warnings } = await generateSW(serviceWorkerOptions({ outDir, importScripts, deferred }));
 
       for (const warning of warnings) {
         this.warn(warning);

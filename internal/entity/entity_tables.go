@@ -269,6 +269,11 @@ func (list Tables) Migrate(db *gorm.DB, opt migrate.Options) (err error) {
 	if err := migrate.Run(db, opt.Post()); err != nil {
 		log.Error(err)
 	}
+	if list["assets"] != nil && (opt.AutoMigrate || len(opt.Migrations) == 0) {
+		if err := ensureAssetIndexes(db, opt.AutoMigrate); err != nil {
+			log.Warnf("migrate: optional asset search index unavailable (%s)", err)
+		}
+	}
 
 	return nil
 }

@@ -29,6 +29,10 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
       - name: Build on the target architecture
         run: |
           docker build -f docker/brandprism/Dockerfile \
@@ -37,6 +41,12 @@ jobs:
             --label "org.opencontainers.image.description=Self-hosted BrandPrism digital asset library" \
             -t "$IMAGE:sha-$GITHUB_SHA-$ARCH" .
           test "$(docker image inspect --format '{{.Architecture}}' "$IMAGE:sha-$GITHUB_SHA-$ARCH")" = "$ARCH"
+      - name: Verify a fresh installation, upload and stopped reinstall against real Docker
+        run: |
+          id=$(docker image inspect --format '{{.Id}}' "$IMAGE:sha-$GITHUB_SHA-$ARCH")
+          args=()
+          if [[ "$ARCH" == amd64 ]]; then args+=(--pwsh); fi
+          node scripts/test/brandprism-live-install.mjs --run "$id" "${args[@]}"
       - name: Verify a private first run and restart
         run: |
           printf 'services:\n  app:\n    image: %s\n' "$IMAGE:sha-$GITHUB_SHA-$ARCH" > "$RUNNER_TEMP/image.yaml"
@@ -58,14 +68,31 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
     steps:
       - name: Assemble and inspect the multi-platform image
+        id: index
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           tag="$IMAGE:sha-$GITHUB_SHA"
-          docker buildx imagetools create -t "$tag" "$tag-amd64" "$tag-arm64"
-          docker buildx imagetools inspect "$tag"
-          docker buildx imagetools inspect --raw "$tag" | jq -e '
+          docker buildx imagetools create --metadata-file "$RUNNER_TEMP/index.json" -t "$tag" "$tag-amd64" "$tag-arm64"
+          digest=$(jq -er '."containerimage.descriptor".digest' "$RUNNER_TEMP/index.json")
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          docker buildx imagetools inspect "$IMAGE@$digest"
+          docker buildx imagetools inspect --raw "$IMAGE@$digest" | jq -e '
             [.manifests[].platform | select(.os == "linux") | .architecture] | sort == ["amd64","arm64"]'
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "Verified image $IMAGE@$digest" >> "$GITHUB_STEP_SUMMARY"
+      - name: Sign the tested image index
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.index.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false

@@ -87,7 +87,7 @@ test("only a verified private library exposes its endpoint and supported capabil
   for (const { options } of requests) {
     assert.equal(options.method ?? "GET", "GET");
     assert.equal(options.redirect, "error");
-    assert.equal(options.headers, undefined);
+    assert.deepEqual(options.headers, { Connection: "close" });
     assert.equal(options.signal, requests[0].options.signal);
   }
 });

@@ -58,6 +58,14 @@ func writeLibraryBackup(ctx context.Context, c *config.Config, w io.Writer, incl
 	}
 	originals, sidecar := c.OriginalsPath(), c.SidecarPath()
 	exclude := []string{c.ConfigPath(), c.KeysPath(), c.CachePath(), c.BackupBasePath(), c.OptionsYaml()}
+	for _, key := range []string{"BRANDPRISM_S3_ACCESS_KEY_ID_FILE", "BRANDPRISM_S3_SECRET_ACCESS_KEY_FILE", "BRANDPRISM_S3_SESSION_TOKEN_FILE"} {
+		if name := os.Getenv(key); filepath.IsAbs(name) {
+			exclude = append(exclude, filepath.Clean(name))
+			if resolved, e := filepath.EvalSymlinks(name); e == nil {
+				exclude = append(exclude, resolved)
+			}
+		}
+	}
 	excludeOriginals := append(exclude, c.StoragePath())
 	if filepath.IsAbs(sidecar) && sidecar != originals {
 		excludeOriginals = append(excludeOriginals, sidecar)
@@ -82,7 +90,7 @@ func writeLibraryBackup(ctx context.Context, c *config.Config, w io.Writer, incl
 		}
 	} else if includeBrandRecords {
 		return errors.New("brand records unavailable")
-	} else if _, statErr := os.Lstat(filepath.Join(c.StoragePath(), "managed-assets")); !errors.Is(statErr, os.ErrNotExist) {
+	} else if _, statErr := os.Lstat(filepath.Join(c.StoragePath(), "managed-assets")); hasObjectStorage() || !errors.Is(statErr, os.ErrNotExist) {
 		// Managed files cannot be identified safely without the revision index.
 		return errors.New("managed file index unavailable")
 	}

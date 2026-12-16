@@ -29,6 +29,7 @@ const firstPreview = archivedRelease("v0.1.0-preview.1", "d2a1ff550e400203128339
 const archived = [
   firstPreview,
   archivedRelease("v0.1.0-preview.2", "68f0cdb3567bf035c9fdd55719abfcc92439027d4e94fe68e162bca1ad4aa3b2"),
+  archivedRelease("v0.1.0-preview.3", "7cb8b4fd8a9e54db11d6f911545c6d83ca1bafcbd4873d0648faba5bcc29878d"),
 ];
 
 // archivedRelease normalizes Git checkout line endings only, never installed files.
@@ -82,13 +83,16 @@ function image(release) {
 // distinct project and loopback port. Never take isolation settings from state.
 function layout(rehearsal, home) {
   if (rehearsal === undefined) return standard;
-  const { id, port } = rehearsal ?? {};
+  const { id, port, from = firstPreview.release.version } = rehearsal ?? {};
   check(typeof id === "string" && /^[a-f0-9]{16}$/.test(id) && Number.isInteger(port) &&
     port >= 1024 && port <= 65535 && port !== 2342 && typeof home === "string" && home &&
     resolve(home) !== join(homedir(), "BrandPrism"),
     "Rehearsal requires a separate project, directory and loopback port.");
+  const baseline = archived.find(row => row.release.version === from)?.release;
+  check(baseline && [firstPreview.release.version, "v0.1.0-preview.3"].includes(from),
+    "Choose a pinned rehearsal baseline from Preview 1 or Preview 3.");
   const project = "brandprism-check-" + id;
-  return { project, port: String(port), firstVolume: project + "_library", url: "http://127.0.0.1:" + port + "/" };
+  return { project, port: String(port), firstVolume: project + "_library", url: "http://127.0.0.1:" + port + "/", baseline };
 }
 
 function sameRelease(a, b) {
@@ -303,7 +307,7 @@ export async function manage(command, options = {}) {
     const arch = engine(docker);
     const file = join(home, "compose.yaml");
     const metadataFile = join(home, "brandprism.json");
-    const initial = { release: validate(installation === standard ? bundled : firstPreview.release), volume: firstVolume };
+    const initial = { release: validate(installation.baseline ?? bundled), volume: firstVolume };
     const read = path => {
       owned(path);
       check(inspect(path).size < 65536, "Unexpected installer file size.");

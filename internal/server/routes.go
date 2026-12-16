@@ -249,6 +249,7 @@ func registerRoutes(router *gin.Engine, conf *config.Config) {
 	api.GetAsset(APIv1)
 	api.CreateAsset(APIv1)
 	api.UpdateAsset(APIv1)
+	api.UpdateAssetBatch(APIv1)
 	api.DeleteAsset(APIv1)
 	api.DownloadAsset(APIv1)
 	api.GetAssetThumbnail(APIv1)

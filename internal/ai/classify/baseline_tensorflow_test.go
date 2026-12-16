@@ -1,4 +1,4 @@
-//go:build labelbaseline
+//go:build labelbaseline && !no_tensorflow
 
 package classify
 

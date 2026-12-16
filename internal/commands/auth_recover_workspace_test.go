@@ -15,11 +15,12 @@ import (
 
 	"github.com/photoprism/photoprism/internal/auth/tokens"
 	"github.com/photoprism/photoprism/internal/entity"
+	"github.com/photoprism/photoprism/internal/entity/migrate"
 )
 
 const recoveryFixturePassword = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
 
-// Keep the fixture independent of the command package's shared live test database.
+// recoveryFixture keeps the workspace independent of the shared test database.
 func recoveryFixture(t *testing.T, preview bool) (string, *sql.DB) {
 	t.Helper()
 	root := t.TempDir()
@@ -60,6 +61,10 @@ func recoveryFixture(t *testing.T, preview bool) (string, *sql.DB) {
 	} else {
 		require.NoError(t, g.Migrator().CreateTable(&entity.AgentPolicy{}))
 		require.NoError(t, g.Migrator().CreateTable(&entity.SocialLink{}))
+		require.NoError(t, g.Migrator().CreateTable(&entity.Passkey{}))
+		exec(`INSERT INTO auth_passkeys(id,user_uid,name,credential,revision)
+			VALUES('owner-key','u000000000000003','Device',x'01','old'),
+			      ('member-key','u000000000000004','Device',x'02','old')`)
 		exec("INSERT INTO auth_social_links(digest, user_uid, provider, binding) VALUES('example', 'previous', 'github', 'example')")
 		exec("INSERT INTO agent_policies(client_uid,disabled) VALUES('c000000000000005',0)")
 		exec("INSERT INTO brands(brand_uid,public_kit) VALUES('kept',1)")
@@ -92,6 +97,7 @@ func TestRecoverWorkspaceNetwork(t *testing.T) {
 	require.False(t, recoveryNetworkIsolated([]net.Interface{lo}, []net.Addr{&net.IPNet{IP: net.IPv4(192, 0, 2, 1)}}))
 }
 
+// TestRecoverWorkspace covers both a legacy database and the new access tables.
 func TestRecoverWorkspace(t *testing.T) {
 	for _, version := range []string{"preview", "current"} {
 		t.Run(version, func(t *testing.T) {
@@ -110,12 +116,14 @@ func TestRecoverWorkspace(t *testing.T) {
 			if version == "preview" {
 				recoveryCount(t, db, "sqlite_master WHERE name='agent_policies'", 0)
 				recoveryCount(t, db, "sqlite_master WHERE name='auth_social_links'", 0)
+				recoveryCount(t, db, "sqlite_master WHERE name='auth_passkeys'", 0)
 				recoveryCount(t, db, "sqlite_master WHERE name='campaigns'", 0)
 				recoveryCount(t, db, "pragma_table_info('brands') WHERE name='public_kit'", 0)
 			} else {
 				recoveryCount(t, db, "brands WHERE public_kit=0", 1)
 				recoveryCount(t, db, "agent_policies WHERE disabled=1", 1)
 				recoveryCount(t, db, "auth_social_links", 0)
+				recoveryCount(t, db, "auth_passkeys", 0)
 				recoveryCount(t, db, "campaigns WHERE brand_id='kept' AND share_brief=0", 3)
 				recoveryCount(t, db, "campaigns WHERE campaign_uid='shared' AND brief='Keep this brief' AND due_date='2028-02-29' AND revision=8", 1)
 				recoveryCount(t, db, "campaigns WHERE campaign_uid='private' AND brief='Team only' AND revision=4", 1)
@@ -149,6 +157,41 @@ func TestRecoverWorkspaceBeforeCampaignSharing(t *testing.T) {
 	recoveryCount(t, db, "pragma_table_info('campaigns') WHERE name IN ('share_brief','revision')", 0)
 }
 
+// migrateRecoverySearch runs the production asset migration before the offline command.
+func migrateRecoverySearch(t *testing.T, db *sql.DB) {
+	t.Helper()
+	var supported bool
+	require.NoError(t, db.QueryRow("SELECT sqlite_compileoption_used('ENABLE_FTS5')").Scan(&supported))
+	if !supported {
+		t.Skip("requires sqlite_fts5")
+	}
+	g, err := gorm.Open(sqlite.New(sqlite.Config{Conn: db}), &gorm.Config{DisableForeignKeyConstraintWhenMigrating: true})
+	require.NoError(t, err)
+	require.NoError(t, g.AutoMigrate(&migrate.Migration{}))
+	tables := entity.Tables{"assets": &entity.Asset{}}
+	require.NoError(t, tables.Migrate(g, migrate.Opt(false, false, nil)))
+	recoveryCount(t, db, "sqlite_master WHERE type='trigger'", 3)
+	// A historical migration clears sessions. Add one after that migration so
+	// reset and owner renewal each exercise their own session policy.
+	_, err = db.Exec("INSERT INTO auth_sessions DEFAULT VALUES")
+	require.NoError(t, err)
+	recoveryCount(t, db, "auth_sessions", 1)
+}
+
+// TestRecoverWorkspaceWithSearch checks that reset leaves the index and its triggers usable.
+func TestRecoverWorkspaceWithSearch(t *testing.T) {
+	root, db := recoveryFixture(t, false)
+	migrateRecoverySearch(t, db)
+	require.NoError(t, recoverWorkspace(root))
+	recoveryCount(t, db, "auth_sessions", 0)
+	recoveryCount(t, db, "auth_passkeys", 0)
+	recoveryCount(t, db, "asset_trigrams", 1)
+	_, err := db.Exec("UPDATE assets SET asset_folder='identity' WHERE asset_uid='kept'")
+	require.NoError(t, err)
+	recoveryCount(t, db, "asset_index_dirty", 1)
+}
+
+// TestRecoverWorkspaceRejectsUnsafeTarget ensures failed validation preserves the original data.
 func TestRecoverWorkspaceRejectsUnsafeTarget(t *testing.T) {
 	for _, problem := range []string{"linked key", "linked journal", "override", "wrong admin", "missing table", "trigger"} {
 		t.Run(problem, func(t *testing.T) {

@@ -17,6 +17,15 @@ describe("vite.config", () => {
     vi.unstubAllEnvs();
   });
 
+  it("groups application imports without promoting deferred screens to entry points", async () => {
+    const resolved = await load("production");
+    const { groups } = resolved.build.rolldownOptions.output.codeSplitting;
+    expect(groups[0].test.test("frontend/src/share.js")).toBe(true);
+    expect(groups[1].test.test("frontend\\src\\app.js")).toBe(true);
+    expect(groups.some((group) => group.test.test("frontend/src/page/settings.vue"))).toBe(false);
+    expect(groups[0].priority).toBeGreaterThan(groups[1].priority);
+  });
+
   it("minifies production style sheets with cssnano only", async () => {
     const resolved = await load("");
     expect(resolved.build.cssMinify).toBe(false);
@@ -46,7 +55,13 @@ describe("vite.config", () => {
     const resolved = await load("production");
     const manifest = resolved.plugins.flat().find((p) => p && p.name === "photoprism:flat-manifest");
     const emitted = {};
-    const ctx = { emitFile: (f) => (emitted[f.fileName] = f.source), warn: () => {}, error: (msg) => { throw new Error(msg); } };
+    const ctx = {
+      emitFile: (f) => (emitted[f.fileName] = f.source),
+      warn: () => {},
+      error: (msg) => {
+        throw new Error(msg);
+      },
+    };
     const css = (fileName, source) => ({ type: "asset", fileName, source });
     const js = (name, fileName, importedCss, imports = [], isEntry = true) => ({ type: "chunk", isEntry, name, fileName, imports, viteMetadata: { importedCss: new Set(importedCss) } });
     const bundle = {

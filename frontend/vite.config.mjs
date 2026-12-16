@@ -141,6 +141,15 @@ export default defineConfig(async () => ({
       output: {
         entryFileNames: "[name].[hash].js",
         chunkFileNames: chunkName,
+        // Keep the shared session graph separate, then coalesce the app's
+        // static dependencies. Lazy routes otherwise split first paint across
+        // dozens of small UI chunks and nested network requests.
+        codeSplitting: {
+          groups: [
+            { name: "session", test: /[\\/]src[\\/]share\.js$/, priority: 10 },
+            { name: "library-core", test: /[\\/]src[\\/]app\.js$/, priority: 5 },
+          ],
+        },
         // Hexadecimal hashes keep file names within the characters the server's CORS check expects.
         hashCharacters: "hex",
         assetFileNames: assetName(maplibreDir),

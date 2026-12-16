@@ -121,6 +121,11 @@ For manual checks, use `docker compose -p brandprism -f compose.brandprism.yaml 
 
 ### Back Up Your Library
 
+Self-hosted source builds store managed files locally by default. You can [use a private S3 bucket](docs/brandprism/storage.md) for new uploads and versions. Existing files stay where they are.
+
+> [!WARNING]
+> **Back up daily, after large imports and before upgrades.** Keep an encrypted off-site copy of the database, configuration, local files and any S3 objects together at the same recovery point. Test a restore regularly.
+
 Sign in as an unrestricted administrator and open **Settings → Backup**. Enter the same password twice to download an AES-256 encrypted ZIP of supported originals, managed files, retained revisions, sidecars and metadata. Store the password separately. Accounts, the database and server settings require a separate full backup. See the [recovery steps](docs/brandprism/setup.md#restore-into-an-empty-library).
 
 ### Connect an Agent
