@@ -59,6 +59,11 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - name: Install native media headers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y libvips-dev
+          pkg-config --modversion vips
       - name: Validate installers and deployment tools
         run: |
           node --test --test-concurrency=1 scripts/installation.test.mjs scripts/test/*.test.mjs

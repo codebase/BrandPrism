@@ -61,6 +61,18 @@ To put new uploads back on disk, set `BRANDPRISM_ASSET_STORAGE=local` and recrea
 
 The database binds each S3 reference to its endpoint, region, bucket and prefix. Keep those values stable and rotate credentials separately. You can configure one S3 location per library. A changed location or missing object can prevent reads and exports. The app will not silently substitute a local copy. There is no automatic bucket migration. For a different location, verify a portable export while the original store is available and follow the [manual import procedure](setup.md#restore-into-an-empty-library).
 
+### Optional compatibility test
+
+On December 16, 2026, the BrandPrism storage driver passed the same tests against **RustFS 1.0.7** and **SeaweedFS 4.58** on Linux ARM64 with Docker Desktop. Both servers handled 4 KiB uploads and 17 MiB multipart uploads. They refused duplicate object keys, preserved SHA-256 metadata and returned the requested bytes across a part boundary. The driver could still read and verify each complete file after switching new writes to local storage. Deleting the fixtures left no objects or unfinished uploads.
+
+To repeat the [provider checks](../../scripts/test/brandprism-s3_test.go), use the repository root, Node.js 24.15+, Go 1.27 and a local Linux Docker engine on AMD64 or ARM64.
+
+```sh
+node scripts/test/brandprism-s3.mjs --run
+```
+
+The [runner](../../scripts/test/brandprism-s3.mjs) downloads digest-pinned images as needed. It creates a fresh bucket with temporary credentials in each isolated container. Only loopback is available inside the container. The runner publishes no ports, mounts only the test binary read-only and removes the container and in-memory test data on completion. It never opens your library or uses your S3 configuration. Separately verify HTTPS, access policy and recovery against your intended provider before going live.
+
 ## Recover a complete installation
 
 - **Freeze writes.** Stop the app and any other writers. Save the entire data volume or native data directory, including indexed originals, sidecars, configuration, local managed files, the database and any journal files. Include external mounts and a consistent database backup if you run a separate database server.
