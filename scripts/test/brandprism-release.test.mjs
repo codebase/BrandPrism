@@ -15,6 +15,9 @@ const previewCompose = readFileSync(new URL(previewPath + ".yaml", import.meta.u
 const secondPath = "../../docker/brandprism/release-history/v0.1.0-preview.2";
 const second = JSON.parse(readFileSync(new URL(secondPath + ".json", import.meta.url)));
 const secondCompose = readFileSync(new URL(secondPath + ".yaml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+const thirdPath = "../../docker/brandprism/release-history/v0.1.0-preview.3";
+const third = JSON.parse(readFileSync(new URL(thirdPath + ".json", import.meta.url)));
+const thirdCompose = readFileSync(new URL(thirdPath + ".yaml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const first = "brandprism-local_library";
 const sha = text => createHash("sha256").update(text).digest("hex");
 const image = release => "brandprism-local:" + release.index.slice(7);
@@ -25,7 +28,9 @@ const newImage = { id: "sha256:" + "e".repeat(64), sha256: sha(archive) };
 const update = { version: tag, delivery: "archives", index: "sha256:" + "f".repeat(64), amd64: newImage, arm64: newImage };
 const container = "a".repeat(64);
 
-function fixture(t, arch = "amd64") {
+function fixture(t, arch = "amd64", rehearsal) {
+  const project = rehearsal ? "brandprism-check-" + rehearsal.id : "brandprism-local";
+  const firstVolume = project + "_library";
   const home = mkdtempSync(join(tmpdir(), "brandprism-test-"));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   const file = join(home, "compose.yaml");
@@ -67,7 +72,7 @@ function fixture(t, arch = "amd64") {
         return volumes.has(name) ? name : "";
       }
       if (op === "inspect") {
-        if (args[3].includes(".Labels")) return sim.labels ?? "brandprism-local library";
+        if (args[3].includes(".Labels")) return sim.labels ?? project + " library";
         return sim.driver ?? "local 0";
       }
       assert.equal(op, "create");
@@ -82,9 +87,9 @@ function fixture(t, arch = "amd64") {
       return "";
     }
     if (cmd === "inspect") {
-      const ports = { "2342/tcp": [{ HostIp: "127.0.0.1", HostPort: "2342" }] };
+      const ports = { "2342/tcp": [{ HostIp: "127.0.0.1", HostPort: String(rehearsal?.port ?? 2342) }] };
       return [sim.id + " volume " + sim.volume + " /data true" + (sim.extraMount ?? ""),
-        sim.network ?? "brandprism-local_default", String(!!sim.publishAll),
+        sim.network ?? project + "_default", String(!!sim.publishAll),
         JSON.stringify(sim.configured ?? ports), String(!!sim.enabled), JSON.stringify(sim.active ?? ports), sim.networks ?? 1,
         sim.status ?? (sim.enabled ? "running" : "exited")].join("\n");
     }
@@ -117,7 +122,7 @@ function fixture(t, arch = "amd64") {
     }
     assert.equal(cmd, "compose");
     if (op === "version") return "2.38.1";
-    assert.deepEqual(args.slice(1, 5), ["-p", "brandprism-local", "-f", "compose.yaml"]);
+    assert.deepEqual(args.slice(1, 5), ["-p", project, "-f", "compose.yaml"]);
     if (args[5] === "ps") return sim.enabled ? container : "";
     if (args[5] === "stop") {
       const active = sim.enabled;
@@ -130,8 +135,8 @@ function fixture(t, arch = "amd64") {
     }
     if (args[5] === "up") {
       const config = readFileSync(file, "utf8");
-      const volume = config.match(/^ {4}name: (brandprism-local_library_\w+)$/m)?.[1] ?? first;
-      if (volume === first && !volumes.has(first)) volumes.set(first, "accounts, originals, database, managed versions");
+      const volume = config.match(/^ {4}name: ([a-z0-9-]+_library_\w+)$/m)?.[1] ?? firstVolume;
+      if (volume === firstVolume && !volumes.has(firstVolume)) volumes.set(firstVolume, "accounts, originals, database, managed versions");
       assert.ok(volumes.has(volume));
       sim.volume = volume;
       sim.id = images.get(config.match(/^ {4}image: (.+)$/m)[1]);
@@ -158,7 +163,7 @@ function fixture(t, arch = "amd64") {
     return new Response(sim.archive);
   };
   const verify = async () => ({ ok: Boolean(sim.enabled && !sim.allFail && !(sim.failUpgrade && sim.id === newImage.id)) });
-  const run = (cmd, confirm = false) => manage(cmd, { home, request, docker, verify, confirm });
+  const run = (cmd, confirm = false) => manage(cmd, { home, request, docker, verify, confirm, rehearsal });
   return { home, file, state, read, current, volumes, images, calls, downloads, sim, run };
 }
 
@@ -217,7 +222,48 @@ test("rehearsals require a separate home, project and unprivileged port", async 
   ]) {
     await assert.rejects(manage("install", options), /separate project/);
   }
+  for (const from of [null, "", preview, "v0.1.0-preview.2", "latest", "https://example.org/image"]) {
+    await assert.rejects(manage("install", { home, rehearsal: { id, port: 24711, from } }), /pinned rehearsal baseline/);
+  }
 });
+
+for (const from of [undefined, "v0.1.0-preview.3"]) {
+  test("isolated rehearsal from " + (from ?? "default Preview 1") + " recovers a failed boot and restores the upgraded database", async t => {
+    const baseline = from ? third : preview;
+    const id = "1234567890abcdef";
+    const f = fixture(t, "amd64", { id, port: 24711, from });
+    f.images.set(image(baseline), baseline.amd64.id);
+    const original = await f.run("install");
+    assert.equal(original.version, baseline.version);
+    assert.equal(original.volume, "brandprism-check-" + id + "_library");
+    assert.equal(original.url, "http://127.0.0.1:24711/");
+    const data = f.volumes.get(original.volume);
+    f.sim.failUpgrade = true;
+    await assert.rejects(f.run("watch"), /Previous image and data are active/);
+    assert.equal(f.sim.id, baseline.amd64.id);
+    assert.equal(f.current(), original.volume);
+    assert.ok((await f.run("watch")).automaticUpdatesPaused);
+    f.sim.failUpgrade = false;
+    const upgraded = await f.run("update");
+    assert.equal(upgraded.version, update.version);
+    const { backup } = await f.run("backup");
+    const contents = f.volumes.get(backup);
+    assert.equal(contents, data + " migrated");
+    f.volumes.set(upgraded.volume, "post-backup write");
+    const restored = await f.run("restore", true);
+    assert.equal(restored.version, update.version);
+    assert.equal(restored.rollback, upgraded.volume);
+    assert.ok(restored.accessReset && restored.automaticUpdatesPaused);
+    assert.equal(f.sim.resetVolume, restored.volume);
+    assert.equal(f.calls.find(args => args.includes("recover-workspace")).at(-4), newImage.id);
+    assert.notEqual(restored.volume, backup);
+    assert.equal(f.volumes.get(restored.volume), contents);
+    assert.equal(f.volumes.get(backup), contents);
+    assert.equal(f.volumes.get(original.volume), data);
+    assert.equal(f.volumes.get(upgraded.volume), "post-backup write");
+    assert.ok([...f.volumes.keys()].every(volume => volume.startsWith(original.volume)));
+  });
+}
 
 test("archived preview reproduces the shipped Compose bytes and rejects substituted image IDs", () => {
   assert.equal(sha(previewCompose), "d2a1ff550e40020312833921750260e5f94d48f7ee2f6ebf49d2033eb78bf76a");
@@ -227,34 +273,42 @@ test("archived preview reproduces the shipped Compose bytes and rejects substitu
   assert.throws(() => compose({ ...preview, version: update.version }), /archived image/);
 });
 
-test("Preview 2 keeps its shipped manifest and exact archive identities across catalog changes", () => {
-  assert.equal(sha(secondCompose), "68f0cdb3567bf035c9fdd55719abfcc92439027d4e94fe68e162bca1ad4aa3b2");
-  assert.equal(compose(second), secondCompose);
-  if (pinned.version === second.version) assert.deepEqual(pinned, second);
-  assert.throws(() => compose({ ...second, amd64: newImage }), /archived image/);
-  assert.throws(() => compose({ ...second, arm64: { ...second.arm64, sha256: newImage.sha256 } }), /archived image/);
-  assert.throws(() => compose({ ...second, index: update.index }), /archived image/);
-  assert.throws(() => compose({ ...second, version: update.version }), /archived image/);
-});
-
-for (const arch of ["amd64", "arm64"]) {
-  test(arch + " adopts Preview 2, upgrades a copy and rolls back with the archived Compose file", async t => {
-    const f = quickInstall(t, arch, second, secondCompose);
-    assert.equal((await f.run("install")).version, second.version);
-    assert.deepEqual(f.read().current, { release: second, volume: first });
-    assert.equal((await f.run("status")).version, second.version);
-    assert.equal(f.downloads.length, 0);
-    assert.ok(f.calls.every(args => !args.includes("up") && !args.includes("stop")));
-    const upgraded = await f.run("update");
-    assert.equal(upgraded.version, tag);
-    assert.deepEqual(f.read().previous, { release: second, volume: first });
-    assert.equal(f.volumes.get(first), "original preview library");
-    const restored = await f.run("rollback", true);
-    assert.equal(restored.version, second.version);
-    assert.equal(restored.accessReset, true);
-    assert.equal(readFileSync(f.file, "utf8"), secondCompose + "    external: true\n    name: " + restored.volume + "\n");
+const historical = [
+  [second, secondCompose, "68f0cdb3567bf035c9fdd55719abfcc92439027d4e94fe68e162bca1ad4aa3b2"],
+  [third, thirdCompose, "7cb8b4fd8a9e54db11d6f911545c6d83ca1bafcbd4873d0648faba5bcc29878d"],
+];
+for (const [release, bytes, checksum] of historical) {
+  test(release.version + " keeps its shipped manifest and exact archive identities across catalog changes", () => {
+    assert.equal(sha(bytes), checksum);
+    assert.equal(compose(release), bytes);
+    if (pinned.version === release.version) assert.deepEqual(pinned, release);
+    assert.throws(() => compose({ ...release, amd64: newImage }), /archived image/);
+    assert.throws(() => compose({ ...release, arm64: { ...release.arm64, sha256: newImage.sha256 } }), /archived image/);
+    assert.throws(() => compose({ ...release, index: update.index }), /archived image/);
+    assert.throws(() => compose({ ...release, version: update.version }), /archived image/);
   });
 
+  for (const arch of ["amd64", "arm64"]) {
+    test(arch + " adopts " + release.version + ", upgrades a copy and rolls back with the archived Compose file", async t => {
+      const f = quickInstall(t, arch, release, bytes);
+      assert.equal((await f.run("install")).version, release.version);
+      assert.deepEqual(f.read().current, { release, volume: first });
+      assert.equal((await f.run("status")).version, release.version);
+      assert.equal(f.downloads.length, 0);
+      assert.ok(f.calls.every(args => !args.includes("up") && !args.includes("stop")));
+      const upgraded = await f.run("update");
+      assert.equal(upgraded.version, tag);
+      assert.deepEqual(f.read().previous, { release, volume: first });
+      assert.equal(f.volumes.get(first), "original preview library");
+      const restored = await f.run("rollback", true);
+      assert.equal(restored.version, release.version);
+      assert.equal(restored.accessReset, true);
+      assert.equal(readFileSync(f.file, "utf8"), bytes + "    external: true\n    name: " + restored.volume + "\n");
+    });
+  }
+}
+
+for (const arch of ["amd64", "arm64"]) {
   test(arch + " adopts a running preview in place with only the installed Compose file", async t => {
     const f = quickInstall(t, arch);
     assert.deepEqual(readdirSync(f.home), ["compose.yaml"]);

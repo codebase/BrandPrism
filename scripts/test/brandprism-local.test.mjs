@@ -138,6 +138,7 @@ test("status requires password auth, a private instance and rejected anonymous p
     const calls = [];
     const result = await status(paths, async (url, options) => {
       assert.equal(options.redirect, "error");
+      assert.equal(options.headers.Connection, "close");
       calls.push(url);
       if (url.endsWith("/status")) return Response.json({ status: health });
       if (url.endsWith("/assets?count=1")) return new Response(null, { status: assetCode });

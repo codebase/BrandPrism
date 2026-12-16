@@ -142,7 +142,9 @@ export function serverEnv(paths, environment = process.env) {
 
 export async function status({ url }, request = fetch) {
   const result = { ok: false, url, reachable: false, operational: false, private: false, anonymousPhotosStatus: null, anonymousAssetsStatus: null };
-  const options = { redirect: "error", signal: AbortSignal.timeout(5000) };
+  // A synchronous Compose switch blocks socket close events. Never reuse a
+  // health-check connection to the old instance after it has stopped.
+  const options = { redirect: "error", signal: AbortSignal.timeout(5000), headers: { Connection: "close" } };
   try {
     const health = await request(url + "api/v1/status", options);
     result.reachable = true;

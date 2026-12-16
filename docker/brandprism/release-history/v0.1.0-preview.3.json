@@ -1,0 +1,13 @@
+{
+  "version": "v0.1.0-preview.3",
+  "delivery": "archives",
+  "index": "sha256:2835dfb6c90a1ce1d0684a1d65c1874568075207eadf78e5925cd68f329510f0",
+  "amd64": {
+    "id": "sha256:984b5f2db1562687f4e8bd967e081a62920b3a0efdc015634b7ba5166a004cbd",
+    "sha256": "2c8ebc8da47d349e096e2f8435d7efe4da4fcf4763ccd8722c35ef98b5c854da"
+  },
+  "arm64": {
+    "id": "sha256:b28a1998aba7c074b9473e6e5001007d87e9925349e73ba67e94bdb7866f49f9",
+    "sha256": "48a5c8928f88c299a4a3cd87700b3ba1623e35215858c536ee9ebb45a2ce88d4"
+  }
+}
