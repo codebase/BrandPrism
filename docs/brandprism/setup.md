@@ -8,6 +8,26 @@ Choose the [prebuilt release](#docker-compose) for saved brand kits, guided agen
 
 Start Docker with Compose v2 or newer on macOS, Windows or Linux. On Windows select Linux containers in Docker Desktop. Use a local Docker engine. The prebuilt release works without Git, Node.js, Python or a registry account.
 
+### Your first ten minutes
+
+1. **Check for an existing library.** If you already have a BrandPrism folder or Docker project, keep it. Run `node scripts/brandprism.mjs status` from a trusted public checkout. If the installer reports a missing volume, stop. Check Docker Desktop's selected engine and the original computer before doing anything else.
+2. **Start small.** For a new library, use the guided install below. Keep the default local disk unless you have a private bucket and have read the [storage guide](storage.md). The quick installers use a local Docker volume.
+3. **Secure access.** [Sign in](#first-sign-in-and-shutdown), change the initial password, enroll a second factor and save your recovery code privately. Test sign-in in a second browser before closing the first one.
+4. **Prove you can get a file back.** Add one sample logo, save a second version, then download and compare each version. Check anonymous access in a signed-out browser. Take a snapshot with `node scripts/brandprism.mjs backup` and keep an independent encrypted backup off the computer. A Docker snapshot on the same disk cannot protect against losing the disk.
+
+### Which recovery command do I need?
+
+First pause uploads, imports, agents and edits. Keep every volume and the installation folder. A replacement app can accept new writes even when the update was interrupted. Preserve those writes separately before switching back.
+
+| What happened | What to do |
+| --- | --- |
+| The update process stopped halfway | Check [interrupted maintenance](#guided-install--maintenance) below. When the manager reports a pending switch and the original volume is intact, run `node scripts/brandprism.mjs recover --confirm`. |
+| The update finished, but the new version is unusable | Run `node scripts/brandprism.mjs rollback --confirm`. This returns to the previous version and its data. |
+| Someone deleted or changed files after a good snapshot | Run `node scripts/brandprism.mjs restore --confirm` to copy the most recent manager snapshot. |
+| The computer or disk failed | Locate the independent backup first. Follow [restore into an empty library](#restore-into-an-empty-library). Preserve the only surviving copy. |
+
+Rollback and restore reset access. [Get the replacement admin password](#first-sign-in-and-shutdown), enroll two-factor authentication again and review permissions before inviting anyone back. Compare the recovered library with any edits on the displaced volume.
+
 ### Guided Install & Maintenance
 
 With a [public checkout](https://github.com/codebase/BrandPrism), Node.js 24.15+ and Docker, run one command from the project root on Windows, macOS or Linux. No npm install is required. Keep the checkout separate from the installation directory, for example in `~/brandprism-source`.
@@ -154,15 +174,16 @@ Compare `build/brandprism-install/SHA256SUMS` with the file attached to the [Git
 
 ### Rehearse an Upgrade and Recovery
 
-Maintainers can run a [Docker integration test](../../scripts/brandprism-rehearsal.mjs) on a disposable local Docker engine. It starts the checksum-pinned first preview, downloading it from GitHub if necessary. Use the full image ID of a trusted build for the same architecture and a free port above 1023 other than 2342. For example, in a POSIX shell run
+Maintainers can run a [Docker integration test](../../scripts/brandprism-rehearsal.mjs) on a disposable local Docker engine. The default baseline is Preview 1. Use `--from v0.1.0-preview.3` for Preview 3. The manager checks the baseline's SHA-256 when downloading it. Use the full image ID of a trusted build for the same architecture and a free port above 1023 other than 2342.
 
 ```sh
 docker build -f docker/brandprism/Dockerfile -t brandprism-recovery-test .
 image=$(docker image inspect --format '{{.Id}}' brandprism-recovery-test)
 node scripts/brandprism-rehearsal.mjs --run "$image" 24714
+node scripts/brandprism-rehearsal.mjs --run "$image" 24715 --from v0.1.0-preview.3
 ```
 
-The test uses a random project, a temporary directory and synthetic PDFs. A local catalog points at the candidate image for this run only. The test checks a failed upgrade, paused automatic updates, a successful migration, rollback, two restores and a second rollback. Every historical switch must preserve the expected bytes and reject earlier credentials and sessions. This does not test publication or download of the candidate.
+The test uses a random project, a temporary directory and synthetic PDFs. A local catalog points at the candidate image for this run only. It checks a failed upgrade, paused automatic updates, successful migration, rollback, repeated restores and a backup made and restored by the candidate itself. Every historical switch must preserve the expected SHA-256 hashes and reject earlier credentials and sessions. Test the published downloads separately.
 
 Success stops the test app. A failed run may leave it running. The printed project, directory, candidate tag and volumes with the exact project prefix remain for inspection. Use a disposable engine or review those exact resources before cleanup. Never prune the host to remove a rehearsal.
 
