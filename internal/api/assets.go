@@ -8,9 +8,11 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/mattn/go-sqlite3"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
@@ -306,6 +308,7 @@ var (
 
 func assetError(c *gin.Context, err error) {
 	var limit *http.MaxBytesError
+	var sqliteErr sqlite3.Error
 	switch {
 	case errors.Is(err, context.DeadlineExceeded), errors.Is(err, errAssetBackend):
 		c.Header("Retry-After", "2")
@@ -314,6 +317,13 @@ func assetError(c *gin.Context, err error) {
 		AbortEntityNotFound(c)
 	case errors.Is(err, errAssetDenied):
 		AbortForbidden(c)
+	case errors.Is(err, syscall.ENOSPC), errors.Is(err, syscall.EDQUOT),
+		errors.As(err, &sqliteErr) && sqliteErr.Code == sqlite3.ErrFull:
+		// A full filesystem or database needs operator attention. Never send
+		// the underlying path or suggest that buying storage will fix it.
+		resp := i18n.NewResponse(http.StatusInsufficientStorage, i18n.ErrInsufficientStorage)
+		resp.Details = "storage_full"
+		c.AbortWithStatusJSON(resp.Code, resp)
 	case errors.Is(err, errAssetConflict), errors.Is(err, gorm.ErrDuplicatedKey):
 		Abort(c, http.StatusConflict, i18n.ErrBusy)
 	case errors.Is(err, errAssetLarge), errors.As(err, &limit):

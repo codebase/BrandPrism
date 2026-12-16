@@ -278,6 +278,19 @@ describe("managed import dialog", () => {
     expect(wrapper.emitted("complete")[0][0].count).toBe(3);
   });
 
+  it("keeps the import resumable after a full storage error", async () => {
+    importFile.mockRejectedValueOnce({ response: { status: 507, data: { details: "storage_full" } } });
+    await render();
+    await wrapper.get(".start").trigger("click");
+    await flushPromises();
+    expect(wrapper.get("[role=alert]").text()).toContain("Server storage is full");
+    expect(importFile).toHaveBeenCalledTimes(1);
+    await wrapper.get(".resume").trigger("click");
+    await flushPromises();
+    expect(findDuplicates).toHaveBeenCalledTimes(2);
+    expect(wrapper.emitted("complete")[0][0].count).toBe(3);
+  });
+
   it("recovers an uncertain response by rechecking without replaying an accepted file", async () => {
     importFile.mockRejectedValueOnce(new Error("private server error"));
     await render();

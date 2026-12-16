@@ -155,6 +155,7 @@
 import { markRaw } from "vue";
 import util from "common/util";
 import { inspectFiles } from "common/import-files";
+import { assetError, storageFull } from "common/managed-assets";
 import { collections, destinations, droppedFiles, findDuplicates, importFile } from "common/import-destination";
 
 // usableFolder checks the final relative folder without silently rewriting the destination.
@@ -558,12 +559,12 @@ export default {
           this.phase = "paused";
           this.$nextTick(() => this.$refs.resume?.focus());
         }
-      } catch {
+      } catch (error) {
         if (!signal.aborted) {
           this.phase = "failed";
           this.$nextTick(() => this.$refs.resume?.focus());
           this.loaded = 0;
-          this.error = this.$gettext("Completed files are safe. Retry checks for duplicates before continuing.");
+          this.error = storageFull(error) ? assetError(error) : this.$gettext("Completed files are safe. Retry checks for duplicates before continuing.");
         }
       }
     },

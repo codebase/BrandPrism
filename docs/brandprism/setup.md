@@ -365,6 +365,10 @@ Use the returned ID, matching scopes and server URL with the browser consent flo
 
 ## Versions and Storage
 
+**If you see “Server storage is full”**, pause uploads and keep your source files. Check the free space, filesystem quota and database capacity on the machine that runs BrandPrism. With Docker Desktop, check the virtual disk as well as the host. Protect the existing library volume and backups. Never remove the database or managed files to make room.
+
+After restoring capacity, check the library before retrying failed and skipped files. Files already uploading can finish. For a folder or ZIP, use **Retry** so BrandPrism checks for duplicates before continuing. For a replacement, verify the latest version first.
+
 Self-hosted source builds default to local storage. To send new managed uploads and revisions to a private bucket, follow the [local and S3 storage guide](storage.md). Check the active destination under **Settings → Content → Managed Files**. Switching modes leaves all existing versions in place.
 
 In the signed-in app choose **All Assets → Managed Files**. Upload documents, logos and videos here. To start from an indexed photo, open its information button and choose **Manage Versions → Add to Managed Files**. This takes a snapshot. Changes to the managed file leave the indexed original alone and later edits to the original do not sync automatically. If an indexed photo is missing, check **Review** and the **Quality Filter** under **Settings → Content**.

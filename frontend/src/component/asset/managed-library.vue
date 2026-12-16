@@ -219,7 +219,7 @@ import { canGuideSetup, logoReady } from "common/library-setup";
 import { campaignsFor, canReadBrands, savedBrands, savedName } from "common/saved-brands";
 import {
   approvedKit, archiveLimit, assetBlob, assetError, assetFilters, assetStates, eligibleForKit, rightsNotice, rightsStatus, useRightsDay,
-  fileName, findAssetPage, findAssets, pageSize, recordPath, updateAssetBatch, uploadAsset, uploadFiles, versioningDisabled,
+  fileName, findAssetPage, findAssets, pageSize, recordPath, storageFull, updateAssetBatch, uploadAsset, uploadFiles, versioningDisabled,
 } from "common/managed-assets";
 
 export default {
@@ -842,7 +842,7 @@ export default {
         this.uploadOperation = this.operation;
         const failures = [];
         let last;
-        await uploadFiles(files, signal, async (file, update) => {
+        const attempted = await uploadFiles(files, signal, async (file, update) => {
           if (signal.aborted || destination !== this.destination || !this.canUpload) {
             this.operation?.abort();
             return;
@@ -852,6 +852,9 @@ export default {
           } catch (error) {
             if (!signal.aborted) {
               failures.push(file.name + " — " + assetError(error));
+              if (storageFull(error)) {
+                return false;
+              }
             }
           }
         }, (i, progress) => {
@@ -859,7 +862,14 @@ export default {
           this.progress = progress;
         });
         this.error = failures.join(" · ");
-        this.notice = signal.aborted ? this.$gettext("Upload canceled. Completed files have been kept.") : this.$gettext("%{n} uploaded", { n: files.length - failures.length });
+        const uploaded = attempted - failures.length;
+        if (signal.aborted) {
+          this.notice = this.$gettext("Upload canceled. Completed files have been kept.");
+        } else if (attempted < files.length) {
+          this.notice = this.$gettext("%{n} uploaded · %{skipped} skipped", { n: uploaded, skipped: files.length - attempted });
+        } else {
+          this.notice = this.$gettext("%{n} uploaded", { n: uploaded });
+        }
         if (files.length === 1 && last && !signal.aborted && this.canUpload && destination === this.destination &&
           (!brandID || last.BrandID === brandID) && (!campaignID || last.CampaignID === campaignID)) {
           this.active = last;
