@@ -3,6 +3,7 @@
     $ErrorActionPreference = 'Stop'
     $expected = '__COMPOSE_SHA256__'
     $mode = '__REGISTRY_MODE__'
+    $releaseUrl = 'https://github.com/codebase/BrandPrism/releases/download/__RELEASE_TAG__'
     function Assert-BrandPrismChecksum([string]$Path, [string]$Hash) {
         if ((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ne $Hash) {
             throw 'Checksum mismatch. Review the file and the current release. No containers were started.'
@@ -81,7 +82,7 @@
         Assert-BrandPrismLibrary $fresh
         if ($fresh) {
             $stage = Join-Path $dir ([IO.Path]::GetRandomFileName())
-            Invoke-WebRequest -UseBasicParsing -Uri 'https://brandprism.app/compose.yaml' -OutFile $stage -TimeoutSec 60 -MaximumRedirection 0
+            Invoke-WebRequest -UseBasicParsing -Uri "$releaseUrl/compose.yaml" -OutFile $stage -TimeoutSec 60 -MaximumRedirection 5
             Assert-BrandPrismChecksum $stage $expected
         }
         if ($mode -eq 'archives') {
@@ -104,7 +105,7 @@
             if (-not $existing) {
                 Write-Output "Downloading BrandPrism for Linux $arch..."
                 $archive = Join-Path $dir ([IO.Path]::GetRandomFileName())
-                $url = "https://github.com/codebase/BrandPrism/releases/download/__RELEASE_TAG__/brandprism-linux-$arch.tar.gz"
+                $url = "$releaseUrl/brandprism-linux-$arch.tar.gz"
                 try {
                     $ProgressPreference = 'SilentlyContinue'
                     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $archive -MaximumRedirection 5

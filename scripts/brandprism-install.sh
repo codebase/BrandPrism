@@ -6,6 +6,7 @@
   umask 077
   expected='__COMPOSE_SHA256__'
   mode='__REGISTRY_MODE__'
+  release_url='https://github.com/codebase/BrandPrism/releases/download/__RELEASE_TAG__'
   fail() { printf '%s\n' "$1" >&2; exit 1; }
   verify() {
     if command -v sha256sum >/dev/null; then
@@ -74,7 +75,8 @@
   trap 'if [ -n "$stage" ]; then rm -f "$stage"; fi; if [ -n "$archive" ]; then rm -f "$archive"; fi' EXIT
   if [ "$fresh" = yes ]; then
     stage=$(mktemp ./compose.XXXXXXXX)
-    curl -q -fsS --proto '=https' --max-time 60 https://brandprism.app/compose.yaml -o "$stage"
+    curl -q -fsSL --proto '=https' --proto-redir '=https' --max-redirs 5 --max-time 60 \
+      "$release_url/compose.yaml" -o "$stage"
     verify "$stage" "$expected"
   fi
 
@@ -90,7 +92,7 @@
       printf 'Downloading BrandPrism for Linux %s...\n' "$arch"
       archive=$(mktemp ./image.XXXXXXXX)
       curl -q -fSL --proto '=https' --proto-redir '=https' --retry 2 \
-        "https://github.com/codebase/BrandPrism/releases/download/__RELEASE_TAG__/brandprism-linux-$arch.tar.gz" -o "$archive"
+        "$release_url/brandprism-linux-$arch.tar.gz" -o "$archive"
       verify "$archive" "$checksum"
       docker load -i "$archive"
       rm -f "$archive"
