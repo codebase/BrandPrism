@@ -169,7 +169,7 @@ test("fails closed on withdrawn access, refused calls and invalid content withou
 
 test("rejects malformed, oversized or incomplete input and recovers at a UTF-8 frame boundary", async t => {
   const client = { toolPage: t.mock.fn(), close: t.mock.fn() };
-  const ping = Buffer.from(line("末", "ping").replace("\n", "\r\n"));
+  const ping = Buffer.from(line("末", "ping").replaceAll("\n", "\r\n"));
   const split = ping.indexOf("末") + 1;
   const replies = await exchange(client, ready,
     Buffer.alloc(256 * 1024, 32), "x".repeat(4096), line(5, "tools/list"),

@@ -6,7 +6,7 @@ Choose the [prebuilt release](#docker-compose) for saved brand kits, guided agen
 
 ## Docker Compose
 
-Start Docker with Compose v2 or newer on macOS, Windows or Linux. On Windows select Linux containers in Docker Desktop. Use a local Docker engine. The prebuilt release works without Git, Node.js, Python or a registry account.
+Start Docker with Compose v2 or newer on macOS, Windows or Linux. On Windows use PowerShell 7 and select Linux containers in Docker Desktop. Windows CI tested the client with a simulated engine. A [full Windows installation](verify-release.md#test-the-installers-as-a-maintainer) is pending. Use a local Docker engine. The prebuilt release works without Git, Node.js, Python or a registry account.
 
 ### Your first ten minutes
 
@@ -101,7 +101,7 @@ irm https://brandprism.app/install.ps1 | iex
 
 For Preview 4 and later, [verify the release signatures](verify-release.md) before opening a download.
 
-1. Check the Docker engine with `docker version --format '{{.Server.Os}}/{{.Server.Arch}}'`. From [v0.1.0-preview.3](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.3) download `compose.yaml`, `SHA256SUMS` and the matching image into a new private folder. Choose `brandprism-linux-amd64.tar.gz` for `linux/amd64` or `brandprism-linux-arm64.tar.gz` for `linux/arm64`.
+1. Check the Docker engine with `docker version --format '{{.Server.Os}}/{{.Server.Arch}}'`. From [v0.1.0-preview.4](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.4) download `compose.yaml`, `SHA256SUMS` and the matching image into a new private folder. Choose `brandprism-linux-amd64.tar.gz` for `linux/amd64` or `brandprism-linux-arm64.tar.gz` for `linux/arm64`.
 2. Compare the SHA-256 of both `compose.yaml` and the downloaded archive with their entries in `SHA256SUMS`. Use `shasum -a 256 FILE` on macOS, `sha256sum FILE` on Linux or `Get-FileHash FILE -Algorithm SHA256` in PowerShell, replacing `FILE` with each filename. Stop on any mismatch.
 3. Inspect the Compose file. Check for a `brandprism-local` image with a 64-character tag derived from the multi-platform image digest, `pull_policy: never`, a loopback port, a named volume and password authentication. If Docker already has a `brandprism-local` project or `brandprism-local_library` volume, locate the existing installation before continuing.
 4. From that folder, run `docker load -i brandprism-linux-amd64.tar.gz` for x86-64 or `docker load -i brandprism-linux-arm64.tar.gz` for ARM64. Confirm the loaded tag matches the Compose file. Then validate and start the library.

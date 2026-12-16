@@ -16,7 +16,7 @@ Send the website or this repository to an agent that can run commands on your co
 
 **Agents can [start here](scripts/AGENTS.md)** or use the [standalone toolkit](https://brandprism.app/brandprism-agent.zip) and [checksum](https://brandprism.app/brandprism-agent.zip.sha256). From this checkout, use Node.js 24.15+ and a running Docker engine with Compose v2 and Linux containers for new installs.
 
-**Where do files go?** Preview 3 uses local disk. Your agent can [compare storage options](scripts/AGENTS.md#choose-storage) and check S3 settings without reading credentials. S3 requires a compatible build and a private bucket. Copy a setup prompt for [local disk](https://brandprism.app/install#agent-local), [S3 planning](https://brandprism.app/install#agent-s3) or [help choosing](https://brandprism.app/install#agent).
+**Where do files go?** The quick installer uses local disk. Your agent can [compare storage options](scripts/AGENTS.md#choose-storage) and check S3 settings without reading credentials. For new managed files, you can [configure a private S3 bucket](docs/brandprism/storage.md). Back up your database and existing local files separately. Copy a setup prompt for [local disk](https://brandprism.app/install#agent-local), [S3 planning](https://brandprism.app/install#agent-s3) or [help choosing](https://brandprism.app/install#agent).
 
 For local setup and a first color check, run
 
@@ -85,9 +85,9 @@ The [38-area feature inventory](docs/brandprism/README.md) separates verified be
 
 ## Run Locally
 
-The **v0.1.0-preview.3** installers include folder and ZIP imports, collections, saved brand kits, **Settings → Agents** and human review. [Upgrade an existing preview](docs/brandprism/setup.md#guided-install--maintenance) with the release manager. Keep the original Compose file and volume.
+The **v0.1.0-preview.4** installers add sign-in options, safer volume checks and recovery for indexed libraries. [Check the signatures and software inventories](docs/brandprism/verify-release.md) before installing. [Upgrade an existing preview](docs/brandprism/setup.md#guided-install--maintenance) with the release manager. Keep the original Compose file and volume.
 
-Use Docker with Compose v2 and Linux containers on macOS, Windows or Linux. The [installer](https://brandprism.app/install) detects your Docker engine's architecture, verifies the x86-64 or ARM64 image archive from the [public GitHub release](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.3) and loads it into Docker. Your library starts empty. No registry login is required.
+Use Docker with Compose v2 and Linux containers on macOS, Windows or Linux. The [installer](https://brandprism.app/install) detects your Docker engine's architecture, verifies the x86-64 or ARM64 image archive from the [public GitHub release](https://github.com/codebase/BrandPrism/releases/tag/v0.1.0-preview.4) and loads it into Docker. Your library starts empty. No registry login is required.
 
 Review the [shell script](https://brandprism.app/install.sh) or [PowerShell script](https://brandprism.app/install.ps1) before running it. For a manual install without executing a remote script, follow the [Compose instructions](docs/brandprism/setup.md#docker-compose).
 
