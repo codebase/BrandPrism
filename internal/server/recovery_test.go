@@ -16,7 +16,7 @@ import (
 )
 
 // unreportedValues are request values a summary leaves out, keyed by where the request carries
-// them. Only the method, the route template and the allowlisted headers are reported.
+// them. Only the registered route template is reported.
 var unreportedValues = map[string]string{
 	"Authorization": "sampleauthorizationvalue",
 	"X-Auth-Token":  "sampleauthtokenvalue",
@@ -112,9 +112,10 @@ func TestRecovery(t *testing.T) {
 		require.Greater(t, len(lines), 1)
 
 		assert.Equal(t,
-			"server: recovered panic (192.0.2.1, 'GET' '/s/:token/:shared/preview', Content-Length: 0, "+
-				"Accept: 'image/jpeg', User-Agent: 'Mozilla/5.0 (Test)')",
-			lines[0])
+			"server: recovered panic ('/s/:token/:shared/preview')", lines[0])
+		assert.NotContains(t, entry.Message, "Mozilla")
+		assert.NotContains(t, entry.Message, "image/jpeg")
+		assert.NotContains(t, entry.Message, "192.0.2.1")
 
 		// The trace starts at the handler that panicked, so the skipped frames are the recovery
 		// machinery rather than the frames a reader needs.
@@ -160,7 +161,7 @@ func TestRecovery(t *testing.T) {
 		entry := hook.LastEntry()
 		require.NotNil(t, entry)
 		requireUnreported(t, entry.Message)
-		assert.Contains(t, entry.Message, "(192.0.2.1, 'GET' '?', ")
+		assert.Contains(t, entry.Message, "server: recovered panic (?)")
 	})
 	t.Run("RequestWithBody", func(t *testing.T) {
 		aborted := false
@@ -172,9 +173,9 @@ func TestRecovery(t *testing.T) {
 		entry := hook.LastEntry()
 		require.NotNil(t, entry)
 		requireUnreported(t, entry.Message)
-		assert.Contains(t, entry.Message, "'POST' '/api/v1/upload/:path'")
-		assert.Contains(t, entry.Message, "Content-Length: 7")
-		assert.Contains(t, entry.Message, "Content-Type: 'application/json'")
+		assert.Contains(t, entry.Message, "'/api/v1/upload/:path'")
+		assert.NotContains(t, entry.Message, "Content-Length:")
+		assert.NotContains(t, entry.Message, "application/json")
 	})
 	t.Run("InfoLevel", func(t *testing.T) {
 		aborted := false
@@ -223,9 +224,9 @@ func TestRequestSummary(t *testing.T) {
 
 	t.Run("MatchedRoute", func(t *testing.T) {
 		s := summaryFor(t, "/api/v1/t/:hash/:token/:size", "/api/v1/t/abc/"+unreportedValues["Path"]+"/tile_500", nil)
-		assert.Equal(t, "192.0.2.1, 'GET' '/api/v1/t/:hash/:token/:size', Content-Length: 0", s)
+		assert.Equal(t, "'/api/v1/t/:hash/:token/:size'", s)
 	})
-	t.Run("AllowedHeaders", func(t *testing.T) {
+	t.Run("AllHeadersExcluded", func(t *testing.T) {
 		s := summaryFor(t, "/ok", "/ok", map[string]string{
 			"Content-Type":    "application/json",
 			"Accept":          "image/jpeg",
@@ -238,50 +239,29 @@ func TestRequestSummary(t *testing.T) {
 			"Cookie":          "session_id=" + unreportedValues["Cookie"],
 		})
 
-		assert.Equal(t, "192.0.2.1, 'GET' '/ok', Content-Length: 0, Content-Type: 'application/json', "+
-			"Accept: 'image/jpeg', Accept-Encoding: 'gzip', Range: 'bytes=0-1023', User-Agent: 'curl/8.0'", s)
+		assert.Equal(t, "'/ok'", s)
 	})
-	t.Run("SanitizedHeaderValue", func(t *testing.T) {
-		s := summaryFor(t, "/ok", "/ok", map[string]string{"User-Agent": "Mozilla/5.0›Extra)and,more"})
-
-		// Every value is quoted, so a delimiter it holds cannot end the field it belongs to.
-		assert.Contains(t, s, "User-Agent: 'Mozilla/5.0›Extra)and,more'")
-	})
-	t.Run("SanitizedMethod", func(t *testing.T) {
+	t.Run("UntrustedRequest", func(t *testing.T) {
 		c, _ := gin.CreateTestContext(httptest.NewRecorder())
-		c.Request = httptest.NewRequest(http.MethodGet, "/ok", nil)
-		c.Request.Method = "GE T"
-
-		// An unrouted context has no template of its own, and both values are quoted.
-		assert.Equal(t, "192.0.2.1, 'GE T' '?', Content-Length: 0", requestSummary(c))
+		c.Request = httptest.NewRequest(http.MethodGet, "/private", nil)
+		c.Request.Method = "PRIVATE"
+		c.Request.Header.Set("X-Forwarded-For", "192.0.2.10")
+		assert.Equal(t, "?", requestSummary(c))
 	})
-	t.Run("MissingHeaders", func(t *testing.T) {
-		s := summaryFor(t, "/ok", "/ok", nil)
-
-		assert.Equal(t, "192.0.2.1, 'GET' '/ok', Content-Length: 0", s)
-		assert.NotContains(t, s, "Accept:")
+	t.Run("NoHeaders", func(t *testing.T) {
+		assert.Equal(t, "'/ok'", summaryFor(t, "/ok", "/ok", nil))
 	})
 	t.Run("NilContext", func(t *testing.T) {
 		assert.Equal(t, "?", requestSummary(nil))
 		assert.Equal(t, "?", requestSummary(&gin.Context{}))
 	})
 	t.Run("LongHeaderValues", func(t *testing.T) {
-		long := strings.Repeat("ä", 4096)
-		s := summaryFor(t, "/ok", "/ok", map[string]string{
-			"Content-Type":    long,
-			"Accept":          long,
-			"Accept-Encoding": long,
-			"Range":           long,
-			"User-Agent":      long,
-		})
-
-		// Each value keeps its own budget, so a long one does not push a later field out.
-		for _, name := range recoveryHeaders {
-			assert.Contains(t, s, name+": '")
+		headers := map[string]string{}
+		for _, name := range []string{"Content-Type", "Accept", "Accept-Encoding", "Range", "User-Agent", "X-Forwarded-For"} {
+			headers[name] = strings.Repeat("ä", 4096)
 		}
-
-		assert.LessOrEqual(t, len(s), (summaryValueBytes+32)*(len(recoveryHeaders)+2))
+		s := summaryFor(t, "/ok", "/ok", headers)
 		assert.True(t, utf8.ValidString(s))
-		assert.Equal(t, 2*(len(recoveryHeaders)+2), strings.Count(s, "'"))
+		assert.Equal(t, "'/ok'", s)
 	})
 }
