@@ -101,7 +101,7 @@ func UploadUserFiles(router *gin.RouterGroup) {
 			LimitRequestBodyBytes(c, totalSizeLimit+MaxMultipartOverheadBytes)
 		}
 
-		f, err := c.MultipartForm()
+		f, err := multipartForm(c)
 
 		if err != nil {
 			if IsRequestBodyTooLarge(err) {
@@ -114,6 +114,9 @@ func UploadUserFiles(router *gin.RouterGroup) {
 			Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
 			return
 		}
+
+		// Remove the temporary files of the form once the request has been handled.
+		defer removeMultipartForm(f)
 
 		// Publish upload start event.
 		event.Publish("upload.start", event.Data{"uid": s.UserUID, "time": start})
@@ -244,6 +247,9 @@ func UploadUserFiles(router *gin.RouterGroup) {
 					} else if fs.FileNameHidden(baseName) {
 						logWarn("upload", os.Remove(destName))
 						log.Errorf("upload: rejected unzipped file %s because it is hidden", clean.Log(baseName))
+					} else if fs.ArchiveExt(baseName) != "" && fs.FileExists(destName) {
+						logWarn("upload", os.Remove(destName))
+						log.Errorf("upload: rejected unzipped file %s because archives in archives are not extracted", clean.Log(baseName))
 					} else if fileType == fs.TypeUnknown {
 						logWarn("upload", os.Remove(destName))
 						log.Errorf("upload: rejected unzipped file %s because it has an unsupported file extension", clean.Log(baseName))
