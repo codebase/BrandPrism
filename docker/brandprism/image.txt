@@ -1,1 +1,1 @@
-ghcr.io/codebase/brandprism@sha256:a19215071184b6e6cd579493a6f1faad8fa4b476742d8e3ff4aebc3263ff2083
+ghcr.io/codebase/brandprism@sha256:98824cb21a5640786d1e5d2e69c1ef2da821978bdc706235b827794f7afbbd9a
