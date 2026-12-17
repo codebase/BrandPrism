@@ -2,16 +2,17 @@
 
 BrandPrism has its own commit history. The initial source tree matches PhotoPrism [596d2b6b](https://github.com/photoprism/photoprism/commit/596d2b6b371212d9d4c2678e82f3a87b608ea975). The upstream project retains its original authorship, licenses and notices. The file [upstream-revision](upstream-revision) records the revision most recently imported.
 
-## Selected media changes
+## Selected changes since the last full import
 
-The last full import is recorded in `upstream-revision`. Keep that marker in place until the next full sync. The following changes by Michael Mayer from [PhotoPrism](https://github.com/photoprism/photoprism) are already included. During a full import, compare the resulting files against these changes and retain any later fixes.
+The following changes by Michael Mayer from [PhotoPrism](https://github.com/photoprism/photoprism) are already included. Keep `upstream-revision` at the last full import. During a full sync, compare these files with the newer versions and keep any later fixes.
 
 | Area | Included changes | PhotoPrism commits |
 | --- | --- | --- |
-| Exif | Read JPEG headers and PNG metadata without retaining the image payload in the normal parser. The fallback scan still has a file size limit. | `2e02b0f0`, `32ba678b`, `7e4f65d8` |
-| Thumbnails | Shrink eligible JPEG and WebP images as they load and share the decode memory budget across workers. | `d9919247`, `73794bf9`, thumbnail files from `96c5a872` |
-| Uploads | Spill multipart file data above 4 MiB to temporary storage and clean up on success or failure. This applies to photo and avatar uploads. Managed assets already stream their contents separately. | `d221a42a`, multipart boundary test from `e1c02937` |
-| ZIP imports | Check the entry count before extraction, skip unsafe names and reject nested archives in photo uploads. | `3bd71e02`, `a8ce9bc9` |
+| Uploads | Spill multipart file data above 4 MiB to temporary storage and clean up on success or failure. This applies to photo and avatar uploads. Managed assets stream their contents separately. | `d221a42a`, multipart boundary test from `e1c02937` |
+| Sign-in | If `PHOTOPRISM_CORS_ORIGIN` is set, send JSON with `Content-Type: application/json` when posting to `/api/v1/session` or `/api/v1/sessions`. OAuth token requests still accept form data. | `5f6cd3cb`, `7ee84988` |
+| Navigation | Limit the initial Photos and People request when returning to a long list. | `114f3f91` |
+| Batch edits | Omit private and favorite flags if their controls have been disabled. | `ed7fdec2` |
+| Search | Exclude photos taken at midnight on the `before` date in both photo and map results. | `ea52fa5f` |
 
 ## Review an Update
 
