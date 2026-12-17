@@ -1,6 +1,6 @@
 ## API Package Guide
 
-**Last Updated:** December 12, 2026
+**Last Updated:** December 13, 2026
 
 ### Overview
 
@@ -32,7 +32,7 @@ The Swagger annotations in this package generate the public API reference. It is
 - Generated photo YAML requires both `AccessAll` and effective photo-view permission, including credential scope. Row visibility is checked before complete metadata is serialized; export checks do not change stored sidecars.
 - Authenticate and admit requests with `Auth`, `AuthAny`, `AuthAccess` or `AuthDownload` (`api_auth.go`, `auth_tokens.go`), then decide what the request may do on the session's permissions (`Session.Grants`, `GrantsAny`, `GrantsAll`, `Denies`), never from role names. These read the roles; a decision about a resource other than the admitted one also checks the credential scope (`SeesAnyDetail`, `SeesFullDetail`, `SeesPrivatePeople`); `acl.ParseRole` parses roles, and `acl.ScopePermits` and `acl.ScopeAttrPermits` check scopes.
 - Preview endpoints admit requests with `InvalidPreviewToken` (`auth_tokens.go`). The `photoprism_session` cookie (`session_cookie.go`) is accepted as a credential only for preview requests in session mode (`preview-access: session`), never as general authentication; `authAny` and sign-out also read it to refresh or expire it.
-- Bound request bodies before parsing JSON or multipart payloads. Use `LimitRequestBodyBytes(...)` with a route-appropriate cap before `BindJSON(...)` / `ShouldBindJSON(...)`, detect `IsRequestBodyTooLarge(err)`, and return `413 Request Entity Too Large` via `AbortRequestTooLarge(...)`.
+- Bound request bodies before parsing JSON or multipart payloads. Use `LimitRequestBodyBytes(...)` with a route-appropriate cap before `BindJSON(...)` / `ShouldBindJSON(...)`, detect `IsRequestBodyTooLarge(err)`, and return `413 Request Entity Too Large` via `AbortRequestTooLarge(...)`. Parse multipart uploads with `multipartForm(c)`, which keeps at most `MaxMultipartMemoryBytes` of file data in memory and writes the rest to a temporary file, and `defer removeMultipartForm(f)` right after a successful parse, so that those files do not outlive the request.
 - Keep new JSON binding sites on the shared request-limit path by running `make check-api-request-limits` (also included in `make lint`) after adding or refactoring API handlers in the root repo or private overlays.
 - List `413` in the `@Failure` annotation of every handler that can answer it; `make check-api-failure-codes` (also included in `make lint`) reports a Swagger-documented handler that does not.
 - Never log secrets or tokens. Prefer structured logging through `event.Log` and redact sensitive values before logging.
@@ -107,6 +107,7 @@ for example after cleanup removed it or a previous request imported it.
   - **Outcome:** End with a single token such as `status.Succeeded`, `status.Failed`, `status.Denied`, or `status.Error(err)` when the sanitized error message should be the outcome; nothing comes after it.
 - Sign-in, sign-out and failed password re-confirmation outcomes use `event.SessionInfo`, `SessionWarn` or `SessionErr` with an `event.SessionEvent`, never `event.Audit*`: the helper renders a fixed line and prints it once in every edition, through the audit log where it is enabled and its level admits the entry, and through the system log otherwise. `Action` and `Method` are constants, and the outcome is a constant or a status value.
 - `CreateSession` and `OAuthToken` refuse a request with credentials that the browser marks as cross-site (`header.CrossSiteNotAllowed`, unless `cors-origin` allows its origin; for the token endpoint every request with a client secret or HTTP Basic credentials and every grant other than a public `authorization_code` or `refresh_token` form, `oauthTokenCredentials`) with `AbortForbidden` before the credentials are checked or `limiter.Login` is charged, and `OIDCRedirect` refuses a callback that is not a top-level document navigation (`header.NotDocumentNavigation`); a refusal is not a sign-in outcome, so it writes no session line, only the throttled `event.CrossSiteRefused` warning.
+- While `cors-origin` is set, `CreateSession` accepts only a request body of type `application/json` and answers any other content type with `400` (`ErrUnsupportedContentType`) before the body is read; without it, the body is decoded as JSON whatever its type. The OAuth endpoints keep their encodings (`BindOAuthRequest`).
 - Prefer existing helpers (`ClientIP`, `clean.Log`, `clean.LogQuote`, `clean.Error`) instead of formatting values manually, and avoid inline `=` expressions.
 - Example patterns:
   ```go

@@ -86,7 +86,7 @@ jobs:
       - name: Install native media headers
         run: |
           sudo apt-get update -qq
-          sudo apt-get install --no-install-recommends -y libvips-dev
+          sudo apt-get install --no-install-recommends -y libvips-dev libimage-exiftool-perl libheif-plugin-libde265
           pkg-config --modversion vips
       - name: Validate installers and deployment tools
         run: |
@@ -95,6 +95,15 @@ jobs:
         run: |
           go build -mod=readonly -tags sqlite_fts5,no_tensorflow -o "$RUNNER_TEMP/brandprism" ./cmd/photoprism
           go mod verify
+      - name: Verify media processing, uploads, sign-in and date filters
+        run: |
+          export PHOTOPRISM_STORAGE_PATH
+          PHOTOPRISM_STORAGE_PATH="$(mktemp -d "$RUNNER_TEMP/brandprism-media.XXXXXXXX")"
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 \
+            ./pkg/fs ./internal/thumb ./internal/api \
+            -run '^Test(CheckZip|Zip|Unzip|Vips|Rendition_|MultipartForm|RemoveMultipartForm|DetectUploadedFileType|UploadUserAvatar|UploadUserFiles_Multipart|CreateSession|OAuthToken_CrossSite|AdministrationAccountMFA)'
+          go test -mod=readonly -tags sqlite_fts5,no_tensorflow -count=1 \
+            ./internal/entity/search -run '^Test(Photos|Geo)$/^(SearchForDateRange|BeforeExcludesMidnight)$'
       - name: Verify access reset, identity, storage and agent workflows
         run: |
           export PHOTOPRISM_STORAGE_PATH

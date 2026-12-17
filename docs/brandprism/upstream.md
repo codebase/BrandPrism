@@ -2,9 +2,21 @@
 
 BrandPrism has its own commit history. The initial source tree matches PhotoPrism [596d2b6b](https://github.com/photoprism/photoprism/commit/596d2b6b371212d9d4c2678e82f3a87b608ea975). The upstream project retains its original authorship, licenses and notices. The file [upstream-revision](upstream-revision) records the revision most recently imported.
 
+## Selected changes since the last full import
+
+The following changes by Michael Mayer from [PhotoPrism](https://github.com/photoprism/photoprism) are already included. Keep `upstream-revision` at the last full import. During a full sync, compare these files with the newer versions and keep any later fixes.
+
+| Area | Included changes | PhotoPrism commits |
+| --- | --- | --- |
+| Uploads | Spill multipart file data above 4 MiB to temporary storage and clean up on success or failure. This applies to photo and avatar uploads. Managed assets stream their contents separately. | `d221a42a`, multipart boundary test from `e1c02937` |
+| Sign-in | If `PHOTOPRISM_CORS_ORIGIN` is set, send JSON with `Content-Type: application/json` when posting to `/api/v1/session` or `/api/v1/sessions`. OAuth token requests still accept form data. | `5f6cd3cb`, `7ee84988` |
+| Navigation | Limit the initial Photos and People request when returning to a long list. | `114f3f91` |
+| Batch edits | Omit private and favorite flags if their controls have been disabled. | `ed7fdec2` |
+| Search | Exclude photos taken at midnight on the `before` date in both photo and map results. | `ea52fa5f` |
+
 ## Review an Update
 
-Use a clean checkout. The private GitHub repository is `origin`. If there is no `upstream` entry in `git remote -v`, add it once.
+Use a clean BrandPrism checkout. Check that `origin` points to BrandPrism and `upstream` points to PhotoPrism. Add `upstream` once if it is missing.
 
 ```sh
 git remote add upstream https://github.com/photoprism/photoprism.git
