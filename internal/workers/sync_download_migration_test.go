@@ -49,6 +49,7 @@ func TestSync_downloadFaceMigration(t *testing.T) {
 		w.WriteHeader(http.StatusServiceUnavailable)
 	}))
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	requests := func() int {
 		mu.Lock()

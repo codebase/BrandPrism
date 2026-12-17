@@ -17,6 +17,8 @@ import (
 
 // TestShare_StartExpiredHidden checks that expired copies in folders that count as hidden are removed.
 func TestShare_StartExpiredHidden(t *testing.T) {
+	isolateShareAccounts(t)
+
 	var mu sync.Mutex
 	var deleted []string
 
@@ -29,6 +31,7 @@ func TestShare_StartExpiredHidden(t *testing.T) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	a := entity.Service{AccName: "Share Expired " + rnd.Base36(8), AccURL: server.URL + "/", AccType: "webdav",
 		AccShare: true, SharePath: "/@Family", ShareExpires: 60, AccTimeout: "low", RetryLimit: -1}

@@ -161,6 +161,7 @@ func TestSync_longRemoteNames(t *testing.T) {
 		handler.ServeHTTP(w, r)
 	}))
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	// newAccount creates an account on the test server and deletes it with its records when the test ends.
 	newAccount := func(t *testing.T, update func(a *entity.Service)) entity.Service {

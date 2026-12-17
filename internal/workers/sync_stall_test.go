@@ -80,6 +80,7 @@ func stallServer(t *testing.T) (*httptest.Server, func(name string) int) {
 		_ = jpeg.Encode(w, img, nil)
 	}))
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 	t.Cleanup(func() { close(release) })
 
 	return server, func(name string) int {
@@ -261,6 +262,8 @@ func TestSync_uploadStalls(t *testing.T) {
 }
 
 func TestShare_StartStalls(t *testing.T) {
+	isolateShareAccounts(t)
+
 	conf := config.TestConfig()
 	options := *conf.Options()
 	t.Cleanup(func() { *conf.Options() = options })

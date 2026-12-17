@@ -4,6 +4,8 @@ This developer preview starts with an empty SQLite library at [127.0.0.1:2342](h
 
 Choose the [prebuilt release](#docker-compose) for saved brand kits, guided agent setup and review. [Build from source](#build-from-source) for development. To [connect an agent](#connect-an-agent) to an existing installation, check its version first.
 
+**Upgrading a WebDAV connection?** Use the final HTTPS address. BrandPrism connects directly and checks every address before it connects. Private servers require an explicit allowlist. On a custom deployment, set `PHOTOPRISM_SERVICES_CIDR` to the specific trusted server IPs or narrow network ranges. This list replaces the public-only default for outbound services. Leave the signed installer files intact.
+
 ## Docker Compose
 
 Start Docker with Compose v2 or newer on macOS, Windows or Linux. On Windows use PowerShell 7 and select Linux containers in Docker Desktop. Windows CI tested the client with a simulated engine. A [full Windows installation](verify-release.md#test-the-installers-as-a-maintainer) is pending. Use a local Docker engine. The prebuilt release works without Git, Node.js, Python or a registry account.
@@ -176,13 +178,14 @@ Compare `build/brandprism-install/SHA256SUMS` with the file attached to the [Git
 
 ### Rehearse an Upgrade and Recovery
 
-Maintainers can run a [Docker integration test](../../scripts/brandprism-rehearsal.mjs) on a disposable local Docker engine. The default baseline is Preview 1. Use `--from v0.1.0-preview.3` for Preview 3. The manager checks the baseline's SHA-256 when downloading it. Use the full image ID of a trusted build for the same architecture and a free port above 1023 other than 2342.
+Maintainers can run a [Docker integration test](../../scripts/brandprism-rehearsal.mjs) on a disposable local Docker engine. The default baseline is Preview 1. Use `--from` to start from Preview 3 or Preview 4. The manager checks the baseline's SHA-256 when downloading it. Use the full image ID of a trusted build for the same architecture and a free port above 1023 other than 2342.
 
 ```sh
 docker build -f docker/brandprism/Dockerfile -t brandprism-recovery-test .
 image=$(docker image inspect --format '{{.Id}}' brandprism-recovery-test)
 node scripts/brandprism-rehearsal.mjs --run "$image" 24714
 node scripts/brandprism-rehearsal.mjs --run "$image" 24715 --from v0.1.0-preview.3
+node scripts/brandprism-rehearsal.mjs --run "$image" 24716 --from v0.1.0-preview.4
 ```
 
 The test uses a random project, a temporary directory and synthetic PDFs. A local catalog points at the candidate image for this run only. It checks a failed upgrade, paused automatic updates, successful migration, rollback, repeated restores and a backup made and restored by the candidate itself. Every historical switch must preserve the expected SHA-256 hashes and reject earlier credentials and sessions. Test the published downloads separately.

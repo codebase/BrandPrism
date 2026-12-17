@@ -1,6 +1,7 @@
 package entity
 
 import (
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -489,7 +490,11 @@ func TestService_Delete(t *testing.T) {
 
 func TestService_Directories(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
-		account := Service{AccName: "DirectoriesAccount", AccOwner: "Owner", AccURL: "http://dummy-webdav/", AccType: "webdav", AccKey: "123", AccUser: "admin", AccPass: "photoprism",
+		remote := t.TempDir()
+		require.NoError(t, os.MkdirAll(filepath.Join(remote, "Photos"), fs.ModeDir))
+		server := httptest.NewServer(&webdav.Handler{FileSystem: webdav.Dir(remote), LockSystem: webdav.NewMemLS()})
+		t.Cleanup(server.Close)
+		account := Service{AccName: "DirectoriesAccount", AccOwner: "Owner", AccURL: server.URL + "/", AccType: "webdav", AccKey: "123", AccUser: "admin", AccPass: "photoprism",
 			AccError: "", AccShare: true, AccSync: true, RetryLimit: 4, SharePath: "/home", ShareSize: "500", ShareExpires: 3500, SyncPath: "/sync",
 			SyncInterval: 5, SyncUpload: true, SyncDownload: false, SyncFilenames: true, SyncRaw: false}
 
@@ -504,7 +509,11 @@ func TestService_Directories(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		result, err := model.Directories("")
+		t.Cleanup(func() { UnscopedDb().Unscoped().Delete(model) })
+		_, err = model.Directories("")
+		require.ErrorContains(t, err, "services-cidr")
+
+		result, err := model.Directories(server.Listener.Addr().(*net.TCPAddr).IP.String())
 
 		if err != nil {
 			t.Fatal(err)
@@ -568,7 +577,7 @@ func TestService_Directories(t *testing.T) {
 				UnscopedDb().Unscoped().Delete(m)
 			})
 
-			result, err := m.Directories("")
+			result, err := m.Directories(server.Listener.Addr().(*net.TCPAddr).IP.String())
 			if c.fail {
 				assert.Error(t, err)
 			} else {

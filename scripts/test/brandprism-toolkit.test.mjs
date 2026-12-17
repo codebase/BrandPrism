@@ -14,6 +14,7 @@ const entries = [
   "docker/brandprism/release-history/v0.1.0-preview.1.json", "docker/brandprism/release-history/v0.1.0-preview.1.yaml",
   "docker/brandprism/release-history/v0.1.0-preview.2.json", "docker/brandprism/release-history/v0.1.0-preview.2.yaml",
   "docker/brandprism/release-history/v0.1.0-preview.3.json", "docker/brandprism/release-history/v0.1.0-preview.3.yaml",
+  "docker/brandprism/release-history/v0.1.0-preview.4.json", "docker/brandprism/release-history/v0.1.0-preview.4.yaml",
   "scripts/brandprism.mjs", "scripts/installation.mjs", "scripts/recovery-volume.mjs",
   ...["agent", "connect", "discover", "docker", "grid", "import", "local", "mcp", "pair", "scan", "stdio", "storage-check", "verify", "zip"]
     .map(name => "scripts/brandprism-" + name + ".mjs"),

@@ -30,7 +30,9 @@ const archived = [
   firstPreview,
   archivedRelease("v0.1.0-preview.2", "68f0cdb3567bf035c9fdd55719abfcc92439027d4e94fe68e162bca1ad4aa3b2"),
   archivedRelease("v0.1.0-preview.3", "7cb8b4fd8a9e54db11d6f911545c6d83ca1bafcbd4873d0648faba5bcc29878d"),
+  archivedRelease("v0.1.0-preview.4", "e4891bd5a8d0b7c8da58673daea3bed903e778a48e6f925e8c2328fb470eecbb"),
 ];
+export const rehearsalBaselines = Object.freeze([firstPreview.release.version, "v0.1.0-preview.3", "v0.1.0-preview.4"]);
 
 // archivedRelease normalizes Git checkout line endings only, never installed files.
 function archivedRelease(tag, sha256) {
@@ -89,8 +91,8 @@ function layout(rehearsal, home) {
     resolve(home) !== join(homedir(), "BrandPrism"),
     "Rehearsal requires a separate project, directory and loopback port.");
   const baseline = archived.find(row => row.release.version === from)?.release;
-  check(baseline && [firstPreview.release.version, "v0.1.0-preview.3"].includes(from),
-    "Choose a pinned rehearsal baseline from Preview 1 or Preview 3.");
+  check(baseline && rehearsalBaselines.includes(from),
+    "Choose a pinned rehearsal baseline from " + rehearsalBaselines.join(", ") + ".");
   const project = "brandprism-check-" + id;
   return { project, port: String(port), firstVolume: project + "_library", url: "http://127.0.0.1:" + port + "/", baseline };
 }

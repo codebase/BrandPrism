@@ -67,6 +67,7 @@ func failingServer(t *testing.T) (*httptest.Server, func(name string) int) {
 		handler.ServeHTTP(w, r)
 	}))
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	return server, func(name string) int {
 		mu.Lock()

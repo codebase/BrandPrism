@@ -1,6 +1,6 @@
 ## PhotoPrism — WebDAV Service Client
 
-**Last Updated:** December 6, 2026
+**Last Updated:** December 16, 2026
 
 ### Overview
 
@@ -8,7 +8,8 @@
 
 ### Main Responsibilities
 
-- Validate remote endpoints and every connected peer against `services-cidr`; cloud metadata and host agent addresses are always refused, and redirects are checked the same way and stop after 10 requests.
+- Connect directly to public destinations by default. For a trusted local server, configure `PHOTOPRISM_SERVICES_CIDR` with the specific IP addresses or narrow CIDRs it uses. This list replaces the public default for outbound services. The service checks every resolved address before connecting and verifies the peer. Link-local, multicast, unspecified, cloud metadata and host agent addresses are always refused.
+- Use the final service URL. Discovery accepts a successful response directly and ignores proxy environment variables. Saved WebDAV connections can follow redirects within the original scheme and host, including its port, subject to the 10-request limit.
 - Normalize remote paths and expose them as `pkg/fs.FileInfo` values.
 - Support uploads, downloads, deletes, and remote directory creation.
 - Enumerate remote directories for service folder browsing and sync refresh jobs.

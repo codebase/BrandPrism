@@ -18,8 +18,11 @@ import (
 
 var errServiceHostNotAllowed = errors.New("service host is not allowed by services-cidr")
 
-// dialContext opens the connections of service clients; tests may replace it.
-var dialContext = (&net.Dialer{}).DialContext
+// Service clients only dial approved IP literals. Tests use local fixtures.
+var (
+	lookupIP    = net.DefaultResolver.LookupNetIP
+	dialContext = (&net.Dialer{Timeout: 10 * time.Second}).DialContext
+)
 
 // ParseCIDRs parses comma-separated CIDR ranges and IPs.
 func ParseCIDRs(raw string) (result []*net.IPNet, err error) {
@@ -48,6 +51,9 @@ func ParseCIDRs(raw string) (result []*net.IPNet, err error) {
 		}
 	}
 
+	if len(result) == 0 {
+		return nil, errors.New("empty services-cidr list")
+	}
 	return result, nil
 }
 
@@ -70,17 +76,12 @@ func singleIPNet(ip net.IP) *net.IPNet {
 
 // IPAllowed reports whether an IP is allowed by the configured CIDR rules; cloud metadata addresses never are.
 func IPAllowed(ip net.IP, cidrs []*net.IPNet) bool {
-	if ip == nil || ip.IsUnspecified() {
-		return false
-	} else if addr, ok := netip.AddrFromSlice(ip); ok && safe.IsMetadataAddr(addr) {
-		return false
-	}
-
 	if len(cidrs) == 0 {
-		return true
+		return safe.IsPublicIP(ip)
 	}
 
-	if ip.IsMulticast() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() {
+	addr, ok := netip.AddrFromSlice(ip)
+	if !ok || safe.IsMetadataAddr(addr) || ip.IsUnspecified() || ip.IsMulticast() || ip.IsLinkLocalUnicast() {
 		return false
 	}
 
@@ -93,28 +94,10 @@ func IPAllowed(ip net.IP, cidrs []*net.IPNet) bool {
 	return false
 }
 
-// ValidateURLHost validates a URL host against the configured CIDR allowlist.
+// ValidateURLHost checks every address before accepting a remote service.
 func ValidateURLHost(u *url.URL, cidrs []*net.IPNet, timeout time.Duration) error {
-	if u == nil {
+	if u == nil || (u.Scheme != "http" && u.Scheme != "https") {
 		return errServiceHostNotAllowed
-	}
-
-	host := strings.TrimSpace(u.Hostname())
-
-	if host == "" {
-		return errServiceHostNotAllowed
-	}
-
-	if ip := net.ParseIP(host); ip != nil {
-		if IPAllowed(ip, cidrs) {
-			return nil
-		}
-
-		return errServiceHostNotAllowed
-	}
-
-	if len(cidrs) == 0 {
-		return nil
 	}
 
 	ctx := context.Background()
@@ -125,19 +108,61 @@ func ValidateURLHost(u *url.URL, cidrs []*net.IPNet, timeout time.Duration) erro
 		defer cancel()
 	}
 
-	addrs, err := net.DefaultResolver.LookupIPAddr(ctx, host)
+	_, err := serviceAddresses(ctx, u.Hostname(), cidrs)
+	return err
+}
 
-	if err != nil {
-		return err
+// Reject mixed answers as a unit. Never pass the hostname to the dialer after checking DNS.
+func serviceAddresses(ctx context.Context, host string, cidrs []*net.IPNet) ([]netip.Addr, error) {
+	if host == "" || strings.Contains(host, "%") {
+		return nil, errServiceHostNotAllowed
 	}
 
-	for _, addr := range addrs {
-		if IPAllowed(addr.IP, cidrs) {
-			return nil
+	var addrs []netip.Addr
+	if ip, err := netip.ParseAddr(host); err == nil {
+		addrs = []netip.Addr{ip}
+	} else {
+		dnsCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		defer cancel()
+		addrs, err = lookupIP(dnsCtx, "ip", host)
+		if err != nil || len(addrs) == 0 {
+			return nil, errServiceHostNotAllowed
 		}
 	}
+	for _, addr := range addrs {
+		if addr.Zone() != "" || !IPAllowed(addr.AsSlice(), cidrs) {
+			return nil, errServiceHostNotAllowed
+		}
+	}
+	return addrs, nil
+}
 
-	return errServiceHostNotAllowed
+func dialService(ctx context.Context, network, addr string, cidrs []*net.IPNet) (net.Conn, error) {
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return nil, errServiceHostNotAllowed
+	}
+	addrs, err := serviceAddresses(ctx, host, cidrs)
+	if err != nil {
+		return nil, err
+	}
+	for _, ip := range addrs {
+		var conn net.Conn
+		conn, err = dialContext(ctx, network, net.JoinHostPort(ip.Unmap().String(), port))
+		if err != nil {
+			if ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			continue
+		}
+		peer := peerIP(conn.RemoteAddr())
+		if !peer.Equal(ip.AsSlice()) || !IPAllowed(peer, cidrs) {
+			_ = conn.Close()
+			return nil, errServiceHostNotAllowed
+		}
+		return conn, nil
+	}
+	return nil, err
 }
 
 // peerIP returns the IP address of a connection peer without its zone, or nil if there is none.
@@ -157,25 +182,13 @@ func peerIP(addr net.Addr) net.IP {
 	return nil
 }
 
-// NewHTTPClient creates an outbound HTTP client with optional CIDR restrictions and a redirect limit.
+// NewHTTPClient connects directly so a proxy cannot resolve the service host independently.
 func NewHTTPClient(timeout time.Duration, cidrs []*net.IPNet) *http.Client {
 	return &http.Client{
 		Timeout: timeout,
 		Transport: &http.Transport{
-			Proxy: http.ProxyFromEnvironment,
 			DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
-				conn, err := dialContext(ctx, network, addr)
-
-				if err != nil {
-					return nil, err
-				}
-
-				if !IPAllowed(peerIP(conn.RemoteAddr()), cidrs) {
-					_ = conn.Close()
-					return nil, errServiceHostNotAllowed
-				}
-
-				return conn, nil
+				return dialService(ctx, network, addr, cidrs)
 			},
 		},
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
@@ -183,6 +196,9 @@ func NewHTTPClient(timeout time.Duration, cidrs []*net.IPNet) *http.Client {
 				return err
 			}
 
+			if len(via) == 0 || req.URL.Scheme != via[0].URL.Scheme || !strings.EqualFold(req.URL.Host, via[0].URL.Host) {
+				return errServiceHostNotAllowed
+			}
 			return ValidateURLHost(req.URL, cidrs, 5*time.Second)
 		},
 	}
