@@ -43,7 +43,7 @@ func stallTestServer(t *testing.T, handler func(w http.ResponseWriter, r *http.R
 	t.Cleanup(server.Close)
 	t.Cleanup(func() { close(release) })
 
-	c, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+	c, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 
 	return c
@@ -293,7 +293,7 @@ func TestClient_timeoutContext(t *testing.T) {
 		{"NoOverride", TimeoutLow, -1, 0},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			client, err := NewClient("http://127.0.0.1:1/", "", "", c.timeout, "")
+			client, err := NewClient("http://127.0.0.1:1/", "", "", c.timeout, testLoopbackCIDR)
 			require.NoError(t, err)
 			ctx, cancel := client.timeoutContext(c.arg)
 			defer cancel()

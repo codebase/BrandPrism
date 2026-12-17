@@ -18,6 +18,9 @@ const secondCompose = readFileSync(new URL(secondPath + ".yaml", import.meta.url
 const thirdPath = "../../docker/brandprism/release-history/v0.1.0-preview.3";
 const third = JSON.parse(readFileSync(new URL(thirdPath + ".json", import.meta.url)));
 const thirdCompose = readFileSync(new URL(thirdPath + ".yaml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+const fourthPath = "../../docker/brandprism/release-history/v0.1.0-preview.4";
+const fourth = JSON.parse(readFileSync(new URL(fourthPath + ".json", import.meta.url)));
+const fourthCompose = readFileSync(new URL(fourthPath + ".yaml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const first = "brandprism-local_library";
 const sha = text => createHash("sha256").update(text).digest("hex");
 const image = release => "brandprism-local:" + release.index.slice(7);
@@ -231,9 +234,9 @@ test("rehearsals require a separate home, project and unprivileged port", async 
   }
 });
 
-for (const from of [undefined, "v0.1.0-preview.3"]) {
+for (const baseline of [preview, third, fourth]) {
+  const from = baseline === preview ? undefined : baseline.version;
   test("isolated rehearsal from " + (from ?? "default Preview 1") + " recovers a failed boot and restores the upgraded database", async t => {
-    const baseline = from ? third : preview;
     const id = "1234567890abcdef";
     const f = fixture(t, "amd64", { id, port: 24711, from });
     f.images.set(image(baseline), baseline.amd64.id);
@@ -280,6 +283,7 @@ test("archived preview reproduces the shipped Compose bytes and rejects substitu
 const historical = [
   [second, secondCompose, "68f0cdb3567bf035c9fdd55719abfcc92439027d4e94fe68e162bca1ad4aa3b2"],
   [third, thirdCompose, "7cb8b4fd8a9e54db11d6f911545c6d83ca1bafcbd4873d0648faba5bcc29878d"],
+  [fourth, fourthCompose, "e4891bd5a8d0b7c8da58673daea3bed903e778a48e6f925e8c2328fb470eecbb"],
 ];
 for (const [release, bytes, checksum] of historical) {
   test(release.version + " keeps its shipped manifest and exact archive identities across catalog changes", () => {

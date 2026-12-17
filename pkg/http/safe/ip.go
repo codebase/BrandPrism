@@ -45,6 +45,11 @@ var (
 	ipv4TranslatedPrefix = netip.MustParsePrefix("::ffff:0:0:0/96")
 )
 
+// IsPublicIP applies the download policy to an outbound service destination.
+func IsPublicIP(ip net.IP) bool {
+	return !isPrivateOrDisallowedIP(ip)
+}
+
 // isPrivateOrDisallowedIP reports whether ip is not a public unicast address, or is invalid.
 func isPrivateOrDisallowedIP(ip net.IP) bool {
 	addr, ok := netip.AddrFromSlice(ip)

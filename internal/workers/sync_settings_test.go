@@ -48,6 +48,7 @@ func TestSync_StartSettingsChanged(t *testing.T) {
 			handler.ServeHTTP(w, r)
 		}))
 		t.Cleanup(server.Close)
+		allowWorkerDAV(t, server)
 
 		a = newSyncAccount(t, func(m *entity.Service) {
 			m.AccURL, m.AccTimeout, m.SyncStatus, m.SyncPath = server.URL+"/", "low", status, "/old"

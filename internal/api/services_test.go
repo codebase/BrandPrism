@@ -2,19 +2,39 @@ package api
 
 import (
 	"fmt"
+	"net"
 	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/tidwall/gjson"
+	"golang.org/x/net/webdav"
 
+	"github.com/photoprism/photoprism/internal/config"
 	"github.com/photoprism/photoprism/internal/entity"
 	"github.com/photoprism/photoprism/internal/entity/query"
 	"github.com/photoprism/photoprism/pkg/clean"
 	"github.com/photoprism/photoprism/pkg/i18n"
 )
+
+func localServiceURL(t *testing.T, conf *config.Config) string {
+	t.Helper()
+
+	remote := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(remote, "Photos", "Album"), 0o700))
+	server := httptest.NewServer(&webdav.Handler{FileSystem: webdav.Dir(remote), LockSystem: webdav.NewMemLS()})
+	t.Cleanup(server.Close)
+
+	previous := conf.Options().ServicesCIDR
+	conf.Options().ServicesCIDR = server.Listener.Addr().(*net.TCPAddr).IP.String()
+	t.Cleanup(func() { conf.Options().ServicesCIDR = previous })
+	return server.URL + "/"
+}
 
 func TestGetService(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
@@ -37,14 +57,15 @@ func TestGetService(t *testing.T) {
 
 func TestGetServiceFolders(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
-		app, router, _ := NewApiTest()
+		app, router, conf := NewApiTest()
+		account := &entity.Service{AccName: "Folder test", AccType: "webdav", AccURL: localServiceURL(t, conf)}
+		require.NoError(t, account.Create())
+		t.Cleanup(func() { entity.UnscopedDb().Unscoped().Delete(account) })
+
 		GetServiceFolders(router)
-		r := PerformRequest(app, "GET", "/api/v1/services/1000000/folders")
-		count := gjson.Get(r.Body.String(), "#")
-		assert.LessOrEqual(t, int64(2), count.Int())
-		val := gjson.Get(r.Body.String(), "0.abs")
-		assert.Equal(t, "/Photos", val.String())
-		assert.Equal(t, http.StatusOK, r.Code)
+		r := PerformRequest(app, "GET", fmt.Sprintf("/api/v1/services/%d/folders", account.ID))
+		require.Equal(t, http.StatusOK, r.Code, r.Body.String())
+		assert.Equal(t, []any{"/", "/Photos", "/Photos/Album"}, gjson.Get(r.Body.String(), "#.abs").Value())
 	})
 	t.Run("NotFound", func(t *testing.T) {
 		app, router, _ := NewApiTest()
@@ -66,9 +87,17 @@ func TestCreateService(t *testing.T) {
 		assert.Equal(t, http.StatusBadRequest, r.Code)
 	})
 	t.Run("ConnectFailed", func(t *testing.T) {
-		app, router, _ := NewApiTest()
+		app, router, conf := NewApiTest()
+		previous := conf.Options().ServicesCIDR
+		conf.Options().ServicesCIDR = ""
+		t.Cleanup(func() { conf.Options().ServicesCIDR = previous })
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			t.Error("discovery contacted a loopback service without an explicit allowlist")
+			w.WriteHeader(http.StatusForbidden)
+		}))
+		t.Cleanup(server.Close)
 		AddService(router)
-		r := PerformRequestWithBody(app, "POST", "/api/v1/services", `{"AccName": "CreateTest1", "AccOwner": "Test", "AccUrl": "http://webdav123/", "AccType": "webdav",
+		r := PerformRequestWithBody(app, "POST", "/api/v1/services", `{"AccName": "CreateTest1", "AccOwner": "Test", "AccUrl": "`+server.URL+`/", "AccType": "webdav",
 "AccKey": "123", "AccUser": "testuser", "AccPass": "testpasswd", "AccError": "", "AccShare": false, "AccSync": false, "RetryLimit": 3, "SharePath": "", "ShareSize": "", "ShareExpires": 0,
 "SyncPath": "", "SyncInterval": 3, "SyncUpload": false, "SyncDownload": false, "SyncFilenames": false, "SyncRaw": false}`)
 		val := gjson.Get(r.Body.String(), "error")
@@ -76,9 +105,10 @@ func TestCreateService(t *testing.T) {
 		assert.Equal(t, http.StatusBadRequest, r.Code)
 	})
 	t.Run("Success", func(t *testing.T) {
-		app, router, _ := NewApiTest()
+		app, router, conf := NewApiTest()
+		endpoint := localServiceURL(t, conf)
 		AddService(router)
-		r := PerformRequestWithBody(app, "POST", "/api/v1/services", `{"AccName": "CreateTest", "AccOwner": "Test", "AccUrl": "http://dummy-webdav/", "AccType": "webdav",
+		r := PerformRequestWithBody(app, "POST", "/api/v1/services", `{"AccName": "CreateTest", "AccOwner": "Test", "AccUrl": "`+endpoint+`", "AccType": "webdav",
 "AccKey": "123", "AccUser": "admin", "AccPass": "photoprism", "AccError": "", "AccShare": false, "AccSync": false, "RetryLimit": 3, "SharePath": "", "ShareSize": "", "ShareExpires": 0,
 "SyncPath": "", "SyncInterval": 3, "SyncUpload": false, "SyncDownload": false, "SyncFilenames": false, "SyncRaw": false}`)
 		val := gjson.Get(r.Body.String(), "AccOwner")
@@ -91,9 +121,10 @@ func TestCreateService(t *testing.T) {
 }
 
 func TestUpdateService(t *testing.T) {
-	app, router, _ := NewApiTest()
+	app, router, conf := NewApiTest()
+	endpoint := localServiceURL(t, conf)
 	AddService(router)
-	r := PerformRequestWithBody(app, "POST", "/api/v1/services", `{"AccName": "CreateTest3", "AccOwner": "TestUpdate", "AccUrl": "http://dummy-webdav/", "AccType": "webdav",
+	r := PerformRequestWithBody(app, "POST", "/api/v1/services", `{"AccName": "CreateTest3", "AccOwner": "TestUpdate", "AccUrl": "`+endpoint+`", "AccType": "webdav",
 "AccKey": "123", "AccUser": "admin", "AccPass": "photoprism", "AccError": "", "AccShare": false, "AccSync": false, "RetryLimit": 3, "SharePath": "", "ShareSize": "", "ShareExpires": 0,
 "SyncPath": "", "SyncInterval": 5, "SyncUpload": false, "SyncDownload": false, "SyncFilenames": false, "SyncRaw": false}`)
 	val := gjson.Get(r.Body.String(), "AccOwner")
@@ -101,7 +132,7 @@ func TestUpdateService(t *testing.T) {
 	val2 := gjson.Get(r.Body.String(), "SyncInterval")
 	assert.Equal(t, int64(5), val2.Int())
 	val3 := gjson.Get(r.Body.String(), "AccName")
-	assert.Equal(t, "Dummy-Webdav", val3.String())
+	assert.Equal(t, strings.TrimSuffix(strings.TrimPrefix(endpoint, "http://"), "/"), val3.String())
 	assert.Equal(t, http.StatusCreated, r.Code)
 	id := gjson.Get(r.Body.String(), "ID").String()
 
@@ -189,9 +220,10 @@ func TestUpdateService(t *testing.T) {
 }
 
 func TestDeleteService(t *testing.T) {
-	app, router, _ := NewApiTest()
+	app, router, conf := NewApiTest()
+	endpoint := localServiceURL(t, conf)
 	AddService(router)
-	r := PerformRequestWithBody(app, "POST", "/api/v1/services", `{"AccName": "DeleteTest", "AccOwner": "TestDelete", "AccUrl": "http://dummy-webdav/", "AccType": "webdav",
+	r := PerformRequestWithBody(app, "POST", "/api/v1/services", `{"AccName": "DeleteTest", "AccOwner": "TestDelete", "AccUrl": "`+endpoint+`", "AccType": "webdav",
 "AccKey": "123", "AccUser": "admin", "AccPass": "photoprism", "AccError": "", "AccShare": false, "AccSync": false, "RetryLimit": 3, "SharePath": "", "ShareSize": "", "ShareExpires": 0,
 "SyncPath": "", "SyncInterval": 5, "SyncUpload": false, "SyncDownload": false, "SyncFilenames": false, "SyncRaw": false}`)
 	assert.Equal(t, http.StatusCreated, r.Code)

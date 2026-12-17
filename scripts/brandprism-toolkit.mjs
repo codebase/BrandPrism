@@ -22,6 +22,8 @@ const files = [
   "docker/brandprism/release-history/v0.1.0-preview.2.yaml",
   "docker/brandprism/release-history/v0.1.0-preview.3.json",
   "docker/brandprism/release-history/v0.1.0-preview.3.yaml",
+  "docker/brandprism/release-history/v0.1.0-preview.4.json",
+  "docker/brandprism/release-history/v0.1.0-preview.4.yaml",
   "scripts/brandprism-agent.mjs",
   "scripts/brandprism-connect.mjs",
   "scripts/brandprism-discover.mjs",

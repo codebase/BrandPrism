@@ -1,7 +1,6 @@
 package service
 
 import (
-	"net"
 	"net/url"
 	"slices"
 	"strings"
@@ -47,25 +46,16 @@ func (h Heuristic) MatchDomain(match string) bool {
 	return slices.Contains(h.Domains, match)
 }
 
-// Discover returns the first matching endpoint URL for the heuristic.
-func (h Heuristic) Discover(rawUrl, user string, allowedCIDRs []*net.IPNet) *url.URL {
-	u, err := url.Parse(rawUrl)
-
-	if err != nil {
-		return nil
-	}
-
-	if h.TestRequest(h.Method, u.String(), allowedCIDRs) {
-		return u
-	}
-
+// candidates preserves the submitted path first, then tries known paths on the same service.
+func (h Heuristic) candidates(u *url.URL, user string) []*url.URL {
+	paths := []*url.URL{u}
 	for _, p := range h.Paths {
-		u.Path = strings.ReplaceAll(p, "{user}", user)
-
-		if h.TestRequest(h.Method, u.String(), allowedCIDRs) {
-			return u
+		next := *u
+		next.Path = strings.ReplaceAll(p, "{user}", user)
+		next.RawPath = ""
+		if next.Path != u.Path {
+			paths = append(paths, &next)
 		}
 	}
-
-	return nil
+	return paths
 }

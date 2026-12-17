@@ -9,6 +9,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -18,6 +19,7 @@ import (
 	"github.com/emersion/go-webdav"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	xwebdav "golang.org/x/net/webdav"
 
 	"github.com/photoprism/photoprism/internal/service"
 	"github.com/photoprism/photoprism/pkg/clean"
@@ -27,10 +29,33 @@ import (
 )
 
 const (
-	testUrl  = "http://dummy-webdav/"
-	testUser = "admin"
-	testPass = "photoprism"
+	testLoopbackCIDR = "127.0.0.1,::1"
+	testUrl          = "http://dummy-webdav/"
+	testUser         = "admin"
+	testPass         = "photoprism"
 )
+
+// localDAVURL provides a writable WebDAV tree without relying on an external service.
+func localDAVURL(t *testing.T) string {
+	t.Helper()
+
+	remote := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(remote, "Photos", "Album"), fs.ModeDir))
+	photo, err := os.ReadFile("testdata/example.jpg")
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(filepath.Join(remote, "Photos", "example.jpg"), photo, fs.ModeFile))
+
+	handler := &xwebdav.Handler{FileSystem: xwebdav.Dir(remote), LockSystem: xwebdav.NewMemLS()}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if user, pass, ok := r.BasicAuth(); !ok || user != testUser || pass != testPass {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		handler.ServeHTTP(w, r)
+	}))
+	t.Cleanup(server.Close)
+	return server.URL + "/"
+}
 
 // testWebDAVEntry represents a directory entry returned by the test WebDAV server.
 type testWebDAVEntry struct {
@@ -310,13 +335,18 @@ func TestClientUrl(t *testing.T) {
 
 func TestNewClient(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
-		c, err := NewClient(testUrl, testUser, testPass, TimeoutLow, "")
+		c, err := NewClient(localDAVURL(t), testUser, testPass, TimeoutLow, testLoopbackCIDR)
 
 		if err != nil {
 			t.Fatal(err)
 		}
 
 		assert.IsType(t, &Client{}, c)
+	})
+	t.Run("LoopbackDeniedByDefault", func(t *testing.T) {
+		c, err := NewClient("http://127.0.0.1/", "", "", TimeoutLow, "")
+		assert.Nil(t, c)
+		assert.ErrorContains(t, err, "services-cidr")
 	})
 	t.Run("InvalidCIDR", func(t *testing.T) {
 		c, err := NewClient(testUrl, testUser, testPass, TimeoutLow, "not-a-cidr")
@@ -326,7 +356,7 @@ func TestNewClient(t *testing.T) {
 }
 
 func TestClient_Files(t *testing.T) {
-	c, err := NewClient(testUrl, testUser, testPass, TimeoutLow, "")
+	c, err := NewClient(localDAVURL(t), testUser, testPass, TimeoutLow, testLoopbackCIDR)
 
 	if err != nil {
 		t.Fatal(err)
@@ -359,7 +389,7 @@ func TestClient_Files(t *testing.T) {
 }
 
 func TestClient_Directories(t *testing.T) {
-	c, err := NewClient(testUrl, testUser, testPass, TimeoutLow, "")
+	c, err := NewClient(localDAVURL(t), testUser, testPass, TimeoutLow, testLoopbackCIDR)
 
 	if err != nil {
 		t.Fatal(err)
@@ -374,15 +404,11 @@ func TestClient_Directories(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		if len(dirs) == 0 {
-			t.Fatal("no directories found")
-		}
-
-		assert.IsType(t, fs.FileInfo{}, dirs[0])
-		assert.Equal(t, "Photos", dirs[0].Name)
-		assert.Equal(t, "/Photos", dirs[0].Abs)
-		assert.Equal(t, true, dirs[0].Dir)
-		assert.Equal(t, int64(0), dirs[0].Size)
+		// The local WebDAV server includes the requested collection itself.
+		require.Equal(t, []string{"/", "/Photos"}, dirs.Abs())
+		assert.Equal(t, "Photos", dirs[1].Name)
+		assert.True(t, dirs[1].Dir)
+		assert.Equal(t, int64(0), dirs[1].Size)
 	})
 	t.Run("Recursive", func(t *testing.T) {
 		dirs, err := c.Directories("", true, 0)
@@ -391,9 +417,7 @@ func TestClient_Directories(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		if len(dirs) < 2 {
-			t.Fatal("at least 2 directories expected")
-		}
+		assert.Equal(t, []string{"/", "/Photos", "/Photos/Album"}, dirs.Abs())
 	})
 }
 
@@ -404,7 +428,7 @@ func TestClient_DirectoriesDepthFallback(t *testing.T) {
 		server := newTestWebDAVServer(false)
 		t.Cleanup(server.Close)
 
-		client, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+		client, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 		require.NoError(t, err)
 
 		dirs, err := client.Directories("", true, MaxRequestDuration)
@@ -415,7 +439,7 @@ func TestClient_DirectoriesDepthFallback(t *testing.T) {
 		server := newTestWebDAVServer(true)
 		t.Cleanup(server.Close)
 
-		client, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+		client, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 		require.NoError(t, err)
 
 		dirs, err := client.Directories("", true, MaxRequestDuration)
@@ -430,7 +454,7 @@ func TestClient_DirectoriesDepthFallback(t *testing.T) {
 		})
 		t.Cleanup(server.Close)
 
-		client, err := NewClient(server.URL+"/", testUser, testPass, TimeoutLow, "")
+		client, err := NewClient(server.URL+"/", testUser, testPass, TimeoutLow, testLoopbackCIDR)
 		require.NoError(t, err)
 
 		dirs, err := client.Directories("", true, MaxRequestDuration)
@@ -446,7 +470,7 @@ func TestClient_DirectoriesDepthFallback(t *testing.T) {
 		})
 		t.Cleanup(server.Close)
 
-		client, err := NewClient(server.URL+"/dav/", testUser, testPass, TimeoutLow, "")
+		client, err := NewClient(server.URL+"/dav/", testUser, testPass, TimeoutLow, testLoopbackCIDR)
 		require.NoError(t, err)
 
 		dirs, err := client.Directories("", true, MaxRequestDuration)
@@ -463,7 +487,7 @@ func TestClient_DirectoriesDepthFallback(t *testing.T) {
 			})
 			t.Cleanup(server.Close)
 
-			client, err := NewClient(server.URL+"/~user/.dav/", "", "", TimeoutLow, "")
+			client, err := NewClient(server.URL+"/~user/.dav/", "", "", TimeoutLow, testLoopbackCIDR)
 			require.NoError(t, err)
 
 			dirs, err := client.Directories("", true, MaxRequestDuration)
@@ -490,7 +514,7 @@ func TestClient_DirectoriesDepthFallback_DeduplicatesEntries(t *testing.T) {
 	})
 	t.Cleanup(server.Close)
 
-	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 
 	dirs, err := client.Directories("Photos", true, MaxRequestDuration)
@@ -502,7 +526,7 @@ func TestClient_FilesExcludeHiddenEntries(t *testing.T) {
 	server := newTestWebDAVServer(false)
 	t.Cleanup(server.Close)
 
-	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 
 	t.Run("NonRecursive", func(t *testing.T) {
@@ -528,7 +552,7 @@ func TestClient_OperationTimeouts(t *testing.T) {
 	server := newSlowWebDAVServer(200*time.Millisecond, false)
 	t.Cleanup(server.Close)
 
-	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 	client.timeout = 25 * time.Millisecond
 
@@ -568,7 +592,7 @@ func TestNewTransferHTTPClient(t *testing.T) {
 	redirectUrl = "http://127.0.0.2:" + port + "/target"
 
 	t.Run("PeerAllowed", func(t *testing.T) {
-		cidrs, err := service.ParseCIDRs("127.0.0.0/8")
+		cidrs, err := service.ParseCIDRs(testLoopbackCIDR)
 		require.NoError(t, err)
 
 		resp, err := newTransferHTTPClient(cidrs).Get(server.URL)
@@ -588,7 +612,7 @@ func TestNewTransferHTTPClient(t *testing.T) {
 		assert.ErrorContains(t, err, "services-cidr")
 	})
 	t.Run("RedirectRefused", func(t *testing.T) {
-		cidrs, err := service.ParseCIDRs("127.0.0.1")
+		cidrs, err := service.ParseCIDRs(testLoopbackCIDR)
 		require.NoError(t, err)
 
 		resp, err := newTransferHTTPClient(cidrs).Get(server.URL + "/redirect")
@@ -604,7 +628,7 @@ func TestClient_TransferOperationsIgnoreServiceTimeout(t *testing.T) {
 	server := newSlowWebDAVServer(200*time.Millisecond, false)
 	t.Cleanup(server.Close)
 
-	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 	client.timeout = 25 * time.Millisecond
 
@@ -628,7 +652,7 @@ func TestClient_TransferOperationsIgnoreSlowResponseHeaders(t *testing.T) {
 	server := newSlowWebDAVServer(200*time.Millisecond, true)
 	t.Cleanup(server.Close)
 
-	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 	client.timeout = 25 * time.Millisecond
 
@@ -645,7 +669,7 @@ func TestClient_TransferOperationsIgnoreSlowResponseHeaders(t *testing.T) {
 }
 
 func TestClient_UploadAndDelete(t *testing.T) {
-	c, err := NewClient(testUrl, testUser, testPass, TimeoutLow, "")
+	c, err := NewClient(localDAVURL(t), testUser, testPass, TimeoutLow, testLoopbackCIDR)
 
 	if err != nil {
 		t.Fatal(err)
@@ -665,7 +689,7 @@ func TestClient_UploadAndDelete(t *testing.T) {
 }
 
 func TestClient_Download(t *testing.T) {
-	c, err := NewClient(testUrl, testUser, testPass, TimeoutDefault, "")
+	c, err := NewClient(localDAVURL(t), testUser, testPass, TimeoutDefault, testLoopbackCIDR)
 
 	if err != nil {
 		t.Fatal(err)
@@ -700,7 +724,7 @@ func TestClient_Download(t *testing.T) {
 }
 
 func TestClient_DownloadDir(t *testing.T) {
-	c, err := NewClient(testUrl, testUser, testPass, TimeoutLow, "")
+	c, err := NewClient(localDAVURL(t), testUser, testPass, TimeoutLow, testLoopbackCIDR)
 
 	if err != nil {
 		t.Fatal(err)
@@ -756,7 +780,7 @@ func TestClient_DownloadLimit(t *testing.T) {
 
 	newClient := func(t *testing.T) *Client {
 		t.Helper()
-		c, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+		c, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 		require.NoError(t, err)
 		return c
 	}
@@ -831,7 +855,7 @@ func TestClient_Upload(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 
-	client, err := NewClient(server.URL+"/dav/", testUser, testPass, TimeoutLow, "")
+	client, err := NewClient(server.URL+"/dav/", testUser, testPass, TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 
 	src := fs.Abs("testdata/example.jpg")
@@ -873,7 +897,7 @@ func TestClient_Upload(t *testing.T) {
 		// A connection that fails is unavailable as well.
 		closed := httptest.NewServer(http.NotFoundHandler())
 		closed.Close()
-		offline, err := NewClient(closed.URL+"/dav/", testUser, testPass, TimeoutLow, "")
+		offline, err := NewClient(closed.URL+"/dav/", testUser, testPass, TimeoutLow, testLoopbackCIDR)
 		require.NoError(t, err)
 		assert.ErrorIs(t, offline.Upload(src, "folder/offline.jpg"), ErrUnavailable)
 	})
@@ -900,14 +924,14 @@ func TestClient_Upload(t *testing.T) {
 
 func TestClient_resolveHref(t *testing.T) {
 	t.Run("EndpointPath", func(t *testing.T) {
-		client, err := NewClient("http://127.0.0.1:1/dav/", testUser, testPass, TimeoutLow, "")
+		client, err := NewClient("http://127.0.0.1:1/dav/", testUser, testPass, TimeoutLow, testLoopbackCIDR)
 		require.NoError(t, err)
 		href := client.resolveHref("folder/example.jpg")
 		assert.Equal(t, "/dav/folder/example.jpg", href.Path)
 		assert.Equal(t, testUser, href.User.Username())
 	})
 	t.Run("EmptyPath", func(t *testing.T) {
-		client, err := NewClient("http://127.0.0.1:1", "", "", TimeoutLow, "")
+		client, err := NewClient("http://127.0.0.1:1", "", "", TimeoutLow, testLoopbackCIDR)
 		require.NoError(t, err)
 		href := client.resolveHref("example.jpg")
 		assert.Equal(t, "http://127.0.0.1:1/example.jpg", href.String())
@@ -937,10 +961,15 @@ func TestClient_CheckDownloadSize(t *testing.T) {
 
 func TestClient_LongNameKeepsReason(t *testing.T) {
 	// A long local name is bounded in these messages, so the reason after it survives a stored error.
-	client, err := NewClient("http://127.0.0.1:1/", "", "", TimeoutLow, "")
+	client, err := NewClient("http://127.0.0.1:1/", "", "", TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 
-	notFolder := filepath.Join(t.TempDir(), strings.Repeat("\xff", 250))
+	longName := strings.Repeat("\xff", 250)
+	if runtime.GOOS == "darwin" || runtime.GOOS == "windows" {
+		// These filesystems require a valid Unicode filename.
+		longName = strings.Repeat("x", 250)
+	}
+	notFolder := filepath.Join(t.TempDir(), longName)
 	require.NoError(t, os.WriteFile(notFolder, []byte("file"), fs.ModeFile))
 
 	t.Run("NotAFolder", func(t *testing.T) {
@@ -954,7 +983,7 @@ func TestClient_LongNameKeepsReason(t *testing.T) {
 		assert.Contains(t, clean.ErrorBytes(err, txt.ClipError), "not a directory")
 	})
 	t.Run("SourceNotFound", func(t *testing.T) {
-		err := client.Upload(filepath.Join(t.TempDir(), strings.Repeat("\xff", 250)), "/photo.jpg")
+		err := client.Upload(filepath.Join(t.TempDir(), longName), "/photo.jpg")
 		require.Error(t, err)
 		assert.Contains(t, clean.ErrorBytes(err, txt.ClipError), "not found")
 	})
@@ -988,7 +1017,7 @@ func TestClient_DeleteHidden(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 
-	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 
 	// Copies in folders that are hidden locally can be removed, dot-directories and unsafe paths cannot.

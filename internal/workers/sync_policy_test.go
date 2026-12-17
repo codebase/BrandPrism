@@ -23,6 +23,8 @@ import (
 
 // TestSyncPathPolicy checks queued uploads/downloads and continued progress after exclusions.
 func TestSyncPathPolicy(t *testing.T) {
+	isolateShareAccounts(t)
+
 	conf := config.TestConfig()
 	options := *conf.Options()
 
@@ -49,6 +51,7 @@ func TestSyncPathPolicy(t *testing.T) {
 	}))
 
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	a := entity.Service{AccName: "Path Policy", AccURL: server.URL + "/", AccType: "webdav", AccShare: true, SyncPath: "/", SyncRaw: true, SyncFilenames: true, AccTimeout: "low", RetryLimit: 3}
 	require.NoError(t, entity.Db().Create(&a).Error)

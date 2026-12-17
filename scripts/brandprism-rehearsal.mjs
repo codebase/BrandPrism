@@ -7,12 +7,11 @@ import { createHash, randomBytes } from "node:crypto";
 import { mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { manage } from "./brandprism.mjs";
+import { manage, rehearsalBaselines as baselines } from "./brandprism.mjs";
 import { status } from "./brandprism-local.mjs";
 
 const random = (bytes = 32) => randomBytes(bytes).toString("hex");
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
-const baselines = ["v0.1.0-preview.1", "v0.1.0-preview.3"];
 
 export function testLibrary(url) {
   assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/$/);

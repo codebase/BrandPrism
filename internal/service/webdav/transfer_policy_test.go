@@ -44,7 +44,7 @@ func TestClient_TransferPolicy(t *testing.T) {
 
 	t.Cleanup(server.Close)
 
-	client, err := NewClient(server.URL+"/.config/", "", "", TimeoutLow, "")
+	client, err := NewClient(server.URL+"/.config/", "", "", TimeoutLow, testLoopbackCIDR)
 
 	require.NoError(t, err)
 
@@ -158,7 +158,7 @@ func TestClient_DownloadDirTargets(t *testing.T) {
 	handler := &webdav.Handler{FileSystem: webdav.Dir(remote), LockSystem: webdav.NewMemLS()}
 	server := httptest.NewServer(handler)
 	t.Cleanup(server.Close)
-	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 	local := t.TempDir()
 	require.NoError(t, fs.MkdirAll(filepath.Join(local, "operator-storage")))

@@ -60,6 +60,7 @@ func TestSyncYaml(t *testing.T) {
 	}))
 
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	a := entity.Service{AccName: "Sync YAML", AccURL: server.URL + "/", AccType: "webdav", AccSync: true, SyncPath: "/", SyncFilenames: true, AccTimeout: "low", RetryLimit: 3}
 	require.NoError(t, entity.Db().Create(&a).Error)
@@ -226,6 +227,8 @@ func TestSyncYaml(t *testing.T) {
 
 // TestShareYaml checks that manual uploads keep YAML sidecar files queued while the account does not sync them.
 func TestShareYaml(t *testing.T) {
+	isolateShareAccounts(t)
+
 	conf := config.TestConfig()
 	options := *conf.Options()
 
@@ -252,6 +255,7 @@ func TestShareYaml(t *testing.T) {
 	}))
 
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	a := entity.Service{AccName: "Share YAML", AccURL: server.URL + "/", AccType: "webdav", AccShare: true, SharePath: "/", AccTimeout: "low", RetryLimit: 3}
 	require.NoError(t, entity.Db().Create(&a).Error)

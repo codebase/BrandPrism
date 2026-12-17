@@ -972,7 +972,7 @@ var Flags = CliFlags{
 		}}, {
 		Flag: &cli.StringFlag{
 			Name:    "services-cidr",
-			Usage:   "comma-separated `CIDR` ranges or IPs allowed for outbound service connections, e.g. 172.18.0.0/16",
+			Usage:   "comma-separated `CIDR` ranges or IPs for outbound services, replacing the public-only default",
 			EnvVars: EnvVars("SERVICES_CIDR"),
 		}}, {
 		Flag: &cli.BoolFlag{

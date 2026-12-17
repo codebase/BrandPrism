@@ -1,61 +1,77 @@
 package service
 
 import (
+	"context"
+	"crypto/tls"
 	"net"
 	"net/http"
+	"net/netip"
+	"net/url"
+	"strconv"
 	"time"
-
-	"github.com/photoprism/photoprism/pkg/http/safe"
 )
 
-// TestRequest makes a test request to the given URL and returns true if successful.
-func (h Heuristic) TestRequest(method, rawUrl string, allowedCIDRs []*net.IPNet) bool {
-	u, err := safe.URL(rawUrl)
+// discover checks candidate paths on a single approved set of destinations.
+// Keep the original name for virtual hosting and certificate verification only.
+func (h Heuristic) discover(u *url.URL, user string, cidrs []*net.IPNet) *url.URL {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
 
+	scheme, port := "https", uint16(443)
+	switch u.Scheme {
+	case "http":
+		scheme, port = "http", 80
+	case "https":
+	default:
+		return nil
+	}
+	if p := u.Port(); p != "" {
+		n, err := strconv.ParseUint(p, 10, 16)
+		if err != nil || n == 0 {
+			return nil
+		}
+		port = uint16(n)
+	}
+
+	addrs, err := serviceAddresses(ctx, u.Hostname(), cidrs)
 	if err != nil {
-		return false
+		return nil
 	}
 
-	if validateErr := ValidateURLHost(u, allowedCIDRs, 5*time.Second); validateErr != nil {
-		return false
+	client := NewHTTPClient(30*time.Second, cidrs)
+	defer client.CloseIdleConnections()
+	client.Transport.(*http.Transport).TLSClientConfig = &tls.Config{
+		MinVersion: tls.VersionTLS12,
+		ServerName: u.Hostname(),
 	}
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 
-	req, err := http.NewRequest(method, rawUrl, nil)
-
-	if err != nil {
-		return false
-	}
-
-	// Add custom request headers:
-	// https://github.com/photoprism/photoprism/pull/4608
-	if len(h.Headers) > 0 {
-		for key, val := range h.Headers {
-			req.Header.Add(key, val)
+	candidates := h.candidates(u, user)
+	for _, ip := range addrs {
+		origin := scheme + "://" + netip.AddrPortFrom(ip.Unmap(), port).String()
+		for _, candidate := range candidates {
+			req, err := http.NewRequestWithContext(ctx, h.Method, origin, nil)
+			if err != nil {
+				return nil
+			}
+			req.Host = u.Host
+			req.URL.Path, req.URL.RawPath, req.URL.RawQuery = candidate.Path, candidate.RawPath, candidate.RawQuery
+			if u.User != nil {
+				password, _ := u.User.Password()
+				req.SetBasicAuth(u.User.Username(), password)
+			}
+			for key, val := range h.Headers {
+				req.Header.Set(key, val)
+			}
+			resp, err := client.Do(req)
+			if err != nil {
+				break
+			}
+			_ = resp.Body.Close()
+			if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+				return candidate
+			}
 		}
 	}
-
-	// Create new http.Client instance.
-	//
-	// NOTE: Timeout specifies a time limit for requests made by
-	// this Client. The timeout includes connection time, any
-	// redirects, and reading the response body. The timer remains
-	// running after Get, Head, Post, or Do return and will
-	// interrupt reading of the Response.Body.
-	client := NewHTTPClient(30*time.Second, allowedCIDRs)
-
-	// Send request to see if it fails.
-	//
-	// #nosec G704 Request URL was validated via ValidateURLHost and client
-	// transport enforces CIDR restrictions for direct/redirected connections.
-	if resp, reqErr := client.Do(req); reqErr != nil {
-		return false
-	} else {
-		_ = resp.Body.Close()
-
-		if resp.StatusCode < 400 {
-			return true
-		}
-	}
-
-	return false
+	return nil
 }

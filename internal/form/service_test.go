@@ -46,8 +46,7 @@ func TestNewService(t *testing.T) {
 func TestService_Discovery(t *testing.T) {
 	t.Run("ErrorEqualNil", func(t *testing.T) {
 		// Use a local WebDAV-like server so discovery is deterministic instead of probing a
-		// live website whose responses can change; the WebDAV heuristic matches any status
-		// below 400 (here a PROPFIND 207 Multi-Status) on a reachable path.
+		// live website whose responses can change. PROPFIND returns 207 Multi-Status.
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			w.WriteHeader(http.StatusMultiStatus)
 		}))

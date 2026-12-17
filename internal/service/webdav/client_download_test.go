@@ -42,7 +42,7 @@ func downloadTestClient(t *testing.T, body string, onGet func()) *Client {
 
 	t.Cleanup(server.Close)
 
-	c, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+	c, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 
 	return c
@@ -130,7 +130,7 @@ func TestClient_DownloadLeavesNothingBehindOnFailure(t *testing.T) {
 
 		t.Cleanup(server.Close)
 
-		c, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+		c, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 		require.NoError(t, err)
 
 		return c
@@ -211,7 +211,7 @@ func TestClient_DownloadFailureKeepsAnotherWritersFile(t *testing.T) {
 		require.NoError(t, os.Rename(written, dest))
 	}}
 
-	client, err := NewClient("http://127.0.0.1/", "", "", TimeoutLow, "")
+	client, err := NewClient("http://127.0.0.1/", "", "", TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 
 	client.client, err = dav.NewClient(&http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
@@ -429,7 +429,7 @@ func connectLog(t *testing.T, serverUrl, user, pass string) string {
 
 	hook := captureLog(t)
 
-	if _, err := NewClient(serverUrl, user, pass, TimeoutLow, ""); err != nil {
+	if _, err := NewClient(serverUrl, user, pass, TimeoutLow, testLoopbackCIDR); err != nil {
 		t.Fatal(err)
 	}
 

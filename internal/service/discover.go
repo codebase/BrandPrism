@@ -33,11 +33,13 @@ func Discover(rawUrl, user, pass, servicesCIDR string) (result Account, err erro
 	}
 
 	u, err := url.Parse(rawUrl)
-
 	if err != nil {
-		return result, err
+		return result, errors.New("invalid service URL")
 	}
 
+	if u.Hostname() == "" {
+		return result, errors.New("could not connect")
+	}
 	u.Host = strings.ToLower(u.Host)
 
 	result.AccUser = u.User.Username()
@@ -67,7 +69,7 @@ func Discover(rawUrl, user, pass, servicesCIDR string) (result Account, err erro
 		if errors.Is(validateErr, safe.ErrSchemeNotAllowed) {
 			return result, errors.New("unsupported service URL scheme")
 		}
-		return result, validateErr
+		return result, errors.New("invalid service URL")
 	} else {
 		u = validatedURL
 	}
@@ -77,7 +79,7 @@ func Discover(rawUrl, user, pass, servicesCIDR string) (result Account, err erro
 			continue
 		}
 
-		if serviceUrl := h.Discover(u.String(), result.AccUser, allowedCIDRs); serviceUrl != nil {
+		if serviceUrl := h.discover(u, result.AccUser, allowedCIDRs); serviceUrl != nil {
 			serviceUrl.User = nil
 
 			if w := txt.Keywords(serviceUrl.Host); len(w) > 0 {

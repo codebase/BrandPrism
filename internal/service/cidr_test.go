@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"net/url"
 	"strconv"
 	"strings"
@@ -36,13 +37,16 @@ func TestParseCIDRs(t *testing.T) {
 	t.Run("Invalid", func(t *testing.T) {
 		_, err := ParseCIDRs("not-a-cidr")
 		require.Error(t, err)
+		_, err = ParseCIDRs(" , ")
+		require.Error(t, err)
 	})
 }
 
 func TestIPAllowed(t *testing.T) {
 	t.Run("NoCIDRConfigured", func(t *testing.T) {
-		for _, ip := range []string{"203.0.113.10", "127.0.0.1", "::1", "192.168.1.10", "172.17.0.1", "10.0.0.5", "169.254.1.5", "fe80::1", "100.64.0.1", "fd00:ec2::1"} {
-			assert.True(t, IPAllowed(net.ParseIP(ip), nil), ip)
+		assert.True(t, IPAllowed(net.ParseIP("203.0.113.10"), nil))
+		for _, ip := range []string{"::ffff:127.0.0.1", "127.0.0.1", "::1", "192.168.1.10", "172.17.0.1", "10.0.0.5", "169.254.1.5", "fe80::1", "100.64.0.1", "fd00:ec2::1"} {
+			assert.False(t, IPAllowed(net.ParseIP(ip), nil), ip)
 		}
 	})
 	t.Run("MetadataAddresses", func(t *testing.T) {
@@ -99,9 +103,8 @@ func TestNewHTTPClient(t *testing.T) {
 
 	t.Run("NoCIDRConfigured", func(t *testing.T) {
 		resp, err := NewHTTPClient(5*time.Second, nil).Get(server.URL)
-		require.NoError(t, err)
-		_ = resp.Body.Close()
-		assert.Equal(t, http.StatusNoContent, resp.StatusCode)
+		assert.Nil(t, resp)
+		assert.ErrorIs(t, err, errServiceHostNotAllowed)
 	})
 	t.Run("PeerAllowed", func(t *testing.T) {
 		cidrs, err := ParseCIDRs("127.0.0.0/8")
@@ -162,7 +165,7 @@ func TestIPAllowed_Metadata(t *testing.T) {
 		assert.True(t, IPAllowed(net.ParseIP("::808:808"), cidrs))
 	})
 	t.Run("Other", func(t *testing.T) {
-		for _, ip := range []string{"169.254.169.253", "192.168.1.10", "64:ff9b::808:808", "2002:808:808::1"} {
+		for _, ip := range []string{"203.0.113.10", "64:ff9b::808:808", "2002:808:808::1"} {
 			require.NotNil(t, net.ParseIP(ip), ip)
 			assert.True(t, IPAllowed(net.ParseIP(ip), nil), ip)
 		}
@@ -181,7 +184,7 @@ func TestValidateURLHost_Metadata(t *testing.T) {
 	t.Run("LinkLocal", func(t *testing.T) {
 		u, err := url.Parse("http://169.254.1.5:5005/webdav/")
 		require.NoError(t, err)
-		assert.NoError(t, ValidateURLHost(u, nil, time.Second))
+		assert.ErrorIs(t, ValidateURLHost(u, nil, time.Second), errServiceHostNotAllowed)
 	})
 }
 
@@ -203,7 +206,7 @@ func TestNewHTTPClient_Peer(t *testing.T) {
 			return peerConn{Conn: conn, remote: remote}, nil
 		}
 
-		resp, err := NewHTTPClient(5*time.Second, nil).Get("http://service.example.test/")
+		resp, err := NewHTTPClient(5*time.Second, nil).Get("http://203.0.113.10/")
 		if err != nil {
 			return 0, err
 		}
@@ -224,7 +227,13 @@ func TestNewHTTPClient_Peer(t *testing.T) {
 		assert.ErrorIs(t, err, errServiceHostNotAllowed)
 	})
 	t.Run("LinkLocalWithZone", func(t *testing.T) {
-		code, err := get(t, &net.TCPAddr{IP: net.ParseIP("fe80::1"), Port: 5005, Zone: "eth0"})
+		_, err := get(t, &net.TCPAddr{IP: net.ParseIP("fe80::1"), Port: 5005, Zone: "eth0"})
+		assert.ErrorIs(t, err, errServiceHostNotAllowed)
+	})
+	t.Run("PeerMustMatch", func(t *testing.T) {
+		_, err := get(t, &net.TCPAddr{IP: net.ParseIP("203.0.113.11"), Port: 80})
+		assert.ErrorIs(t, err, errServiceHostNotAllowed)
+		code, err := get(t, &net.TCPAddr{IP: net.ParseIP("203.0.113.10"), Port: 80})
 		require.NoError(t, err)
 		assert.Equal(t, http.StatusNoContent, code)
 	})
@@ -298,7 +307,9 @@ func TestNewHTTPClient_RedirectToMetadata(t *testing.T) {
 		return prevDial(ctx, network, addr)
 	}
 
-	resp, err := NewHTTPClient(5*time.Second, nil).Get(server.URL)
+	cidrs, err := ParseCIDRs("127.0.0.1")
+	require.NoError(t, err)
+	resp, err := NewHTTPClient(5*time.Second, cidrs).Get(server.URL)
 	if resp != nil {
 		_ = resp.Body.Close()
 	}
@@ -319,7 +330,9 @@ func TestNewHTTPClient_Redirects(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := NewHTTPClient(5*time.Second, nil)
+	cidrs, err := ParseCIDRs("127.0.0.1")
+	require.NoError(t, err)
+	client := NewHTTPClient(5*time.Second, cidrs)
 
 	t.Run("Followed", func(t *testing.T) {
 		resp, err := client.Get(server.URL + "/hop/" + strconv.Itoa(httpclient.MaxRedirects-1))
@@ -335,4 +348,50 @@ func TestNewHTTPClient_Redirects(t *testing.T) {
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "stopped after 10 redirects")
 	})
+}
+
+func TestNewHTTPClient_BeforeDial(t *testing.T) {
+	oldDial, oldLookup := dialContext, lookupIP
+	t.Cleanup(func() { dialContext, lookupIP = oldDial, oldLookup })
+	var dialed []string
+	dialContext = func(_ context.Context, _, addr string) (net.Conn, error) {
+		dialed = append(dialed, addr)
+		return nil, errors.New("fixture")
+	}
+	var answers []netip.Addr
+	lookupIP = func(_ context.Context, _, host string) ([]netip.Addr, error) {
+		assert.Equal(t, "dav.example.test", host)
+		return answers, nil
+	}
+	c := NewHTTPClient(time.Second, nil)
+	assert.Nil(t, c.Transport.(*http.Transport).Proxy)
+	public := netip.MustParseAddr("203.0.113.10")
+	private := netip.MustParseAddr("10.0.0.5")
+	for _, addresses := range [][]netip.Addr{nil, {private}, {public, private}, {private, public}} {
+		answers = addresses
+		_, err := c.Get("https://dav.example.test/")
+		require.ErrorIs(t, err, errServiceHostNotAllowed)
+	}
+	assert.Empty(t, dialed)
+	answers = []netip.Addr{public}
+	_, err := c.Get("https://dav.example.test/")
+	require.Error(t, err)
+	assert.Equal(t, []string{"203.0.113.10:443"}, dialed)
+	answers = []netip.Addr{private}
+	_, err = c.Get("https://dav.example.test/")
+	require.ErrorIs(t, err, errServiceHostNotAllowed)
+	assert.Len(t, dialed, 1)
+}
+
+func TestNewHTTPClient_RedirectOrigin(t *testing.T) {
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Error("request left the configured origin")
+	}))
+	defer other.Close()
+	srv := httptest.NewServer(http.RedirectHandler(other.URL, http.StatusTemporaryRedirect))
+	defer srv.Close()
+	cidrs, err := ParseCIDRs("127.0.0.1")
+	require.NoError(t, err)
+	_, err = NewHTTPClient(time.Second, cidrs).Get(srv.URL)
+	require.ErrorIs(t, err, errServiceHostNotAllowed)
 }

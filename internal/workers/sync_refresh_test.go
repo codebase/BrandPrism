@@ -32,6 +32,7 @@ func TestSync_refreshRemoteChanges(t *testing.T) {
 
 	server := httptest.NewServer(&webdav.Handler{FileSystem: webdav.Dir(remote), LockSystem: webdav.NewMemLS()})
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	a := entity.Service{AccName: "Sync Refresh " + rnd.Base36(8), AccURL: server.URL + "/", AccType: "webdav", AccSync: true,
 		SyncDownload: true, SyncPath: "/", AccTimeout: "low", RetryLimit: -1}
@@ -196,6 +197,7 @@ func TestSync_refreshLogs(t *testing.T) {
 		handler.ServeHTTP(w, r)
 	}))
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	a := entity.Service{AccName: "Sync Logs " + rnd.Base36(8), AccURL: server.URL + "/", AccType: "webdav", AccSync: true,
 		SyncDownload: true, SyncPath: "/", AccTimeout: "low", RetryLimit: -1}
@@ -268,6 +270,7 @@ func TestSync_refreshInvalidNames(t *testing.T) {
 
 	server := httptest.NewServer(&webdav.Handler{FileSystem: webdav.Dir(remote), LockSystem: webdav.NewMemLS()})
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	a := entity.Service{AccName: "Sync Invalid " + rnd.Base36(8), AccURL: server.URL + "/", AccType: "webdav", AccSync: true,
 		SyncDownload: true, SyncPath: "/", AccTimeout: "low", RetryLimit: -1}
@@ -400,6 +403,7 @@ func TestSync_refreshUnsupportedDest(t *testing.T) {
 	require.NoError(t, os.WriteFile(filepath.Join(remote, "x.jpg"), []byte("jpg"), fs.ModeFile))
 	server := httptest.NewServer(&webdav.Handler{FileSystem: webdav.Dir(remote), LockSystem: webdav.NewMemLS()})
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	for _, filenames := range []bool{false, true} {
 		a := entity.Service{AccName: "Sync Dest " + rnd.Base36(8), AccURL: server.URL + "/", AccType: "webdav", AccSync: true,
@@ -430,10 +434,13 @@ func TestSync_refreshUnsupportedDest(t *testing.T) {
 // TestSync_StartNotice checks that a notice is stored as account error without counting toward the retry limit,
 // and cleared once the sync folder is supported.
 func TestSync_StartNotice(t *testing.T) {
+	isolateSyncAccounts(t)
+
 	worker := NewSync(config.TestConfig())
 	remote := t.TempDir()
 	server := httptest.NewServer(&webdav.Handler{FileSystem: webdav.Dir(remote), LockSystem: webdav.NewMemLS()})
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	a := entity.Service{AccName: "Sync Notice " + rnd.Base36(8), AccURL: server.URL + "/", AccType: "webdav", AccSync: true,
 		SyncDownload: true, SyncPath: "/.photos", SyncStatus: entity.SyncStatusRefresh, AccTimeout: "low", RetryLimit: 1}

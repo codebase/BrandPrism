@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"math"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -29,6 +30,15 @@ import (
 	"github.com/photoprism/photoprism/pkg/txt"
 )
 
+// allowWorkerDAV grants access only to this test server's IP for the current test.
+func allowWorkerDAV(t *testing.T, server *httptest.Server) {
+	t.Helper()
+	options := config.TestConfig().Options()
+	previous := options.ServicesCIDR
+	options.ServicesCIDR = server.Listener.Addr().(*net.TCPAddr).IP.String()
+	t.Cleanup(func() { options.ServicesCIDR = previous })
+}
+
 func TestNewSync(t *testing.T) {
 	conf := config.TestConfig()
 
@@ -38,6 +48,8 @@ func TestNewSync(t *testing.T) {
 }
 
 func TestSync_Start(t *testing.T) {
+	isolateSyncAccounts(t)
+
 	conf := config.TestConfig()
 
 	worker := NewSync(conf)
@@ -272,6 +284,7 @@ func TestSync_StartStoredError(t *testing.T) {
 		_, _ = w.Write([]byte("listing failed https://sync-user:notreal@dav.example.com/photos\nsync \u203a admin " + strings.Repeat("x", 800)))
 	}))
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	a := newSyncAccount(t, func(a *entity.Service) {
 		a.AccURL = server.URL + "/"
@@ -381,6 +394,7 @@ func TestSync_StartRetryLimit(t *testing.T) {
 			w.WriteHeader(http.StatusServiceUnavailable)
 		}))
 		t.Cleanup(server.Close)
+		allowWorkerDAV(t, server)
 
 		first := newSyncAccount(t, func(a *entity.Service) {
 			a.AccName = "Sync Start A " + rnd.Base36(8)
@@ -431,6 +445,7 @@ func TestSync_StartRetryLimit(t *testing.T) {
 					w.WriteHeader(http.StatusServiceUnavailable)
 				}))
 				t.Cleanup(server.Close)
+				allowWorkerDAV(t, server)
 
 				first := newSyncAccount(t, func(a *entity.Service) {
 					a.AccName = "Sync Start A " + rnd.Base36(8)
@@ -495,6 +510,7 @@ func TestSync_StartKeepsChanges(t *testing.T) {
 			w.WriteHeader(http.StatusServiceUnavailable)
 		}))
 		t.Cleanup(server.Close)
+		allowWorkerDAV(t, server)
 
 		a = newSyncAccount(t, func(m *entity.Service) {
 			m.AccURL = server.URL + "/"
@@ -588,6 +604,7 @@ func TestSync_StartKeepsChanges(t *testing.T) {
 			handler.ServeHTTP(w, r)
 		}))
 		t.Cleanup(server.Close)
+		allowWorkerDAV(t, server)
 		a = newSyncAccount(t, func(m *entity.Service) {
 			m.AccURL, m.AccTimeout, m.SyncStatus, m.SyncDownload = server.URL+"/", "low", entity.SyncStatusRefresh, true
 		})

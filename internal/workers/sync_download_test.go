@@ -31,6 +31,10 @@ import (
 )
 
 func TestSync_download(t *testing.T) {
+	server := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
+
 	t.Run("NotFound", func(t *testing.T) {
 		conf := config.TestConfig()
 
@@ -40,6 +44,7 @@ func TestSync_download(t *testing.T) {
 
 		assert.IsType(t, &Sync{}, worker)
 		account := entity.ServiceFixtureWebdavDummy
+		account.AccURL = server.URL + "/"
 
 		if complete, err := worker.download(account); err != nil {
 			t.Fatal(err)
@@ -58,6 +63,7 @@ func TestSync_download(t *testing.T) {
 
 		assert.IsType(t, &Sync{}, worker)
 		account := entity.ServiceFixtureWebdavDummy
+		account.AccURL = server.URL + "/"
 
 		if complete, err := worker.download(account); err != nil {
 			t.Fatal(err)
@@ -147,6 +153,7 @@ func TestSync_downloadRetryLimit(t *testing.T) {
 	}))
 
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	// newAccount creates a download account with the specified retry limit on the test server.
 	newAccount := func(t *testing.T, limit int) entity.Service {

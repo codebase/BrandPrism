@@ -24,6 +24,8 @@ import (
 )
 
 func TestShare_StartStoredError(t *testing.T) {
+	isolateShareAccounts(t)
+
 	// The remote answers the removal of an expired copy with an error whose text is longer than the column.
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain")
@@ -31,6 +33,7 @@ func TestShare_StartStoredError(t *testing.T) {
 		_, _ = w.Write([]byte("removal failed\nshare › admin " + strings.Repeat("x", 900)))
 	}))
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	a := entity.Service{AccName: "Share Error " + rnd.Base36(8), AccURL: server.URL + "/", AccType: "webdav", AccShare: true,
 		SharePath: "/", ShareExpires: 60, AccTimeout: "low", RetryLimit: 3}
@@ -64,6 +67,8 @@ func TestShare_StartStoredError(t *testing.T) {
 }
 
 func TestShare_StartUploadError(t *testing.T) {
+	isolateShareAccounts(t)
+
 	skipInvalidUTF8(t)
 
 	conf := config.TestConfig()
@@ -82,6 +87,7 @@ func TestShare_StartUploadError(t *testing.T) {
 		}
 	}))
 	t.Cleanup(server.Close)
+	allowWorkerDAV(t, server)
 
 	a := entity.Service{AccName: "Share Upload Error " + rnd.Base36(8), AccURL: server.URL + "/", AccType: "webdav", AccShare: true,
 		SharePath: "/", AccTimeout: "low", RetryLimit: 3}

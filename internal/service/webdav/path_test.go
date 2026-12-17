@@ -78,7 +78,7 @@ func TestClient_FilesRejectTraversalEntries(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 
-	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, "")
+	client, err := NewClient(server.URL+"/", "", "", TimeoutLow, testLoopbackCIDR)
 	require.NoError(t, err)
 
 	files, err := client.Files("Photos", false)
