@@ -1,13 +1,13 @@
 {
-  "version": "v0.1.0-preview.4",
+  "version": "v0.1.0-preview.5",
   "delivery": "archives",
-  "index": "sha256:a19215071184b6e6cd579493a6f1faad8fa4b476742d8e3ff4aebc3263ff2083",
+  "index": "sha256:98824cb21a5640786d1e5d2e69c1ef2da821978bdc706235b827794f7afbbd9a",
   "amd64": {
-    "id": "sha256:8554088f623ae7802660f385ca73c7c49bdb7df856fee44345b8a13136d13b76",
-    "sha256": "06d2eb8da66c1e0f736680cc7dc0606ce9094cd004234549de27be064e12ab28"
+    "id": "sha256:e9d3087643af7e4b553ce804b6ab41f47d701eac940de2f22823f312e8671498",
+    "sha256": "c64d9fbe8fc4ea53b8b9ed2e1dd0814396b81e7690d7a73ad8b43cc961fc664b"
   },
   "arm64": {
-    "id": "sha256:8d594872e3e85c0e7b4cb9b0282a7de1aabf3f75b900fd6e93a0e222ab2ff87f",
-    "sha256": "66dec2f98eddeb4669818a0ea0a8c6ae75b6fbb0c47a5484496b64ee82f01238"
+    "id": "sha256:b1cbfbc68542d820cf99a2b9881082907629807ccd32b02038f20deefcf4e566",
+    "sha256": "5287da8362a44496dc7f96904c0c503e44b363af69996c90e42cacefef9d4acb"
   }
 }
