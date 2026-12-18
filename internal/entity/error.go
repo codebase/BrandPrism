@@ -86,11 +86,12 @@ func (Error) LogEvents(minLevel logrus.Level) {
 				errLog.ErrorTime = val.(time.Time)
 			}
 
-			if HasDbProvider() {
-				Db().Create(&errLog)
-			} else {
+			db := Db()
+			if db == nil {
 				return
 			}
+
+			db.Create(&errLog)
 		} else {
 			return
 

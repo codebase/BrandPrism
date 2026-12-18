@@ -3,8 +3,41 @@ import { Mock } from "../fixtures";
 import Thumb from "model/thumb";
 import Photo from "model/photo";
 import File from "model/file";
+import $util from "common/util";
 
 describe("model/thumb", () => {
+  it.each([
+    [0, 13.405, "0.00000°N\u200213.40500°E", "0.0000°N\u200213.4050°E"],
+    [52.52, 0, "52.52000°N\u20020.00000°E", "52.5200°N\u20020.0000°E"],
+  ])("formats and copies coordinates at %s, %s", (Lat, Lng, long, short) => {
+    const thumb = new Thumb({ Lat, Lng });
+    const copy = vi.spyOn($util, "copyText").mockImplementation(() => {});
+    try {
+      expect(thumb.getLatLng()).toBe(long);
+      expect(thumb.getLatLngShort()).toBe(short);
+      thumb.copyLatLng();
+      expect(copy).toHaveBeenCalledWith(`${Lat},${Lng}`);
+    } finally {
+      copy.mockRestore();
+    }
+  });
+
+  it.each([{ Lat: 0, Lng: 0 }, { Lat: 51 }, { Lng: 7 }, { Lat: null, Lng: 9 }, { Lat: 5, Lng: NaN }])(
+    "leaves unset or incomplete coordinates empty for %o",
+    (values) => {
+      const thumb = new Thumb(values);
+      const copy = vi.spyOn($util, "copyText").mockImplementation(() => {});
+      try {
+        expect(thumb.getLatLng()).toBe("");
+        expect(thumb.getLatLngShort()).toBe("");
+        thumb.copyLatLng();
+        expect(copy).not.toHaveBeenCalled();
+      } finally {
+        copy.mockRestore();
+      }
+    }
+  );
+
   it("should get thumb defaults", () => {
     const values = {
       UID: "55",

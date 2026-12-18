@@ -123,6 +123,12 @@ jobs:
             -run '^Test(ClusterRegister|ClusterNodesRotate|RotateNodeInRegistry|FinishNodeRotation|PrintRotateResult|PostWithBackoff|PasswdCommand|PersistRegisterResponse|CredentialOutput|ShowConfigOptions|Config_TestdataPath2|CreateFixture)'
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/auth/social ./internal/service/cluster ./internal/server \
             -run '^Test(Client_AuthURL|Broker|ExtractTheme|ThemeNameHidden|WebDAV|JoinUnderBase|ManagedFileName|ServeWebDAV)'
+      # The client config tests resolve JS and CSS from the built manifest.
+      - name: Verify frontend
+        run: |
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm test --workspace frontend -- --maxWorkers=2
+          CUSTOM_NAME=BrandPrism npm run build --workspace frontend
       - name: Verify asset paths, translation loading and token handling
         run: |
           export PHOTOPRISM_STORAGE_PATH
@@ -133,7 +139,7 @@ jobs:
             -run '^Test(StaticRoutes|Overlay|DecodeImage|FileName$|FromCache$|FromRequest|OpenCachedRendition|FindIdealThumbFileName|ThumbFileName)'
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./pkg/i18n
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./pkg/rnd ./internal/entity \
-            -run '^Test(IsAppPassword|AppPassword|IsAuthAny|SessionID|AuthSession|NewCell|Cell_|FirstOrCreateCell|UpdateLocation|Photo_SetCoordinates|Photo_CountryName)'
+            -run '^Test(IsAppPassword|AppPassword|IsAuthAny|SessionID|AuthSession|NewCell|Cell_|FirstOrCreateCell|UpdateLocation|Photo_SetCoordinates|Photo_CountryName|SavePhotoForm)'
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/service/maps ./internal/photoprism \
             -run '^Test(Location_|MediaFile_Location$)'
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/api ./internal/commands \
@@ -146,6 +152,8 @@ jobs:
           PHOTOPRISM_STORAGE_PATH="$(mktemp -d "$RUNNER_TEMP/brandprism-tests.XXXXXXXX")"
           go test -mod=readonly -p 1 -race -count=1 ./internal/assetstore
           go test -mod=readonly -p 1 -race -count=1 ./internal/service
+          go test -mod=readonly -p 1 -race -count=1 -tags sqlite_fts5,no_tensorflow ./internal/entity ./internal/commands \
+            -run '^Test(DbProviderConcurrentAccess|PasswdCommand)$'
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/service/webdav ./pkg/http/safe
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/form ./internal/api ./internal/entity ./internal/workers \
             -run '^Test(Service_Discovery|GetServiceFolders|CreateService|UpdateService|DeleteService|Service_Directories|Sync_download|Sync_StartStoredError|Sync_StartSettingsChanged|Sync_refreshRemoteChanges|Share_StartStoredError|Sync_downloadStalls|SyncPathPolicy|Share_StartExpiredHidden|Share_Start|Sync_Start)$'
@@ -153,8 +161,3 @@ jobs:
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 \
             ./internal/commands ./internal/api ./internal/entity \
             -run '^(Test(RecoverWorkspace|RenewWorkspace|ValidateManagedStorage|S3|Asset|ManagedAsset|Agent|Passkey|Social|PrivateMember|Brand|Campaign|Workspace|StorageLedger|BackupManaged|WriteLibraryBackup|GetLibraryBackup|NewHTTPClient|ValidateURLHost|IPAllowed))'
-      - name: Verify frontend
-        run: |
-          npm ci --include=dev --ignore-scripts --no-audit --no-fund
-          npm test --workspace frontend -- --maxWorkers=2
-          CUSTOM_NAME=BrandPrism npm run build --workspace frontend

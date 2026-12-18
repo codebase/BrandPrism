@@ -95,7 +95,7 @@ test.meta("testID", "settings-general-002").meta({ type: "short", mode: "auth" }
 });
 
 test.meta("testID", "settings-general-003").meta({ type: "short", mode: "auth" })(
-  "Common: Disable pages: import, originals, logs, moments, places, library, calendar, services, account",
+  "Common: Disable pages: import, originals, logs, moments, library, calendar, services, account",
   async (t) => {
     const shareDialog = Selector("div.p-share-dialog");
     const shareClose = Selector("div.p-share-dialog button.action-close");
@@ -113,7 +113,7 @@ test.meta("testID", "settings-general-003").meta({ type: "short", mode: "auth" }
     await t.click(toolbar.cardsViewAction);
 
     await toolbar.search("Tübingen");
-    await t.expect(page.cardLocation.exists).ok();
+    await t.expect(page.cardTitle.visible).ok().expect(page.cardLocation.exists).notOk();
 
     if (t.browser.platform === "mobile") {
       if (await toolbar.openMobileToolbar.visible) {
@@ -146,20 +146,20 @@ test.meta("testID", "settings-general-003").meta({ type: "short", mode: "auth" }
     await t
       .expect(photoedit.batchDialog.visible)
       .notOk()
-      .click(photoedit.locationAction)
-      .expect(photoedit.locationSearch.visible)
+      .expect(photoedit.coordinates.visible)
       .ok()
-      .click(photoedit.locationCancel)
+      .expect(photoedit.locationAction.exists)
+      .notOk()
       .click(photoedit.dialogClose);
     await photo.toggleSelectNthPhoto(1, "image");
     await contextmenu.triggerContextMenuAction("edit");
     await t
       .expect(photoedit.batchDialog.visible)
       .ok()
-      .click(photoedit.locationAction)
-      .expect(photoedit.locationSearch.visible)
+      .expect(photoedit.batchCoordinates.visible)
       .ok()
-      .click(photoedit.locationCancel)
+      .expect(photoedit.locationAction.exists)
+      .notOk()
       .click(photoedit.dialogClose);
 
     await contextmenu.clearSelection();
@@ -170,7 +170,7 @@ test.meta("testID", "settings-general-003").meta({ type: "short", mode: "auth" }
     await menu.checkMenuItemAvailability("originals", true);
     await menu.checkMenuItemAvailability("folders", true);
     await menu.checkMenuItemAvailability("moments", true);
-    await menu.checkMenuItemAvailability("places", true);
+    await menu.checkMenuItemAvailability("places", false);
     await menu.checkMenuItemAvailability("library", true);
     await menu.checkMenuItemAvailability("calendar", true);
     await menu.checkMenuItemAvailability("errors", true);
@@ -188,7 +188,6 @@ test.meta("testID", "settings-general-003").meta({ type: "short", mode: "auth" }
       .click(settings.momentsCheckbox)
       .click(settings.calendarCheckbox)
       .click(settings.logsCheckbox)
-      .click(settings.placesCheckbox)
       .click(settings.accountCheckbox)
       .click(settings.servicesCheckbox);
     await t.eval(() => location.reload());
@@ -217,10 +216,10 @@ test.meta("testID", "settings-general-003").meta({ type: "short", mode: "auth" }
 
     await photo.toggleSelectNthPhoto(0, "image");
     await contextmenu.triggerContextMenuAction("edit");
-    await t.expect(photoedit.batchDialog.visible).notOk().expect(photoedit.locationAction.visible).notOk().click(photoedit.dialogClose);
+    await t.expect(photoedit.batchDialog.visible).notOk().expect(photoedit.locationAction.exists).notOk().click(photoedit.dialogClose);
     await photo.toggleSelectNthPhoto(1, "image");
     await contextmenu.triggerContextMenuAction("edit");
-    await t.expect(photoedit.batchDialog.visible).ok().expect(photoedit.locationAction.visible).notOk().click(photoedit.dialogClose);
+    await t.expect(photoedit.batchDialog.visible).ok().expect(photoedit.locationAction.exists).notOk().click(photoedit.dialogClose);
 
     await contextmenu.clearSelection();
 
@@ -254,7 +253,6 @@ test.meta("testID", "settings-general-003").meta({ type: "short", mode: "auth" }
       .click(settings.momentsCheckbox)
       .click(settings.calendarCheckbox)
       .click(settings.logsCheckbox)
-      .click(settings.placesCheckbox)
       .click(settings.libraryCheckbox)
       .click(settings.accountCheckbox)
       .click(settings.servicesCheckbox);
@@ -263,7 +261,7 @@ test.meta("testID", "settings-general-003").meta({ type: "short", mode: "auth" }
     await menu.checkMenuItemAvailability("folders", true);
     await menu.checkMenuItemAvailability("moments", true);
     await menu.checkMenuItemAvailability("calendar", true);
-    await menu.checkMenuItemAvailability("places", true);
+    await menu.checkMenuItemAvailability("places", false);
     await menu.checkMenuItemAvailability("library", false);
 
     await menu.openPage("albums");
@@ -721,24 +719,27 @@ test.meta("testID", "settings-general-007").meta({ type: "short", mode: "auth" }
   await menu.openPage("settings");
   await t
     .click(settings.startpageOpenSelection)
-    .hover(Selector("div").withText("Places").parent('div[role="option"]'))
-    .click(Selector("div").withText("Places").parent('div[role="option"]'));
+    .expect(page.selectOption.withText("Calendar").visible)
+    .ok()
+    .expect(page.selectOption.withText("Places").exists)
+    .notOk()
+    .click(page.selectOption.withText("Calendar"));
   await page.logout();
   await page.login("admin", "photoprism");
-  await t.expect(getPageUrl()).contains("places");
+  await t.expect(getPageUrl()).contains("calendar");
   await menu.openPage("settings");
-  await t.click(settings.placesCheckbox);
+  await t.click(settings.calendarCheckbox);
   await page.logout();
   await page.login("admin", "photoprism");
   await t.expect(getPageUrl()).contains("browse");
   await menu.openPage("settings");
-  await t.click(settings.placesCheckbox);
+  await t.click(settings.calendarCheckbox);
   await page.logout();
   await page.login("admin", "photoprism");
-  await t.expect(getPageUrl()).contains("places");
+  await t.expect(getPageUrl()).contains("calendar");
   await page.logout();
   await page.login("admin", "photoprism");
-  await t.expect(getPageUrl()).contains("places");
+  await t.expect(getPageUrl()).contains("calendar");
   await menu.openPage("settings");
   await t
     .click(settings.startpageOpenSelection)
@@ -1225,10 +1226,11 @@ test.meta("testID", "settings-general-024").meta({ type: "short", mode: "auth" }
     ["services", "Show connected apps and services for remote uploads and sync in the web interface. Turning this off does not stop sync and share jobs."],
     ["library", "Show the Library section in the navigation to index, manage, and monitor the media library."],
     ["logs", "Show logs and errors in the web interface to monitor activity and troubleshoot problems."],
-    ["places", "Show the Places view in the navigation, locations on cards, and maps in the sidebar and when editing pictures."],
   ];
 
   await menu.openPage("settings");
+
+  await t.expect(settings.placesControl.exists).notOk();
 
   for (const [name, hint] of hints) {
     await t.expect(Selector(`.input-${name} .v-messages`).innerText).eql(hint);

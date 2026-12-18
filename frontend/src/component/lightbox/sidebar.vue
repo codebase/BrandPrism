@@ -152,7 +152,7 @@
             :subtitle="locationSubtitle"
             :lines="locationSubtitle ? 'two' : 'one'"
             prepend-icon="mdi-map-marker"
-            :class="['metadata__item', 'meta-location', { 'meta-coordinates': model.Lat && model.Lng, 'clickable': locationRowClickable }]"
+            :class="['metadata__item', 'meta-location', { 'meta-coordinates': hasCoordinates, 'clickable': locationRowClickable }]"
             @click.stop.prevent="onLocationRowClick"
           >
             <template v-if="isEditable && canViewPlaces" #append>
@@ -458,7 +458,7 @@
     <p-meta-camera-dialog :visible="cameraDialog" :photo="photo" @close="cameraDialog = false" @confirm="confirmCamera"></p-meta-camera-dialog>
     <p-meta-location-dialog
       :visible="locationDialog"
-      :latlng="[photo ? Number(photo.Lat) || 0 : 0, photo ? Number(photo.Lng) || 0 : 0]"
+      :latlng="dialogCoordinates"
       @close="locationDialog = false"
       @confirm="confirmLocation"
     ></p-meta-location-dialog>
@@ -496,6 +496,7 @@ import { Album, MaxLength as AlbumMaxLength } from "model/album";
 import { MaxLength as LabelMaxLength } from "model/label";
 import { MaxLength as PhotoMaxLength } from "model/photo";
 import { MaxLength as SubjectMaxLength } from "model/subject";
+import Thumb from "model/thumb";
 import PMetaDatetimeDialog from "component/meta/datetime/dialog.vue";
 import PMetaCameraDialog from "component/meta/camera/dialog.vue";
 import PMetaLocationDialog from "component/meta/location/dialog.vue";
@@ -948,11 +949,17 @@ export default {
       }
       return this.photo.Altitude + " m";
     },
+    hasCoordinates() {
+      return Thumb.hasCoordinates(this.model);
+    },
+    dialogCoordinates() {
+      return Thumb.hasCoordinates(this.photo) ? [this.photo.Lat, this.photo.Lng] : [0, 0];
+    },
     // Returns the lat/lng (shortened, with optional altitude) for the
     // combined Location row. Users without places-view ACL see only the
     // lat/lng so altitude isn't leaked through the sidebar.
     coordinatesLine() {
-      if (!this.model?.Lat || !this.model?.Lng) {
+      if (!this.hasCoordinates) {
         return "";
       }
       const coords = this.model.getLatLngShort();
@@ -965,7 +972,7 @@ export default {
     // has coordinates to display, OR the user holds places-view ACL and
     // has a place name / can edit a missing location.
     locationRowVisible() {
-      if (this.model?.Lat && this.model?.Lng) {
+      if (this.hasCoordinates) {
         return true;
       }
       if (!this.canViewPlaces) {
@@ -1006,7 +1013,7 @@ export default {
       if (this.isEditable && this.canViewPlaces) {
         return true;
       }
-      if (this.model?.Lat && this.model?.Lng) {
+      if (this.hasCoordinates) {
         return true;
       }
       return this.canViewPlaces && !!this.placeName;
@@ -1167,9 +1174,9 @@ export default {
     onLocationRowClick() {
       if (this.isEditable && this.canViewPlaces) {
         this.openLocationDialog();
-      } else if (this.model?.Lat && this.model?.Lng) {
+      } else if (this.hasCoordinates) {
         this.model.copyLatLng();
-      } else if (this.placeName) {
+      } else if (this.canViewPlaces && this.placeName) {
         this.$util.copyText(this.placeName);
       }
     },

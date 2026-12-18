@@ -15,6 +15,11 @@ export default class Page {
 
   // openPage opens a library page through the navigation menu.
   async openPage(page) {
+    // Regional albums still have a local route after the Places menu was removed.
+    if (page === "states") {
+      await t.navigateTo("/library/states");
+      return;
+    }
     if (page === "video") {
       page = "videos";
     }
@@ -39,10 +44,6 @@ export default class Page {
         }
       } else if (page === "live" || page === "videos") {
         await t.click(Selector("div.nav-video.v-list-group__header .v-list-item__append"));
-      } else if (page === "states") {
-        if (!(await Selector("div.v-list-group--open a.nav-places").visible)) {
-          await t.click(Selector("div.nav-places .mdi-chevron-down"));
-        }
       } else if (page === "originals" || page === "hidden" || page === "errors") {
         if (!(await Selector("div.v-list-group--open a.nav-library").visible)) {
           await t.click(Selector("div.nav-library .mdi-chevron-down"));
@@ -88,15 +89,6 @@ export default class Page {
           await t.click(Selector("div.nav-video .mdi-chevron-down"));
         }
       }
-    } else if (page === "states") {
-      if (await Selector(".nav-places").visible) {
-        if (
-          !(await Selector("div.v-list-group--open div.nav-places").visible) &
-          (await Selector("div.nav-places .mdi-chevron-down", { timeout: 15000 }).visible)
-        ) {
-          await t.click(Selector("div.nav-places .mdi-chevron-down"));
-        }
-      }
     } else if (page === "originals" || page === "hidden" || page === "errors") {
       if (await Selector(".nav-library").visible) {
         if (!(await Selector("div.v-list-group--open div.nav-library").visible)) {
@@ -118,9 +110,8 @@ export default class Page {
 
     if (visible) {
       await t.expect(Selector(".nav-" + page).visible).ok();
-    } else if (page === "services") {
-      // Services is rendered with v-if, so it is absent (not merely hidden) when the role lacks
-      // the permission; assert absence directly instead of waiting out the visibility timeout.
+    } else if (page === "services" || page === "places") {
+      // These links should be absent from the DOM when unavailable.
       await t.expect(Selector(".nav-" + page).exists).notOk();
     } else {
       await t.expect(Selector(".nav-" + page).visible).notOk();

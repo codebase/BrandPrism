@@ -4,7 +4,7 @@
 
 ### Overview
 
-`pkg/http/client` provides bounded, opt-in retry helpers for outgoing HTTP requests. Its `Do` wrapper retries only the HTTP status codes a caller explicitly lists (typically `429 Too Many Requests`) using jittered exponential backoff, honors a `Retry-After` response header, and stays within the caller's `context` deadline. `DrainAndClose` reads up to `MaxDrainBytes` (64 KiB) of what remains of a response body and closes it, so the transport can reuse the connection; the read is bounded in bytes, so the caller's client timeout or context deadline bounds how long it waits; the retry wrapper, the places client and the hub client use it. The package is self-contained on the Go standard library so any package — including `pkg/*` — can use it without importing `internal/*`.
+`pkg/http/client` provides bounded, opt-in retry helpers for outgoing HTTP requests. Its `Do` wrapper retries only the HTTP status codes a caller explicitly lists (typically `429 Too Many Requests`) using jittered exponential backoff, honors a `Retry-After` response header, and stays within the caller's `context` deadline. `DrainAndClose` reads up to `MaxDrainBytes` (64 KiB) of what remains of a response body and closes it, so the transport can reuse the connection. The caller's timeout or context deadline limits how long the read can take. The package is self-contained on the Go standard library so any package — including `pkg/*` — can use it without importing `internal/*`.
 
 #### Goals
 
@@ -22,7 +22,7 @@
 
 - Retry wrapper: `retry.go` — `Do`, `RetryPolicy`, and the `backoff` / `jitter` / `sleep` helpers.
 - Response closing: `close.go` — `DrainAndClose`, `MaxDrainBytes`.
-- Redirect policy: `redirect.go` — `NoRedirect`, a `CheckRedirect` function that returns a redirect response to the caller instead of following it; the places, hub and vision clients use it, as do `cluster.NewPortalClient` for requests to a Portal and the Portal's clients for requests to instances. `LimitRedirects` returns an error once a request has been redirected `MaxRedirects` (10) times, for `CheckRedirect` functions that also check each target (safe downloads, service clients).
+- The vision and Portal clients use `NoRedirect` in `redirect.go` to return redirect responses to the caller without following them. `LimitRedirects` returns an error once a request has been redirected `MaxRedirects` (10) times, for `CheckRedirect` functions that also check each target (safe downloads, service clients).
 - `Retry-After` parsing: `retry_after.go` — `ParseRetryAfter` (both RFC 7231 forms: delta-seconds and HTTP-date).
 - Package doc & license header: `client.go`.
 - Tests: `retry_test.go`, `retry_after_test.go`, `close_test.go`, `redirect_test.go`.

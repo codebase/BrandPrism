@@ -219,14 +219,16 @@ test.meta("testID", "sidebar-edit-003").meta({ mode: "public" })(
     await t.click(cameraDialog.cancel);
     await t.expect(cameraDialog.root.exists).notOk({ timeout: 15000 });
 
-    // Raw coordinates avoid hitting the external reverse-geocoder.
     await photoviewer.openSidebarDialog("location");
-    // (search field skipped on purpose to keep the test offline)
-    await t.expect(locationDialog.coordinates.visible).ok();
-    await t.typeText(locationDialog.coordinates, "52.5200, 13.4050", { replace: true }).pressKey("enter");
+    await t.expect(locationDialog.root.find(".v-autocomplete, .p-map").exists).notOk();
+    await t.typeText(locationDialog.latitude, "91", { replace: true });
+    await t.typeText(locationDialog.longitude, "13.4050", { replace: true });
+    await t.expect(locationDialog.confirm.hasAttribute("disabled")).ok();
+    await t.typeText(locationDialog.latitude, "52.5200", { replace: true });
+    await t.expect(locationDialog.confirm.hasAttribute("disabled")).notOk();
     await t.click(locationDialog.confirm);
     await t.expect(locationDialog.root.exists).notOk({ timeout: 15000 });
-    await t.expect(Selector(".p-lightbox-sidebar .p-map").exists).ok();
+    await t.expect(Selector(".p-lightbox-sidebar .p-map").exists).notOk();
 
     // Thumb.getLatLngShort() formats as 4-digit decimals with °N / °E suffix —
     // assert the suffix too so a regression that drops it doesn't silently pass.

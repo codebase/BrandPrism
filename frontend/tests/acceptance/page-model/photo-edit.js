@@ -15,15 +15,11 @@ export default class Page {
     this.peopleTab = Selector("#tab-people", { timeout: 15000 });
 
     this.locationAction = Selector(".input-coordinates .action-map", { timeout: 15000 });
-    this.locationSearch = Selector("div.p-meta-location-dialog .v-autocomplete", { timeout: 15000 });
     this.locationClear = Selector(".input-coordinates .action-delete", { timeout: 15000 });
-    this.locationUndo = Selector("div.p-meta-location-dialog .input-coordinates .action-undo", { timeout: 15000 });
-    this.locationInput = Selector("div.p-meta-location-dialog .input-coordinates input", { timeout: 15000 });
-    this.locationConfirm = Selector("div.p-meta-location-dialog button.action-confirm", { timeout: 15000 });
-    this.locationCancel = Selector("div.p-meta-location-dialog button.action-cancel", { timeout: 15000 });
-    this.locationMarker = Selector("div.maplibregl-marker", { timeout: 30000 });
+    this.locationUndo = Selector(".input-coordinates .action-undo", { timeout: 15000 });
 
     this.batchDialog = Selector("div.v-dialog--batch-edit");
+    this.batchCoordinates = this.batchDialog.find(".input-coordinates input");
     this.batchDialogTitle = Selector("div.v-dialog--batch-edit div.v-toolbar-title");
     this.batchDialogPreview = Selector("div.v-dialog--batch-edit div.preview");
     this.batchDialogCloseAction = Selector("div.v-dialog--batch-edit div.action-buttons button.action-close");

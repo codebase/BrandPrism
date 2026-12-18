@@ -373,6 +373,27 @@ func (m *Photo) UpdateLocation() (keywords []string, labels classify.Labels) {
 				log.Warnf("photo: %s (find location)", err)
 				return nil, nil
 			}
+			// Moving a photo to an uncached cell must not restore the old
+			// address. Only detach metadata derived from the previous cell.
+			if !m.UnknownLocation() && m.CellID != loc.ID {
+				if err := m.LoadLocation(); err == nil {
+					if m.PlaceID == m.Cell.PlaceID {
+						m.Place = &UnknownPlace
+						m.PlaceID = UnknownPlace.ID
+					}
+					if m.PhotoCountry == m.Cell.CountryCode() {
+						m.PhotoCountry = UnknownCountry.ID
+					}
+				} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+					log.Warnf("photo: %s (load previous location)", err)
+					return nil, nil
+				}
+				m.Cell = &UnknownLocation
+				m.CellID = UnknownLocation.ID
+				if m.HasID() {
+					m.RemoveLocationLabels()
+				}
+			}
 		} else if loc.Place == nil {
 			log.Warnf("photo: failed fetching geo data (uid %s, cell %s)", m.PhotoUID, loc.ID)
 		} else if loc.ID != UnknownLocation.ID {

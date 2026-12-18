@@ -18,8 +18,8 @@ Directory Map (src)
 - `src/app.js` — app bootstrap: creates Vue app, installs Vuetify + plugins, configures router, mounts to `#app`
 - `src/app/routes.js` — all route definitions (guards, titles, meta)
 - `src/app/session.js` — `$config` and `$session` singletons wired from server-provided `window.__CONFIG__` and storage
-- `src/common/map.js`, `src/common/maplibregl.js` — shared WebGL2 capability probe, concurrent lazy loading, MapLibre 6 worker URL, and language-label adapter; the worker is emitted into a versioned directory by `vite.config.mjs`.
-- `src/component/meta/location/input.vue` — local coordinate entry for individual and batch edits. BrandPrism has retired PhotoPrism Hub, Places and online geocoding. Legacy map and upgrade routes redirect home.
+- `src/common/map.js`, `src/common/maplibregl.js` — optional WebGL2 and MapLibre helpers for custom builds. The default bundle omits the renderer and worker.
+- `src/component/meta/location/input.vue` and `dialog.vue` — local coordinate entry for the lightbox, individual edits and batch edits. BrandPrism has retired PhotoPrism Hub, Places and online geocoding. Legacy map and upgrade routes redirect home.
 - `src/component/map.vue`, `src/common/sky.js` — upstream map components retained for compatibility. The map feature stays disabled even when old user preferences request it.
 - `src/common/*` — framework-agnostic helpers: `$api` (Axios), `$notify`, `$view`, `$event` (PubSub), i18n (`gettext`), util, fullscreen, map utils, websocket, `sphere.js` (lazy-loaded 360° viewer wrapper)
 - `src/common/export.js` — server-filtered Export capability check and pure file-group/size choices from full picture details.

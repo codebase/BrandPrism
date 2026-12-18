@@ -21,7 +21,7 @@ export default class Page {
     this.labelsCheckbox = Selector(".input-labels div.v-selection-control__input");
     this.logsCheckbox = Selector(".input-logs div.v-selection-control__input");
     this.shareCheckbox = Selector(".input-share div.v-selection-control__input");
-    this.placesCheckbox = Selector(".input-places div.v-selection-control__input");
+    this.placesControl = Selector(".input-places");
     this.privateCheckbox = Selector(".input-private div.v-selection-control__input");
     this.peopleCheckbox = Selector(".input-people div.v-selection-control__input");
     this.deleteCheckbox = Selector(".input-delete div.v-selection-control__input");
@@ -70,7 +70,6 @@ export default class Page {
     this.debugCheckbox = Selector("label").withText("Debug Logs");
     this.backupCheckbox = Selector("label").withText("Disable Backups");
     this.exiftoolCheckbox = Selector("label").withText("Disable ExifTool");
-    this.disableplacesCheckbox = Selector("label").withText("Disable Places");
     this.tensorflowCheckbox = Selector("label").withText("Disable TensorFlow");
     this.readOnlyCheckbox = Selector("label").withText("Read-Only Mode");
 

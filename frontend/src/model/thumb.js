@@ -131,11 +131,15 @@ export class Thumb extends Model {
     });
   }
 
-  // getLatLng formats Lat/Lng as EXIF-style coordinates (en-space separator),
-  // returning a 0/0 placeholder when coordinates are missing so the row holds.
+  // Only the pair (0, 0) signals an unset location. An individual zero is valid.
+  static hasCoordinates(model) {
+    return Number.isFinite(model?.Lat) && Number.isFinite(model?.Lng) && (model.Lat !== 0 || model.Lng !== 0);
+  }
+
+  // getLatLng formats Lat/Lng as EXIF-style coordinates (en-space separator).
   getLatLng() {
-    if (!this.Lat || !this.Lng) {
-      return `0°N\u20030°E`;
+    if (!Thumb.hasCoordinates(this)) {
+      return "";
     }
 
     return `${this.Lat.toFixed(5)}°N\u2002${this.Lng.toFixed(5)}°E`;
@@ -144,7 +148,7 @@ export class Thumb extends Model {
   // getLatLngShort formats Lat/Lng rounded to ~11 m precision for the sidebar
   // Location row; returns an empty string when coordinates are missing.
   getLatLngShort() {
-    if (!this.Lat || !this.Lng) {
+    if (!Thumb.hasCoordinates(this)) {
       return "";
     }
 
@@ -154,7 +158,7 @@ export class Thumb extends Model {
   // copyLatLng copies coordinates to the clipboard as `lat,lng` decimals;
   // no-op when coordinates are missing (avoid pasting a misleading "0,0").
   copyLatLng() {
-    if (!this.Lat || !this.Lng) {
+    if (!Thumb.hasCoordinates(this)) {
       return;
     }
     $util.copyText(`${this.Lat.toString()},${this.Lng.toString()}`);

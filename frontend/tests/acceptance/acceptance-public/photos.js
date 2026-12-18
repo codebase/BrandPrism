@@ -262,9 +262,10 @@ test.meta("testID", "photos-005").meta({ type: "short", mode: "public" })("Commo
   await photoedit.editFormValues(expectedInputValues, expectedSelectValuesNoCountry);
   await page.clickCardTitleOfUID(FirstPhotoUid);
 
-  await t.typeText(Selector("div.p-tab-photo-details .input-coordinates input"), "41.15333, 20.168331", {
-    replace: true,
-  });
+  // Set the country explicitly before assigning coordinates, which lock the country field.
+  await t.click(photoedit.locationClear);
+  await photoedit.editFormSelectValue("country", "Albania");
+  await t.typeText(photoedit.coordinates, "41.15333, 20.168331", { replace: true }).pressKey("enter");
   await t.expect(await photoedit.coordinates.value).eql("41.15333, 20.168331");
 
   await t.click(photoedit.detailsApply);
@@ -292,18 +293,14 @@ test.meta("testID", "photos-005").meta({ type: "short", mode: "public" })("Commo
 });
 
 test.meta("testID", "photos-006").meta({ mode: "public" })(
-  "Multi-Window: Navigate from card view to place",
+  "Common: Cards show geotagged assets without a map action",
   async (t) => {
     await t.click(toolbar.cardsViewAction);
-    await t.click(page.cardLocation.nth(0));
-
-    await t
-      .expect(Selector("div.map-loaded").exists, { timeout: 15000 })
-      .ok()
-      .expect(Selector("div.map-control").visible)
-      .ok()
-      .expect(Selector(".input-search input").value)
-      .notEql("");
+    await toolbar.search("geo:true");
+    await t.expect(page.cardTitle.visible).ok().expect(page.cardLocation.exists).notOk();
+    await t.click(page.cardTitle.nth(0));
+    await t.expect(photoedit.coordinates.value).notEql("").expect(photoedit.locationAction.exists).notOk();
+    await t.click(photoedit.detailsClose);
   }
 );
 
@@ -397,71 +394,31 @@ test.meta("testID", "photos-009").meta({ mode: "public" })(
   }
 );
 
-test.meta("testID", "photos-010").meta({ mode: "public" })("Common: Set location on map", async (t) => {
+test.meta("testID", "photos-010").meta({ mode: "public" })("Common: Set, clear and undo local GPS coordinates", async (t) => {
   await t.click(toolbar.cardsViewAction);
   await toolbar.search("geo:false");
 
-  const FirstPhotoUid = await photo.getNthPhotoUid("image", 3);
-  await page.clickCardTitleOfUID(FirstPhotoUid);
-  const FirstPhotoTimezone = await photoedit.timezoneValue.innerText;
-  const FirstPhotoCoordinates = await photoedit.coordinates.value;
-  const FirstPhotoAltitude = await photoedit.altitude.value;
-  const FirstPhotoCountry = await photoedit.countryValue.innerText;
+  const uid = await photo.getNthPhotoUid("image", 3);
+  await page.clickCardTitleOfUID(uid);
+  await t.expect(photoedit.coordinates.value).eql("").expect(photoedit.locationAction.exists).notOk();
+  const originalAltitude = await photoedit.altitude.value;
 
-  await t.expect(photoedit.altitude.value).eql(FirstPhotoAltitude);
-  await t.expect(photoedit.coordinates.value).eql(FirstPhotoCoordinates);
-  await t.expect(photoedit.timezoneValue.innerText).eql(FirstPhotoTimezone);
-  await t.expect(photoedit.countryValue.innerText).eql(FirstPhotoCountry);
-  await t.click(photoedit.locationAction);
-  const CoordinatesBefore = await photoedit.locationInput.value;
-  await t.expect(CoordinatesBefore).eql("");
-  await t.expect(photoedit.locationMarker.with({timeout: 200}).visible).notOk();  // The location marker won't be there, so why wait a long time?
-
-  //search
-  await t
-    .typeText(photoedit.locationSearch, "Brandenburger Tor Berlin")
-    .click(Selector("div.v-autocomplete__content").find("i.mdi-map-marker"));
-  const Coordinates = await photoedit.locationInput.value;
-  await t.expect(Coordinates).eql("52.5162546, 13.3777166");
-  await t.expect(photoedit.locationMarker.visible).ok();
-
+  const coordinates = "52.51625, 13.37771";
+  await photoedit.editFormSelectValue("country", "Germany");
+  await photoedit.editFormSelectValue("timezone", "Europe/Berlin");
+  await t.typeText(photoedit.coordinates, coordinates).pressKey("enter");
+  await t.expect(photoedit.country.hasAttribute("readonly")).ok();
   await t.click(photoedit.locationClear);
-
-  const CoordinatesAfterClear = await photoedit.locationInput.value;
-  await t.expect(CoordinatesAfterClear).eql("");
-  await t.expect(photoedit.locationMarker.with({timeout: 200}).visible).notOk();   // The location marker won't be there, so why wait a long time?
-
+  await t.expect(photoedit.coordinates.value).eql("").expect(photoedit.country.hasAttribute("readonly")).notOk();
   await t.click(photoedit.locationUndo);
+  await t.expect(photoedit.coordinates.value).eql(coordinates);
+  await t.click(photoedit.detailsApply).click(photoedit.detailsClose);
 
-  const CoordinatesAfterUndo = await photoedit.locationInput.value;
-  await t.expect(CoordinatesAfterUndo).eql("52.5162546, 13.3777166");
-  await t.expect(photoedit.locationMarker.visible).ok();
-  await t.click(photoedit.locationConfirm); // use ok on the following to avoid excessive wait time.
-
-  await t.expect(photoedit.altitude.withAttribute("value", "0").visible).ok(); // These will continue when the value appears
-  await t.expect(photoedit.coordinates.withAttribute("value", "52.5162546, 13.3777166").visible).ok();
-  await t.expect(photoedit.countryValue.withExactText("Germany").visible).ok();
-  await t.click(photoedit.detailsApply);
-  await t.click(photoedit.detailsClose);
-  await page.clickCardTitleOfUID(FirstPhotoUid);
-
-  await t.expect(photoedit.timezoneValue.innerText).eql("Europe/Berlin");
-  await t.expect(photoedit.altitude.value).eql("0");
-  await t.expect(photoedit.coordinates.value).eql("52.5162546, 13.3777166");
+  await toolbar.search("uid:" + uid);
+  await page.clickCardTitleOfUID(uid);
+  await t.expect(photoedit.coordinates.value).eql(coordinates);
   await t.expect(photoedit.countryValue.innerText).eql("Germany");
-
-  //click on map
-  await t.click(photoedit.locationAction);
-  const CoordinatesBeforeChange = await photoedit.locationInput.value;
-  await t.expect(CoordinatesBeforeChange).eql("52.5162546, 13.3777166");
-  await t.click(Selector("div.maplibregl-map"), { offsetX: 4, offsetY: 4 });
-  // The coordinate comes from a full-precision MapLibre unproject(), whose last bits
-  // vary by a few ULP (~nanometers) across browser/runtime versions. Assert proximity
-  // rather than bit-exact equality so float noise doesn't fail the test.
-  const CoordinatesAfterChange = await photoedit.locationInput.value;
-  const [latAfter, lngAfter] = CoordinatesAfterChange.split(",").map((v) => parseFloat(v));
-  await t.expect(Math.abs(latAfter - 52.534636098259455)).lte(1e-6);
-  await t.expect(Math.abs(lngAfter - 13.332140504419073)).lte(1e-6);
-  await t.click(photoedit.locationCancel); // use ok on the following to avoid excessive wait time.
-  await t.expect(photoedit.coordinates.withAttribute("value", "52.5162546, 13.3777166").visible).ok(); // This will exit when the value appears
+  await t.expect(photoedit.timezoneValue.innerText).eql("Europe/Berlin");
+  await t.expect(photoedit.altitude.value).eql(originalAltitude);
+  await t.click(photoedit.detailsClose);
 });

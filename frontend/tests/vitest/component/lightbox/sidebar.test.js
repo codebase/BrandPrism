@@ -5,6 +5,7 @@ import * as contexts from "options/contexts";
 import { DateTime } from "luxon";
 import $util from "common/util";
 import { Album } from "model/album";
+import Thumb from "model/thumb";
 import typeaheadCache from "common/typeahead-cache";
 import { $faceMarkers } from "common/face-markers";
 
@@ -3556,6 +3557,32 @@ describe("PLightboxSidebar component", () => {
         },
       });
 
+    it.each([
+      [0, 13.405],
+      [52.52, 0],
+    ])("shows and copies %s, %s without disclosing the place name or altitude", async (Lat, Lng) => {
+      mockModel = new Thumb({ UID: mockModel.UID, Lat, Lng });
+      mockPhoto.Altitude = 128;
+      const copy = vi.spyOn(mockModel, "copyLatLng").mockImplementation(() => {});
+      const w = mountRestricted(true);
+      const row = w.get(".meta-coordinates");
+      expect(row.classes()).toContain("clickable");
+      expect(w.vm.locationTitle).toBe(mockModel.getLatLngShort());
+      expect(w.vm.locationSubtitle).toBeNull();
+      expect(row.find(".meta-inline-pencil--location").exists()).toBe(false);
+      await row.trigger("click");
+      expect(copy).toHaveBeenCalledOnce();
+      expect(w.vm.locationDialog).toBe(false);
+      w.unmount();
+    });
+
+    it.each([{ Lat: 0, Lng: 0 }, { Lat: 52 }, { Lng: 13 }])("hides the location row for missing coordinates %o", (values) => {
+      mockModel = new Thumb({ UID: mockModel.UID, ...values });
+      const w = mountRestricted(true);
+      expect(w.find(".meta-location").exists()).toBe(false);
+      w.unmount();
+    });
+
     it("renders permitted fields for restricted sessions", () => {
       const w = mountRestricted(true);
       const html = w.html();
@@ -4193,16 +4220,20 @@ describe("PLightboxSidebar component", () => {
       expect(dialog.props("photo")).toEqual(mockPhoto);
     });
 
-    it("derives <p-meta-location-dialog> latlng from the current photo", () => {
-      const photo = { ...mockPhoto, Lat: 52.52, Lng: 13.405 };
+    it.each([
+      [52.52, 13.405],
+      [0, 13.405],
+      [52.52, 0],
+    ])("derives <p-meta-location-dialog> latlng from photo coordinates %s, %s", (Lat, Lng) => {
+      const photo = { ...mockPhoto, Lat, Lng };
       const w = mountWithDialogStubs(photo);
       const dialog = w.findComponent({ name: "PMetaLocationDialog" });
       expect(dialog.exists()).toBe(true);
-      expect(dialog.props("latlng")).toEqual([52.52, 13.405]);
+      expect(dialog.props("latlng")).toEqual([Lat, Lng]);
     });
 
-    it("falls back to [0, 0] for <p-meta-location-dialog> when the photo has no coordinates", () => {
-      const w = mountWithDialogStubs(mockPhoto);
+    it.each([{}, { Lat: 51 }, { Lng: 7 }])("uses the empty location dialog fallback for incomplete coordinates %o", (values) => {
+      const w = mountWithDialogStubs({ ...mockPhoto, ...values });
       const dialog = w.findComponent({ name: "PMetaLocationDialog" });
       expect(dialog.exists()).toBe(true);
       expect(dialog.props("latlng")).toEqual([0, 0]);
