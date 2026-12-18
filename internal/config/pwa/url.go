@@ -96,10 +96,6 @@ func Shortcuts(scope string, frontendUri string) Urls {
 			Url:  shortcutUrl(scope, frontendUri, "albums"),
 		},
 		{
-			Name: "Places",
-			Url:  shortcutUrl(scope, frontendUri, "places"),
-		},
-		{
 			Name: "Settings",
 			Url:  shortcutUrl(scope, frontendUri, "settings"),
 		},

@@ -25,11 +25,9 @@ Additional information can be found in our Developer Guide:
 package config
 
 import (
-	"context"
 	"crypto/tls"
 	"fmt"
 	iofs "io/fs"
-	"math/rand/v2"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -61,15 +59,12 @@ import (
 	"github.com/photoprism/photoprism/internal/ffmpeg"
 	"github.com/photoprism/photoprism/internal/mutex"
 	"github.com/photoprism/photoprism/internal/photoprism/dl"
-	"github.com/photoprism/photoprism/internal/service/hub"
-	"github.com/photoprism/photoprism/internal/service/hub/places"
 	"github.com/photoprism/photoprism/internal/thumb"
 	"github.com/photoprism/photoprism/pkg/checksum"
 	"github.com/photoprism/photoprism/pkg/clean"
 	"github.com/photoprism/photoprism/pkg/env"
 	"github.com/photoprism/photoprism/pkg/fs"
 	"github.com/photoprism/photoprism/pkg/fs/disk"
-	"github.com/photoprism/photoprism/pkg/i18n"
 	"github.com/photoprism/photoprism/pkg/log/status"
 	"github.com/photoprism/photoprism/pkg/rnd"
 	"github.com/photoprism/photoprism/pkg/txt"
@@ -83,9 +78,6 @@ type Config struct {
 	db            *gorm.DB
 	dbVersion     string
 	dbNoPassFile  bool
-	hub           *hub.Config
-	hubCancel     context.CancelFunc
-	hubLock       sync.Mutex
 	warnedOnce    sync.Map
 	faceModel     string
 	faceModelFlag string
@@ -97,7 +89,6 @@ type Config struct {
 	tokenKeyOnce   sync.Once
 	env            string
 	start          bool
-	reborn         bool
 	startReport    bool
 	ready          atomic.Bool
 	cache          *gc.Cache
@@ -219,7 +210,6 @@ func NewConfig(ctx *cli.Context) *Config {
 		token:       rnd.Base36(8),
 		env:         os.Getenv("DOCKER_ENV"),
 		start:       start,
-		reborn:      hubWasReborn(),
 		startReport: startReport,
 		cache:       gc.New(time.Minute, 10*time.Minute),
 	}
@@ -353,9 +343,6 @@ func (c *Config) Init() error {
 
 	// Report an issuer override that is not OIDC compliant.
 	c.reportPortalOIDCIssuer()
-
-	// Show support information.
-	c.logMembershipHint()
 
 	// Show log message.
 	log.Debugf("config: successfully initialized [%s]", time.Since(start))
@@ -543,11 +530,6 @@ func (c *Config) Propagate() {
 	tokens.PublicMode = c.Public()
 	tokens.CoarseDownload = c.DownloadToken()
 
-	// Set geocoding parameters.
-	places.UserAgent = c.UserAgent()
-	places.DefaultLocale = c.PlacesLocale()
-	entity.GeoApi = c.GeoApi()
-
 	// Set session cache duration.
 	entity.SessionCacheDuration = c.SessionCacheDuration()
 
@@ -618,8 +600,6 @@ func (c *Config) Propagate() {
 	if order := sortby.Normalize(c.settings.Albums.Order.Month); order != "" {
 		entity.DefaultOrderMonth = order
 	}
-
-	c.Hub().Propagate()
 }
 
 // Options returns the raw config options.
@@ -1074,15 +1054,9 @@ func (c *Config) Demo() bool {
 	return c.options.Demo
 }
 
-// Sponsor reports if you have chosen to support our mission.
+// Sponsor reports the local feature setting.
 func (c *Config) Sponsor() bool {
-	if Sponsor || c.options.Sponsor {
-		return true
-	} else if c.hub != nil {
-		Sponsor = c.Hub().Sponsor()
-	}
-
-	return Sponsor
+	return Sponsor || c.options.Sponsor
 }
 
 // Develop checks if features under development should be enabled.
@@ -1123,22 +1097,8 @@ func (c *Config) SetLogLevel(level logrus.Level) {
 	SetLogLevel(level)
 }
 
-// stopHubTicker stops the periodic hub renewal ticker if it is running.
-func (c *Config) stopHubTicker() {
-	c.hubLock.Lock()
-	cancel := c.hubCancel
-	c.hubCancel = nil
-	c.hubLock.Unlock()
-
-	if cancel != nil {
-		cancel()
-	}
-}
-
 // Shutdown shuts down the active processes and closes the database connection.
 func (c *Config) Shutdown() {
-	c.stopHubTicker()
-
 	// App is no longer accepting requests.
 	c.ready.Store(false)
 
@@ -1154,86 +1114,4 @@ func (c *Config) Shutdown() {
 	} else {
 		event.SystemDebug([]string{"config", "database", "close", status.Succeeded})
 	}
-}
-
-// RenewApiKeys renews the api credentials for maps and places automatically, i.e. when initHub or the daily tick
-// calls it, and then updates the modification time of the hub config file, which the renewal window is based on.
-func (c *Config) RenewApiKeys() {
-	if c.hub == nil || hub.Disabled() {
-		return
-	}
-
-	defer touchHubFile(c.hub.FileName)
-
-	if token := os.Getenv(EnvVar("CONNECT")); token != "" && !c.Hub().Sponsor() {
-		_ = c.RenewApiKeysWithToken(token)
-	} else {
-		_ = c.RenewApiKeysWithToken("")
-	}
-}
-
-// RenewApiKeysWithToken renews the api credentials for maps and places with an activation token.
-func (c *Config) RenewApiKeysWithToken(token string) error {
-	if c.hub == nil {
-		return fmt.Errorf("hub is not initialized")
-	}
-
-	if err := c.hub.ReSync(token); err != nil {
-		log.Debugf("config: %s, see https://docs.photoprism.app/getting-started/troubleshooting/firewall/", clean.Error(err))
-		if token != "" {
-			return i18n.Error(i18n.ErrAccountConnect)
-		}
-	} else if err = c.hub.Save(); err != nil {
-		log.Warnf("config: failed to save API keys for maps and places (%s)", clean.Error(err))
-		return i18n.Error(i18n.ErrSaveFailed)
-	} else {
-		c.hub.Propagate()
-	}
-
-	return nil
-}
-
-// initHub initializes PhotoPrism hub config.
-func (c *Config) initHub() {
-	if c.hub != nil {
-		return
-	} else if h := hub.NewConfig(c.Version(), c.HubConfigFile(), c.serial, c.env, c.UserAgent(), c.options.PartnerID); h != nil {
-		h.Runtime = c.Runtime()
-		c.hub = h
-	}
-
-	if c.hubUpdate(c.hub.Load()) {
-		c.RenewApiKeys()
-	}
-
-	c.hub.Propagate()
-
-	ctx, cancel := context.WithCancel(context.Background())
-
-	c.hubLock.Lock()
-	c.hubCancel = cancel
-	c.hubLock.Unlock()
-
-	d := 23*time.Hour + time.Duration(float64(2*time.Hour)*rand.Float64()) //nolint:gosec // jitter for scheduling only, crypto not required
-	ticker := time.NewTicker(d)
-
-	go func() {
-		defer ticker.Stop()
-
-		for {
-			select {
-			case <-ticker.C:
-				c.RenewApiKeys()
-			case <-ctx.Done():
-				return
-			}
-		}
-	}()
-}
-
-// Hub returns the PhotoPrism hub config.
-func (c *Config) Hub() *hub.Config {
-	c.initHub()
-
-	return c.hub
 }

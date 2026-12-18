@@ -91,6 +91,11 @@ jobs:
       - name: Validate installers and deployment tools
         run: |
           node --test --test-concurrency=1 scripts/installation.test.mjs scripts/test/*.test.mjs
+      - name: Verify isolated acceptance fixtures
+        run: |
+          bash scripts/test/acceptance-serial-test.sh
+          bash scripts/test/acceptance-db-test.sh
+          bash scripts/lint/check-make-help.sh
       - name: Build the lean app and verify its dependencies
         run: |
           go build -mod=readonly -tags sqlite_fts5,no_tensorflow -o "$RUNNER_TEMP/brandprism" ./cmd/photoprism
@@ -127,8 +132,14 @@ jobs:
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./pkg/fs ./pkg/http/security ./internal/thumb/crop ./internal/server \
             -run '^Test(StaticRoutes|Overlay|DecodeImage|FileName$|FromCache$|FromRequest|OpenCachedRendition|FindIdealThumbFileName|ThumbFileName)'
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./pkg/i18n
-          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/service/hub ./internal/service/hub/places ./pkg/rnd ./internal/entity \
-            -run '^Test(HubCredentialStorage|Config_(MapKey|Sponsor|Load|DecodeSession|Save)$|Config_ReSync_|GetRequest|PlacesSigning|ServiceHost|SafeError|NewTransport|IsAppPassword|AppPassword|IsAuthAny|SessionID|AuthSession)'
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./pkg/rnd ./internal/entity \
+            -run '^Test(IsAppPassword|AppPassword|IsAuthAny|SessionID|AuthSession|NewCell|Cell_|FirstOrCreateCell|UpdateLocation|Photo_SetCoordinates|Photo_CountryName)'
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/service/maps ./internal/photoprism \
+            -run '^Test(Location_|MediaFile_Location$)'
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/api ./internal/commands \
+            -run '^Test(Connect$|GetPlaces|SearchGeo|RetiredServices|ShowUsageError|InitConfigErrors|ShowCommands|CallWithCoreDependencies|CommandFlagsAreNotGlobalFlags)'
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/config ./internal/config/customize ./internal/config/pwa \
+            -run '^Test(Config_(HubRetired|ClientConfigDisablePlaces|GeoApi|PlacesLocale|HubConfigFile|ClientConfig|ClientShareConfig|Flags)|NewSettingsCopiesDefaultFeatures|Shortcuts|InitDefaultFeatures)'
       - name: Verify access reset, identity, storage and agent workflows
         run: |
           export PHOTOPRISM_STORAGE_PATH

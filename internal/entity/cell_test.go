@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"gorm.io/gorm"
 )
 
 func TestNewCell(t *testing.T) {
@@ -53,9 +54,10 @@ func TestCell_Keywords(t *testing.T) {
 
 func TestCell_Find(t *testing.T) {
 	t.Run("CellInDb", func(t *testing.T) {
-		m := CellFixtures["mexico"]
-		r := m.Find("")
-		assert.Nil(t, r)
+		m := Cell{ID: CellFixtures["mexico"].ID}
+		assert.NoError(t, m.Find())
+		assert.Equal(t, "Teotihuacán", m.City())
+		assert.Equal(t, "Mexico", m.CountryName())
 	})
 	t.Run("RepairsMissingPlaceAssociation", func(t *testing.T) {
 		fixture := CellFixtures["mexico"]
@@ -76,15 +78,13 @@ func TestCell_Find(t *testing.T) {
 		assert.Equal(t, "Unknown", m.State())
 		assert.Equal(t, "Unknown", m.CountryName())
 	})
-	t.Run("ApiEmpty", func(t *testing.T) {
-		l := NewCell(2, 1)
-		err := l.Find("")
-
-		if err == nil {
-			t.Fatal("error expected")
-		}
-
-		assert.Equal(t, "maps: location lookup disabled", err.Error())
+	t.Run("MissingCellStaysLocal", func(t *testing.T) {
+		m := NewCell(2, 1)
+		id := m.ID
+		assert.ErrorIs(t, m.Find(), gorm.ErrRecordNotFound)
+		assert.Equal(t, id, m.ID)
+		assert.Nil(t, m.Place)
+		assert.ErrorIs(t, (&Cell{ID: id}).Find(), gorm.ErrRecordNotFound)
 	})
 }
 
@@ -108,18 +108,5 @@ func TestFirstOrCreateCell(t *testing.T) {
 			t.Fatal("result must not be nil")
 		}
 		assert.NotEmpty(t, result.ID)
-	})
-}
-
-func TestCell_Refresh(t *testing.T) {
-	t.Run("ApiEmpty", func(t *testing.T) {
-		l := NewCell(2, 1)
-		err := l.Refresh("")
-
-		if err == nil {
-			t.Fatal("error expected")
-		}
-
-		assert.Equal(t, "maps: location lookup disabled", err.Error())
 	})
 }

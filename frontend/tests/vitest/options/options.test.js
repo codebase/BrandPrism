@@ -330,7 +330,8 @@ describe("options/options", () => {
       videos: true,
     };
     let pages = StartPages(features);
-    expect(pages.length).toBe(12);
+    expect(pages.map((p) => p.value)).not.toContain("places");
+    expect(pages).toHaveLength(11);
     expect(pages.map((p) => p.value)).toContain("media");
     expect(pages.map((p) => p.value)).not.toContain("videos");
     expect(pages[4].value).toBe("people");
@@ -344,7 +345,7 @@ describe("options/options", () => {
       settings: false,
     };
     pages = StartPages(features);
-    expect(pages.length).toBe(12);
+    expect(pages).toHaveLength(11);
     expect(pages[4].value).toBe("people");
     expect(pages[4].props.disabled).toBe(true);
     expect(pages.find((p) => p.value === "media").props.disabled).toBe(false);

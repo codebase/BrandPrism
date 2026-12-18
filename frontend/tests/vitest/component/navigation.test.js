@@ -226,6 +226,7 @@ describe("component/navigation", () => {
       expect(menu.find(".nav-library").exists()).toBe(true);
       expect(menu.find(".nav-settings").exists()).toBe(true);
       expect(menu.find(".nav-brandkit, .nav-presskit").exists()).toBe(false);
+      expect(wrapper.find(".nav-places, .nav-upgrade").exists()).toBe(false);
     });
 
     it("renders only All Assets and labeled brand links in the public demo, including in rail mode", async () => {

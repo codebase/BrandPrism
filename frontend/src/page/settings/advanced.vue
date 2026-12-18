@@ -150,22 +150,6 @@
 
             <v-col cols="12" sm="6" lg="3">
               <v-checkbox
-                v-model="settings.DisablePlaces"
-                :disabled="isDemo"
-                class="ma-0 pa-0 input-disable-places"
-                density="compact"
-                color="surface-variant"
-                :label="$gettext('Disable Places')"
-                :hint="$gettext('Disable interactive world maps and reverse geocoding.')"
-                prepend-icon="mdi-map-marker-off"
-                persistent-hint
-                @update:model-value="onChange"
-              >
-              </v-checkbox>
-            </v-col>
-
-            <v-col cols="12" sm="6" lg="3">
-              <v-checkbox
                 v-model="settings.DisableExifTool"
                 :disabled="isDemo || (!settings.Experimental && !settings.DisableExifTool)"
                 class="ma-0 pa-0 input-disable-exiftool"

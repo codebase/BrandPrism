@@ -39,7 +39,6 @@ fixture() {
   mkdir -p "$tmp/$1/config-sqlite"
   printf 'DatabaseDriver: sqlite\nDatabaseDSN: ./index.db\nHttpPort: 2343\nImportPath: %s/import\nOriginalsPath: %s/originals\nStoragePath: %s\n' \
     "$tmp/$1" "$tmp/$1" "$tmp/$1" > "$tmp/$1/config-sqlite/options.yml"
-  echo "hub" > "$tmp/$1/config-sqlite/hub.yml"
   echo "settings" > "$tmp/$1/config-sqlite/settings.yml"
   mkdir -p "$tmp/$1/config-sqlite/keys"
   echo "key" > "$tmp/$1/config-sqlite/keys/key.pem"
@@ -82,6 +81,10 @@ expect() {
 }
 
 fx=$(fixture fx)
+for file in hub.yml hub.yaml hubBackup.yml hubbackup.yaml .hub.yml.backup keys/hub.yml; do
+  echo "ignored" > "$fx/config-sqlite/$file"
+done
+ln -s missing "$fx/config-sqlite/.hub.yaml.link"
 expect "Usage" 2 "Usage" mariadb "$tmp/photoprism"
 expect "Unsupported" 2 "unsupported database" mysql "$tmp/photoprism" "$fx/config-sqlite"
 expect "SQLite" 0 "" sqlite "$tmp/photoprism" "$fx/config-sqlite"
@@ -112,7 +115,8 @@ check "MariaDBSettings" grep -qx settings "$fx/config-mariadb-generated/settings
 check "MariaDBKeys" grep -qx key "$fx/config-mariadb-generated/keys/key.pem"
 check "MariaDBNoTempFolder" test -z "$(find "$fx" -maxdepth 1 -name '.config-*')"
 check "MariaDBOtherOptions" grep -qx 'HttpPort: 2343' "$opt"
-check "MariaDBHubLinked" test "$fx/config-mariadb-generated/hub.yml" -ef "$fx/config-sqlite/hub.yml"
+check "MariaDBNoHub" test -z "$(find "$fx/config-mariadb-generated" -iname '*hub*')"
+check "SourceHubKept" grep -qx ignored "$fx/config-sqlite/hub.yml"
 check "MariaDBSourceUnchanged" grep -qx 'DatabaseDriver: sqlite' "$fx/config-sqlite/options.yml"
 check "MariaDBClient" grep -qx "args: --defaults" "$LOG"
 check "MariaDBCreatesDatabase" grep -q "CREATE DATABASE IF NOT EXISTS \`testcafe\`" "$LOG"
@@ -132,6 +136,7 @@ FAIL=1 expect "TransferFails" 1 "" mariadb "$tmp/photoprism" "$fx/config-sqlite"
 check "TransferFailsNoTarget" test ! -e "$fx/config-mariadb-generated"
 
 expect "PostgreSQL" 0 "Created $fx/config-postgres-generated" postgres "$tmp/photoprism" "$fx/config-sqlite"
+check "PostgreSQLNoHub" test -z "$(find "$fx/config-postgres-generated" -iname '*hub*')"
 check "PostgreSQLDriver" grep -qx 'DatabaseDriver: postgres' "$fx/config-postgres-generated/options.yml"
 check "PostgreSQLServer" grep -qx 'DatabaseServer: "postgres.:4002"' "$fx/config-postgres-generated/options.yml"
 check "PostgreSQLLocale" grep -q "ENCODING ''UTF8'' TEMPLATE template0 LOCALE_PROVIDER icu ICU_LOCALE ''und''" "$LOG"
@@ -140,12 +145,6 @@ check "PostgreSQLUserPassword" grep -q "ALTER USER testcafe LOGIN PASSWORD 'test
 check "PostgreSQLTransfer" grep -q -- "--target-driver postgres --target-server postgres.:4002 --target-name testcafe --target-user testcafe password: testcafe" "$LOG"
 POSTGRES_ADMIN_URI=postgres://admin@db/postgres POSTGRES_PORT=5432 expect "PostgreSQLEnv" 0 "postgres.:5432" postgres "$tmp/photoprism" "$fx/config-sqlite"
 check "PostgreSQLEnvClient" grep -qx "args: --pg postgres://admin@db/postgres -v ON_ERROR_STOP=1 -q" "$LOG"
-
-# Without a hub.yml in the fixture, none is created.
-nohub=$(fixture nohub)
-rm "$nohub/config-sqlite/hub.yml"
-expect "NoHub" 0 "Created" mariadb "$tmp/photoprism" "$nohub/config-sqlite"
-check "NoHubFile" test ! -e "$nohub/config-mariadb-generated/hub.yml"
 
 # A failed database client stops the script before the transfer.
 FAIL_CLIENT=1 expect "ClientFails" 1 "" postgres "$tmp/photoprism" "$fx/config-sqlite"
@@ -188,28 +187,37 @@ expect "NewDocument" 1 "would not take effect" postgres "$tmp/photoprism" "$star
 check "NewDocumentNoTarget" test ! -e "$started/config-postgres-generated" -a -z "$(find "$started" -maxdepth 1 -name '.config-*')"
 check "SecondDocumentNoTarget" test ! -e "$ended/config-mariadb-generated" -a -z "$(find "$ended" -maxdepth 1 -name '.config-*')"
 unloaded=$(fixture unloaded)
-sed -i '1i ...' "$unloaded/config-sqlite/options.yml"
+{ printf '...\n'; cat "$unloaded/config-sqlite/options.yml"; } > "$unloaded/invalid.yml"
+mv "$unloaded/invalid.yml" "$unloaded/config-sqlite/options.yml"
 expect "SourceNotLoaded" 1 "does not use SQLite" mariadb "$tmp/photoprism" "$unloaded/config-sqlite"
 check "SourceNotLoadedNoTransfer" test ! -s "$LOG"
 moved=$(fixture moved)
-sed -i "s|^StoragePath: .*|StoragePath: $tmp|" "$moved/config-sqlite/options.yml"
+sed -i.bak "s|^StoragePath: .*|StoragePath: $tmp|" "$moved/config-sqlite/options.yml"
 expect "SourceStorage" 1 "does not use SQLite" postgres "$tmp/photoprism" "$moved/config-sqlite"
 
 for key in OriginalsPath ImportPath; do
   outside=$(fixture "outside$key")
-  sed -i "s|^$key: .*|$key: $tmp/outside|" "$outside/config-sqlite/options.yml"
+  sed -i.bak "s|^$key: .*|$key: $tmp/outside|" "$outside/config-sqlite/options.yml"
   expect "Outside ($key)" 1 "originals and import folders" mariadb "$tmp/photoprism" "$outside/config-sqlite"
-  sed -i "s|^$key: .*|$key: $outside/../outside|" "$outside/config-sqlite/options.yml"
+  sed -i.bak "s|^$key: .*|$key: $outside/../outside|" "$outside/config-sqlite/options.yml"
   expect "Escapes ($key)" 1 "originals and import folders" mariadb "$tmp/photoprism" "$outside/config-sqlite"
-  sed -i "s|^$key: .*|$key: $outside-old/folder|" "$outside/config-sqlite/options.yml"
+  sed -i.bak "s|^$key: .*|$key: $outside-old/folder|" "$outside/config-sqlite/options.yml"
   expect "Sibling ($key)" 1 "originals and import folders" mariadb "$tmp/photoprism" "$outside/config-sqlite"
-  sed -i "/^$key: /d" "$outside/config-sqlite/options.yml"
+  sed -i.bak "/^$key: /d" "$outside/config-sqlite/options.yml"
   expect "Missing ($key)" 1 "originals and import folders" mariadb "$tmp/photoprism" "$outside/config-sqlite"
 done
 
 for port in 0 65536 "4001 -h x" '5432"'; do
   MARIADB_PORT=$port POSTGRES_PORT=$port expect "Port ($port)" 2 "port numbers" postgres "$tmp/photoprism" "$fx/config-sqlite"
 done
+
+# A link under a different name must not smuggle an old registration into the generated config.
+aliasfx=$(fixture aliasfx)
+echo "legacy" > "$aliasfx/config-sqlite/hub.yml"
+ln -s ../hub.yml "$aliasfx/config-sqlite/keys/alias.yml"
+expect "LinkedConfig" 1 "refusing linked fixture entry" postgres "$tmp/photoprism" "$aliasfx/config-sqlite"
+check "LinkedConfigNoTarget" test ! -e "$aliasfx/config-postgres-generated"
+check "LinkedConfigIntact" grep -qx legacy "$aliasfx/config-sqlite/hub.yml"
 
 # A dangling link in the fixture config fails the copy without creating its target.
 dangling=$(fixture dangling)
@@ -251,40 +259,33 @@ pinned() {
   check "$name Flag ($target)" grep -qE -- " ${bin//./\\.} .*$flag.* start -d\$" <<< "$out"
 }
 
-# hubfirst checks that a restart rule runs the given acceptance-hub.sh command before it runs the binary or the other
-# scripts, and that no rule ignores its exit status.
-hubfirst() {
-  local name=$1 dir=$2 target=$3 bin=$4 cmd=$5 out hub run
-  out=$(make -s -n -C "$dir" "$target" DB=postgres 2>/dev/null)
-  hub=$(grep -n -m 1 'acceptance-hub\.sh' <<< "$out")
-  run=$(grep -nE -m 1 "${bin//./\\.}|acceptance-(server|db)\\.sh" <<< "$out" | cut -d: -f1)
-  check "$name HubFirst ($target)" test -n "$hub" -a -n "$run" -a "${hub%%:*}" -lt "${run:-0}"
-  check "$name HubCommand ($target)" test "${hub#*:}" == "$cmd"
-  check "$name HubStatus ($target)" test -z "$(grep -E $'^\t[@+]*-.*acceptance-hub\\.sh' "$dir/Makefile")"
+# serial_first dry-runs the Makefile and verifies serial isolation precedes all fixture changes.
+serial_first() {
+  local target=$1 out first run
+  out=$(make -s -n -C "$root" "$target" DB=postgres 2>/dev/null)
+  first=$(grep -n -m 1 'acceptance-serial\.sh' <<< "$out")
+  run=$(grep -nE -m 1 'acceptance-(server|db)\.sh|\./photoprism ' <<< "$out" | cut -d: -f1)
+  check "SerialFirst ($target)" test -n "$first" -a -n "$run" -a "${first%%:*}" -lt "${run:-0}"
+  check "SerialCommand ($target)" test "${first#*:}" == "bash scripts/test/acceptance-serial.sh ./storage/acceptance"
+  check "SerialStatus ($target)" test -z "$(grep -E $'^\t[@+]*-.*acceptance-serial\\.sh' "$root/Makefile")"
 }
 
 if command -v make >/dev/null; then
   if [[ -f "$root/Makefile" ]]; then
     rules Makefile "$root" ./storage/acceptance ./photoprism "$common CONNECT" acceptance-restart-1 acceptance-stop-1
-    hubfirst Makefile "$root" acceptance-restart-1 ./photoprism "bash scripts/test/acceptance-hub.sh ./storage/acceptance"
-    hubfirst Makefile "$root" acceptance-auth-restart ./photoprism "bash scripts/test/acceptance-hub.sh ./storage/acceptance"
+    serial_first acceptance-restart-1
+    serial_first acceptance-auth-restart
   fi
 
   if [[ -f "$root/plus/Makefile" ]]; then
     rules PlusMakefile "$root/plus" ./plus/storage/acceptance-plus ./photoprism-plus "$common" \
       acceptance-restart-1 acceptance-stop-1
     check "PlusMakefile KeepsConnect" lacks "-u PHOTOPRISM_CONNECT" "$root/plus/Makefile"
-    hubfirst PlusMakefile "$root/plus" acceptance-restart-1 ./photoprism-plus 'cd .. && bash scripts/test/acceptance-hub.sh "./plus/storage/acceptance-plus" hubBackup.yml'
-    hubfirst PlusMakefile "$root/plus" acceptance-auth-restart ./photoprism-plus 'cd .. && bash scripts/test/acceptance-hub.sh "./plus/storage/acceptance-plus" hubBackup.yml'
   fi
 
   if [[ -f "$root/pro/Makefile" ]]; then
     rules ProMakefile "$root/pro" ./pro/storage/acceptance-pro ./photoprism-pro "$common" acceptance-restart acceptance-stop
     check "ProMakefile KeepsConnect" lacks "-u PHOTOPRISM_CONNECT" "$root/pro/Makefile"
-
-    for t in acceptance-restart acceptance-auth-restart acceptance-auth-sync-restart acceptance-auth-ldap-restart; do
-      hubfirst ProMakefile "$root/pro" "$t" ./photoprism-pro 'cd .. && bash scripts/test/acceptance-hub.sh "./pro/storage/acceptance-pro" hubbackup.yml'
-    done
 
     pinned ProMakefile "$root/pro" acceptance-auth-sync-restart ./photoprism-pro "--ldap-sync --auth-mode"
     pinned ProMakefile "$root/pro" acceptance-auth-ldap-restart ./photoprism-pro '--ldap-uri "ldap://dummy-ldap:389"'

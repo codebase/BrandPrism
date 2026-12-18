@@ -241,8 +241,8 @@ export default {
     return {
       isShared: this.$staticDemo || this.$config.deny("photos", "manage"),
       canEdit: !this.$staticDemo && this.$config.allow("photos", "update") && features.edit,
-      hasPlaces: this.$config.allow("places", "view") && features.places,
-      canSearchPlaces: this.$config.allow("places", "search") && features.places,
+      hasPlaces: this.$config.allow("places", "view") && this.$config.feature("places"),
+      canSearchPlaces: this.$config.allow("places", "search") && this.$config.feature("places"),
       subscriptions: [],
       listen: false,
       resultsRequest: null, // Identifies the request allowed to update results and loading state.

@@ -431,6 +431,19 @@ func TestPhoto_CountryName(t *testing.T) {
 }
 
 func TestUpdateLocation(t *testing.T) {
+	t.Run("KeepManualPlaceWithoutLocalCell", func(t *testing.T) {
+		place := PlaceFixtures.Get("mexico")
+		m := Photo{PhotoLat: 2, PhotoLng: 1, PlaceID: place.ID, PlaceSrc: SrcManual}
+
+		m.UpdateLocation()
+
+		assert.Equal(t, UnknownLocation.ID, m.CellID)
+		assert.Equal(t, place.ID, m.PlaceID)
+		assert.Equal(t, "mx", m.PhotoCountry)
+		assert.Equal(t, SrcManual, m.PlaceSrc)
+		assert.Equal(t, 2.0, m.PhotoLat)
+		assert.Equal(t, 1.0, m.PhotoLng)
+	})
 	t.Run("Estimate", func(t *testing.T) {
 		m := Photo{
 			PhotoName:    "test_photo_2",
@@ -473,13 +486,16 @@ func TestUpdateLocation(t *testing.T) {
 		assert.Equal(t, UnknownID, m.PlaceID)
 		assert.Equal(t, SrcManual, m.PlaceSrc)
 	})
+	t.Run("KeepGPSOnLocalMiss", func(t *testing.T) {
+		m := Photo{PhotoLat: 2, PhotoLng: 1, PhotoAltitude: 52, PhotoCountry: "de", PlaceSrc: SrcMeta, CellID: UnknownID, PlaceID: UnknownID}
+		m.UpdateLocation()
+		assert.Equal(t, 2.0, m.PhotoLat)
+		assert.Equal(t, 1.0, m.PhotoLng)
+		assert.EqualValues(t, 52, m.PhotoAltitude)
+		assert.Equal(t, "de", m.PhotoCountry)
+		assert.Equal(t, SrcMeta, m.PlaceSrc)
+	})
 	t.Run("ClampBoundaryOverflow", func(t *testing.T) {
-		oldGeoApi := GeoApi
-		GeoApi = ""
-		t.Cleanup(func() {
-			GeoApi = oldGeoApi
-		})
-
 		m := Photo{
 			PhotoName:    "north_pole",
 			PhotoCountry: UnknownID,

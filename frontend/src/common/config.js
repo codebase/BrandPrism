@@ -690,8 +690,6 @@ export default class Config {
             return features.people ? startPage : defaultRoute;
           case "favorites":
             return features.favorites ? startPage : defaultRoute;
-          case "places":
-            return features.places ? startPage : defaultRoute;
           case "calendar":
             return features.calendar ? startPage : defaultRoute;
           case "moments":
@@ -764,7 +762,8 @@ export default class Config {
 
   // feature checks a single feature flag by name and returns true if it is set.
   feature(name) {
-    return this.values.settings.features[name] === true;
+    // An older workspace may still have map search enabled in its saved preferences.
+    return name !== "places" && this.values.settings.features[name] === true;
   }
 
   // featOAuthApps checks if users can connect apps with OAuth sign-in and consent.

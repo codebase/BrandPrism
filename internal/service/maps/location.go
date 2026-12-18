@@ -2,10 +2,8 @@
 package maps
 
 import (
-	"errors"
 	"strings"
 
-	"github.com/photoprism/photoprism/internal/service/hub/places"
 	"github.com/photoprism/photoprism/pkg/clean"
 	"github.com/photoprism/photoprism/pkg/geo/s2"
 	"github.com/photoprism/photoprism/pkg/txt"
@@ -41,43 +39,6 @@ type LocationSource interface {
 	CountryCode() string
 	Keywords() []string
 	Source() string
-}
-
-func (l *Location) QueryApi(api string) error { //nolint:gocritic // single-case switch retained for future APIs
-	if api == places.ApiName {
-		return l.QueryPlaces()
-	}
-
-	return errors.New("maps: location lookup disabled")
-}
-
-func (l *Location) QueryPlaces() error {
-	s, err := places.Cell(l.ID, places.DefaultLocale)
-
-	if err != nil {
-		return err
-	}
-
-	l.setPlace(s)
-
-	return nil
-}
-
-// setPlace copies the values of a place from the remote service, which are single-line text.
-func (l *Location) setPlace(s places.Location) {
-	l.placeID = clean.StripControl(s.PlaceID())
-	l.LocSource = clean.StripControl(s.Source())
-	l.LocName = clean.StripControl(s.Name())
-	l.LocStreet = clean.StripControl(s.Street())
-	l.LocPostcode = clean.StripControl(s.Postcode())
-	l.LocCategory = clean.StripControl(s.Category())
-	l.LocLabel = clean.StripControl(s.Label())
-	l.LocDistrict = clean.StripControl(s.District())
-	l.LocCity = clean.StripControl(s.City())
-	l.LocState = clean.StripControl(s.State())
-	l.LocCountry = clean.StripControl(s.CountryCode())
-	s.Place.LocKeywords = clean.StripControl(s.Place.LocKeywords)
-	l.LocKeywords = s.Keywords()
 }
 
 func (l *Location) Unknown() bool {

@@ -100,17 +100,11 @@ The recommended ESLint rules include `no-unassigned-vars`, `no-useless-assignmen
 
 Vitest 5 and its matching V8 coverage provider use the `.mjs` configs and `forks` pool described above. `@testing-library/jest-dom` 8 requires an `@testing-library/dom` peer, resolved automatically in the workspace lockfile. Tests use V8 coverage, not Babel instrumentation. jsdom answers `matchMedia()` for a fixed 1024 × 768 screen, and the Vuetify display breakpoints read it, so a test that needs another width calls `setViewportWidth` from `tests/vitest/helpers/viewport.js` instead of assigning `window.innerWidth`. TestCafe is a separate, globally installed acceptance-test runner, provisioned by `scripts/dist/install-nodejs.sh` and exposed through `npm run testcafe`. Its older runtime dependencies are independent of the workspace lint/build tree and must not be removed merely because Vitest or Vite does not use them. See [Tests & Linting](tests/README.md) for acceptance entry points.
 
-## Map Rendering & Browser Compatibility
+## Local coordinates and map compatibility
 
-MapLibre GL JS 6 renders Places, lightbox mini-maps, and the location editor. It requires a working **WebGL2** context; the low-resolution style uses the same renderer and is not a WebGL1 fallback. When maps cannot initialize, a localized map-unavailable message leaves photo browsing, location information, coordinate entry, and location search available.
+BrandPrism keeps existing GPS metadata and allows manual coordinate entry in individual and batch edits. It no longer connects to PhotoPrism Hub or offers Places, online geocoding or map controls. Old bookmarks for the map and upgrade pages return to the library without forwarding callback tokens or search queries.
 
-`src/common/map.js` probes WebGL2 and shares the lazy renderer import between concurrent map mounts. `src/common/maplibregl.js` uses namespace imports, configures the same-origin module worker, and preserves the language-label adapter's fluent `setStyle` contract. Arabic and bidirectional text use MapLibre's built-in shaping rather than a separate RTL plugin.
-
-The build emits the self-contained `maplibre-gl-worker.mjs` under `maplibre/<package-version>/`. The version is read from the installed package, so a cached worker from an earlier release is never loaded by a newer bundle. The worker appears in the flat manifest and production precache; keep it as a module asset. Since MapLibre 6.13, `maplibre-gl-shared.mjs` is an empty file kept only for existing copy steps, so the build does not emit it.
-
-`component/map.vue` supplies missing style images through `setMissingStyleImageResolver`. Places waits for `GeoJSONSource.setData()` before reconciling markers. Verify style/language changes, clustering, marker clicks and dragging, globe/terrain controls, the globe star map and atmosphere, and the unavailable-WebGL2 path when updating the renderer.
-
-In Adjust Location, dragging the pin or clicking the map preserves the current center and zoom. A drag's trailing click does not select another location; the next mouse or touch gesture can place the pin normally. Search results and typed-coordinate changes still recenter the map. Direct placement stops any active camera animation.
+The lightbox uses a local latitude and longitude editor. The upstream MapLibre helpers remain available in the source for custom builds. The default app does not register the map component.
 
 ## Production Build
 

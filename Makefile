@@ -233,7 +233,6 @@ test-go:
 	+@bash scripts/test/time.sh --timeout=$(GOTEST_TIMEOUT) $@ $(MAKE) -j1 dep-models run-test-go
 test-integration:
 	+@bash scripts/test/time.sh --timeout=$(GOTEST_TIMEOUT) $@ $(MAKE) -j1 dep-models run-test-go GOTEST_TAGS="$(GOTEST_TAGS),integration"
-test-hub: run-test-hub
 test-pkg: run-test-pkg
 test-ai: dep-models run-test-ai
 test-api: run-test-api
@@ -402,7 +401,7 @@ else
 	@echo "TestCafe database: $(TESTCAFE_DB)"
 endif
 acceptance-restart-%: acceptance-check-db
-	bash scripts/test/acceptance-hub.sh ./storage/acceptance
+	bash scripts/test/acceptance-serial.sh ./storage/acceptance
 	$(call acceptance-env,./storage/acceptance) bash scripts/test/acceptance-server.sh stop "./storage/acceptance/config-sqlite" ./photoprism --auth-mode="public" -c "./storage/acceptance/config-sqlite" stop
 	cp -f storage/acceptance/backup.db storage/acceptance/index.db
 	cp -f storage/acceptance/config-sqlite/settingsBackup.yml storage/acceptance/config-sqlite/settings.yml
@@ -419,7 +418,7 @@ acceptance-restart-%: acceptance-check-db
 acceptance-stop-%:
 	$(call acceptance-env,./storage/acceptance) bash scripts/test/acceptance-server.sh stop "./storage/acceptance/config-sqlite" ./photoprism --auth-mode="public" -c "./storage/acceptance/config-sqlite" stop
 acceptance-auth-restart: acceptance-check-db
-	bash scripts/test/acceptance-hub.sh ./storage/acceptance
+	bash scripts/test/acceptance-serial.sh ./storage/acceptance
 	$(call acceptance-env,./storage/acceptance) bash scripts/test/acceptance-server.sh stop "./storage/acceptance/config-sqlite" ./photoprism --auth-mode="password" -c "./storage/acceptance/config-sqlite" stop
 	cp -f storage/acceptance/backup.db storage/acceptance/index.db
 	cp -f storage/acceptance/config-sqlite/settingsBackup.yml storage/acceptance/config-sqlite/settings.yml
@@ -852,7 +851,7 @@ test-sh:
 	$(info Running shell script tests...)
 	bash scripts/test/acceptance-server-test.sh
 	bash scripts/test/acceptance-db-test.sh
-	bash scripts/test/acceptance-hub-test.sh
+	bash scripts/test/acceptance-serial-test.sh
 	bash scripts/test/git-checkout-test.sh
 	bash scripts/test/gettext-lint-test.sh
 	bash scripts/test/time-test.sh
@@ -920,9 +919,6 @@ run-test-short:
 run-test-go:
 	$(info Running Go tests with tags "$(GOTEST_TAGS)"...)
 	$(GOTEST) -parallel 1 -count 1 -cpu 1 -tags="$(GOTEST_TAGS)" -timeout $(GOTEST_TIMEOUT) ./pkg/... ./internal/... ./.../internal/...
-run-test-hub:
-	$(info Running all Go tests with hub requests...)
-	env PHOTOPRISM_TEST_HUB="true" $(GOTEST) -parallel 1 -count 1 -cpu 1 -tags="$(GOTEST_TAGS),debug" -timeout $(GOTEST_TIMEOUT) ./pkg/... ./internal/...
 run-test-mariadb:
 	$(info Running Go tests on MariaDB with tags "$(GOTEST_TAGS)"...)
 	PHOTOPRISM_TEST_DRIVER="mysql" PHOTOPRISM_TEST_DSN="root:photoprism@tcp(mariadb:$${MARIADB_PORT:-4001})/testdb?charset=utf8mb4,utf8&collation=utf8mb4_unicode_ci&parseTime=true" $(GOTEST) -parallel 1 -count 1 -cpu 1 -tags="$(GOTEST_TAGS)" -timeout $(GOTEST_TIMEOUT) ./pkg/... ./internal/...

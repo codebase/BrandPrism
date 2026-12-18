@@ -687,12 +687,36 @@ func TestShowUsageError(t *testing.T) {
 		{"auth show", AuthShowCommand},
 		{"auth rm", AuthRemoveCommand},
 		{"passwd", PasswdCommand},
-		{"connect", ConnectCommand},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			output, err := RunWithTestContext(c.cmd, []string{c.cmd.Name})
 			assertExitCode(t, err, 2)
 			assert.Contains(t, output, "USAGE:")
+		})
+	}
+}
+
+// TestRetiredServices verifies that legacy commands fail before any configuration or database setup.
+func TestRetiredServices(t *testing.T) {
+	initConfig := InitConfig
+	t.Cleanup(func() { InitConfig = initConfig })
+	InitConfig = func(*cli.Context) (*config.Config, error) {
+		t.Fatal("retired services must not initialize the application")
+		return nil, nil
+	}
+	const token = "test-only-activation-token"
+	for _, tc := range []struct {
+		cmd  *cli.Command
+		args []string
+	}{
+		{ConnectCommand, []string{"connect", token}},
+		{PlacesCommands, []string{"places", "update", "--force", "--yes"}},
+	} {
+		t.Run(tc.cmd.Name, func(t *testing.T) {
+			assert.True(t, tc.cmd.Hidden)
+			out, err := RunWithTestContext(tc.cmd, tc.args)
+			require.ErrorContains(t, err, "no longer supported")
+			assert.NotContains(t, out+err.Error(), token)
 		})
 	}
 }

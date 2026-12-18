@@ -19,7 +19,6 @@ import (
 	"github.com/photoprism/photoprism/internal/config/customize"
 	"github.com/photoprism/photoprism/internal/entity"
 	"github.com/photoprism/photoprism/internal/event"
-	"github.com/photoprism/photoprism/internal/service/hub"
 	"github.com/photoprism/photoprism/internal/thumb"
 	"github.com/photoprism/photoprism/pkg/authn"
 	"github.com/photoprism/photoprism/pkg/capture"
@@ -70,8 +69,7 @@ func NewTestOptions(dbName string) *Options {
 }
 
 // NewTestOptionsForPath returns test Options using the provided storage path.
-// When the caller omits the path, it falls back to storage/testdata, discovers
-// the repo-level assets directory, and ensures Hub traffic is disabled.
+// When the caller omits the path, it falls back to storage/testdata and discovers the repo-level assets directory.
 func NewTestOptionsForPath(dbName, dataPath string) *Options {
 	// Default to storage/testdata is no path was specified.
 	if dataPath == "" {
@@ -83,9 +81,6 @@ func NewTestOptionsForPath(dbName, dataPath string) *Options {
 
 		dataPath = filepath.Join(storagePath, fs.TestdataDir)
 	}
-
-	// Enable test mode in dependencies.
-	hub.ApplyTestConfig()
 
 	// Create specified data path as storage.
 	dataPath = fs.Abs(dataPath)

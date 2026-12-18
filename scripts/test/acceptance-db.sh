@@ -62,11 +62,11 @@ verify() {
   shift
   report=$(PHOTOPRISM_NODE_UUID=019a0000-0000-7000-8000-000000000001 "$bin" -c "$cfg" show config --tsv 2>/dev/null) ||
     return 1
-  storage=$(sed -n 's/^storage-path\t//p' <<< "$report")
+  storage=$(awk -F '\t' '$1 == "storage-path" { print $2 }' <<< "$report")
   [[ -n "$storage" && "$storage" -ef "$dir" ]] || return 1
 
   for key in originals-path import-path; do
-    folder=$(sed -n "s/^$key\t//p" <<< "$report")
+    folder=$(awk -F '\t' -v key="$key" '$1 == key { print $2 }' <<< "$report")
     [[ -n "$root" && -n "$folder" && "$(realpath -m -- "$folder")/" == "$root/"* ]] || return 1
   done
 
@@ -111,15 +111,37 @@ PHOTOPRISM_TRANSFER_PASSWORD=$pass "$bin" -c "$src" database transfer --force \
 tmp=$(mktemp -d "$dir/.config-$db-generated.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 touch "$tmp/$marker"
-cp -RLp "$src/." "$tmp/"
-
-# Links the hub registration, so that both folders keep using the same one when it is renewed.
-if [[ -f "$src/hub.yml" ]]; then
-  ln -f "$src/hub.yml" "$tmp/hub.yml"
-fi
+# Never stage old registrations or backups, including under temporary names.
+# Only options.yml is read separately and may be a link to a shared fixture.
+copy_fixture() {
+  local from=$1 to=$2 file name
+  for file in "$from"/*; do
+    name=${file##*/}
+    case "$name" in
+      hub*|.hub*) continue ;;
+    esac
+    if [[ "$from" == "$src" && "$name" == options.yml ]]; then
+      continue
+    elif [[ -L "$file" ]]; then
+      echo "$0: refusing linked fixture entry $file" >&2
+      return 1
+    elif [[ -d "$file" ]]; then
+      mkdir -m 700 "$to/$name"
+      copy_fixture "$file" "$to/$name"
+    elif [[ -f "$file" ]]; then
+      cp -p "$file" "$to/$name"
+    else
+      echo "$0: unsupported fixture entry $file" >&2
+      return 1
+    fi
+  done
+}
+(
+  shopt -s dotglob nullglob nocasematch
+  copy_fixture "$src" "$tmp"
+)
 
 # Sets all database options, since options.yml takes precedence over flags and environment variables.
-rm -f "$tmp/options.yml"
 (
   umask 077
   {

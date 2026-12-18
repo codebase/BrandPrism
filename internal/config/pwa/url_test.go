@@ -31,9 +31,8 @@ func TestStartUrl(t *testing.T) {
 func TestShortcuts(t *testing.T) {
 	result := Shortcuts("/instance/pro-1/", "/instance/pro-1/library")
 
-	assert.Equal(t, 4, len(result))
+	assert.Len(t, result, 3)
 	assert.Equal(t, "library/browse", result[0].Url)
 	assert.Equal(t, "library/albums", result[1].Url)
-	assert.Equal(t, "library/places", result[2].Url)
-	assert.Equal(t, "library/settings", result[3].Url)
+	assert.Equal(t, "library/settings", result[2].Url)
 }

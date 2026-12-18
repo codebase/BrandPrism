@@ -1,6 +1,6 @@
 ## PhotoPrism — Config Package
 
-**Last Updated:** December 12, 2026
+**Last Updated:** December 18, 2026
 
 ### Overview
 
@@ -17,6 +17,10 @@ retains `.yml`/`.yaml` selection for these basenames.
 Configuration helpers retain ownership of path resolution, generation, permissions, and
 persistence. Transfer reservations are a separate policy in `pkg/fs/reserved.go`; they do
 not prevent trusted internal configuration helpers from managing their own files.
+
+### Historical Hub & Places Settings
+
+BrandPrism leaves existing Hub files in place. Startup does not read their contents, renew credentials or save replacements. Keep any retained files private. Legacy Places settings remain readable, but interactive maps and reverse geocoding stay disabled even when an older configuration requests them. The client reports that Places is disabled. Existing coordinates, place names and other library metadata remain stored locally.
 
 ### Storage Namespace & Legacy Session Compatibility
 

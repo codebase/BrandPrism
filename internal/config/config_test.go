@@ -19,7 +19,6 @@ import (
 
 	"github.com/photoprism/photoprism/internal/entity"
 	"github.com/photoprism/photoprism/internal/event"
-	"github.com/photoprism/photoprism/internal/service/hub"
 	"github.com/photoprism/photoprism/internal/thumb"
 	"github.com/photoprism/photoprism/pkg/env"
 	"github.com/photoprism/photoprism/pkg/fs"
@@ -28,11 +27,6 @@ import (
 
 // ProjectRoot references the project root directory for use in tests.
 var ProjectRoot = fs.Abs("../../")
-
-// Runs first when package is tested.
-func init() {
-	hub.ApplyTestConfig()
-}
 
 // TestMain executes runTestMain returning it's results.  It is done this way so that defer can be used to cleanup.
 func TestMain(m *testing.M) {

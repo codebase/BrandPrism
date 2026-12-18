@@ -1,11 +1,13 @@
 package entity
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 
 	"github.com/dustin/go-humanize/english"
+	"gorm.io/gorm"
 
 	"github.com/photoprism/photoprism/internal/ai/classify"
 	"github.com/photoprism/photoprism/internal/service/maps"
@@ -365,8 +367,12 @@ func (m *Photo) UpdateLocation() (keywords []string, labels classify.Labels) {
 		if loc.Unknown() {
 			// Empty or unknown S2 cell id... should not happen, unless coordinates are invalid.
 			log.Warnf("photo: unknown cell id for lat %f, lng %f (uid %s)", m.PhotoLat, m.PhotoLng, m.PhotoUID)
-		} else if err := loc.Find(GeoApi); err != nil {
-			log.Warnf("photo: %s (find location)", err)
+		} else if err := loc.Find(); err != nil {
+			// New coordinates commonly have no matching metadata in a local library.
+			if !errors.Is(err, gorm.ErrRecordNotFound) {
+				log.Warnf("photo: %s (find location)", err)
+				return nil, nil
+			}
 		} else if loc.Place == nil {
 			log.Warnf("photo: failed fetching geo data (uid %s, cell %s)", m.PhotoUID, loc.ID)
 		} else if loc.ID != UnknownLocation.ID {
@@ -393,7 +399,7 @@ func (m *Photo) UpdateLocation() (keywords []string, labels classify.Labels) {
 			locCategory := loc.Category()
 			keywords = append(keywords, loc.Keywords()...)
 
-			// Append category from reverse location lookup
+			// Append the stored location category.
 			if locCategory != "" {
 				labels = append(labels, classify.LocationLabel(locCategory, 0))
 			}
@@ -409,8 +415,9 @@ func (m *Photo) UpdateLocation() (keywords []string, labels classify.Labels) {
 		m.Cell = &UnknownLocation
 		m.CellID = UnknownLocation.ID
 
-		// Remove place estimate if better data is available.
-		if SrcPriority[m.PlaceSrc] > SrcPriority[SrcEstimate] {
+		// A missing local cell should not erase a manually saved place.
+		manualPlace := m.HasLatLng() && m.PlaceSrc == SrcManual && m.HasPlace()
+		if !manualPlace && SrcPriority[m.PlaceSrc] > SrcPriority[SrcEstimate] {
 			m.Place = &UnknownPlace
 			m.PlaceID = UnknownPlace.ID
 		}

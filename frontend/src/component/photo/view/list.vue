@@ -281,7 +281,7 @@ export default {
       config: this.$config.values,
       notFoundMessage: m,
       showName: orderKey(this.filter.order) === "name",
-      showLocation: this.$config.values.settings.features.places,
+      showLocation: this.$config.feature("places"),
       hidePrivate: this.$config.values.settings.features.private,
       featFavorites: this.$config.feature("favorites"),
       contexts,

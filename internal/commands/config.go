@@ -6,7 +6,6 @@ import (
 
 	"github.com/photoprism/photoprism/internal/config"
 	"github.com/photoprism/photoprism/internal/photoprism/get"
-	"github.com/photoprism/photoprism/internal/service/hub"
 )
 
 // InitConfig initializes the command config.
@@ -25,6 +24,5 @@ var InitCoreConfig = func(ctx *cli.Context, quiet bool) (*config.Config, error) 
 		c.SetLogLevel(logrus.FatalLevel)
 	}
 	get.SetConfig(c)
-	hub.Disable()
 	return c, c.InitCore()
 }

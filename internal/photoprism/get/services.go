@@ -24,7 +24,6 @@ var services struct {
 	Index       *photoprism.Index
 	Moments     *photoprism.Moments
 	Faces       *photoprism.Faces
-	Places      *photoprism.Places
 	Purge       *photoprism.Purge
 	CleanUp     *photoprism.CleanUp
 	Query       *query.Query

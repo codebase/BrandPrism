@@ -86,6 +86,7 @@ func TestNewSettingsCopiesDefaultFeatures(t *testing.T) {
 	DefaultFeatures = initDefaultFeatures()
 
 	settings := NewSettings("", "", "")
+	assert.False(t, settings.Features.Places)
 	settings.Features.Upload = false
 	settings.Features.Download = false
 

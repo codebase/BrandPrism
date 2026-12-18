@@ -2,16 +2,11 @@ package entity
 
 import (
 	"strings"
-	"sync"
 	"time"
 
-	"github.com/photoprism/photoprism/internal/event"
-	"github.com/photoprism/photoprism/internal/service/maps"
 	"github.com/photoprism/photoprism/pkg/geo/s2"
 	"github.com/photoprism/photoprism/pkg/txt"
 )
-
-var cellMutex = sync.Mutex{}
 
 // Cell represents an S2 cell with reverse-geocoded metadata and a linked place.
 type Cell struct {
@@ -79,164 +74,13 @@ func NewCell(lat, lng float64) *Cell {
 	return result
 }
 
-// Refresh updates the cell details by fetching the latest data.
-func (m *Cell) Refresh(api string) (err error) {
-	// Unknown?
-	if m.Unknown() {
-		// Skip.
-		return nil
-	}
-
-	start := time.Now()
-
-	// Initialize.
-	l := &maps.Location{
-		ID: s2.NormalizeToken(m.ID),
-	}
-
-	cellMutex.Lock()
-	defer cellMutex.Unlock()
-
-	// Retrieve location details from Places API.
-	if err = l.QueryApi(api); err != nil {
+// Find resolves an existing location from this library. A miss must never
+// transmit the cell identifier or create an empty replacement record.
+func (m *Cell) Find() error {
+	if err := Db().Preload("Place").First(m, "id = ?", m.ID).Error; err != nil {
 		return err
 	}
-
-	// Unknown location or label missing?
-	if l.Unknown() || l.Label() == "" {
-		// Ignore.
-		return nil
-	}
-
-	oldPlaceID := m.PlaceID
-
-	place := Place{
-		ID:            l.PlaceID(),
-		PlaceLabel:    l.Label(),
-		PlaceDistrict: l.District(),
-		PlaceCity:     l.City(),
-		PlaceState:    l.State(),
-		PlaceCountry:  l.CountryCode(),
-		PlaceKeywords: l.KeywordString(),
-		PhotoCount:    1,
-	}
-
-	m.Place = &place
-	m.PlaceID = l.PlaceID()
-
-	// Create or update place.
-	if err = place.Save(); err != nil {
-		log.Errorf("index: %s while saving place %s", err, place.ID)
-	} else {
-		log.Tracef("index: updated place %s", place.ID)
-	}
-
-	m.CellName = l.Name()
-	m.CellStreet = l.Street()
-	m.CellPostcode = l.Postcode()
-	m.CellCategory = l.Category()
-
-	// Update cell.
-	err = m.Save()
-
-	if err != nil {
-		log.Errorf("index: %s while updating cell %s [%s]", err, m.ID, time.Since(start))
-		return err
-	} else if oldPlaceID == m.PlaceID {
-		log.Tracef("index: cell %s keeps place_id %s", m.ID, m.PlaceID)
-	} else if err := UnscopedDb().Table(Photo{}.TableName()).
-		Where("place_id = ?", oldPlaceID).
-		UpdateColumn("place_id", m.PlaceID).
-		Error; err != nil {
-		log.Warnf("index: %s while changing place_id from %s to %s", err, oldPlaceID, m.PlaceID)
-	}
-
-	log.Debugf("index: updated cell %s [%s]", m.ID, time.Since(start))
-
-	return err
-}
-
-// Find retrieves location data from the database or an external api if not known already.
-func (m *Cell) Find(api string) error {
-	start := time.Now()
-	db := Db()
-
-	if err := db.Preload("Place").First(m, "id = ?", m.ID).Error; err == nil {
-		m.ensurePlace()
-		log.Tracef("cell: found %s", m.ID)
-		return nil
-	}
-
-	l := &maps.Location{
-		ID: s2.NormalizeToken(m.ID),
-	}
-
-	cellMutex.Lock()
-	defer cellMutex.Unlock()
-
-	// Retrieve location details from Places API.
-	if err := l.QueryApi(api); err != nil {
-		return err
-	}
-
-	if found := FindPlace(l.PlaceID()); found != nil {
-		m.Place = found
-	} else {
-		place := &Place{
-			ID:            l.PlaceID(),
-			PlaceLabel:    l.Label(),
-			PlaceDistrict: l.District(),
-			PlaceCity:     l.City(),
-			PlaceState:    l.State(),
-			PlaceCountry:  l.CountryCode(),
-			PlaceKeywords: l.KeywordString(),
-			PhotoCount:    1,
-		}
-
-		if createErr := place.Create(); createErr == nil {
-			event.Publish("count.places", event.Data{
-				"count": 1,
-			})
-
-			log.Infof("cell: added place %s [%s]", place.ID, time.Since(start))
-
-			m.Place = place
-		} else if found := FindPlace(l.PlaceID()); found != nil {
-			m.Place = found
-		} else {
-			log.Errorf("cell: %s while creating place %s", createErr, place.ID)
-			m.Place = &UnknownPlace
-		}
-	}
-
-	m.PlaceID = m.Place.ID
-	m.CellName = l.Name()
-	m.CellStreet = l.Street()
-	m.CellPostcode = l.Postcode()
-	m.CellCategory = l.Category()
-
-	place := m.Place
-	m.Place = nil
-
-	if findErr := db.Preload("Place").First(m, "id = ?", m.ID).Error; findErr == nil {
-		m.ensurePlace()
-		log.Tracef("cell: found %s [%s]", m.ID, time.Since(start))
-		return nil
-	}
-
-	m.Place = place
-
-	if createErr := db.Create(m).Error; createErr == nil {
-		log.Debugf("cell: added %s [%s]", m.ID, time.Since(start))
-		return nil
-	} else if findErr := db.Preload("Place").First(m, "id = ?", m.ID).Error; findErr != nil {
-		log.Errorf("cell: %s (create %s)", createErr, m.ID)
-		log.Errorf("cell: %s (find %s)", findErr, m.ID)
-		return createErr
-	} else {
-		log.Tracef("cell: found %s [%s]", m.ID, time.Since(start))
-	}
-
+	m.ensurePlace()
 	return nil
 }
 

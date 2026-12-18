@@ -1,10 +1,6 @@
 package config
 
-import (
-	"math/bits"
-
-	"github.com/photoprism/photoprism/internal/service/hub/places"
-)
+import "math/bits"
 
 // Sponsor indicates whether sponsor or demo features are enabled.
 var Sponsor = Env(EnvDemo, EnvSponsor, EnvTest)
@@ -48,9 +44,9 @@ func (c *Config) DisableMCP() bool {
 	return c.options.DisableMCP
 }
 
-// DisablePlaces checks if geocoding and maps should be disabled.
+// DisablePlaces keeps external map and geocoding services off for every workspace.
 func (c *Config) DisablePlaces() bool {
-	return c.options.DisablePlaces || len(places.LocationServiceUrls) == 0
+	return true
 }
 
 // DisableExifTool checks if ExifTool JSON files should not be created for improved metadata extraction.

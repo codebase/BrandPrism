@@ -276,7 +276,6 @@ export const StartPages = (features, isPortal) => {
     { value: "media", text: $gettext("Media"), props: { disabled: !features?.videos } },
     { value: "people", text: $gettext("People"), props: { disabled: !features?.people } },
     { value: "favorites", text: $gettext("Favorites"), props: { disabled: !features?.favorites } },
-    { value: "places", text: $gettext("Places"), props: { disabled: !features?.places } },
     { value: "calendar", text: $gettext("Calendar"), props: { disabled: !features?.calendar } },
     { value: "moments", text: $gettext("Moments"), props: { disabled: !features?.moments } },
     { value: "labels", text: $gettext("Labels"), props: { disabled: !features?.labels } },

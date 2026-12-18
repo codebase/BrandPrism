@@ -7,7 +7,6 @@ import PLoading from "component/loading.vue";
 import PLoadingBar from "component/loading-bar.vue";
 import PLightboxMenu from "component/lightbox/menu.vue";
 import PLightboxSidebar from "component/lightbox/sidebar.vue";
-import PMap from "component/map.vue";
 import PPdfViewer from "component/pdf-viewer.vue";
 import PLightbox from "component/lightbox.vue";
 
@@ -17,7 +16,6 @@ import PInputAction from "component/input/action.vue";
 
 // Icons.
 import IconLivePhoto from "component/icon/live-photo.vue";
-import IconSponsor from "component/icon/sponsor.vue";
 import IconPrism from "component/icon/prism.vue";
 
 // User account management.
@@ -43,7 +41,6 @@ import PSettingsWebdav from "component/settings/webdav.vue";
 
 // Confirm.
 import PConfirmDialog from "component/confirm/dialog.vue";
-import PConfirmSponsor from "component/confirm/sponsor.vue";
 
 // Originals.
 import PFileClipboard from "component/file/clipboard.vue";
@@ -92,7 +89,6 @@ export function install(app) {
   app.component("PLoadingBar", PLoadingBar);
   app.component("PLightboxMenu", PLightboxMenu);
   app.component("PLightboxSidebar", PLightboxSidebar);
-  app.component("PMap", PMap);
   app.component("PPdfViewer", PPdfViewer);
   app.component("PLightbox", PLightbox);
 
@@ -100,7 +96,6 @@ export function install(app) {
   app.component("PInputAction", PInputAction);
 
   app.component("IconLivePhoto", IconLivePhoto);
-  app.component("IconSponsor", IconSponsor);
   app.component("IconPrism", IconPrism);
 
   app.component("PSettingsApps", PSettingsApps);
@@ -119,7 +114,6 @@ export function install(app) {
   app.component("PShareDialog", PShareDialog);
 
   app.component("PConfirmDialog", PConfirmDialog);
-  app.component("PConfirmSponsor", PConfirmSponsor);
 
   app.component("PFileClipboard", PFileClipboard);
   app.component("PFileDeleteDialog", PFileDeleteDialog);
