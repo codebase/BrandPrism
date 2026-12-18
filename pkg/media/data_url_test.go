@@ -112,20 +112,19 @@ func TestReadUrl(t *testing.T) {
 		_, err := ReadUrl("data:image/png;base64,", []string{"data"})
 		assert.Error(t, err)
 	})
-	t.Run("FileSchemeInvalidPath", func(t *testing.T) {
-		// os.ReadFile will not accept a file:// URL; expect error path is exercised.
-		_, err := ReadUrl("file:///this/does/not/exist", []string{"file"})
-		assert.Error(t, err)
-	})
-	t.Run("FileSchemeValidPng", func(t *testing.T) {
+	t.Run("FileSchemeAlwaysDenied", func(t *testing.T) {
 		tmp := t.TempDir()
 		fn := filepath.Join(tmp, "pic.png")
 		payload := append([]byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'}, bytes.Repeat([]byte{0}, 16)...)
 		assert.NoError(t, os.WriteFile(fn, payload, 0o600))
 
-		data, err := ReadUrl("file://"+fn, []string{"file"})
-		assert.NoError(t, err)
-		assert.Equal(t, payload, data)
+		for _, ref := range []string{"file://" + filepath.ToSlash(fn), "file:pic.png"} {
+			for _, read := range []func(string, []string) ([]byte, error){ReadUrl, ReadUrlImage} {
+				data, err := read(ref, []string{"file"})
+				assert.ErrorContains(t, err, "unsupported url scheme file")
+				assert.Empty(t, data)
+			}
+		}
 	})
 }
 

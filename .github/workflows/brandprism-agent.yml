@@ -20,18 +20,33 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Match the live toolkit to the reviewed public source
+      - name: Test current agent sources
         run: |
           node --test --test-concurrency=1 scripts/installation.test.mjs scripts/test/brandprism-{agent,connect,discover,import,scan,stdio,storage-check,toolkit,zip}.test.mjs
-          node scripts/brandprism-toolkit.mjs "$RUNNER_TEMP/reference"
+      - name: Match the live toolkit to the signed release in the catalog
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag=$(jq -er '.version' docker/brandprism/release.json)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-preview\.[0-9]+)?$ ]]
+          source_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq '.sha')
+          [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]
           cd "$RUNNER_TEMP"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern installers.sigstore.jsonl
           for name in brandprism-agent.zip brandprism-agent.zip.sha256 AGENTS.md SKILL.md llms.txt; do
             curl -fsSL --retry 3 "https://brandprism.app/$name" -o "$name"
           done
+          # The checkout can advance while the signed website downloads stay pinned.
+          for file in brandprism-agent.zip brandprism-agent.zip.sha256; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --bundle installers.sigstore.jsonl \
+              --deny-self-hosted-runners --source-ref refs/heads/main --source-digest "$source_sha" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/brandprism-archives.yml"
+          done
           sha256sum -c brandprism-agent.zip.sha256
-          unzip -q reference/brandprism-agent.zip -d reference
           unzip -q brandprism-agent.zip
-          diff -r reference/brandprism brandprism
+          cmp brandprism/docker/brandprism/release.json "$GITHUB_WORKSPACE/docker/brandprism/release.json"
+          cmp brandprism/docker/brandprism/image.txt "$GITHUB_WORKSPACE/docker/brandprism/image.txt"
           cmp brandprism/AGENTS.md AGENTS.md
           cmp brandprism/SKILL.md SKILL.md
           cmp brandprism/scripts/llms.txt llms.txt

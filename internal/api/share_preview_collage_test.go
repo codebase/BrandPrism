@@ -199,9 +199,16 @@ func TestSharePreview_Collage(t *testing.T) {
 }
 
 func TestMarkEmptyPreview(t *testing.T) {
+	mark := func(t *testing.T, base, name string) {
+		t.Helper()
+		root, err := os.OpenRoot(base)
+		require.NoError(t, err)
+		defer root.Close()
+		markEmptyPreview(root, name)
+	}
 	t.Run("Success", func(t *testing.T) {
 		fileName := filepath.Join(t.TempDir(), "as6sg6bxpogaaba7"+fs.ExtJpeg)
-		markEmptyPreview(fileName)
+		mark(t, filepath.Dir(fileName), filepath.Base(fileName))
 
 		info, err := os.Stat(fileName)
 		require.NoError(t, err)
@@ -211,16 +218,18 @@ func TestMarkEmptyPreview(t *testing.T) {
 		fileName := filepath.Join(t.TempDir(), "as6sg6bxpogaaba7"+fs.ExtJpeg)
 		require.NoError(t, os.WriteFile(fileName, []byte("card"), fs.ModeFile))
 
-		markEmptyPreview(fileName)
+		mark(t, filepath.Dir(fileName), filepath.Base(fileName))
 
 		data, err := os.ReadFile(fileName) // #nosec G304 -- the name comes from t.TempDir.
 		require.NoError(t, err)
 		assert.Equal(t, "card", string(data))
 	})
 	t.Run("MissingFolder", func(t *testing.T) {
-		fileName := filepath.Join(t.TempDir(), "missing", "as6sg6bxpogaaba7"+fs.ExtJpeg)
+		dir := t.TempDir()
+		name := filepath.Join("missing", "as6sg6bxpogaaba7"+fs.ExtJpeg)
+		fileName := filepath.Join(dir, name)
 
-		markEmptyPreview(fileName)
+		mark(t, dir, name)
 
 		assert.NoFileExists(t, fileName)
 	})

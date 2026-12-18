@@ -228,8 +228,8 @@ function lintFile(path, side) {
 // over a tokenizer that could mistake a comment for source.
 function stripComments(src) {
   return src
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
     .split("\n")
     .map((line) => (/^\s*\/\//.test(line) ? "" : line))
     .join("\n");

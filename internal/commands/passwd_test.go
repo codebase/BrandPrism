@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -67,8 +68,18 @@ func TestPasswdCommand(t *testing.T) {
 		require.NoError(t, grant.Create())
 		t.Cleanup(func() { entity.DeleteUserGrants(m.UserUID) })
 
-		_, err = RunWithTestContext(PasswdCommand, []string{"passwd", "passwd-change"})
+		_, err = RunWithTestContext(PasswdCommand, []string{"passwd", "--show", "passwd-change"})
+		require.ErrorContains(t, err, "--hash-file")
+		path := newCredentialPath(t)
+		messages := captureResetLog(t)
+		out, err := RunWithTestContext(PasswdCommand, []string{"passwd", "--hash-file", path, "passwd-change"})
 		require.NoError(t, err)
+		hash := strings.TrimSpace(readPrivateOutput(t, path))
+		assert.Equal(t, entity.FindPassword(m.UserUID).Hash, hash)
+		for _, value := range []string{typed, hash} {
+			assert.NotContains(t, out, value)
+			assert.NotContains(t, messages.String(), value)
+		}
 		assert.False(t, entity.FindPassword(m.UserUID).Invalid("changed1234"))
 
 		// Login sessions and connected apps end; app passwords and client access tokens stay valid.

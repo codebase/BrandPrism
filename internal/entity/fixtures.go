@@ -40,7 +40,7 @@ func CreateTestFixtures() {
 	defer beginFixtureTx()()
 
 	if err := Admin.SetPassword("photoprism"); err != nil {
-		log.Error(err)
+		log.Error("fixtures: could not initialize the test administrator password")
 	}
 
 	CreateLabelFixtures()

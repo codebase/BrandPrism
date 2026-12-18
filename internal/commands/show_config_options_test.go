@@ -16,3 +16,20 @@ func TestShowConfigOptionsCommand(t *testing.T) {
 	assert.Contains(t, output, "PHOTOPRISM_HTTP_HEADER_BYTES")
 	assert.Contains(t, output, "PHOTOPRISM_HTTP_IDLE_TIMEOUT")
 }
+
+func TestShowConfigOptionsPrivate(t *testing.T) {
+	const sentinel = "test-only-config-credential"
+	for _, name := range []string{"PHOTOPRISM_ADMIN_PASSWORD", "PHOTOPRISM_DATABASE_PASSWORD", "PHOTOPRISM_DATABASE_DSN", "PHOTOPRISM_JOIN_TOKEN", "PHOTOPRISM_OIDC_SECRET", "PHOTOPRISM_NODE_CLIENT_SECRET"} {
+		t.Setenv(name, sentinel)
+	}
+	for _, format := range []string{"", "--json", "--csv", "--tsv", "--md"} {
+		args := []string{"config-options"}
+		if format != "" {
+			args = append(args, format)
+		}
+		out, err := RunWithTestContext(ShowConfigOptionsCommand, args)
+		assert.NoError(t, err)
+		assert.Contains(t, out, "PHOTOPRISM_ADMIN_PASSWORD")
+		assert.NotContains(t, out, sentinel)
+	}
+}

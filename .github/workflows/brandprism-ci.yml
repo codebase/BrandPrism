@@ -104,6 +104,20 @@ jobs:
             -run '^Test(CheckZip|Zip|Unzip|Vips|Rendition_|MultipartForm|RemoveMultipartForm|DetectUploadedFileType|UploadUserAvatar|UploadUserFiles_Multipart|CreateSession|OAuthToken_CrossSite|AdministrationAccountMFA)'
           go test -mod=readonly -tags sqlite_fts5,no_tensorflow -count=1 \
             ./internal/entity/search -run '^Test(Photos|Geo)$/^(SearchForDateRange|BeforeExcludesMidnight)$'
+      - name: Verify file boundaries and private credential delivery
+        run: |
+          export PHOTOPRISM_STORAGE_PATH
+          PHOTOPRISM_STORAGE_PATH="$(mktemp -d "$RUNNER_TEMP/brandprism-security.XXXXXXXX")"
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./pkg/fs ./pkg/media ./pkg/clean ./internal/thumb ./internal/photoprism \
+            -run '^Test(WriteFile|WriteString|WriteUnixTime|ReplaceFile|ReadUrl|JSONEscape|JsonEscapeRune|JSONOutputBuffer|Save($|CreationMode))'
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/api \
+            -run '^Test(CacheImage|ImportSubdir|StartImport|GetThumb|RemoveFromAlbumCoverCache|SharePreview|MarkEmptyPreview|GetPreview)'
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/api \
+            -run '^Test(Upload(UserAvatar|UserFiles|BatchName|RequestLifecycle|StagingRoot|CheckFile|ArchiveEntryAllowed)|ProcessUserUpload|DiscardUpload|DiscardUnscreenedUploads|PruneUploadSidecars|RemoveScreenedUploads|SupportedEntryName|DetectUploadedFileType)'
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/commands ./internal/config ./internal/entity \
+            -run '^Test(ClusterRegister|ClusterNodesRotate|RotateNodeInRegistry|FinishNodeRotation|PrintRotateResult|PostWithBackoff|PasswdCommand|PersistRegisterResponse|CredentialOutput|ShowConfigOptions|Config_TestdataPath2|CreateFixture)'
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/auth/social ./internal/service/cluster ./internal/server \
+            -run '^Test(Client_AuthURL|Broker|ExtractTheme|ThemeNameHidden|WebDAV|JoinUnderBase|ManagedFileName|ServeWebDAV)'
       - name: Verify access reset, identity, storage and agent workflows
         run: |
           export PHOTOPRISM_STORAGE_PATH

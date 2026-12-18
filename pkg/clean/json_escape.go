@@ -19,7 +19,7 @@ func JSONEscape(data []byte) []byte {
 			continue
 		}
 
-		out := make([]byte, 0, len(data)+16)
+		out := make([]byte, 0, len(data))
 		out = append(out, data[:i]...)
 
 		for j := i; j < len(data); {

@@ -9,6 +9,7 @@ import (
 	"image/png"
 	"math"
 	"os"
+	"path/filepath"
 
 	xdraw "golang.org/x/image/draw"
 
@@ -17,6 +18,17 @@ import (
 
 // Save writes an image to disk using the file extension to choose the encoder.
 func Save(img image.Image, fileName string, quality ...Quality) error {
+	dir, leaf := filepath.Split(fileName)
+	root, err := os.OpenRoot(filepath.Clean(dir))
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	return SaveInRoot(root, img, leaf, quality...)
+}
+
+// SaveInRoot publishes a thumbnail in an explicitly selected directory.
+func SaveInRoot(root *os.Root, img image.Image, fileName string, quality ...Quality) error {
 	if img == nil {
 		return fmt.Errorf("thumb: image is nil")
 	}
@@ -27,37 +39,9 @@ func Save(img image.Image, fileName string, quality ...Quality) error {
 		fileQuality = quality[0]
 	}
 
-	tmpFile, err := fs.OpenStageFile(fileName)
-	if err != nil {
-		return err
-	}
-
-	tmpName := tmpFile.Name()
-	renamed := false
-
-	defer func() {
-		_ = tmpFile.Close()
-
-		if !renamed {
-			_ = os.Remove(tmpName)
-		}
-	}()
-
-	if err = encodeImageFile(tmpFile, img, fileName, fileQuality); err != nil {
-		return err
-	}
-
-	if err = tmpFile.Close(); err != nil {
-		return err
-	}
-
-	if err = os.Rename(tmpName, fileName); err != nil {
-		return err
-	}
-
-	renamed = true
-
-	return nil
+	return fs.ReplaceFile(root, fileName, fs.ModeFile, func(file *os.File) error {
+		return encodeImageFile(file, img, fileName, fileQuality)
+	})
 }
 
 // encodeImageFile writes an image to an open file using the correct encoder for the destination type.

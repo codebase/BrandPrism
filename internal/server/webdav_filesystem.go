@@ -36,7 +36,13 @@ func newWebDAVFileSystem(dir string) *webDAVFileSystem {
 // allowed checks logical path components without resolving operator-managed links.
 func (d *webDAVFileSystem) allowed(name string) bool {
 	policy := fs.ReservedPathPolicy{AllowIgnoreNames: true}
-	return !policy.HasReservedComponent(path.Clean("/" + name))
+	cleaned := path.Clean("/" + name)
+	for part := range strings.SplitSeq(cleaned, "/") {
+		if strings.HasPrefix(strings.ToLower(part), webDAVStagePrefix) {
+			return false
+		}
+	}
+	return !policy.HasReservedComponent(cleaned)
 }
 
 // canWriteManagedFiles reports effective full photo authority for managed-file mutations.
@@ -70,46 +76,126 @@ func (d *webDAVFileSystem) Stat(ctx context.Context, name string) (os.FileInfo, 
 	return d.base.Stat(ctx, name)
 }
 
-// OpenFile opens eligible files and filters directory enumeration.
+// writePath resolves a logical name inside a pinned mount and protects operator links.
+func (d *webDAVFileSystem) writePath(root *os.Root, name string) (string, error) {
+	if !d.allowed(name) || strings.ContainsRune(name, 0) {
+		return "", os.ErrPermission
+	}
+	cleaned := strings.TrimPrefix(path.Clean("/"+name), "/")
+	if cleaned == "" {
+		return "", os.ErrPermission
+	}
+	local, err := filepath.Localize(cleaned)
+	if err != nil || !filepath.IsLocal(local) {
+		return "", os.ErrPermission
+	}
+	var current string
+	for part := range strings.SplitSeq(local, string(filepath.Separator)) {
+		current = filepath.Join(current, part)
+		info, statErr := root.Lstat(current)
+		if os.IsNotExist(statErr) {
+			break
+		} else if statErr != nil {
+			return "", statErr
+		} else if !info.IsDir() && !info.Mode().IsRegular() {
+			return "", os.ErrPermission
+		}
+	}
+	return local, nil
+}
+
+// OpenFile preserves linked reads and confines writes to the configured mount.
 func (d *webDAVFileSystem) OpenFile(ctx context.Context, name string, flag int, perm os.FileMode) (webdav.File, error) {
 	if !d.allowed(name) {
 		return nil, os.ErrNotExist
 	}
-	if flag&os.O_CREATE != 0 && strings.Contains(name, "\\") {
-		// LOCK creates a placeholder for a name that does not exist yet, which is the one
-		// create the method gate ahead of the handler does not see.
+	if flag&(os.O_WRONLY|os.O_RDWR|os.O_CREATE|os.O_TRUNC|os.O_APPEND) == 0 {
+		f, err := d.base.OpenFile(ctx, name, flag, perm)
+		if err != nil {
+			return nil, err
+		}
+		return &webDAVFile{File: f, fs: d, name: name}, nil
+	}
+	if strings.Contains(name, "\\") || !canWriteManagedFiles(ctx) && d.managedFile(ctx, name) {
 		return nil, os.ErrPermission
 	}
-	if flag&(os.O_WRONLY|os.O_RDWR|os.O_CREATE|os.O_TRUNC|os.O_APPEND) != 0 && !canWriteManagedFiles(ctx) && d.managedFile(ctx, name) {
-		return nil, os.ErrPermission
+	root, err := os.OpenRoot(d.root)
+	if err != nil {
+		return nil, err
 	}
-	f, err := d.base.OpenFile(ctx, name, flag, perm)
+	defer root.Close()
+	local, err := d.writePath(root, name)
+	if err != nil {
+		return nil, err
+	}
+	if body, ok := ctx.Value(webDAVPutKey{}).(*webDAVPutBody); ok {
+		return newWebDAVPut(root, local, perm, body)
+	}
+	// COPY removes an overwritten destination first. LOCK creates only a missing placeholder.
+	if flag&os.O_CREATE != 0 {
+		flag |= os.O_EXCL
+	}
+	f, err := root.OpenFile(local, flag, perm)
 	if err != nil {
 		return nil, err
 	}
 	return &webDAVFile{File: f, fs: d, name: name}, nil
 }
 
-// Mkdir creates eligible collections.
+// Mkdir creates an eligible collection beneath the mount.
 func (d *webDAVFileSystem) Mkdir(ctx context.Context, name string, perm os.FileMode) error {
-	if !d.allowed(name) {
+	if strings.Contains(name, "\\") {
 		return os.ErrPermission
 	}
-	return d.base.Mkdir(ctx, name, perm)
-}
-
-// RemoveAll refuses trees containing protected entries before removing them.
-func (d *webDAVFileSystem) RemoveAll(ctx context.Context, name string) error {
-	if err := d.checkMutation(ctx, name, webDAVMutationEntries); err != nil {
+	root, err := os.OpenRoot(d.root)
+	if err != nil {
 		return err
 	}
-	return d.base.RemoveAll(ctx, name)
+	defer root.Close()
+	local, err := d.writePath(root, name)
+	if err != nil {
+		return err
+	}
+	return root.Mkdir(local, perm)
+}
+
+// RemoveAll checks and removes a tree within the same pinned mount.
+func (d *webDAVFileSystem) RemoveAll(ctx context.Context, name string) error {
+	root, err := os.OpenRoot(d.root)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	local, err := d.writePath(root, name)
+	if err != nil {
+		return err
+	}
+	if err = d.checkTree(ctx, root, name, webDAVMutationEntries); err != nil {
+		return err
+	}
+	return root.RemoveAll(local)
 }
 
 // Rename validates both trees before moving a file or collection.
 func (d *webDAVFileSystem) Rename(ctx context.Context, oldName, newName string) error {
+	if strings.Contains(newName, "\\") {
+		return os.ErrPermission
+	}
+	root, err := os.OpenRoot(d.root)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	source, err := d.writePath(root, oldName)
+	if err != nil {
+		return err
+	}
+	target, err := d.writePath(root, newName)
+	if err != nil {
+		return err
+	}
 	if !canWriteManagedFiles(ctx) && managedFileName(path.Clean("/"+newName)) {
-		info, err := os.Lstat(filepath.Join(d.root, filepath.FromSlash(path.Clean("/"+oldName))))
+		info, err := root.Lstat(source)
 		if err != nil {
 			return err
 		}
@@ -117,30 +203,38 @@ func (d *webDAVFileSystem) Rename(ctx context.Context, oldName, newName string) 
 			return os.ErrPermission
 		}
 	}
-
-	if err := d.checkMutation(ctx, oldName, webDAVMutationEntries); err != nil {
+	if err = d.checkTree(ctx, root, oldName, webDAVMutationEntries); err != nil {
 		return err
 	}
-	if err := d.checkMutation(ctx, newName, webDAVMutationEntries); err != nil {
+	if err = d.checkTree(ctx, root, newName, webDAVMutationEntries); err != nil {
 		return err
 	}
-	return d.base.Rename(ctx, oldName, newName)
+	return root.Rename(source, target)
 }
 
-// checkMutation scans raw entries in bounded batches without following directory links.
+// checkMutation validates the logical name and scans the tree before overwrite or removal.
 func (d *webDAVFileSystem) checkMutation(ctx context.Context, name string, limit int) error {
-	return d.checkTree(ctx, name, limit, false)
+	root, err := os.OpenRoot(d.root)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	if path.Clean("/"+name) != "/" {
+		if _, err = d.writePath(root, name); err != nil {
+			return err
+		}
+	}
+	return d.checkTree(ctx, root, name, limit)
 }
 
-// checkTree inspects mutation eligibility, optionally omitting invisible COPY source children.
-func (d *webDAVFileSystem) checkTree(ctx context.Context, name string, limit int, skipReserved bool) error {
+// checkTree inspects a mutation tree. A nil root selects the linked, visible COPY source view.
+func (d *webDAVFileSystem) checkTree(ctx context.Context, root *os.Root, name string, limit int) error {
 	if !d.allowed(name) {
 		return os.ErrPermission
 	}
-	root := filepath.Join(d.root, filepath.FromSlash(path.Clean("/"+name)))
 	remaining := limit
-	var visit func(string, string, int) error
-	visit = func(filename, logical string, depth int) error {
+	var visit func(string, int) error
+	visit = func(logical string, depth int) error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -149,39 +243,49 @@ func (d *webDAVFileSystem) checkTree(ctx context.Context, name string, limit int
 			return os.ErrPermission
 		}
 		if !d.allowed(logical) {
-			if skipReserved {
+			if root == nil {
 				return nil
 			}
 			return os.ErrPermission
 		}
-		info, err := os.Lstat(filename)
-		if os.IsNotExist(err) {
-			return nil
+
+		var info os.FileInfo
+		var err error
+		local := filepath.FromSlash(strings.TrimPrefix(logical, "/"))
+		if local == "" {
+			local = "."
 		}
-		if err != nil {
+		if root == nil {
+			info, err = d.base.Stat(ctx, logical)
+		} else {
+			info, err = root.Lstat(local)
+		}
+		if os.IsNotExist(err) && depth == 0 && root != nil {
+			return nil
+		} else if err != nil {
 			return err
 		}
-		if skipReserved && info.Mode()&os.ModeSymlink != 0 {
-			info, err = os.Stat(filename)
-			if err != nil {
-				return err
-			}
-		}
 		if !info.IsDir() {
-			if !canWriteManagedFiles(ctx) && d.managedFile(ctx, logical) {
+			if !info.Mode().IsRegular() || !canWriteManagedFiles(ctx) && managedFileName(logical) {
 				return os.ErrPermission
 			}
 			return nil
 		}
-		dir, err := os.Open(filename) //nolint:gosec // Path follows the checked mount namespace and eligible linked originals.
+
+		var dir webdav.File
+		if root == nil {
+			dir, err = d.base.OpenFile(ctx, logical, os.O_RDONLY, 0)
+		} else {
+			dir, err = root.Open(local)
+		}
 		if err != nil {
 			return err
 		}
 		defer dir.Close()
 		for {
-			entries, readErr := dir.ReadDir(128)
+			entries, readErr := dir.Readdir(128)
 			for _, entry := range entries {
-				if err = visit(filepath.Join(filename, entry.Name()), path.Join(logical, entry.Name()), depth+1); err != nil {
+				if err = visit(path.Join(logical, entry.Name()), depth+1); err != nil {
 					return err
 				}
 			}
@@ -193,7 +297,7 @@ func (d *webDAVFileSystem) checkTree(ctx context.Context, name string, limit int
 			}
 		}
 	}
-	return visit(root, name, 0)
+	return visit(path.Clean("/"+name), 0)
 }
 
 // preflight validates request paths before upstream COPY/MOVE can replace a destination.
@@ -244,16 +348,10 @@ func (d *webDAVFileSystem) preflight(r *http.Request, prefix string) int {
 			if err != nil {
 				return http.StatusNotFound
 			}
-			if r.Method == "MOVE" {
-				info, err = os.Lstat(filepath.Join(d.root, filepath.FromSlash(path.Clean("/"+name))))
-				if err != nil {
-					return http.StatusNotFound
-				}
-			}
 			if !info.IsDir() && (managedFileName(path.Clean("/"+target)) || d.managedFile(r.Context(), target)) {
 				return http.StatusForbidden
 			}
-			if r.Method == "COPY" && r.Header.Get("Depth") != "0" && info.IsDir() && d.checkTree(r.Context(), name, webDAVMutationEntries, true) != nil {
+			if r.Method == "COPY" && r.Header.Get("Depth") != "0" && info.IsDir() && d.checkTree(r.Context(), nil, name, webDAVMutationEntries) != nil {
 				return http.StatusForbidden
 			}
 		}

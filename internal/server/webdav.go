@@ -1,8 +1,11 @@
 package server
 
 import (
+	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -50,14 +53,6 @@ func WebDAV(dir string, router *gin.RouterGroup, conf *config.Config) {
 	// Request logger function.
 	loggerFunc := func(request *http.Request, err error) {
 		if err != nil {
-			// An upload bounded as it was read leaves a partial file behind, since the
-			// handler copies before the bound trips and does not clean up after itself.
-			if request.Method == header.MethodPut && api.IsRequestBodyTooLarge(err) {
-				if fileName := WebDAVFileName(request, router, conf); fileName != "" {
-					WebDAVRemovePartialUpload(fileName, conf.OriginalsLimitBytes())
-				}
-			}
-
 			// Reported on the console-only system log, which is the operator's channel:
 			// x/net/webdav renders absolute local paths into these messages.
 			switch {
@@ -71,19 +66,6 @@ func WebDAV(dir string, router *gin.RouterGroup, conf *config.Config) {
 				event.SystemDebug([]string{"webdav", "%s in %s %s"}, clean.ErrorFull(err), clean.Log(request.Method), clean.Log(request.URL.String()))
 			}
 		} else {
-			// Determine the filename if it is an uploaded file and process custom request headers, if any.
-			if fileName := WebDAVFileName(request, router, conf); fileName != "" {
-				// Flag the uploaded file as favorite if the "X-Favorite" header is set to "1".
-				if request.Header.Get(header.XFavorite) == "1" && canWriteManagedFiles(request.Context()) {
-					WebDAVSetFavoriteFlag(fileName)
-				}
-
-				// Set the file modification time based on the Unix timestamp found in the "X-OC-MTime" header.
-				if fileMtime := txt.Int64(request.Header.Get(header.XModTime)); fileMtime > 0 {
-					WebDAVSetFileMtime(fileName, fileMtime)
-				}
-			}
-
 			switch request.Method {
 			case header.MethodPut, header.MethodMkcol, header.MethodDelete, header.MethodMove, header.MethodCopy, header.MethodProppatch:
 				log.Infof("webdav: %s %s", clean.Log(request.Method), clean.Log(request.URL.String()))
@@ -136,8 +118,7 @@ func WebDAV(dir string, router *gin.RouterGroup, conf *config.Config) {
 		}
 
 		// Bound an uploaded file to the configured originals size limit, when set. A declared
-		// length over the limit is refused before the handler runs, since it opens the
-		// destination with O_TRUNC; any other body is bounded as it is read.
+		// length over the limit is refused before staging. Other bodies are bounded while read.
 		if c.Request.Method == header.MethodPut {
 			if limit := conf.OriginalsLimitBytes(); limit > 0 {
 				if c.Request.ContentLength > limit {
@@ -150,6 +131,14 @@ func WebDAV(dir string, router *gin.RouterGroup, conf *config.Config) {
 
 				api.LimitRequestBodyBytes(c, limit)
 			}
+			body := &webDAVPutBody{
+				ReadCloser: c.Request.Body,
+				length:     c.Request.ContentLength,
+				mtime:      txt.Int64(c.Request.Header.Get(header.XModTime)),
+				favorite:   c.Request.Header.Get(header.XFavorite) == "1" && canWriteManagedFiles(c.Request.Context()),
+			}
+			c.Request = c.Request.WithContext(context.WithValue(c.Request.Context(), webDAVPutKey{}, body))
+			c.Request.Body = body
 		}
 
 		// Bound the XML bodies the metadata methods parse into memory. A declared length over the
@@ -333,61 +322,125 @@ func joinUnderBase(baseDir, rel string) (string, error) {
 	return fs.SafeJoin(baseDir, rel)
 }
 
-// WebDAVRemovePartialUpload deletes an upload that the configured size limit cut short.
-// A body stopped by that bound is exactly size bytes, so any other size, or a name that is not
-// a regular file, belongs to something this request did not write and is left alone.
-func WebDAVRemovePartialUpload(fileName string, size int64) {
-	// #nosec G703 fileName is resolved under the mount root by WebDAVFileName via joinUnderBase.
-	if info, err := os.Lstat(fileName); err != nil || !info.Mode().IsRegular() || info.Size() != size {
-		log.Tracef("webdav: kept %s, not an incomplete upload", clean.Log(filepath.Base(fileName)))
-		return
-	}
+// webDAVStagePrefix reserves temporary upload names within the mount.
+const webDAVStagePrefix = ".bp-dav-"
 
-	// #nosec G703 the check above establishes that this name holds this request's partial upload.
-	switch err := os.Remove(fileName); {
-	case err == nil:
-		log.Infof("webdav: removed incomplete upload %s", clean.Log(filepath.Base(fileName)))
-	case !errors.Is(err, os.ErrNotExist):
-		// Reported on the console: the error renders the absolute file path.
-		event.SystemError([]string{"webdav", "%s"}, clean.ErrorFull(err))
-	}
+type webDAVPutKey struct{}
+
+// webDAVPutBody tracks whether the bounded request body reached a clean EOF.
+type webDAVPutBody struct {
+	io.ReadCloser
+	length   int64
+	mtime    int64
+	favorite bool
+	read     int64
+	complete bool
 }
 
-// WebDAVSetFavoriteFlag adds the favorite flag to files uploaded via WebDAV.
-func WebDAVSetFavoriteFlag(fileName string) {
-	yamlName := fs.AbsPrefix(fileName, false) + fs.ExtYml
-
-	// Abort if YAML file already exists to avoid overwriting metadata.
-	if fs.FileExists(yamlName) {
-		log.Warnf("webdav: %s already exists", clean.Log(filepath.Base(yamlName)))
-		return
-	}
-
-	// Make sure directory exists.
-	if err := fs.MkdirAll(filepath.Dir(yamlName)); err != nil {
-		// Reported on the console: the error renders the absolute sidecar path.
-		event.SystemError([]string{"webdav", "%s"}, clean.ErrorFull(err))
-		return
-	}
-
-	// Write YAML data to file.
-	if err := fs.WriteFile(yamlName, []byte("Favorite: true\n"), fs.ModeConfigFile); err != nil {
-		// Reported on the console: the error renders the absolute sidecar path.
-		event.SystemError([]string{"webdav", "%s"}, clean.ErrorFull(err))
-		return
-	}
-
-	// Log success.
-	log.Infof("webdav: flagged %s as favorite", clean.Log(filepath.Base(fileName)))
+// Read tracks body completion before the WebDAV handler closes its destination.
+func (b *webDAVPutBody) Read(buf []byte) (n int, err error) {
+	n, err = b.ReadCloser.Read(buf)
+	b.read += int64(n)
+	b.complete = err == io.EOF && (b.length < 0 || b.read == b.length)
+	return n, err
 }
 
-// WebDAVSetFileMtime updaters the file modification time based on a Unix timestamp string.
-func WebDAVSetFileMtime(fileName string, mtimeUnix int64) {
+// webDAVStagedPut publishes a completed PUT while the WebDAV handler still owns its lock.
+type webDAVStagedPut struct {
+	webdav.File
+	parent     *os.Root
+	name, temp string
+	body       *webDAVPutBody
+}
+
+// newWebDAVPut stages the body alongside the destination in a pinned directory.
+func newWebDAVPut(root *os.Root, local string, perm os.FileMode, body *webDAVPutBody) (*webDAVStagedPut, error) {
+	parent, err := root.OpenRoot(filepath.Dir(local))
+	if err != nil {
+		return nil, err
+	}
+	name := filepath.Base(local)
+	if info, statErr := parent.Lstat(name); statErr == nil {
+		if !info.Mode().IsRegular() || info.Mode().Perm()&0o222 == 0 {
+			_ = parent.Close()
+			return nil, os.ErrPermission
+		}
+		perm &= info.Mode().Perm()
+	} else if !os.IsNotExist(statErr) {
+		_ = parent.Close()
+		return nil, statErr
+	}
+	temp := webDAVStagePrefix + rand.Text() + fs.ExtTmp
+	f, err := parent.OpenFile(temp, os.O_CREATE|os.O_RDWR|os.O_EXCL, perm.Perm())
+	if err != nil {
+		_ = parent.Close()
+		return nil, err
+	}
+	return &webDAVStagedPut{File: f, parent: parent, name: name, temp: temp, body: body}, nil
+}
+
+// Close publishes a complete body and removes only this request's own temporary file on failure.
+func (u *webDAVStagedPut) Close() (err error) {
+	defer u.parent.Close()
+	info, statErr := u.File.Stat()
+	err = errors.Join(statErr, u.File.Close())
+	staged, lookupErr := u.parent.Lstat(u.temp)
+	if lookupErr != nil || statErr != nil || !os.SameFile(info, staged) {
+		return errors.Join(err, lookupErr, os.ErrPermission)
+	}
+	defer func() {
+		if err != nil {
+			err = errors.Join(err, u.parent.Remove(u.temp))
+		}
+	}()
+	if err != nil {
+		return err
+	}
+	if !u.body.complete || u.body.read != info.Size() {
+		return io.ErrUnexpectedEOF
+	}
+	if u.body.mtime > 0 {
+		WebDAVSetFileMtime(u.parent, u.temp, u.body.mtime)
+	}
+	if err = u.parent.Rename(u.temp, u.name); err != nil {
+		return err
+	}
+	if u.body.favorite {
+		WebDAVSetFavoriteFlag(u.parent, u.name)
+	}
+	return nil
+}
+
+// WebDAVSetFavoriteFlag creates a new sidecar without replacing existing metadata.
+func WebDAVSetFavoriteFlag(parent *os.Root, name string) {
+	yamlName := fs.BasePrefix(name, false) + fs.ExtYml
+	if fs.HasReservedComponent(yamlName) {
+		return
+	}
+	sidecar, err := parent.OpenFile(yamlName, os.O_CREATE|os.O_EXCL|os.O_WRONLY, fs.ModeConfigFile)
+	if errors.Is(err, os.ErrExist) {
+		log.Warnf("webdav: %s already exists", clean.Log(yamlName))
+		return
+	}
+	if err == nil {
+		_, err = sidecar.WriteString("Favorite: true\n")
+		err = errors.Join(err, sidecar.Close())
+		if err != nil {
+			err = errors.Join(err, parent.Remove(yamlName))
+		}
+	}
+	if err != nil {
+		event.SystemError([]string{"webdav", "%s"}, clean.ErrorFull(err))
+		return
+	}
+	log.Infof("webdav: flagged %s as favorite", clean.Log(name))
+}
+
+// WebDAVSetFileMtime sets a valid past modification time on a staged file.
+func WebDAVSetFileMtime(parent *os.Root, name string, mtimeUnix int64) {
 	if mtime := time.Unix(mtimeUnix, 0); mtimeUnix <= 0 || mtime.IsZero() || time.Now().Before(mtime) {
-		log.Warnf("webdav: invalid mtime provided for %s", clean.Log(filepath.Base(fileName)))
-	} else if mtimeErr := os.Chtimes(fileName, time.Time{}, mtime); mtimeErr != nil {
-		log.Warnf("webdav: failed to set mtime for %s", clean.Log(filepath.Base(fileName)))
-	} else {
-		log.Infof("webdav: set mtime for %s", clean.Log(filepath.Base(fileName)))
+		log.Warnf("webdav: invalid mtime provided for %s", clean.Log(name))
+	} else if err := parent.Chtimes(name, time.Time{}, mtime); err != nil {
+		log.Warnf("webdav: failed to set mtime for %s", clean.Log(name))
 	}
 }

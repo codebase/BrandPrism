@@ -1,6 +1,6 @@
 ## PhotoPrism — HTTP Server
 
-**Last Updated:** December 11, 2026
+**Last Updated:** December 18, 2026
 
 ### Overview
 
@@ -66,7 +66,7 @@
   - Request errors go to the console-only system log (`event.System*`), not the browser log stream, since `x/net/webdav` embeds absolute server paths in its messages. A `MKCOL` on an existing collection is a benign sync-client probe: it returns 405 and is logged at debug rather than as an error.
   - `LOCK` lifetimes are capped at `mutex.WebDAVMaxLockLifetime` (default one hour) so a client cannot mint locks that never expire: `WebDAVClampLockTimeout` clamps the requested `Timeout` header and the `webdavLockSystem` wrapper enforces the same bound on the stored lock.
   - A request path component containing a backslash is refused before anything is created, renamed, or copied: `400` for `PUT`, `MKCOL`, and `MOVE`/`COPY` destinations (`WebDAVSeparatorInName`). `LOCK` is declined in `webDAVFileSystem.OpenFile`, which is where it would create its placeholder, and upstream reports that as `500`. Names that already contain one stay readable and removable.
-  - A `PUT` declaring a length above `conf.OriginalsLimitBytes()` returns `413` before the destination is opened. A body of unknown length stays legal and is bounded as it is read, carrying the upstream handler's own status; any partial file it leaves is removed by `WebDAVRemovePartialUpload`.
+  - A `PUT` declaring a length above `conf.OriginalsLimitBytes()` returns `413` before the destination is opened. An unknown-length body is bounded as it is read. The handler stages uploads under exclusive random names beginning with `.bp-dav-` in the same directory. These names are reserved and hidden from WebDAV. Publication requires a complete body and a successful close. A failed replacement preserves the original file.
   - `LOCK`, `PROPFIND` and `PROPPATCH` bodies are bounded at `api.MaxWebDAVMetadataRequestBytes` (128 KiB), since those are the methods the handler parses into memory. A declared length above the bound returns `413`; any other body is bounded as it is read.
 - AutoTLS: see [Automatic HTTPS (AutoTLS)](#automatic-https-autotls).
 - Unix sockets: optional `force` query removes stale sockets; permissions can be set via `mode` query.
@@ -141,6 +141,4 @@ writes, renames, and affected logical descendants. YAML/ignore-file reads and or
 retain their prior admission. An explicit COPY Depth 0 can create an empty collection
 without copying its managed-file descendants.
 
-Name checks do not resolve operator-managed symlinks. Existing filesystem mappings are trusted;
-WebDAV provides no operation for creating filesystem symlinks. Normal filesystem errors and
-permissions still apply when following an operator-configured path.
+The configured mount itself may be a symbolic link. WebDAV reads and COPY sources continue to follow trusted operator mappings. Links below the mount are read-only. WebDAV refuses mutations through those links and refuses moving or removing trees that contain them. Configure a separate mount for writable storage. Keep the directories under exclusive operator control. Other local processes must not change storage mappings or swap staging files during a request.

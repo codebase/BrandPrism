@@ -90,6 +90,7 @@ type Client struct {
 var (
 	tenantID     = regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 	pkceVerifier = regexp.MustCompile("^[A-Za-z0-9._~-]{43,128}$")
+	flowState    = regexp.MustCompile("^[A-Za-z0-9_-]{43}$")
 	subjectID    = regexp.MustCompile("^[!-~]{1,255}$")
 
 	// Upstream errors can include credentials, nonces and entire response bodies.
@@ -166,7 +167,8 @@ func validRedirect(raw string) bool {
 // AuthURL binds the authorization code to a caller-generated PKCE verifier.
 // The caller must generate fresh state and nonce and validate state before Exchange.
 func (c *Client) AuthURL(state, nonce, verifier string) string {
-	if state == "" || !pkceVerifier.MatchString(verifier) {
+	// The browser challenge store issues a fresh 32-byte, raw URL-safe state.
+	if !flowState.MatchString(state) || !pkceVerifier.MatchString(verifier) || state == verifier || state == nonce {
 		return ""
 	}
 	opts := []oauth2.AuthCodeOption{oauth2.S256ChallengeOption(verifier)}

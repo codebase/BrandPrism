@@ -16,6 +16,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/photoprism/photoprism/internal/config"
 	"github.com/photoprism/photoprism/internal/entity"
@@ -382,9 +383,7 @@ func TestWebDAVWrite_PUT_OriginalsLimit(t *testing.T) {
 		assert.True(t, reported, "expected a warning for the refused upload")
 	})
 	t.Run("UnrelatedFailureKeepsFile", func(t *testing.T) {
-		// The cleanup is keyed on the size bound, so a PUT failing for any other reason leaves
-		// the destination alone. A lock token matching nothing fails confirmLocks without
-		// opening the file, and the stored body is the size the cleanup would otherwise accept.
+		// A lock token matching nothing fails confirmLocks before opening the file.
 		body := webDAVTestBody(limit)
 		assert.Equal(t, http.StatusCreated, webDAVPut(r, conf, "locked.bin", body, true).Code)
 
@@ -414,7 +413,7 @@ func TestWebDAVWrite_PUT_OriginalsLimit(t *testing.T) {
 		_, err := os.Stat(stored("bigchunked.bin"))
 		assert.True(t, os.IsNotExist(err), "the partial upload must be removed")
 
-		// The logged error is the one the cleanup matched, so it names the exceeded bound.
+		// The logged error names the exceeded bound.
 		var reported bool
 		for _, e := range hook.entries {
 			if strings.Contains(e.Message, "request body too large") {
@@ -435,14 +434,16 @@ func TestWebDAVWrite_PUT_OriginalsLimit(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, body, b)
 	})
-	t.Run("OverLimitUnknownLengthLeavesNoFileAtUsedName", func(t *testing.T) {
-		// The guarantee holds for a name already in use: an upload over the bound leaves no
-		// file at the destination, whether or not the name was free when it started.
-		assert.Equal(t, http.StatusCreated, webDAVPut(r, conf, "reused.bin", webDAVTestBody(limit/2), true).Code)
-
+	t.Run("OverLimitUnknownLengthKeepsExistingFile", func(t *testing.T) {
+		body := webDAVTestBody(limit / 2)
+		require.Equal(t, http.StatusCreated, webDAVPut(r, conf, "reused.bin", body, true).Code)
 		assert.NotEqual(t, http.StatusCreated, webDAVPut(r, conf, "reused.bin", webDAVTestBody(limit+1), false).Code)
-		_, err := os.Stat(stored("reused.bin"))
-		assert.True(t, os.IsNotExist(err), "the destination must be left empty")
+		got, err := os.ReadFile(stored("reused.bin"))
+		require.NoError(t, err)
+		assert.Equal(t, body, got)
+		leftovers, err := filepath.Glob(stored(webDAVStagePrefix + "*"))
+		require.NoError(t, err)
+		assert.Empty(t, leftovers)
 	})
 }
 
@@ -462,67 +463,46 @@ func TestWebDAVWrite_PUT_OriginalsLimitDisabled(t *testing.T) {
 	assert.Equal(t, body, b)
 }
 
+// TestWebDAVRemovePartialUpload checks that interrupted writes discard only their own staging files.
 func TestWebDAVRemovePartialUpload(t *testing.T) {
-	// write creates a file of the given size and returns its name.
-	write := func(t *testing.T, dir, name string, size int) string {
-		t.Helper()
-		fileName := filepath.Join(dir, name)
-		if err := os.WriteFile(fileName, webDAVTestBody(size), fs.ModeFile); err != nil {
-			t.Fatal(err)
+	dir := t.TempDir()
+	root, err := os.OpenRoot(dir)
+	require.NoError(t, err)
+	defer root.Close()
+
+	for _, name := range []string{"unused.jpg", "kept.jpg"} {
+		if name == "kept.jpg" {
+			require.NoError(t, root.WriteFile(name, []byte("original"), fs.ModeSecretFile))
 		}
-		return fileName
+		staged, err := newWebDAVPut(root, name, fs.ModeFile, &webDAVPutBody{})
+		require.NoError(t, err)
+		_, err = staged.Write([]byte("partial"))
+		require.NoError(t, err)
+		require.ErrorIs(t, staged.Close(), io.ErrUnexpectedEOF)
+		assert.NoFileExists(t, filepath.Join(dir, staged.temp))
 	}
+	assert.NoFileExists(t, filepath.Join(dir, "unused.jpg"))
+	got, err := root.ReadFile("kept.jpg")
+	require.NoError(t, err)
+	assert.Equal(t, "original", string(got))
 
-	t.Run("Removed", func(t *testing.T) {
-		fileName := write(t, t.TempDir(), "partial.bin", 64)
-		WebDAVRemovePartialUpload(fileName, 64)
-		_, err := os.Stat(fileName)
-		assert.True(t, os.IsNotExist(err))
-	})
-	t.Run("OtherSizeKept", func(t *testing.T) {
-		// A name that no longer holds a file of exactly the bound is a different file.
-		fileName := write(t, t.TempDir(), "complete.bin", 32)
-		WebDAVRemovePartialUpload(fileName, 64)
-		_, err := os.Stat(fileName)
-		assert.NoError(t, err)
-	})
-	t.Run("SymlinkKept", func(t *testing.T) {
-		dir := t.TempDir()
-		target := write(t, dir, "target.bin", 64)
-		linkName := filepath.Join(dir, "link.bin")
-		if err := os.Symlink(target, linkName); err != nil {
-			t.Skipf("symlinks unsupported: %v", err)
-		}
-		// Lstat reports a link's size as the length of its target path, so passing that length
-		// is what makes the regular-file check the only thing declining here.
-		WebDAVRemovePartialUpload(linkName, int64(len(target)))
-		_, err := os.Lstat(linkName)
-		assert.NoError(t, err, "a link must keep its own name")
-		_, err = os.Stat(target)
-		assert.NoError(t, err, "a link target must not be removed")
-	})
-	t.Run("Missing", func(t *testing.T) {
-		hook := &logCapture{}
-		event.SystemLog.ReplaceHooks(logrus.LevelHooks{})
-		event.SystemLog.AddHook(hook)
-		defer event.SystemLog.ReplaceHooks(logrus.LevelHooks{})
+	// A replaced staging name no longer identifies this request's file.
+	staged, err := newWebDAVPut(root, "other.jpg", fs.ModeFile, &webDAVPutBody{})
+	require.NoError(t, err)
+	require.NoError(t, root.Rename(staged.temp, "displaced"))
+	require.NoError(t, root.WriteFile(staged.temp, []byte("unrelated"), fs.ModeFile))
+	require.Error(t, staged.Close())
+	got, err = root.ReadFile(staged.temp)
+	require.NoError(t, err)
+	assert.Equal(t, "unrelated", string(got))
+	assert.NoFileExists(t, filepath.Join(dir, "other.jpg"))
 
-		WebDAVRemovePartialUpload(filepath.Join(t.TempDir(), "absent.bin"), 64)
-		// An absent destination declines at the Lstat and is never an operator-visible failure.
-		for _, e := range hook.entries {
-			assert.NotEqual(t, logrus.ErrorLevel, e.Level)
-		}
-	})
-	t.Run("Directory", func(t *testing.T) {
-		dirName := filepath.Join(t.TempDir(), "dir")
-		if err := os.Mkdir(dirName, fs.ModeDir); err != nil {
-			t.Fatal(err)
-		}
-		write(t, dirName, "child.bin", 64)
-		WebDAVRemovePartialUpload(dirName, 64)
-		_, err := os.Stat(dirName)
-		assert.NoError(t, err)
-	})
+	require.NoError(t, root.Symlink("kept.jpg", "link.jpg"))
+	require.NoError(t, root.Mkdir("folder", fs.ModeDir))
+	for _, name := range []string{"link.jpg", "folder"} {
+		_, err = newWebDAVPut(root, name, fs.ModeFile, &webDAVPutBody{})
+		require.ErrorIs(t, err, os.ErrPermission)
+	}
 }
 
 func TestWebDAV_NoTrailingSlashRedirectOnBasePath(t *testing.T) {
@@ -867,4 +847,56 @@ func TestWebDAVWrite_PostNotBlockedByReadOnly(t *testing.T) {
 
 	assert.Equal(t, readWriteResp.Code, readOnlyResp.Code)
 	assert.NotEqual(t, http.StatusForbidden, readOnlyResp.Code)
+}
+
+// TestWebDAVWrite_Replacements verifies complete, incomplete, and empty PUT requests.
+func TestWebDAVWrite_Replacements(t *testing.T) {
+	conf := newWebDAVTestConfig(t)
+	require.NoError(t, conf.CreateDirectories())
+	router := setupWebDAVRouter(conf)
+	parent := filepath.Join(conf.OriginalsPath(), "nested")
+	require.NoError(t, os.Mkdir(parent, fs.ModeDir))
+	target := filepath.Join(parent, "photo.jpg")
+	original := filepath.Join(conf.OriginalsPath(), "original.jpg")
+	require.NoError(t, os.WriteFile(original, []byte("original"), fs.ModeSecretFile))
+	require.NoError(t, os.Link(original, target))
+	uri := conf.BaseUri(WebDAVOriginals) + "/nested/photo.jpg"
+
+	req := webDAVRequest("PUT", uri, "short")
+	req.ContentLength++
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+	assert.GreaterOrEqual(t, w.Code, 400)
+	got, err := os.ReadFile(target)
+	require.NoError(t, err)
+	assert.Equal(t, "original", string(got))
+
+	req = webDAVRequest("PUT", uri, "complete")
+	req.Header.Set(header.XModTime, "946684800")
+	w = httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+	require.Equal(t, http.StatusCreated, w.Code)
+	info, err := os.Stat(target)
+	require.NoError(t, err)
+	assert.EqualValues(t, 946684800, info.ModTime().Unix())
+	if os.PathSeparator == '/' {
+		assert.Zero(t, info.Mode().Perm()&0o077)
+	}
+	got, err = os.ReadFile(target)
+	require.NoError(t, err)
+	assert.Equal(t, "complete", string(got))
+	got, err = os.ReadFile(original)
+	require.NoError(t, err)
+	assert.Equal(t, "original", string(got))
+
+	w = httptest.NewRecorder()
+	router.ServeHTTP(w, webDAVRequest("PUT", uri, ""))
+	require.Equal(t, http.StatusCreated, w.Code)
+	info, err = os.Stat(target)
+	require.NoError(t, err)
+	assert.Zero(t, info.Size())
+	entries, err := os.ReadDir(parent)
+	require.NoError(t, err)
+	require.Len(t, entries, 1)
+	assert.Equal(t, "photo.jpg", entries[0].Name())
 }

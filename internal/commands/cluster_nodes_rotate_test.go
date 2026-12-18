@@ -191,7 +191,7 @@ func TestClusterNodesRotate_ConfirmLocalRegistry(t *testing.T) {
 	}
 
 	t.Run("NoTerminal", func(t *testing.T) {
-		_, runErr := RunWithTestContext(ClusterNodesRotateCommand, []string{"rotate", "--secret", "pp-rotate-confirm"})
+		_, runErr := RunWithTestContext(ClusterNodesRotateCommand, []string{"rotate", "--credentials-file", newCredentialPath(t), "--secret", "pp-rotate-confirm"})
 
 		var exit cli.ExitCoder
 		require.ErrorAs(t, runErr, &exit)
@@ -202,15 +202,20 @@ func TestClusterNodesRotate_ConfirmLocalRegistry(t *testing.T) {
 	t.Run("AnsweredNo", func(t *testing.T) {
 		pipeResetAnswers(t, "n\n")
 
-		_, runErr := RunWithTestContext(ClusterNodesRotateCommand, []string{"rotate", "--secret", "pp-rotate-confirm"})
+		_, runErr := RunWithTestContext(ClusterNodesRotateCommand, []string{"rotate", "--credentials-file", newCredentialPath(t), "--secret", "pp-rotate-confirm"})
 
 		assert.NoError(t, runErr)
+		assert.True(t, secretUnchanged())
+	})
+	t.Run("NoPrivateOutput", func(t *testing.T) {
+		_, runErr := RunWithTestContext(ClusterNodesRotateCommand, []string{"rotate", "--secret", "--yes", "pp-rotate-confirm"})
+		require.ErrorContains(t, runErr, "--credentials-file")
 		assert.True(t, secretUnchanged())
 	})
 	t.Run("AnsweredYes", func(t *testing.T) {
 		pipeResetAnswers(t, "y\n")
 
-		_, runErr := RunWithTestContext(ClusterNodesRotateCommand, []string{"rotate", "--secret", "pp-rotate-confirm"})
+		_, runErr := RunWithTestContext(ClusterNodesRotateCommand, []string{"rotate", "--credentials-file", newCredentialPath(t), "--secret", "pp-rotate-confirm"})
 
 		assert.NoError(t, runErr)
 		assert.False(t, secretUnchanged())
@@ -219,7 +224,7 @@ func TestClusterNodesRotate_ConfirmLocalRegistry(t *testing.T) {
 		before2, rotErr := regy.RotateSecret(n.UUID)
 		require.NoError(t, rotErr)
 
-		_, runErr := RunWithTestContext(ClusterNodesRotateCommand, []string{"rotate", "--secret", "--yes", "pp-rotate-confirm"})
+		_, runErr := RunWithTestContext(ClusterNodesRotateCommand, []string{"rotate", "--credentials-file", newCredentialPath(t), "--secret", "--yes", "pp-rotate-confirm"})
 		require.NoError(t, runErr)
 
 		client := entity.FindClientByUID(before2.ClientID)
@@ -363,15 +368,14 @@ func TestPrintRotateResult(t *testing.T) {
 		out := stdout()
 
 		assert.Contains(t, out, "pp-print")
-		assert.Contains(t, out, "WILL NOT BE SHOWN AGAIN")
-		assert.Contains(t, out, cluster.ExampleClientSecret)
+		assert.NotContains(t, out, cluster.ExampleClientSecret)
 	})
 	t.Run("Json", func(t *testing.T) {
 		stdout, _ := captureStdio(t)
 		printRotateResult(newCommandContext(t, ClusterNodesRotateCommand, "--json"), resp)
 		out := stdout()
 
-		assert.Equal(t, cluster.ExampleClientSecret, gjson.Get(out, "Secrets.ClientSecret").String())
+		assert.False(t, gjson.Get(out, "Secrets.ClientSecret").Exists())
 		assert.NotContains(t, out, "WILL NOT BE SHOWN AGAIN")
 	})
 	t.Run("NoCredentials", func(t *testing.T) {
@@ -393,24 +397,34 @@ func TestFinishNodeRotation(t *testing.T) {
 		stdout, _ := captureStdio(t)
 		resp := cluster.RegisterResponse{Node: node, Secrets: &cluster.RegisterSecrets{ClientSecret: cluster.ExampleClientSecret}}
 
-		err := finishNodeRotation(newCommandContext(t, ClusterNodesRotateCommand), conf, resp, failed, true)
+		path := newCredentialPath(t)
+		output, openErr := reservePrivateOutput(path)
+		require.NoError(t, openErr)
+		defer output.close()
+		err := finishNodeRotation(newCommandContext(t, ClusterNodesRotateCommand), conf, resp, failed, true, output)
 
 		assert.Same(t, failed, err)
-		assert.Contains(t, stdout(), cluster.ExampleClientSecret)
+		assert.NotContains(t, stdout(), cluster.ExampleClientSecret)
+		assert.Equal(t, cluster.ExampleClientSecret, gjson.Get(readPrivateOutput(t, path), "Secrets.ClientSecret").String())
 	})
 	t.Run("DatabaseRotatedNotSaved", func(t *testing.T) {
 		stdout, _ := captureStdio(t)
 		resp := cluster.RegisterResponse{Node: node, Database: cluster.RegisterDatabase{User: "cluster_utest", Password: "db-password-example"}}
 
-		err := finishNodeRotation(newCommandContext(t, ClusterNodesRotateCommand), conf, resp, failed, true)
+		path := newCredentialPath(t)
+		output, openErr := reservePrivateOutput(path)
+		require.NoError(t, openErr)
+		defer output.close()
+		err := finishNodeRotation(newCommandContext(t, ClusterNodesRotateCommand), conf, resp, failed, true, output)
 
 		assert.Same(t, failed, err)
-		assert.Contains(t, stdout(), "db-password-example")
+		assert.NotContains(t, stdout(), "db-password-example")
+		assert.Equal(t, "db-password-example", gjson.Get(readPrivateOutput(t, path), "Database.Password").String())
 	})
 	t.Run("NothingIssued", func(t *testing.T) {
 		stdout, _ := captureStdio(t)
 
-		err := finishNodeRotation(newCommandContext(t, ClusterNodesRotateCommand), conf, cluster.RegisterResponse{Node: node}, failed, true)
+		err := finishNodeRotation(newCommandContext(t, ClusterNodesRotateCommand), conf, cluster.RegisterResponse{Node: node}, failed, true, nil)
 
 		assert.Same(t, failed, err)
 		assert.Empty(t, stdout())
@@ -419,7 +433,10 @@ func TestFinishNodeRotation(t *testing.T) {
 		stdout, _ := captureStdio(t)
 		resp := cluster.RegisterResponse{Node: node, Secrets: &cluster.RegisterSecrets{ClientSecret: cluster.ExampleClientSecret}}
 
-		assert.NoError(t, finishNodeRotation(newCommandContext(t, ClusterNodesRotateCommand), conf, resp, nil, false))
+		output, openErr := reservePrivateOutput(newCredentialPath(t))
+		require.NoError(t, openErr)
+		defer output.close()
+		assert.NoError(t, finishNodeRotation(newCommandContext(t, ClusterNodesRotateCommand), conf, resp, nil, false, output))
 		assert.Contains(t, stdout(), "pp-finish")
 	})
 }

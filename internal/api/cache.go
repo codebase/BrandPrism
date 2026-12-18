@@ -2,8 +2,6 @@ package api
 
 import (
 	"fmt"
-	"os"
-	"path"
 
 	"github.com/gin-gonic/gin"
 
@@ -93,8 +91,12 @@ func RemoveFromAlbumCoverCache(uid string) {
 	}
 
 	// Delete share preview, if exists.
-	if sharePreview := path.Join(get.Config().ThumbCachePath(), "share", uid+fs.ExtJpeg); fs.FileExists(sharePreview) {
-		_ = os.Remove(sharePreview)
+	if cache, err := openShareCache(get.Config().ThumbCachePath(), false); err == nil {
+		name := uid + fs.ExtJpeg
+		if info, statErr := cache.Lstat(name); statErr == nil && info.Mode().IsRegular() {
+			_ = cache.Remove(name)
+		}
+		_ = cache.Close()
 	}
 
 	album, err := query.AlbumByUID(uid)

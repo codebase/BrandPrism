@@ -208,12 +208,13 @@ func uploadUnavailableScreening(t *testing.T) (logged, audited string) {
 
 // TestRemoveScreenedUploads verifies rejected batches are removed before returning an error.
 func TestRemoveScreenedUploads(t *testing.T) {
-	first := filepath.Join(t.TempDir(), "first.jpg")
-	second := filepath.Join(t.TempDir(), "second.jpg")
+	dir := t.TempDir()
+	first := filepath.Join(dir, "first.jpg")
+	second := filepath.Join(dir, "second.jpg")
 	require.NoError(t, os.WriteFile(first, []byte("first"), fs.ModeFile))
 	require.NoError(t, os.WriteFile(second, []byte("second"), fs.ModeFile))
 
-	removeScreenedUploads([]string{first, second})
+	discardUnscreenedUploads(testUploadRoot(t, dir), []string{"first.jpg", "second.jpg"})
 	assert.NoFileExists(t, first)
 	assert.NoFileExists(t, second)
 }

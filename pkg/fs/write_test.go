@@ -15,6 +15,60 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestReplaceFile(t *testing.T) {
+	dir := t.TempDir()
+	root, err := os.OpenRoot(dir)
+	require.NoError(t, err)
+	defer root.Close()
+	write := func(f *os.File) error {
+		_, err := f.WriteString("replacement")
+		return err
+	}
+	for _, name := range []string{"", ".", "..", "../outside", "nested/leaf", filepath.Join(dir, "absolute")} {
+		assert.ErrorIs(t, ReplaceFile(root, name, ModeFile, write), os.ErrInvalid)
+	}
+	name := filepath.Join(dir, "current")
+	require.NoError(t, os.WriteFile(name, []byte("original"), 0o600))
+	err = ReplaceFile(root, "current", ModeFile, func(f *os.File) error {
+		require.NoError(t, write(f))
+		return io.ErrUnexpectedEOF
+	})
+	require.ErrorIs(t, err, io.ErrUnexpectedEOF)
+	data, err := os.ReadFile(name)
+	require.NoError(t, err)
+	assert.Equal(t, "original", string(data))
+	entries, err := os.ReadDir(dir)
+	require.NoError(t, err)
+	assert.Len(t, entries, 1)
+
+	alias := filepath.Join(dir, "linked")
+	require.NoError(t, os.Link(name, alias))
+	require.NoError(t, WriteFile(name, []byte("new"), ModeFile))
+	data, err = os.ReadFile(alias)
+	require.NoError(t, err)
+	assert.Equal(t, "original", string(data))
+	previous, err := os.Stat(alias)
+	require.NoError(t, err)
+	current, err := os.Stat(name)
+	require.NoError(t, err)
+	assert.Equal(t, previous.Mode().Perm(), current.Mode().Perm())
+}
+
+func TestWriteFileRefusesLink(t *testing.T) {
+	dir := t.TempDir()
+	outside := filepath.Join(t.TempDir(), "file")
+	require.NoError(t, os.WriteFile(outside, []byte("keep"), 0o600))
+	name := filepath.Join(dir, "alias")
+	if err := os.Symlink(outside, name); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+	require.Error(t, WriteFile(name, []byte("new"), ModeFile))
+	require.Error(t, WriteFileFromReader(name, strings.NewReader("new")))
+	data, err := os.ReadFile(outside)
+	require.NoError(t, err)
+	assert.Equal(t, "keep", string(data))
+}
+
 func TestWriteFile(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		dir := "./testdata/_WriteFile_Success"

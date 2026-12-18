@@ -22,6 +22,14 @@ The `commands` package hosts the CLI implementation for the PhotoPrism binary. C
 - When integrating configuration options, call the accessors on `*config.Config` (for example, `conf.ClusterUUID()`) rather than mutating option structs directly.
 - For HTTP interactions, depend on the safe download helpers in `pkg/http/safe` or the specialized wrappers in `internal/thumb/avatar` to inherit timeout, size, and SSRF protection defaults.
 
+### Credential delivery
+
+`cluster register` and `cluster nodes rotate` omit secrets, database passwords and DSNs from console output, including `--json`. For a full registration or rotation response, pass `--credentials-file FILE` before any positional argument. Use a new path in a private directory. The CLI reserves an owner-only file (mode 0600) before changing credentials and refuses an existing file or symlink. A dry run needs no file. Registration can use `--write-config` alone to save credentials to the local installation.
+
+For example, on the node being registered, use `photoprism cluster register --name studio --write-config` with the portal URL and join token configured privately. To rotate a client secret, use `photoprism cluster nodes rotate --secret --credentials-file /private/directory/studio.json studio`. Automation should read `Secrets.ClientSecret`, `Database.Password` and `Database.DSN` from the private JSON file when present. Check that file even after a partial rotation failure. Transfer issued values to the intended secret store and remove the file once verified. If local persistence fails without a usable file, correct the storage problem and rotate again.
+
+For a bcrypt export, use `passwd --hash-file FILE username`. The legacy `--show` option stops before changing the password. Keep the hash file private.
+
 ### Video Remux Planning
 
 `photoprism video remux` validates its entire selection before conversion, including in dry-run mode.

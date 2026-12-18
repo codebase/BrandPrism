@@ -2,10 +2,11 @@ package api
 
 import (
 	"errors"
+	"io"
 	"net/http"
 	"os"
-	"path"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/dustin/go-humanize/english"
@@ -19,7 +20,6 @@ import (
 	"github.com/photoprism/photoprism/internal/photoprism"
 	"github.com/photoprism/photoprism/internal/photoprism/get"
 	"github.com/photoprism/photoprism/pkg/clean"
-	"github.com/photoprism/photoprism/pkg/fs"
 	"github.com/photoprism/photoprism/pkg/i18n"
 	"github.com/photoprism/photoprism/pkg/log/status"
 	"github.com/photoprism/photoprism/pkg/txt"
@@ -83,15 +83,14 @@ func StartImport(router *gin.RouterGroup) {
 			return
 		}
 
-		srcFolder := ""
+		srcFolder := c.Param("path")
 		importPath := conf.ImportPath()
 
 		// Import from subfolder?
-		if srcFolder = c.Param("path"); srcFolder != "" && srcFolder != "/" {
-			srcFolder = clean.UserPath(srcFolder)
-		} else if frm.Path != "" {
-			srcFolder = clean.UserPath(frm.Path)
+		if srcFolder == "" || srcFolder == "/" {
+			srcFolder = frm.Path
 		}
+		srcFolder = strings.Trim(srcFolder, "/")
 
 		// Importing files requires a session with an account that may manage them.
 		if s.NoUser() || s.Denies(acl.ResourceFiles, acl.ActionManage) {
@@ -100,7 +99,18 @@ func StartImport(router *gin.RouterGroup) {
 			return
 		}
 
-		importPath = path.Join(importPath, srcFolder)
+		var source *os.Root
+		var selected os.FileInfo
+		if srcFolder != "" {
+			var err error
+			source, selected, err = importSubdir(importPath, srcFolder)
+			if err != nil {
+				Abort(c, http.StatusBadRequest, i18n.ErrBadRequest)
+				return
+			}
+			defer source.Close()
+			importPath = filepath.Join(importPath, filepath.FromSlash(srcFolder))
+		}
 
 		imp := get.Import()
 
@@ -167,10 +177,10 @@ func StartImport(router *gin.RouterGroup) {
 		}
 
 		// Delete empty import directory.
-		if srcFolder != "" && importPath != conf.ImportPath() && fs.DirIsEmpty(importPath) {
-			if err := os.Remove(importPath); err != nil {
+		if source != nil {
+			if removed, err := removeEmptyImport(source, filepath.FromSlash(srcFolder), selected); err != nil {
 				log.Errorf("import: failed to delete empty folder %s (%s)", clean.Log(srcFolder), clean.Error(err))
-			} else {
+			} else if removed {
 				log.Infof("import: deleted empty folder %s", clean.Log(srcFolder))
 			}
 		}
@@ -210,6 +220,58 @@ func StartImport(router *gin.RouterGroup) {
 
 		c.JSON(http.StatusOK, i18n.NewResponse(http.StatusOK, i18n.MsgImportCompletedIn, seconds))
 	})
+}
+
+// importSubdir accepts an existing, unlinked directory below the import mount.
+// An invalid selection must never fall back to importing the entire mount.
+func importSubdir(base, name string) (*os.Root, os.FileInfo, error) {
+	if name == "" || clean.UserPath(name) != name {
+		return nil, nil, os.ErrInvalid
+	}
+	root, err := os.OpenRoot(base)
+	if err != nil {
+		return nil, nil, err
+	}
+	var current string
+	var info os.FileInfo
+	for part := range strings.SplitSeq(name, "/") {
+		if part == "." || !filepath.IsLocal(part) || filepath.Base(part) != part {
+			_ = root.Close()
+			return nil, nil, os.ErrInvalid
+		}
+		current = filepath.Join(current, part)
+		info, err = root.Lstat(current)
+		if err != nil || !info.IsDir() {
+			_ = root.Close()
+			return nil, nil, os.ErrInvalid
+		}
+	}
+	return root, info, nil
+}
+
+// removeEmptyImport leaves newly added files and replaced directories alone.
+func removeEmptyImport(root *os.Root, name string, selected os.FileInfo) (bool, error) {
+	if !filepath.IsLocal(name) || filepath.Clean(name) == "." {
+		return false, os.ErrInvalid
+	}
+	info, err := root.Lstat(name)
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil || !info.IsDir() || !os.SameFile(selected, info) {
+		return false, os.ErrInvalid
+	}
+	dir, err := root.Open(name)
+	if err != nil {
+		return false, err
+	}
+	_, err = dir.Readdirnames(1)
+	_ = dir.Close()
+	if !errors.Is(err, io.EOF) {
+		return false, err
+	}
+	err = root.Remove(name)
+	return err == nil, err
 }
 
 // CancelImport stops the current import operation.

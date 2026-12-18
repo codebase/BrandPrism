@@ -510,7 +510,8 @@ func TestDiscardUpload(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(func() { _ = os.RemoveAll(other) })
 
-		discardUpload(s, token)
+		parent := testUploadRoot(t, filepath.Dir(dir))
+		discardUpload(parent, testUploadRoot(t, dir), uploadBatchName(s, token))
 
 		assert.NoDirExists(t, dir)
 		assert.DirExists(t, other)
@@ -520,17 +521,20 @@ func TestDiscardUpload(t *testing.T) {
 		require.NoError(t, err)
 		t.Cleanup(func() { _ = os.RemoveAll(other) })
 
-		discardUpload(s, "")
-		discardUpload(s, strings.Repeat("a", clean.LengthLimit-4))
-		discardUpload(&entity.Session{UserUID: user.UserUID}, "")
-		discardUpload(&entity.Session{UserUID: user.UserUID}, rnd.Base36(10))
-		discardUpload(nil, rnd.Base36(10))
+		parent, root := testUploadRoot(t, filepath.Dir(other)), testUploadRoot(t, other)
+		discardUpload(parent, root, uploadBatchName(s, ""))
+		discardUpload(parent, root, uploadBatchName(s, strings.Repeat("a", clean.LengthLimit-4)))
+		discardUpload(parent, root, uploadBatchName(&entity.Session{UserUID: user.UserUID}, ""))
+		discardUpload(parent, root, uploadBatchName(&entity.Session{UserUID: user.UserUID}, rnd.Base36(10)))
+		discardUpload(parent, root, uploadBatchName(nil, rnd.Base36(10)))
 
 		assert.DirExists(t, other)
 	})
 	t.Run("NoStorageFolder", func(t *testing.T) {
 		conf.Options().StoragePath = t.TempDir()
-		discardUpload(s, rnd.Base36(10))
+		parent, err := openUserUploads(conf.StoragePath(), s.UserUID, false)
+		assert.ErrorIs(t, err, os.ErrNotExist)
+		assert.Nil(t, parent)
 		assert.NoDirExists(t, filepath.Join(conf.UsersStoragePath(), user.UserUID))
 	})
 }

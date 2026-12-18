@@ -48,8 +48,9 @@ var (
 // ClusterRegisterCommand registers a node with the Portal via HTTP.
 // ClusterRegisterCommand wires the `cluster register` CLI entrypoint.
 var ClusterRegisterCommand = &cli.Command{
-	Name:  "register",
-	Usage: "Registers a node or updates its credentials within a cluster",
+	Name:        "register",
+	Usage:       "Registers a node or updates its credentials within a cluster",
+	Description: "Provide --credentials-file FILE or --write-config when registering. Console output omits credentials in every format.",
 	Flags: append([]cli.Flag{
 		regDryRun,
 		regNameFlag,
@@ -64,6 +65,7 @@ var ClusterRegisterCommand = &cli.Command{
 		regRotateDatabase,
 		regRotateSec,
 		regWriteConf,
+		credentialsFileFlag(),
 		regForceFlag,
 	}, report.CliFlags...),
 	Action: clusterRegisterAction,
@@ -153,6 +155,11 @@ func clusterRegisterAction(ctx *cli.Context) error {
 
 		// In dry-run, we allow empty portalURL (will print derived/empty values).
 		if ctx.Bool("dry-run") {
+			portalURL = clean.UriRedacted(portalURL)
+			advertise = clean.UriRedacted(advertise)
+			payload.AdvertiseUrl = advertise
+			payload.SiteUrl = clean.UriRedacted(payload.SiteUrl)
+			payload.Labels = nil
 			if ctx.Bool("json") {
 				out := struct {
 					PortalURL string                  `json:"PortalUrl"`
@@ -198,6 +205,18 @@ func clusterRegisterAction(ctx *cli.Context) error {
 			return cli.Exit(fmt.Errorf("portal URL is required (use --portal-url or set portal-url)"), 2)
 		}
 
+		var output *privateOutput
+		var err error
+		if ctx.IsSet("credentials-file") {
+			output, err = reservePrivateOutput(ctx.String("credentials-file"))
+			if err != nil {
+				return err
+			}
+			defer output.close()
+		} else if !ctx.Bool("write-config") {
+			return cli.Exit("use --credentials-file FILE or --write-config to receive new credentials", 2)
+		}
+
 		joinToken := ctx.String("join-token")
 
 		if joinToken == "" {
@@ -235,12 +254,17 @@ func clusterRegisterAction(ctx *cli.Context) error {
 			return cli.Exit(err, 1)
 		}
 
-		// Output
+		// Deliver the one-time response even if local persistence subsequently fails.
+		var deliveryErr error
+		if output != nil {
+			deliveryErr = output.saveRegistration(resp)
+		}
+
 		if ctx.Bool("json") {
-			jb, _ := report.MarshalJSON(resp)
+			jb, _ := report.MarshalJSON(registrationSummary(resp))
 			fmt.Println(string(jb))
 		} else {
-			// Human-readable: node row and credentials if present (UUID first as primary identifier)
+			// UUID is the primary node identifier.
 			cols := []string{"UUID", "ClientID", "Name", "Role"}
 			row := []string{resp.Node.UUID, resp.Node.ClientID, resp.Node.Name, resp.Node.Role}
 
@@ -268,23 +292,6 @@ func clusterRegisterAction(ctx *cli.Context) error {
 			rows := [][]string{row}
 			out, _ := report.RenderFormat(rows, cols, report.CliFormat(ctx))
 			fmt.Printf("\n%s\n", out)
-
-			// Secrets/credentials block if any
-			// Show secrets in up to two tables, then print DSN if present
-			if (resp.Secrets != nil && resp.Secrets.ClientSecret != "") || resp.Database.Password != "" {
-				fmt.Println("PLEASE WRITE DOWN THE FOLLOWING CREDENTIALS; THEY WILL NOT BE SHOWN AGAIN:")
-				if resp.Secrets != nil && resp.Secrets.ClientSecret != "" {
-					secretTable, _ := report.RenderFormat([][]string{{resp.Secrets.ClientSecret}}, []string{"Node Client Secret"}, report.CliFormat(ctx))
-					fmt.Printf("\n%s\n", secretTable)
-				}
-				if resp.Database.Password != "" {
-					dbTable, _ := report.RenderFormat([][]string{{resp.Database.User, resp.Database.Password}}, []string{"DB User", "DB Password"}, report.CliFormat(ctx))
-					fmt.Printf("\n%s\n", dbTable)
-				}
-				if resp.Database.DSN != "" {
-					fmt.Printf("DSN: %s\n", clean.Display(resp.Database.DSN))
-				}
-			}
 		}
 
 		nodeID := resp.Node.UUID
@@ -299,30 +306,26 @@ func clusterRegisterAction(ctx *cli.Context) error {
 			status.Succeeded,
 		), clean.Log(nodeID))
 
-		// Optional persistence. Explicitly rotated credentials replace the password the node uses, so the
-		// command fails when the node will not use the new ones.
 		if ctx.Bool("write-config") {
-			refused, err := persistRegisterResponse(conf, &resp)
-			rotated := ctx.Bool("rotate") && !resp.Database.Incomplete && (resp.Database.Password != "" || resp.Database.DSN != "")
-
-			switch {
-			case err != nil && rotated:
-				return cli.Exit(fmt.Errorf("the portal changed the database password, but the new credentials could not be saved (%s); save the node credentials shown above", clean.Error(err)), 1)
-			case err != nil:
-				return err
-			case rotated && refused:
-				return cli.Exit(errors.New("the portal changed the database password, but the new credentials could not be saved; save the node credentials shown above"), 1)
-			case rotated:
+			refused, saveErr := persistRegisterResponse(conf, &resp)
+			rotated := !resp.Database.Incomplete && (resp.Database.Password != "" || resp.Database.DSN != "")
+			if saveErr != nil || refused {
+				if output != nil && deliveryErr == nil {
+					return cli.Exit("could not save the local configuration, recover the new credentials from --credentials-file", 1)
+				}
+				return cli.Exit("could not save the new credentials, resolve the configuration error and rotate again", 1)
+			}
+			if rotated {
 				if override := conf.DatabaseDSNOverride(); override != "" {
-					return cli.Exit(fmt.Errorf("the portal changed the database password, but %s sets a database dsn that takes precedence over the saved credentials; set the node credentials shown above there", clean.Log(override)), 1)
+					return cli.Exit(fmt.Errorf("the portal changed the database password, but %s takes precedence over the saved database settings, update or remove this override", clean.Log(override)), 1)
 				}
 			}
 		}
-
-		if resp.Database.Incomplete && ctx.Bool("write-config") {
-			return cli.Exit(errors.New("the portal could not complete database provisioning; rotate the database credentials once this has been resolved"), 1)
-		} else if resp.Database.Incomplete {
-			return cli.Exit(errors.New("the portal could not complete database provisioning; save the node credentials shown above, then rotate the database credentials once this has been resolved"), 1)
+		if deliveryErr != nil {
+			return cli.Exit(deliveryErr, 1)
+		}
+		if resp.Database.Incomplete {
+			return cli.Exit(errors.New("the portal could not complete database provisioning, rotate the database credentials once this has been resolved"), 1)
 		}
 
 		return nil
@@ -331,18 +334,17 @@ func clusterRegisterAction(ctx *cli.Context) error {
 
 // HTTP helpers and backoff
 
-// registerErrorBodyMax and registerResponseMax bound how much of a register response is read.
-const (
-	registerErrorBodyMax = 4096
-	registerResponseMax  = 1 << 20
-)
+// registerResponseMax bounds the size of a successful registration response.
+const registerResponseMax = 1 << 20
 
 type httpError struct {
 	Status int
-	Body   string
 }
 
-func (e *httpError) Error() string { return fmt.Sprintf("http %d: %s", e.Status, e.Body) }
+// Error reports only the HTTP status because a portal error body can contain credentials.
+func (e *httpError) Error() string {
+	return fmt.Sprintf("http %d: %s", e.Status, http.StatusText(e.Status))
+}
 
 // postWithBackoff executes the register HTTP POST with bounded retries for 429 responses.
 // A redirect is reported with the configured portalURL and not retried.
@@ -377,8 +379,7 @@ func postWithBackoff(portalURL, url, token string, payload []byte, out any) erro
 			}
 
 			if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-				b, _ := io.ReadAll(io.LimitReader(resp.Body, registerErrorBodyMax))
-				return false, &httpError{Status: resp.StatusCode, Body: string(b)}
+				return false, &httpError{Status: resp.StatusCode}
 			}
 
 			dec := json.NewDecoder(io.LimitReader(resp.Body, registerResponseMax))
@@ -397,7 +398,7 @@ func postWithBackoff(portalURL, url, token string, payload []byte, out any) erro
 
 		return nil
 	}
-	return &httpError{Status: http.StatusTooManyRequests, Body: "rate limited"}
+	return &httpError{Status: http.StatusTooManyRequests}
 }
 
 // jitter applies +/- jitter to a duration to avoid retry stampedes.

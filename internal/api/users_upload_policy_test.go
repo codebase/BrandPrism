@@ -26,6 +26,21 @@ func TestUploadSidecarAllowed(t *testing.T) {
 	}
 }
 
+// pruneTestSidecars opens the batch just as the processing endpoint does.
+func pruneTestSidecars(dir string) error {
+	parent, err := os.OpenRoot(filepath.Dir(dir))
+	if err != nil {
+		return err
+	}
+	defer parent.Close()
+	root, err := openUploadDir(parent, filepath.Base(dir), false)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	return pruneUploadSidecars(root)
+}
+
 // TestPruneUploadSidecars checks staged metadata removal and retained file contents.
 func TestPruneUploadSidecars(t *testing.T) {
 	t.Run("NestedBatch", func(t *testing.T) {
@@ -37,7 +52,7 @@ func TestPruneUploadSidecars(t *testing.T) {
 			require.NoError(t, os.WriteFile(filename, []byte(name), fs.ModeFile))
 		}
 
-		require.NoError(t, pruneUploadSidecars(dir))
+		require.NoError(t, pruneTestSidecars(dir))
 
 		for _, name := range []string{"a.jpg", "a.xmp", "a.md", "a.txt"} {
 			data, err := os.ReadFile(filepath.Join(dir, name)) //nolint:gosec // Test reads its temporary control file.
@@ -54,7 +69,7 @@ func TestPruneUploadSidecars(t *testing.T) {
 		file := filepath.Join(outside, "a.yml")
 		require.NoError(t, os.WriteFile(file, []byte("outside-control"), fs.ModeFile))
 		require.NoError(t, os.Symlink(outside, filepath.Join(dir, "linked")))
-		require.Error(t, pruneUploadSidecars(dir))
+		require.Error(t, pruneTestSidecars(dir))
 		data, err := os.ReadFile(file) //nolint:gosec // Test reads its temporary control file.
 		require.NoError(t, err)
 		assert.Equal(t, "outside-control", string(data))
@@ -79,7 +94,7 @@ func TestPruneUploadSidecars(t *testing.T) {
 			}
 
 			require.NoError(t, os.Symlink(target, link))
-			assert.Error(t, pruneUploadSidecars(root))
+			assert.Error(t, pruneTestSidecars(root))
 			data, err := os.ReadFile(outside) //nolint:gosec // Test reads a controlled fixture or generated output.
 			require.NoError(t, err)
 			assert.Equal(t, "outside-control", string(data))
@@ -92,12 +107,12 @@ func TestPruneUploadSidecars(t *testing.T) {
 			require.NoError(t, fs.MkdirAll(filepath.Dir(file)))
 			require.NoError(t, os.WriteFile(file, []byte("control"), fs.ModeFile))
 		}
-		require.NoError(t, pruneUploadSidecars(dir))
+		require.NoError(t, pruneTestSidecars(dir))
 		assert.NoDirExists(t, filepath.Join(dir, ".git"))
 		assert.FileExists(t, filepath.Join(dir, "keep.jpg"))
 		assert.FileExists(t, filepath.Join(dir, ".hidden/keep.txt"))
 	})
-	t.Run("MissingRoot", func(t *testing.T) { assert.Error(t, pruneUploadSidecars(filepath.Join(t.TempDir(), "missing"))) })
+	t.Run("MissingRoot", func(t *testing.T) { assert.Error(t, pruneTestSidecars(filepath.Join(t.TempDir(), "missing"))) })
 }
 
 // TestUploadCheckFileSidecars checks validation at the shared saved-file boundary.

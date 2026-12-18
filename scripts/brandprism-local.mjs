@@ -215,8 +215,13 @@ async function main(command) {
   if (!deps) await run("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"]);
   if (setup || !deps || !frontendReady(paths)) await run("npm", ["run", "build", "--workspace", "frontend"]);
   if (setup || !(inspect(paths.binary)?.mode & 0o100)) await run("go", ["build", "-o", paths.binary, "./cmd/photoprism"]);
-  console.log(JSON.stringify({ ok: true, url: paths.url, user: "admin", passwordFile: paths.password }));
+  console.log(JSON.stringify(setupSummary(paths.url)));
   if (!setup) await run(paths.binary, ["start"], serverEnv(paths), paths.home);
+}
+
+// Only the listener and a static, checkout-relative hint belong in setup logs.
+export function setupSummary(url) {
+  return { ok: true, url, user: "admin", next: "Read .local/brandprism/admin-password privately to sign in." };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === script) {

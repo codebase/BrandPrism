@@ -4,6 +4,7 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/hkdf"
+	"crypto/hmac"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/json"
@@ -38,7 +39,8 @@ func (Passkey) TableName() string { return "auth_passkeys" }
 
 // PasskeyStore isolates credential encryption from the application's signing operations.
 type PasskeyStore struct {
-	seal cipher.AEAD
+	seal     cipher.AEAD
+	proofKey []byte
 }
 
 // NewPasskeyStore derives a purpose-specific key from the persistent instance secret.
@@ -58,7 +60,19 @@ func NewPasskeyStore(secret []byte) (*PasskeyStore, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &PasskeyStore{seal}, nil
+	proofKey, err := hkdf.Key(sha256.New, secret, nil, "BrandPrism WebAuthn registration v1", sha256.Size)
+	if err != nil {
+		return nil, err
+	}
+	return &PasskeyStore{seal: seal, proofKey: proofKey}, nil
+}
+
+// RegistrationProof binds a pending registration to this instance, user and
+// password generation. The already-hashed verifier stays out of pending state.
+func (s *PasskeyStore) RegistrationProof(pw *Password) [sha256.Size]byte {
+	mac := hmac.New(sha256.New, s.proofKey)
+	mac.Write([]byte(pw.UID + "\x00" + pw.Hash))
+	return [sha256.Size]byte(mac.Sum(nil))
 }
 
 // associatedData binds the credential to its original account, ID and password generation.
@@ -91,7 +105,7 @@ func (s *PasskeyStore) decode(key Passkey, pw *Password) (*webauthn.Credential, 
 }
 
 // Create locks the credential owner while checking the password generation and per-user limit.
-func (s *PasskeyStore) Create(uid, name string, passwordDigest [32]byte, credential *webauthn.Credential) (*Passkey, error) {
+func (s *PasskeyStore) Create(uid, name string, proof [sha256.Size]byte, credential *webauthn.Credential) (*Passkey, error) {
 	name = strings.TrimSpace(name)
 	if credential == nil || rnd.InvalidUID(uid, UserUID) || name == "" || utf8.RuneCountInString(name) > 64 || strings.IndexFunc(name, unicode.IsControl) != -1 {
 		return nil, authn.ErrInvalidCredentials
@@ -102,8 +116,8 @@ func (s *PasskeyStore) Create(uid, name string, passwordDigest [32]byte, credent
 		if err != nil {
 			return err
 		}
-		current := sha256.Sum256([]byte(pw.Hash))
-		if subtle.ConstantTimeCompare(current[:], passwordDigest[:]) != 1 {
+		current := s.RegistrationProof(pw)
+		if subtle.ConstantTimeCompare(current[:], proof[:]) != 1 {
 			return authn.ErrInvalidCredentials
 		}
 		var count int64
