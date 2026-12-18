@@ -111,7 +111,7 @@ jobs:
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./pkg/fs ./pkg/media ./pkg/clean ./internal/thumb ./internal/photoprism \
             -run '^Test(WriteFile|WriteString|WriteUnixTime|ReplaceFile|ReadUrl|JSONEscape|JsonEscapeRune|JSONOutputBuffer|Save($|CreationMode))'
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/api \
-            -run '^Test(CacheImage|ImportSubdir|StartImport|GetThumb|RemoveFromAlbumCoverCache|SharePreview|MarkEmptyPreview|GetPreview)'
+            -run '^Test((Set|Clear|SignParse|LoadOrCreate)?OIDCSession|OidcLogoutURL|CacheImage|ImportSubdir|StartImport|GetThumb|RemoveFromAlbumCoverCache|SharePreview|MarkEmptyPreview|GetPreview)'
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/api \
             -run '^Test(Upload(UserAvatar|UserFiles|BatchName|RequestLifecycle|StagingRoot|CheckFile|ArchiveEntryAllowed)|ProcessUserUpload|DiscardUpload|DiscardUnscreenedUploads|PruneUploadSidecars|RemoveScreenedUploads|SupportedEntryName|DetectUploadedFileType)'
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/commands ./internal/config ./internal/entity \

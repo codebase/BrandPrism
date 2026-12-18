@@ -189,7 +189,7 @@ func CreateSession(router *gin.RouterGroup) {
 		// /api/v1/oauth/authorize endpoint can authenticate top-level browser
 		// navigations, which carry no Authorization header. See SetOIDCSessionCookie.
 		if conf.Portal() {
-			SetOIDCSessionCookie(c, sess, OIDCSessionCookiePath(conf), conf.SiteHttps())
+			SetOIDCSessionCookie(c, sess, OIDCSessionCookiePath(conf))
 		}
 
 		// Set the session cookie, if enabled, which preview requests can be checked against.

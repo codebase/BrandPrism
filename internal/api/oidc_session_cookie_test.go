@@ -2,7 +2,9 @@ package api
 
 import (
 	"net/http"
+	"net/http/cookiejar"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"testing"
@@ -129,7 +131,7 @@ func TestSetOIDCSessionCookie(t *testing.T) {
 		w := httptest.NewRecorder()
 		c, _ := gin.CreateTestContext(w)
 		sess := storedCookieSession(t)
-		SetOIDCSessionCookie(c, sess, "/api/v1/oauth", true)
+		SetOIDCSessionCookie(c, sess, "/api/v1/oauth")
 		ck := findCookie(w, OIDCSessionCookie)
 		if assert.NotNil(t, ck) {
 			assert.False(t, rnd.IsAuthToken(ck.Value), "the cookie must not store a usable bearer token")
@@ -146,44 +148,58 @@ func TestSetOIDCSessionCookie(t *testing.T) {
 	t.Run("EmptyPathFallsBackToBareApiUri", func(t *testing.T) {
 		w := httptest.NewRecorder()
 		c, _ := gin.CreateTestContext(w)
-		SetOIDCSessionCookie(c, storedCookieSession(t), "", true)
+		SetOIDCSessionCookie(c, storedCookieSession(t), "")
 		ck := findCookie(w, OIDCSessionCookie)
 		if assert.NotNil(t, ck) {
 			assert.Equal(t, config.ApiUri+"/oauth", ck.Path)
 		}
 	})
-	t.Run("InsecureOmitsSecureFlag", func(t *testing.T) {
+	t.Run("TLSAtProxyAndLogout", func(t *testing.T) {
+		jar, err := cookiejar.New(nil)
+		require.NoError(t, err)
+		secure, err := url.Parse("https://portal.example.org/library/api/v1/oauth/authorize")
+		require.NoError(t, err)
+		plain := *secure
+		plain.Scheme = "http"
+		const path = "/library/api/v1/oauth"
+
 		w := httptest.NewRecorder()
 		c, _ := gin.CreateTestContext(w)
-		SetOIDCSessionCookie(c, storedCookieSession(t), "/api/v1/oauth", false)
-		ck := findCookie(w, OIDCSessionCookie)
-		if assert.NotNil(t, ck) {
-			assert.False(t, ck.Secure)
-		}
+		c.Request = httptest.NewRequest(http.MethodPost, "http://app/api/v1/session", nil)
+		SetOIDCSessionCookie(c, storedCookieSession(t), path)
+		jar.SetCookies(secure, w.Result().Cookies())
+		require.Len(t, jar.Cookies(secure), 1)
+		assert.Empty(t, jar.Cookies(&plain))
+
+		w = httptest.NewRecorder()
+		c, _ = gin.CreateTestContext(w)
+		ClearOIDCSessionCookie(c, path)
+		jar.SetCookies(secure, w.Result().Cookies())
+		assert.Empty(t, jar.Cookies(secure))
 	})
 	t.Run("UserlessSessionSetsNothing", func(t *testing.T) {
 		// Client/service sessions have no user; the OP cookie would only emit a
 		// signal the reader rejects via NoUser(), so none is written.
 		w := httptest.NewRecorder()
 		c, _ := gin.CreateTestContext(w)
-		SetOIDCSessionCookie(c, &entity.Session{ID: rnd.SessionID(rnd.AuthToken())}, "/api/v1/oauth", true)
+		SetOIDCSessionCookie(c, &entity.Session{ID: rnd.SessionID(rnd.AuthToken())}, "/api/v1/oauth")
 		assert.Nil(t, findCookie(w, OIDCSessionCookie))
 	})
 	t.Run("InvalidSessionSetsNothing", func(t *testing.T) {
 		w := httptest.NewRecorder()
 		c, _ := gin.CreateTestContext(w)
-		SetOIDCSessionCookie(c, &entity.Session{ID: "tooshort"}, "/api/v1/oauth", true)
+		SetOIDCSessionCookie(c, &entity.Session{ID: "tooshort"}, "/api/v1/oauth")
 		assert.Nil(t, findCookie(w, OIDCSessionCookie))
 	})
 	t.Run("NilSessionSetsNothing", func(t *testing.T) {
 		w := httptest.NewRecorder()
 		c, _ := gin.CreateTestContext(w)
-		SetOIDCSessionCookie(c, nil, "/api/v1/oauth", true)
+		SetOIDCSessionCookie(c, nil, "/api/v1/oauth")
 		assert.Nil(t, findCookie(w, OIDCSessionCookie))
 	})
 	t.Run("NilContext", func(t *testing.T) {
 		assert.NotPanics(t, func() {
-			SetOIDCSessionCookie(nil, &entity.Session{ID: rnd.SessionID(rnd.AuthToken())}, "/api/v1/oauth", true)
+			SetOIDCSessionCookie(nil, &entity.Session{ID: rnd.SessionID(rnd.AuthToken())}, "/api/v1/oauth")
 		})
 	})
 }
@@ -192,16 +208,19 @@ func TestClearOIDCSessionCookie(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		w := httptest.NewRecorder()
 		c, _ := gin.CreateTestContext(w)
-		ClearOIDCSessionCookie(c, "/api/v1/oauth", false)
+		ClearOIDCSessionCookie(c, "/api/v1/oauth")
 		ck := findCookie(w, OIDCSessionCookie)
 		if assert.NotNil(t, ck) {
 			assert.Equal(t, "", ck.Value)
 			assert.Equal(t, "/api/v1/oauth", ck.Path)
+			assert.True(t, ck.Secure)
+			assert.True(t, ck.HttpOnly)
+			assert.Equal(t, http.SameSiteLaxMode, ck.SameSite)
 			assert.True(t, ck.MaxAge < 0)
 		}
 	})
 	t.Run("NilContext", func(t *testing.T) {
-		assert.NotPanics(t, func() { ClearOIDCSessionCookie(nil, "/api/v1/oauth", false) })
+		assert.NotPanics(t, func() { ClearOIDCSessionCookie(nil, "/api/v1/oauth") })
 	})
 }
 
@@ -311,7 +330,7 @@ func TestOIDCSessionCookieAdmission(t *testing.T) {
 	setCookie := func(sess *entity.Session) *http.Cookie {
 		w := httptest.NewRecorder()
 		c, _ := gin.CreateTestContext(w)
-		SetOIDCSessionCookie(c, sess, "/api/v1/oauth", false)
+		SetOIDCSessionCookie(c, sess, "/api/v1/oauth")
 		return findCookie(w, OIDCSessionCookie)
 	}
 

@@ -124,7 +124,7 @@ func DeleteSession(router *gin.RouterGroup) {
 				event.AuditInfo([]string{clientIp, "session %s", "oidc provider logout initiated", status.Granted}, s.RefID)
 			} else if clearPath := OIDCSessionCookieClearPath(conf); clearPath != "" {
 				// Otherwise clear the OP cookie locally so cluster-wide Sign-Out stops silent re-SSO.
-				ClearOIDCSessionCookie(c, clearPath, conf.SiteHttps())
+				ClearOIDCSessionCookie(c, clearPath)
 			}
 		}
 

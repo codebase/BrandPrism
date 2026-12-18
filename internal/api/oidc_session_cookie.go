@@ -167,7 +167,8 @@ func parseOIDCSession(value string) (sessionID string, ok bool) {
 // /api/v1/oauth/authorize endpoint reads to resume a browser on a top-level
 // navigation that carries no Authorization header. The value is an HMAC-signed
 // reference to the session id, not the bearer token, and it expires on its own.
-func SetOIDCSessionCookie(c *gin.Context, sess *entity.Session, cookiePath string, secure bool) {
+// Always require secure browser transport, including behind TLS termination.
+func SetOIDCSessionCookie(c *gin.Context, sess *entity.Session, cookiePath string) {
 	// Only a session the OP admits gets a cookie, so a cookie cannot widen admission.
 	if c == nil || sess == nil || !rnd.IsSessionID(sess.ID) || !OIDCSessionEligible(sess) {
 		return
@@ -179,12 +180,12 @@ func SetOIDCSessionCookie(c *gin.Context, sess *entity.Session, cookiePath strin
 
 	value := signOIDCSession(sess.ID, time.Now().Add(OIDCSessionCookieTTL))
 
-	http.SetCookie(c.Writer, &http.Cookie{ //nolint:gosec // HttpOnly and SameSite are set; Secure is caller-controlled (HTTP is allowed only for loopback/cluster-internal advertise URLs)
+	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     OIDCSessionCookie,
 		Value:    value,
 		Path:     cookiePath,
 		MaxAge:   int(OIDCSessionCookieTTL.Seconds()),
-		Secure:   secure,
+		Secure:   true,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 	})
@@ -193,7 +194,7 @@ func SetOIDCSessionCookie(c *gin.Context, sess *entity.Session, cookiePath strin
 // ClearOIDCSessionCookie removes the OP session cookie, e.g. on logout. The
 // cookiePath must match the value used by SetOIDCSessionCookie so the browser
 // overwrites the same cookie.
-func ClearOIDCSessionCookie(c *gin.Context, cookiePath string, secure bool) {
+func ClearOIDCSessionCookie(c *gin.Context, cookiePath string) {
 	if c == nil {
 		return
 	}
@@ -202,12 +203,12 @@ func ClearOIDCSessionCookie(c *gin.Context, cookiePath string, secure bool) {
 		cookiePath = config.ApiUri + "/oauth"
 	}
 
-	http.SetCookie(c.Writer, &http.Cookie{ //nolint:gosec // HttpOnly and SameSite are set; Secure is caller-controlled (HTTP is allowed only for loopback/cluster-internal advertise URLs)
+	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     OIDCSessionCookie,
 		Value:    "",
 		Path:     cookiePath,
 		MaxAge:   -1,
-		Secure:   secure,
+		Secure:   true,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 	})
@@ -264,16 +265,13 @@ func oidcSessionCookieSession(c *gin.Context) *entity.Session {
 	return sess
 }
 
-// clearOIDCSessionCookieForConfig clears the OP session cookie at the path and security
-// level the current configuration writes it with, so the browser overwrites the same one.
+// clearOIDCSessionCookieForConfig expires the cookie at its configured path.
 func clearOIDCSessionCookieForConfig(c *gin.Context) {
 	cookiePath := config.ApiUri + "/oauth"
-	secure := false
 
 	if conf := get.Config(); conf != nil {
 		cookiePath = OIDCSessionCookiePath(conf)
-		secure = conf.SiteHttps()
 	}
 
-	ClearOIDCSessionCookie(c, cookiePath, secure)
+	ClearOIDCSessionCookie(c, cookiePath)
 }
