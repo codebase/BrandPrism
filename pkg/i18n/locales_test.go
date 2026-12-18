@@ -157,10 +157,33 @@ func TestCatalogLocale(t *testing.T) {
 	})
 }
 
+func TestCatalogBoundaries(t *testing.T) {
+	useLocaleDir(t, "en", "fr")
+	other := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(other, "default.po"), []byte(testCatalog), fs.ModeFile))
+	if err := os.Symlink(other, filepath.Join(localeDir, "pt")); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+	require.Equal(t, Default, catalogLocale("pt"))
+	require.Equal(t, Default, catalogLocale("fr/../fr"))
+	loader := catalogFS{localeDir, "fr"}
+	for _, name := range []string{"en/default.po", "fr/../en/default.po", "fr/other.mo", "fr/default.po~"} {
+		_, err := loader.Open(name)
+		require.Error(t, err, name)
+	}
+	require.NoError(t, os.Symlink(other, filepath.Join(localeDir, "fr", "LC_MESSAGES")))
+	_, err := loader.Open("fr/LC_MESSAGES/default.po")
+	require.Error(t, err)
+	require.NoError(t, os.Symlink(filepath.Join(other, "default.po"), filepath.Join(localeDir, "fr", "default.mo")))
+	_, err = loader.Open("fr/default.mo")
+	require.Error(t, err)
+}
+
 func TestHasCatalog(t *testing.T) {
 	// newDir returns a new directory that holds the specified files.
 	newDir := func(t *testing.T, files ...string) string {
-		dir := t.TempDir()
+		dir := filepath.Join(t.TempDir(), "fr")
+		require.NoError(t, os.Mkdir(dir, fs.ModeDir))
 
 		for _, name := range files {
 			require.NoError(t, os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), fs.ModeDir))
@@ -170,31 +193,32 @@ func TestHasCatalog(t *testing.T) {
 		return dir
 	}
 
+	check := func(dir string) bool { return hasCatalog(filepath.Dir(dir), filepath.Base(dir)) }
 	t.Run("Po", func(t *testing.T) {
-		assert.True(t, hasCatalog(newDir(t, "default.po")))
+		assert.True(t, check(newDir(t, "default.po")))
 	})
 	t.Run("Mo", func(t *testing.T) {
-		assert.True(t, hasCatalog(newDir(t, "default.mo")))
+		assert.True(t, check(newDir(t, "default.mo")))
 	})
 	t.Run("LcMessages", func(t *testing.T) {
-		assert.True(t, hasCatalog(newDir(t, filepath.Join("LC_MESSAGES", "default.po"))))
+		assert.True(t, check(newDir(t, filepath.Join("LC_MESSAGES", "default.po"))))
 	})
 	t.Run("Empty", func(t *testing.T) {
-		assert.False(t, hasCatalog(newDir(t)))
+		assert.False(t, check(newDir(t)))
 	})
 	t.Run("BackupOnly", func(t *testing.T) {
-		assert.False(t, hasCatalog(newDir(t, "default.po~", "default.po.bak")))
+		assert.False(t, check(newDir(t, "default.po~", "default.po.bak")))
 	})
 	t.Run("OtherDomain", func(t *testing.T) {
-		assert.False(t, hasCatalog(newDir(t, "extras.po")))
+		assert.False(t, check(newDir(t, "extras.po")))
 	})
 	t.Run("DirectoryNamedPo", func(t *testing.T) {
 		dir := newDir(t)
 		require.NoError(t, os.Mkdir(filepath.Join(dir, "default.po"), fs.ModeDir))
-		assert.False(t, hasCatalog(dir))
+		assert.False(t, check(dir))
 	})
 	t.Run("Missing", func(t *testing.T) {
-		assert.False(t, hasCatalog(filepath.Join(t.TempDir(), "missing")))
+		assert.False(t, check(filepath.Join(t.TempDir(), "missing")))
 	})
 }
 

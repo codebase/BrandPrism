@@ -58,7 +58,7 @@ func DecodeImageFile(fileName string) (_ image.Image, _ string, err error) {
 		}
 	}()
 
-	return decodeImage(reader)
+	return DecodeImageSection(reader)
 }
 
 // DecodeImageConfigFile opens a natively supported image file and decodes only its config.
@@ -73,23 +73,26 @@ func DecodeImageConfigFile(fileName string) (_ image.Config, _ string, err error
 		}
 	}()
 
-	return decodeImageConfig(reader)
+	return DecodeImageConfigSection(reader)
 }
 
 // DecodeImageData decodes a natively supported image from a bounded in-memory buffer.
 func DecodeImageData(data []byte) (image.Image, string, error) {
 	reader := bytes.NewReader(data)
-	return decodeImage(io.NewSectionReader(reader, 0, int64(len(data))))
+	return DecodeImageSection(io.NewSectionReader(reader, 0, int64(len(data))))
 }
 
 // DecodeImageConfigData decodes the config for a natively supported in-memory image buffer.
 func DecodeImageConfigData(data []byte) (image.Config, string, error) {
 	reader := bytes.NewReader(data)
-	return decodeImageConfig(io.NewSectionReader(reader, 0, int64(len(data))))
+	return DecodeImageConfigSection(io.NewSectionReader(reader, 0, int64(len(data))))
 }
 
-// decodeImage decodes a bounded image reader by dispatching to the matching direct decoder.
-func decodeImage(reader *io.SectionReader) (image.Image, string, error) {
+// DecodeImageSection decodes a bounded image section using the shared pixel and memory limits.
+func DecodeImageSection(reader *io.SectionReader) (image.Image, string, error) {
+	if _, err := reader.Seek(0, io.SeekStart); err != nil {
+		return nil, "", err
+	}
 	format, err := detectImageFormat(reader)
 	if err != nil {
 		return nil, "", err
@@ -165,8 +168,11 @@ func checkDecodeMemory(reader *io.SectionReader, format imageFormat, cfg image.C
 	return estimate, estimate, err
 }
 
-// decodeImageConfig decodes only the image config from a bounded reader.
-func decodeImageConfig(reader *io.SectionReader) (image.Config, string, error) {
+// DecodeImageConfigSection reads only the image configuration from a bounded section.
+func DecodeImageConfigSection(reader *io.SectionReader) (image.Config, string, error) {
+	if _, err := reader.Seek(0, io.SeekStart); err != nil {
+		return image.Config{}, "", err
+	}
 	format, err := detectImageFormat(reader)
 	if err != nil {
 		return image.Config{}, "", err

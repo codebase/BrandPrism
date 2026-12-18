@@ -81,18 +81,23 @@ func TestSocialLoopbackCookies(t *testing.T) {
 					method, initial, final = "POST", "account/"+id+"/start", "account/"+id+"/confirm"
 				}
 				start, result := request(method, initial)
-				state := s.issue(start, socialFlow{provider: id, step: "callback"})
+				challenge := s.issue(start, socialFlow{provider: id, step: "callback"})
+				require.NotNil(t, challenge)
 				jar.SetCookies(start.Request.URL, result.Result().Cookies())
 
 				callback, result := request("GET", id+"/callback")
-				_, ok := s.take(callback, state, "callback")
+				_, ok := s.take(callback, challenge.state, "callback")
 				require.True(t, ok)
 				proof := s.issue(callback, socialFlow{provider: id, step: step})
+				require.NotNil(t, proof)
+				assert.NotEqual(t, challenge.state, proof.state)
+				assert.Empty(t, proof.nonce)
+				assert.Empty(t, proof.verifier)
 				jar.SetCookies(callback.Request.URL, result.Result().Cookies())
 				require.Empty(t, jar.Cookies(callback.Request.URL.ResolveReference(&url.URL{Path: "/studio/library/"})))
 
 				confirm, result := request("POST", final)
-				_, ok = s.take(confirm, proof, step)
+				_, ok = s.take(confirm, proof.state, step)
 				require.True(t, ok, "browser did not send the rotated cookie to %s", final)
 				jar.SetCookies(confirm.Request.URL, result.Result().Cookies())
 				assert.Empty(t, jar.Cookies(confirm.Request.URL))
@@ -113,12 +118,28 @@ func TestSocialChallengeLifetime(t *testing.T) {
 	assert.Empty(t, b.server.flows)
 	assert.Zero(t, b.provider.exchanges)
 
+	firstNonce, firstVerifier := b.provider.nonce, b.provider.verifier
 	for i := range socialMaxFlows {
 		b.server.flows[string(rune(i))] = socialFlow{expires: time.Now().Add(time.Minute)}
 	}
 	w = b.request(t, "google/login", nil, "", nil)
 	assert.Equal(t, http.StatusTooManyRequests, w.Code)
 	assert.Empty(t, w.Header().Get("Set-Cookie"))
+	assert.Empty(t, w.Header().Get("Location"))
+	assert.Len(t, b.server.flows, socialMaxFlows)
+	assert.Equal(t, firstNonce, b.provider.nonce)
+	assert.Equal(t, firstVerifier, b.provider.verifier)
+
+	// Expiring a single slot permits a fresh challenge without reusing any binding.
+	b.server.flows[string(rune(0))] = socialFlow{expires: time.Now().Add(-time.Second)}
+	second, secondCookie := b.start(t)
+	assert.NotEqual(t, state, second)
+	assert.NotEqual(t, cookie.Value, secondCookie.Value)
+	assert.NotEqual(t, firstNonce, b.provider.nonce)
+	assert.NotEqual(t, firstVerifier, b.provider.verifier)
+	assert.Len(t, b.server.flows, socialMaxFlows)
+	assert.Equal(t, b.provider.nonce, b.server.flows[second].nonce)
+	assert.Equal(t, b.provider.verifier, b.server.flows[second].verifier)
 }
 
 // TestSocialChallengeAtomicity simulates two tabs submitting the same challenge.

@@ -9,7 +9,6 @@ import (
 	"github.com/photoprism/photoprism/internal/auth/acl"
 	"github.com/photoprism/photoprism/internal/entity"
 	"github.com/photoprism/photoprism/pkg/http/header"
-	"github.com/photoprism/photoprism/pkg/media"
 )
 
 // PostVisionLabels returns suitable labels for an image.
@@ -61,7 +60,7 @@ func PostVisionLabels(router *gin.RouterGroup) {
 		}
 
 		// Run inference to find matching labels.
-		labels, err := vision.GenerateLabels(request.Images, media.SrcRemote, entity.SrcAuto)
+		labels, err := vision.RemoteImages(request.Images).GenerateLabels(entity.SrcAuto)
 
 		if err != nil {
 			logVisionErr("labels", err)

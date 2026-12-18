@@ -98,7 +98,17 @@ func BenchmarkAppPassword(b *testing.B) {
 	}
 }
 
-func TestIsAppPasswordt(t *testing.T) {
+func TestIsAppPassword(t *testing.T) {
+	t.Run("ExactGrouping", func(t *testing.T) {
+		raw := []byte(AppPassword())
+		for _, i := range []int{6, 13, 20} {
+			raw[i-1], raw[i] = raw[i], raw[i-1]
+			assert.False(t, IsAppPassword(string(raw), false))
+			assert.False(t, IsAppPassword(string(raw), true))
+			raw[i-1], raw[i] = raw[i], raw[i-1]
+		}
+		assert.True(t, IsAppPassword(string(raw), true))
+	})
 	t.Run("VerifyChecksum", func(t *testing.T) {
 		assert.True(t, IsAppPassword("MPkOqm-RtKGOi-ctIvXm-Qv3XhN", true))
 		assert.True(t, IsAppPassword("9q2JHc-P0LzNE-xzvY9j-vMoefj", true))

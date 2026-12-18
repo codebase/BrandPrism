@@ -8,7 +8,6 @@ import (
 	"github.com/photoprism/photoprism/internal/ai/vision"
 	"github.com/photoprism/photoprism/internal/auth/acl"
 	"github.com/photoprism/photoprism/pkg/http/header"
-	"github.com/photoprism/photoprism/pkg/media"
 )
 
 // PostVisionNsfw checks the specified images for inappropriate content.
@@ -60,7 +59,7 @@ func PostVisionNsfw(router *gin.RouterGroup) {
 		}
 
 		// Run inference to check the specified images for inappropriate content.
-		results, err := vision.DetectNSFW(request.Images, media.SrcRemote)
+		results, err := vision.RemoteImages(request.Images).DetectNSFW()
 
 		if err != nil {
 			logVisionErr("nsfw", err)

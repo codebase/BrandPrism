@@ -68,10 +68,22 @@ func GetThumb(router *gin.RouterGroup) {
 		start := time.Now()
 		conf := get.Config()
 		attachment := c.Query("download") != ""
-		fileHash, cropArea := crop.ParseThumb(clean.Token(c.Param("thumb")))
+		// Reject aliases before any cache lookup. A malformed crop must never
+		// fall back to showing the full thumbnail.
+		requested := c.Param("thumb")
+		fileHash, cropArea, cropped := strings.Cut(requested, "-")
+		if cropped {
+			if clean.ThumbCrop(requested) != requested {
+				abortThumb(c, attachment, http.StatusNotFound, icon(brokenIconSvg))
+				return
+			}
+		} else if fileHash == "" || clean.Thumb(fileHash) != fileHash {
+			abortThumb(c, attachment, http.StatusNotFound, icon(photoIconSvg))
+			return
+		}
 
 		// Is cropped thumbnail?
-		if cropArea != "" {
+		if cropped {
 			cropName := crop.Name(clean.Token(c.Param("size")))
 
 			cropSize, ok := crop.Sizes[cropName]
@@ -86,12 +98,12 @@ func GetThumb(router *gin.RouterGroup) {
 			fileName, err := crop.FromCache(fileHash, cropArea, cropSize, conf.ThumbCachePath())
 
 			if err != nil {
-				if name := fileHash + "-" + cropArea; clean.ThumbCrop(name) != name || !query.CropThumbExists(name) {
-					log.Debugf("%s: crop %s not found", logPrefix, clean.Log(name))
+				if !query.CropThumbExists(requested) {
+					log.Debugf("%s: crop %s not found", logPrefix, clean.Log(requested))
 					abortThumb(c, attachment, http.StatusNotFound, icon(brokenIconSvg))
 					return
 				} else if conf.InsufficientStorage() {
-					log.Debugf("%s: crop %s not rendered, insufficient storage", logPrefix, clean.Log(name))
+					log.Debugf("%s: crop %s not rendered, insufficient storage", logPrefix, clean.Log(requested))
 					abortThumb(c, attachment, http.StatusNotFound, icon(brokenIconSvg))
 					return
 				}

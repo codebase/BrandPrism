@@ -1,6 +1,7 @@
 package security
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -98,6 +99,40 @@ func TestOverlayPathBlocked(t *testing.T) {
 			assert.Equal(t, tc.blocked, OverlayPathBlocked(tc.webPath))
 		})
 	}
+}
+
+// TestOverlayOpenFile checks overlay access through a pinned file.
+func TestOverlayOpenFile(t *testing.T) {
+	dir := t.TempDir()
+	name := filepath.Join(dir, "docs", "guide.txt")
+	require.NoError(t, fs.WriteFile(name, []byte("guide"), fs.ModeFile))
+	require.NoError(t, fs.WriteFile(filepath.Join(dir, "options.yml"), []byte("blocked"), fs.ModeSecretFile))
+	for _, webPath := range []string{"", ".", "docs", "/docs/guide.txt", "docs/../docs/guide.txt", "docs\\guide.txt", "options.yml"} {
+		file, info := OverlayOpenFile(dir, webPath)
+		assert.Nil(t, file, webPath)
+		assert.Nil(t, info, webPath)
+	}
+	t.Run("ServesOpenedFile", func(t *testing.T) {
+		file, info := OverlayOpenFile(dir, "docs/guide.txt")
+		require.NotNil(t, file)
+		defer file.Close()
+		assert.Equal(t, int64(5), info.Size())
+		require.NoError(t, fs.WriteFile(name, []byte("updated"), fs.ModeFile))
+		data, err := io.ReadAll(file)
+		require.NoError(t, err)
+		assert.Equal(t, "guide", string(data))
+	})
+	t.Run("RelativeAlias", func(t *testing.T) {
+		if err := os.Symlink("docs/guide.txt", filepath.Join(dir, "public.txt")); err != nil {
+			t.Skipf("symlinks unavailable: %v", err)
+		}
+		file, _ := OverlayOpenFile(dir, "public.txt")
+		require.NotNil(t, file)
+		defer file.Close()
+		require.NoError(t, os.Symlink("options.yml", filepath.Join(dir, "private.txt")))
+		blocked, _ := OverlayOpenFile(dir, "private.txt")
+		assert.Nil(t, blocked)
+	})
 }
 
 func TestOverlayResolveFile(t *testing.T) {

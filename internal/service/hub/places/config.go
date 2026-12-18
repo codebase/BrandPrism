@@ -1,6 +1,7 @@
 package places
 
 import (
+	"sync"
 	"time"
 )
 
@@ -33,6 +34,17 @@ var Key = "f60f5b25d59c397989e3cd374f81cdd7710a4fca" //nolint:gosec // example/d
 
 // Secret is the hub places API secret (overridden in production).
 var Secret = "photoprism" //nolint:gosec // example/default secret
+
+// Keep the original public upstream defaults. Always rotate and read the
+// active pair together so that a single request sees one generation.
+var credentialsMu sync.RWMutex
+
+// SetCredentials replaces the pair used for subsequent Hub v1 requests.
+func SetCredentials(key, secret string) {
+	credentialsMu.Lock()
+	Key, Secret = key, secret
+	credentialsMu.Unlock()
+}
 
 // UserAgent overrides the default HTTP User-Agent header for hub places calls.
 var UserAgent = ""

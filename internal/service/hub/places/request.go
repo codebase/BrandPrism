@@ -62,27 +62,39 @@ func safeError(err error) string {
 	return ""
 }
 
-// GetRequest fetches data from the specified geocoding service URL. Because
-// these are idempotent GET requests, it retries transient connection-level
-// failures up to Retries times with a linear backoff before giving up.
-func GetRequest(reqUrl string, locale string) (r *http.Response, err error) {
-	var req *http.Request
+// acceptsHubCredentials limits the legacy v1 protocol to the official Places
+// service. Do not send Hub headers to custom geocoders or unrelated URLs.
+func acceptsHubCredentials(req *http.Request) bool {
+	u := req.URL
+	if req.Method != http.MethodGet || u.Scheme != "https" || u.Host != "places.photoprism.app" ||
+		req.Host != u.Host || u.User != nil || u.Fragment != "" || u.RawPath != "" {
+		return false
+	}
+	if u.Path != "/v1/search" && u.Path != "/v1/reverse" {
+		cell, ok := strings.CutPrefix(u.Path, "/v1/location/")
+		if !ok || cell == "" || cell == "." || cell == ".." || strings.ContainsAny(cell, "/\\") {
+			return false
+		}
+	}
+	return true
+}
 
+func newPlacesRequest(reqUrl, locale string) (*http.Request, error) {
 	// Full request URL at trace level only; trace is developer-only and not
 	// surfaced in the UI, unlike the host-only error logs.
 	log.Tracef("places: sending request to %s", reqUrl)
 
 	if _, parseErr := safe.URL(reqUrl); parseErr != nil {
-		return r, fmt.Errorf("places: unsupported request URL scheme")
+		return nil, fmt.Errorf("places: unsupported request URL scheme")
 	}
 
 	// Create GET request instance.
-	req, err = http.NewRequest(http.MethodGet, reqUrl, nil)
+	req, err := http.NewRequest(http.MethodGet, reqUrl, nil)
 
 	// Ok?
 	if err != nil {
 		log.Errorf("places: request to %s failed (%s)", serviceHost(reqUrl), safeError(err))
-		return r, err
+		return nil, err
 	}
 
 	// Set user agent.
@@ -97,10 +109,24 @@ func GetRequest(reqUrl string, locale string) (r *http.Response, err error) {
 		req.Header.Set(header.AcceptLanguage, locale)
 	}
 
-	// Add API key?
-	if Key != "" {
+	// Publish one coherent credential pair for the approved destination.
+	credentialsMu.RLock()
+	defer credentialsMu.RUnlock()
+	if Key != "" && Secret != "" && acceptsHubCredentials(req) {
 		req.Header.Set("X-Key", Key)
 		req.Header.Set("X-Signature", fmt.Sprintf("%x", sha1.Sum([]byte(Key+reqUrl+Secret)))) //nolint:gosec // upstream expects SHA1
+	}
+
+	return req, nil
+}
+
+// GetRequest fetches data from the specified geocoding service URL. Because
+// these are idempotent GET requests, it retries transient connection-level
+// failures up to Retries times with a linear backoff before giving up.
+func GetRequest(reqUrl string, locale string) (r *http.Response, err error) {
+	req, err := newPlacesRequest(reqUrl, locale)
+	if err != nil {
+		return nil, err
 	}
 
 	// Per-request client on the pooled sharedTransport: Client.Timeout covers reading

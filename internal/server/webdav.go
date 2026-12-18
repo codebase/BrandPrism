@@ -271,46 +271,50 @@ func WebDAVClampLockTimeout(request *http.Request) {
 	}
 }
 
-// WebDAVFileName determines the name and path of an uploaded file and returns its name if it exists.
-func WebDAVFileName(request *http.Request, router *gin.RouterGroup, conf *config.Config) (fileName string) {
-	// Check if this is a PUT request, as used for file uploads.
-	if request.Method != header.MethodPut {
+// WebDAVFileName reports a regular PUT target subject to the mount's write policy.
+func WebDAVFileName(request *http.Request, router *gin.RouterGroup, conf *config.Config) string {
+	if request.Method != header.MethodPut || WebDAVSeparatorInName(request) {
 		return ""
 	}
 
-	basePath := router.BasePath()
+	base := router.BasePath()
+	rel, ok := strings.CutPrefix(request.URL.Path, base+"/")
+	if !ok || rel == "." {
+		return ""
+	}
+	if _, err := filepath.Localize(rel); err != nil {
+		return ""
+	}
 
-	// Determine the absolute file path based on the request URL and the configuration.
-	switch basePath {
+	var dir string
+	switch base {
 	case conf.BaseUri(WebDAVOriginals):
-		// Resolve the requested path safely under OriginalsPath.
-		rel := strings.TrimPrefix(request.URL.Path, basePath)
-		// Make relative if a leading slash remains after trimming the base.
-		rel = strings.TrimLeft(rel, "/\\")
-		if name, err := joinUnderBase(conf.OriginalsPath(), rel); err == nil {
-			fileName = name
-		} else {
-			return ""
-		}
+		dir = conf.OriginalsPath()
 	case conf.BaseUri(WebDAVImport):
-		// Resolve the requested path safely under ImportPath.
-		rel := strings.TrimPrefix(request.URL.Path, basePath)
-		rel = strings.TrimLeft(rel, "/\\")
-		if name, err := joinUnderBase(conf.ImportPath(), rel); err == nil {
-			fileName = name
-		} else {
-			return ""
-		}
+		dir = conf.ImportPath()
 	default:
 		return ""
 	}
 
-	// Check if the file actually exists and return an empty string otherwise.
-	if !fs.FileExists(fileName) {
+	full, err := joinUnderBase(dir, rel)
+	if err != nil {
 		return ""
 	}
 
-	return fileName
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return ""
+	}
+	defer root.Close()
+	name, err := newWebDAVFileSystem(dir).writePath(root, rel)
+	if err != nil {
+		return ""
+	}
+	info, err := root.Lstat(name)
+	if err != nil || !info.Mode().IsRegular() {
+		return ""
+	}
+	return full
 }
 
 // joinUnderBase resolves a relative request name under baseDir using the shared

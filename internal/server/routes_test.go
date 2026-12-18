@@ -97,6 +97,19 @@ func TestStaticRoutesWebOverlay(t *testing.T) {
 		r.ServeHTTP(w, req)
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.Empty(t, w.Body.String())
+
+		w = httptest.NewRecorder()
+		req = httptest.NewRequest(header.MethodGet, "/hello.txt", nil)
+		req.Header.Set("Range", "bytes=1-2")
+		r.ServeHTTP(w, req)
+		assert.Equal(t, http.StatusPartialContent, w.Code)
+		assert.Equal(t, "el", w.Body.String())
+
+		w = httptest.NewRecorder()
+		req = httptest.NewRequest(header.MethodGet, "/docs/index.html?lang=en", nil)
+		r.ServeHTTP(w, req)
+		assert.Equal(t, http.StatusMovedPermanently, w.Code)
+		assert.Equal(t, "./?lang=en", w.Header().Get(header.Location))
 	})
 	t.Run("BasePathOverlayMapping", func(t *testing.T) {
 		conf := config.NewMinimalTestConfig(t.TempDir())

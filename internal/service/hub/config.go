@@ -109,8 +109,7 @@ func (c *Config) Customer() string {
 
 // Propagate publishes the current credentials to dependent packages (e.g. places search).
 func (c *Config) Propagate() {
-	places.Key = c.Key
-	places.Secret = c.Secret
+	places.SetCredentials(c.Key, c.Secret)
 }
 
 // Sponsor reports if you support the project.
@@ -336,13 +335,11 @@ func (c *Config) Save() error {
 		return err
 	}
 
-	c.Propagate()
-
 	if err = fs.MkdirAll(filepath.Dir(c.FileName)); err != nil {
 		return err
 	}
 
-	if err = fs.WriteFile(c.FileName, data, fs.ModeConfigFile); err != nil {
+	if err = fs.WriteFile(c.FileName, data, fs.ModeSecretFile); err != nil {
 		return err
 	}
 

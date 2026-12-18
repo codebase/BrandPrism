@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/signal"
 	"strings"
@@ -22,7 +23,7 @@ import (
 var PasswdCommand = &cli.Command{
 	Name:        "passwd",
 	Usage:       "Changes the local account password of a registered user",
-	Description: UserPasswordDescription,
+	Description: UserPasswordDescription + fmt.Sprintf(" PHOTOPRISM_PASSWORD_LENGTH sets the minimum (default %d characters). The maximum is %d bytes.", entity.PasswordLengthDefault, txt.ClipPassword),
 	ArgsUsage:   "[username]",
 	Flags: []cli.Flag{
 		&cli.BoolFlag{
@@ -102,19 +103,9 @@ func passwdAction(ctx *cli.Context) error {
 		return nil
 	}
 
-	// Otherwise, update the account password.
-	newPassword := getPassword(fmt.Sprintf("New password (%d-%d characters): ", entity.PasswordLength, txt.ClipPassword))
-
-	if len([]rune(newPassword)) < entity.PasswordLength {
-		return fmt.Errorf("password must have at least %d characters", entity.PasswordLength)
-	} else if len(newPassword) > txt.ClipPassword {
-		return fmt.Errorf("password must have less than %d characters", txt.ClipPassword)
-	}
-
-	retypePassword := getPassword("Retype Password: ")
-
-	if newPassword != retypePassword {
-		return errors.New("passwords did not match, please try again")
+	newPassword, err := promptNewPassword(ctx.App.Writer, entity.PasswordLength)
+	if err != nil {
+		return err
 	}
 
 	var output *privateOutput
@@ -142,6 +133,27 @@ func passwdAction(ctx *cli.Context) error {
 	}
 
 	return nil
+}
+
+// promptNewPassword validates the policy before requesting confirmation.
+func promptNewPassword(out io.Writer, minimum int) (string, error) {
+	if _, err := io.WriteString(out, "New password: "); err != nil {
+		return "", err
+	}
+	password := getPassword()
+	if len([]rune(password)) < minimum {
+		return "", fmt.Errorf("password must have at least %d characters", minimum)
+	} else if len(password) > txt.ClipPassword {
+		return "", fmt.Errorf("password must have at most %d bytes", txt.ClipPassword)
+	}
+
+	if _, err := io.WriteString(out, "Retype Password: "); err != nil {
+		return "", err
+	}
+	if password != getPassword() {
+		return "", errors.New("passwords did not match, please try again")
+	}
+	return password, nil
 }
 
 // License: MIT Open Source
@@ -179,13 +191,11 @@ func termEcho(on bool) {
 	}
 }
 
-// getPassword prompts for a password; tests may replace it.
+// getPassword reads terminal input and may be replaced by tests.
 var getPassword = readPassword
 
-// readPassword prompts for a password on the terminal without echoing it.
-func readPassword(prompt string) string {
-	fmt.Print(prompt)
-
+// readPassword reads a password from the terminal without echoing it.
+func readPassword() string {
 	// Catch a ^C interrupt.
 	// Make sure that we reset term echo before exiting.
 	signalChannel := make(chan os.Signal, 1)

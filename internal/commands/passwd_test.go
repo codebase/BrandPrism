@@ -15,7 +15,10 @@ import (
 
 func TestPasswdCommand(t *testing.T) {
 	t.Run("Description", func(t *testing.T) {
-		assert.Equal(t, UserPasswordDescription, PasswdCommand.Description)
+		assert.Contains(t, PasswdCommand.Description, UserPasswordDescription)
+		assert.Contains(t, PasswdCommand.Description, "PHOTOPRISM_PASSWORD_LENGTH")
+		assert.Contains(t, PasswdCommand.Description, "default 8 characters")
+		assert.Contains(t, PasswdCommand.Description, "maximum is 72 bytes")
 	})
 	t.Run("UserNotFound", func(t *testing.T) {
 		// Run command with test context.
@@ -54,7 +57,7 @@ func TestPasswdCommand(t *testing.T) {
 		prevGetPassword := getPassword
 		t.Cleanup(func() { getPassword = prevGetPassword })
 		typed := "changed1234"
-		getPassword = func(string) string { return typed }
+		getPassword = func() string { return typed }
 
 		login := entity.NewSession(unix.Day, 0).SetUser(m)
 		require.NoError(t, login.Create())
@@ -74,6 +77,8 @@ func TestPasswdCommand(t *testing.T) {
 		messages := captureResetLog(t)
 		out, err := RunWithTestContext(PasswdCommand, []string{"passwd", "--hash-file", path, "passwd-change"})
 		require.NoError(t, err)
+		assert.Contains(t, out, "New password: ")
+		assert.Contains(t, out, "Retype Password: ")
 		hash := strings.TrimSpace(readPrivateOutput(t, path))
 		assert.Equal(t, entity.FindPassword(m.UserUID).Hash, hash)
 		for _, value := range []string{typed, hash} {
@@ -91,11 +96,27 @@ func TestPasswdCommand(t *testing.T) {
 		_, err = entity.FindSession(token.ID)
 		assert.NoError(t, err)
 	})
+	t.Run("LengthPolicy", func(t *testing.T) {
+		prevGetPassword := getPassword
+		t.Cleanup(func() { getPassword = prevGetPassword })
+		for _, tc := range []struct{ typed, reason string }{
+			{strings.Repeat("界", 10), "at least 12 characters"},
+			{strings.Repeat("界", 25), "at most 72 bytes"},
+		} {
+			var out strings.Builder
+			getPassword = func() string { return tc.typed }
+			password, err := promptNewPassword(&out, 12)
+			require.ErrorContains(t, err, tc.reason)
+			assert.Empty(t, password)
+			assert.NotContains(t, err.Error(), tc.typed)
+			assert.Equal(t, "New password: ", out.String())
+		}
+	})
 	t.Run("PasswordsDoNotMatch", func(t *testing.T) {
 		prevGetPassword := getPassword
 		t.Cleanup(func() { getPassword = prevGetPassword })
 		typed := []string{"changed1234", "changed5678"}
-		getPassword = func(string) string {
+		getPassword = func() string {
 			next := typed[0]
 			typed = typed[1:]
 			return next

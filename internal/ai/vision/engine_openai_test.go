@@ -24,7 +24,7 @@ func TestOpenAIBuilderBuild(t *testing.T) {
 	}
 	model.ApplyEngineDefaults()
 
-	request, err := openaiBuilder{}.Build(context.Background(), model, Files{samplesPath + "/chameleon_lime.jpg"}, media.SrcLocal)
+	request, err := openaiBuilder{}.Build(context.Background(), model, imageInputs(Files{samplesPath + "/chameleon_lime.jpg"}, media.SrcLocal))
 	require.NoError(t, err)
 	require.NotNil(t, request)
 
@@ -45,7 +45,7 @@ func TestOpenAIBuilderBuildCaptionDisablesForceJSON(t *testing.T) {
 	}
 	model.ApplyEngineDefaults()
 
-	request, err := openaiBuilder{}.Build(context.Background(), model, Files{samplesPath + "/chameleon_lime.jpg"}, media.SrcLocal)
+	request, err := openaiBuilder{}.Build(context.Background(), model, imageInputs(Files{samplesPath + "/chameleon_lime.jpg"}, media.SrcLocal))
 	require.NoError(t, err)
 	require.NotNil(t, request)
 	require.NotNil(t, request.Options)
@@ -58,7 +58,7 @@ func TestOpenAIBuilderBuildSampling(t *testing.T) {
 		t.Helper()
 		model.Options = &ModelOptions{Temperature: 0.2, TopP: 0.8}
 		model.ApplyEngineDefaults()
-		request, err := openaiBuilder{}.Build(context.Background(), model, Files{samplesPath + "/chameleon_lime.jpg"}, media.SrcLocal)
+		request, err := openaiBuilder{}.Build(context.Background(), model, imageInputs(Files{samplesPath + "/chameleon_lime.jpg"}, media.SrcLocal))
 		require.NoError(t, err)
 		require.NotNil(t, request.Options)
 		return request.Options

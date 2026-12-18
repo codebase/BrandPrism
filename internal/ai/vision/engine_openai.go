@@ -10,7 +10,6 @@ import (
 	"github.com/photoprism/photoprism/internal/entity"
 	"github.com/photoprism/photoprism/pkg/clean"
 	"github.com/photoprism/photoprism/pkg/http/scheme"
-	"github.com/photoprism/photoprism/pkg/media"
 )
 
 // openaiDefaults provides canned prompts, schema templates, and options for OpenAI engines.
@@ -136,12 +135,12 @@ func (openaiDefaults) Options(model *Model) *ModelOptions {
 }
 
 // Build constructs an OpenAI request payload using base64-encoded thumbnails.
-func (openaiBuilder) Build(ctx context.Context, model *Model, files Files, mediaSrc media.Src) (*ApiRequest, error) {
+func (openaiBuilder) Build(ctx context.Context, model *Model, images ImageInputs) (*ApiRequest, error) {
 	if model == nil {
 		return nil, ErrInvalidModel
 	}
 
-	dataReq, err := NewApiRequestImages(files, scheme.Data, mediaSrc)
+	dataReq, err := images.imagesRequest(scheme.Data)
 	if err != nil {
 		return nil, err
 	}

@@ -627,7 +627,7 @@ func TestOllamaBuilderBuildModelId(t *testing.T) {
 	} {
 		t.Run(tc.want, func(t *testing.T) {
 			model := &Model{Type: ModelTypeLabels, Name: tc.name, Service: Service{RequestFormat: ApiFormatOllama}}
-			req, err := ollamaBuilder{}.Build(context.Background(), model, images, media.SrcLocal)
+			req, err := ollamaBuilder{}.Build(context.Background(), model, imageInputs(images, media.SrcLocal))
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, req.Model)
 			assert.Equal(t, "", req.Version)

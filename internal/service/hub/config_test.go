@@ -3,12 +3,38 @@ package hub
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gopkg.in/yaml.v2"
 )
+
+func TestHubCredentialStorage(t *testing.T) {
+	c := NewConfig("test", filepath.Join(t.TempDir(), "hub.yml"), "serial", "test", "Test", "")
+	// Load the offline fixture without contacting the Hub or renewing its session.
+	data, err := os.ReadFile("testdata/hub1.yml")
+	require.NoError(t, err)
+	require.NoError(t, yaml.Unmarshal(data, c))
+	require.NotEmpty(t, c.Key)
+	require.NotEmpty(t, c.Secret)
+	t.Cleanup(func() {
+		c.Key, c.Secret = "", ""
+		c.Propagate()
+	})
+	require.NoError(t, os.WriteFile(c.FileName, nil, 0o644))
+	require.NoError(t, c.Save())
+	require.NotEmpty(t, c.Key)
+	info, err := os.Stat(c.FileName)
+	require.NoError(t, err)
+	require.Equal(t, os.FileMode(0o600), info.Mode().Perm())
+	c.Key = "invalid"
+	c.Sanitize()
+	require.Empty(t, c.Key)
+	require.Empty(t, c.Secret)
+}
 
 func TestConfig_MapKey(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {

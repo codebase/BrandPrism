@@ -118,6 +118,17 @@ jobs:
             -run '^Test(ClusterRegister|ClusterNodesRotate|RotateNodeInRegistry|FinishNodeRotation|PrintRotateResult|PostWithBackoff|PasswdCommand|PersistRegisterResponse|CredentialOutput|ShowConfigOptions|Config_TestdataPath2|CreateFixture)'
           go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/auth/social ./internal/service/cluster ./internal/server \
             -run '^Test(Client_AuthURL|Broker|ExtractTheme|ThemeNameHidden|WebDAV|JoinUnderBase|ManagedFileName|ServeWebDAV)'
+      - name: Verify asset paths, translation loading and token handling
+        run: |
+          export PHOTOPRISM_STORAGE_PATH
+          PHOTOPRISM_STORAGE_PATH="$(mktemp -d "$RUNNER_TEMP/brandprism-paths.XXXXXXXX")"
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/api ./internal/ai/vision \
+            -run '^Test(IndexTarget|StartIndexing|CancelIndex|NewApiRequest|RemoteImage|OpenAIBuilderBuild|OllamaBuilderBuild|AbortVisionApiDisabled|VisionMultipart|ImageInputs|SetNSFWFunc|VisionRemote|GenerateLabelsRequestShaping|GenerateCaptionServiceError)'
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./pkg/fs ./pkg/http/security ./internal/thumb/crop ./internal/server \
+            -run '^Test(StaticRoutes|Overlay|DecodeImage|FileName$|FromCache$|FromRequest|OpenCachedRendition|FindIdealThumbFileName|ThumbFileName)'
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./pkg/i18n
+          go test -mod=readonly -p 1 -tags sqlite_fts5,no_tensorflow -count=1 ./internal/service/hub ./internal/service/hub/places ./pkg/rnd ./internal/entity \
+            -run '^Test(HubCredentialStorage|Config_(MapKey|Sponsor|Load|DecodeSession|Save)$|Config_ReSync_|GetRequest|PlacesSigning|ServiceHost|SafeError|NewTransport|IsAppPassword|AppPassword|IsAuthAny|SessionID|AuthSession)'
       - name: Verify access reset, identity, storage and agent workflows
         run: |
           export PHOTOPRISM_STORAGE_PATH

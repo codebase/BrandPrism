@@ -24,7 +24,17 @@ func GenerateCaption(images Files, mediaSrc media.Src) (*CaptionResult, *Model, 
 	return captionFunc(images, mediaSrc)
 }
 
-func captionInternal(images Files, mediaSrc media.Src) (result *CaptionResult, model *Model, err error) {
+// captionInternal adapts the worker-facing caption generator.
+func captionInternal(images Files, mediaSrc media.Src) (*CaptionResult, *Model, error) {
+	return imageInputs(images, mediaSrc).GenerateCaption()
+}
+
+// GenerateCaption captions the selected inputs with the configured model.
+func (images ImageInputs) GenerateCaption() (result *CaptionResult, model *Model, err error) {
+	if images.count() == 0 {
+		return nil, nil, errors.New("at least one image required")
+	}
+
 	// Return if there is no configuration or no image classification models are configured.
 	if Config == nil {
 		return result, model, errors.New("vision service is not configured")
@@ -40,10 +50,10 @@ func captionInternal(images Files, mediaSrc media.Src) (result *CaptionResult, m
 			var apiResponse *ApiResponse
 
 			if engine, ok := EngineFor(model.EndpointRequestFormat()); ok && engine.Builder != nil {
-				if apiRequest, err = engine.Builder.Build(context.Background(), model, images, mediaSrc); err != nil {
+				if apiRequest, err = engine.Builder.Build(context.Background(), model, images); err != nil {
 					return result, model, err
 				}
-			} else if apiRequest, err = NewApiRequest(model.EndpointRequestFormat(), images, model.EndpointFileScheme(), mediaSrc); err != nil {
+			} else if apiRequest, err = images.request(model.EndpointRequestFormat(), model.EndpointFileScheme()); err != nil {
 				return result, model, err
 			}
 

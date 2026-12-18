@@ -12,6 +12,45 @@ import (
 	"time"
 )
 
+func currentCredentials() (string, string) {
+	credentialsMu.RLock()
+	defer credentialsMu.RUnlock()
+	return Key, Secret
+}
+
+func TestPlacesSigning(t *testing.T) {
+	prevKey, prevSecret := currentCredentials()
+	t.Cleanup(func() { SetCredentials(prevKey, prevSecret) })
+	const key = "test-id"
+	SetCredentials(key, "unit-test-fixture")
+	const origin = "https://places.photoprism.app"
+	check := func(raw string, signed bool) {
+		t.Helper()
+		req, err := newPlacesRequest(raw, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if signed {
+			if req.Header.Get("X-Key") != key || req.Header.Get("X-Signature") == "" {
+				t.Fatal("missing Places credentials")
+			}
+			if raw == origin+"/v1/search?q=studio" && req.Header.Get("X-Signature") != "db12a7ce3f9d076721c50c957b641ca2032bbc31" {
+				t.Fatal("Hub v1 signature differs from the fixture")
+			}
+		} else if req.Header.Get("X-Key") != "" || req.Header.Get("X-Signature") != "" {
+			t.Fatal("unexpected Places credentials")
+		}
+	}
+	for _, route := range []string{"/v1/search?q=studio", "/v1/reverse", "/v1/location/1e95998417cc"} {
+		check(origin+route, true)
+	}
+	for _, raw := range []string{"http://places.photoprism.app/v1/reverse", "https://geo.example.org/v1/search", origin + ":8888/v1/search", origin + "/v1/other", origin + "/v1/location/../other"} {
+		check(raw, false)
+	}
+	SetCredentials(key, "")
+	check(origin+"/v1/search", false)
+}
+
 func TestGetRequest(t *testing.T) {
 	t.Run("RejectUnsupportedScheme", func(t *testing.T) {
 		if _, err := GetRequest("file:///tmp/location.json", "en"); err == nil {
@@ -22,21 +61,18 @@ func TestGetRequest(t *testing.T) {
 		prevRetries := Retries
 		prevDelay := RetryDelay
 		prevAgent := UserAgent
-		prevKey := Key
-		prevSecret := Secret
+		prevKey, prevSecret := currentCredentials()
 		defer func() {
 			Retries = prevRetries
 			RetryDelay = prevDelay
 			UserAgent = prevAgent
-			Key = prevKey
-			Secret = prevSecret
+			SetCredentials(prevKey, prevSecret)
 		}()
 
 		Retries = 1
 		RetryDelay = 0
 		UserAgent = "PhotoPrism/TestSuite"
-		Key = ""
-		Secret = ""
+		SetCredentials("", "")
 
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if got := r.Header.Get("Accept-Language"); got != "de" {
@@ -78,21 +114,18 @@ func TestGetRequest(t *testing.T) {
 		prevRetries := Retries
 		prevDelay := RetryDelay
 		prevAgent := UserAgent
-		prevKey := Key
-		prevSecret := Secret
+		prevKey, prevSecret := currentCredentials()
 		defer func() {
 			Retries = prevRetries
 			RetryDelay = prevDelay
 			UserAgent = prevAgent
-			Key = prevKey
-			Secret = prevSecret
+			SetCredentials(prevKey, prevSecret)
 		}()
 
 		Retries = 3
 		RetryDelay = 0
 		UserAgent = "PhotoPrism/TestSuite"
-		Key = ""
-		Secret = ""
+		SetCredentials("", "")
 
 		var attempts int32
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

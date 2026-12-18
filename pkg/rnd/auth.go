@@ -84,20 +84,19 @@ func IsAppPassword(s string, verifyChecksum bool) bool {
 		return false
 	}
 
-	// Check characters.
-	sep := 0
-	for _, r := range s {
-		if r == Separator {
-			sep++
+	// Accept only the exact grouping issued by AppPassword, even if the
+	// caller defers checksum validation.
+	for i, r := range s {
+		if (i+1)%7 == 0 {
+			if r != Separator {
+				return false
+			}
 		} else if (r < '0' || r > '9') && (r < 'A' || r > 'Z') && (r < 'a' || r > 'z') {
 			return false
 		}
 	}
 
-	// Check number of separators.
-	if sep != AppPasswordLength/7 {
-		return false
-	} else if !verifyChecksum {
+	if !verifyChecksum {
 		return true
 	}
 
@@ -195,7 +194,8 @@ func IsAuthAny(s string) bool {
 	return false
 }
 
-// SessionID returns the hashed session id string.
+// SessionID derives the stable database lookup ID for a random bearer token.
+// Never use this token index to store a user-chosen password.
 func SessionID(token string) string {
 	return Sha256([]byte(token))
 }

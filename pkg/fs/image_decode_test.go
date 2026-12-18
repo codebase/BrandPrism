@@ -25,6 +25,22 @@ func truncatedTIFFBody() []byte {
 	return []byte{0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00}
 }
 
+// TestDecodeImageSection checks that config and image reads reuse the same bounded input.
+func TestDecodeImageSection(t *testing.T) {
+	buf := bytes.NewBufferString("prefix")
+	require.NoError(t, png.Encode(buf, image.NewNRGBA(image.Rect(0, 0, 5, 3))))
+	input := bytes.NewReader(buf.Bytes())
+	section := io.NewSectionReader(input, 6, input.Size()-6)
+	cfg, format, err := DecodeImageConfigSection(section)
+	require.NoError(t, err)
+	assert.Equal(t, "png", format)
+	img, _, err := DecodeImageSection(section)
+	require.NoError(t, err)
+	assert.Equal(t, image.Rect(0, 0, cfg.Width, cfg.Height), img.Bounds())
+	_, _, err = DecodeImageSection(io.NewSectionReader(input, 6, 8))
+	assert.Error(t, err)
+}
+
 func TestDecodeImageConfigFile(t *testing.T) {
 	t.Run("Png", func(t *testing.T) {
 		fileName := filepath.Join(t.TempDir(), "pixel.png")

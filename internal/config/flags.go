@@ -62,13 +62,13 @@ var Flags = CliFlags{
 		Flag: &cli.StringFlag{
 			Name:    "admin-password",
 			Aliases: []string{"pw"},
-			Usage:   fmt.Sprintf("initial `PASSWORD` of the superadmin account (%d-%d characters)", entity.PasswordLength, txt.ClipPassword),
+			Usage:   fmt.Sprintf("initial `PASSWORD` of the superadmin account (default minimum %d characters, maximum %d bytes)", entity.PasswordLengthDefault, txt.ClipPassword),
 			EnvVars: EnvVars("ADMIN_PASSWORD"),
 		}, Secret: true}, {
 		Flag: &cli.IntFlag{
 			Name:    "password-length",
 			Usage:   "minimum password `LENGTH` in characters",
-			Value:   8,
+			Value:   entity.PasswordLengthDefault,
 			EnvVars: EnvVars("PASSWORD_LENGTH"),
 		}}, {
 		Flag: &cli.StringFlag{
