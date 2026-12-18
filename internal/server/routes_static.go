@@ -3,6 +3,7 @@ package server
 import (
 	"net/http"
 	"path"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 
@@ -91,16 +92,26 @@ func registerStaticRoutes(router *gin.Engine, conf *config.Config) {
 				return
 			}
 
-			webFile, hasFile := httpsec.OverlayResolveFile(webDir, webPath)
+			file, info := httpsec.OverlayOpenFile(webDir, webPath)
 
 			// Resolve unmatched requests by serving an overlay file, redirecting root,
 			// or falling through so the next NoRoute handler can return 404.
 			switch {
-			case hasFile:
-				// Serve the matched overlay file and stop the NoRoute handler chain.
-				log.Debugf("web: serving %s", clean.Log(webFile))
+			case file != nil:
+				defer file.Close()
+				log.Debugf("web: serving %s", clean.Log(webPath))
 				c.Abort()
-				c.File(webFile)
+				// Preserve the index redirect normally supplied by http.ServeFile.
+				if strings.HasSuffix(requestPath, "/"+IndexHtml) {
+					target := "./"
+					if c.Request.URL.RawQuery != "" {
+						target += "?" + c.Request.URL.RawQuery
+					}
+					c.Header(header.Location, target)
+					c.Status(http.StatusMovedPermanently)
+					return
+				}
+				http.ServeContent(c.Writer, c.Request, info.Name(), info.ModTime(), file)
 			case webPath == IndexHtml:
 				// No root index in overlay: keep the default login/landing redirect behavior.
 				c.Abort()

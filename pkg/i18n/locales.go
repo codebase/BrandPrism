@@ -1,8 +1,10 @@
 package i18n
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/leonelquinteros/gotext"
@@ -43,6 +45,11 @@ const (
 // catalogDomain is the gotext domain, and so the base name of each catalog file.
 const catalogDomain = "default"
 
+var catalogFiles = []string{
+	catalogDomain + ".po", catalogDomain + ".mo",
+	"LC_MESSAGES/" + catalogDomain + ".po", "LC_MESSAGES/" + catalogDomain + ".mo",
+}
+
 var localeDir = "../../assets/locales"
 var locale = Default
 
@@ -56,13 +63,17 @@ func SetDir(dir string) {
 func SetLocale(loc string) {
 	locale = catalogLocale(clean.LocaleAlias(clean.Locale(loc, "")))
 
-	gotext.Configure(localeDir, string(locale), catalogDomain)
+	// Restrict the actual loader as well as discovery. gotext can otherwise
+	// probe a different language while it looks for a matching file.
+	selected := gotext.NewLocaleFS(string(locale), catalogFS{localeDir, string(locale)})
+	selected.AddDomain(catalogDomain)
+	gotext.SetLocales([]*gotext.Locale{selected})
 }
 
 // catalogLocale returns the first of the normalized locale and its language subtag that has a catalog,
 // or Default otherwise. Passing gotext only names with a catalog keeps it from retrying the first two letters.
 func catalogLocale(loc string) Locale {
-	if loc == "" {
+	if loc == "" || clean.Locale(loc, "") != loc {
 		return Default
 	}
 
@@ -73,7 +84,7 @@ func catalogLocale(loc string) Locale {
 	}
 
 	for _, c := range candidates {
-		if hasCatalog(filepath.Join(localeDir, c)) {
+		if hasCatalog(localeDir, c) {
 			return Locale(c)
 		}
 	}
@@ -81,14 +92,38 @@ func catalogLocale(loc string) Locale {
 	return Default
 }
 
-// hasCatalog reports whether dir holds a catalog file in one of the places gotext loads it from,
-// so a directory left with only stray files, such as editor backups, does not count as a locale.
-func hasCatalog(dir string) bool {
-	for _, sub := range []string{"", "LC_MESSAGES"} {
-		for _, ext := range []string{".po", ".mo"} {
-			if info, err := os.Stat(filepath.Join(dir, sub, catalogDomain+ext)); err == nil && info.Mode().IsRegular() {
-				return true
-			}
+type catalogFS struct {
+	base, lang string
+}
+
+// Open exposes only the selected language's regular translation files.
+func (c catalogFS) Open(name string) (fs.File, error) {
+	lang, file, ok := strings.Cut(name, "/")
+	if !ok || lang == "" || lang != c.lang || clean.Locale(lang, "") != lang {
+		return nil, fs.ErrNotExist
+	}
+	if !slices.Contains(catalogFiles, file) {
+		return nil, fs.ErrNotExist
+	}
+	root, err := os.OpenRoot(c.base)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	local := filepath.FromSlash(name)
+	info, err := root.Lstat(local)
+	if err != nil || !info.Mode().IsRegular() {
+		return nil, fs.ErrNotExist
+	}
+	return root.Open(local)
+}
+
+func hasCatalog(base, lang string) bool {
+	catalogs := catalogFS{base, lang}
+	for _, file := range catalogFiles {
+		if f, err := catalogs.Open(lang + "/" + file); err == nil {
+			_ = f.Close()
+			return true
 		}
 	}
 

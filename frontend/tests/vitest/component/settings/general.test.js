@@ -47,13 +47,21 @@ function mountGeneral({ settings = makeSettings(), session = {}, config = {} } =
         $notify: { info: vi.fn(), success: vi.fn(), blockUI: vi.fn() },
         $gettext: (s) => s,
         $pgettext: (_ctx, s) => s,
-        $sponsorFeatures: () => Promise.resolve(),
       },
     },
   });
 }
 
 describe("page/settings/general accessibility handlers", () => {
+  it("does not offer map controls when an older workspace has Places enabled", () => {
+    const settings = makeSettings();
+    settings.features.places = true;
+    const page = mountGeneral({ settings });
+    expect(page.find(".input-places").exists()).toBe(false);
+    expect(page.find(".input-map-style").exists()).toBe(false);
+    page.unmount();
+  });
+
   let wrapper;
   beforeEach(() => {
     wrapper = mountGeneral();

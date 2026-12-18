@@ -16,12 +16,20 @@ import (
 // the caller-supplied references are resolved through remoteImageBase64 (https/data URLs only,
 // never a local file).
 func NewApiRequestOllama(images Files, fileScheme scheme.Type, mediaSrc media.Src) (*ApiRequest, error) {
-	imagesData := make(Files, len(images))
+	return imageInputs(images, mediaSrc).ollamaRequest(fileScheme)
+}
 
-	for i := range images {
-		switch mediaSrc {
+// ollamaRequest resolves each image to raw base64 data.
+func (images ImageInputs) ollamaRequest(fileScheme scheme.Type) (*ApiRequest, error) {
+	if images.source != media.SrcLocal && images.source != media.SrcRemote {
+		return nil, fmt.Errorf("invalid media source %s", clean.Log(images.source))
+	}
+	imagesData := make(Files, images.count())
+
+	for i := range images.count() {
+		switch images.source {
 		case media.SrcRemote:
-			b64, err := remoteImageBase64(images[i])
+			b64, err := remoteImageBase64(images.refs[i])
 			if err != nil {
 				return nil, err
 			}
@@ -29,7 +37,7 @@ func NewApiRequestOllama(images Files, fileScheme scheme.Type, mediaSrc media.Sr
 		case media.SrcLocal:
 			switch fileScheme {
 			case scheme.Data, scheme.Base64:
-				file, err := os.Open(images[i])
+				file, err := os.Open(images.paths[i])
 				if err != nil {
 					return nil, fmt.Errorf("%w (create data url)", err)
 				}
@@ -40,8 +48,6 @@ func NewApiRequestOllama(images Files, fileScheme scheme.Type, mediaSrc media.Sr
 			default:
 				return nil, fmt.Errorf("unsupported file scheme %s", clean.Log(fileScheme))
 			}
-		default:
-			return nil, fmt.Errorf("invalid media source %s", clean.Log(mediaSrc))
 		}
 	}
 

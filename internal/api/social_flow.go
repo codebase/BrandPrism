@@ -152,26 +152,35 @@ func (s *socialServer) cookie(provider, value string, age int) *http.Cookie {
 	return &http.Cookie{Name: name, Value: value, MaxAge: age, Secure: s.secure, HttpOnly: true, Path: path, SameSite: http.SameSiteLaxMode}
 }
 
+// socialChallenge carries the bindings of an admitted flow to the initiating handler.
+type socialChallenge struct {
+	state, nonce, verifier string
+}
+
 // issue pairs a public, random flow ID with a distinct HttpOnly browser secret.
 // Only the digest of the secret is held in memory. Rotate both after exchange.
-func (s *socialServer) issue(c *gin.Context, f socialFlow) string {
-	key, secret := oauth2.GenerateVerifier(), oauth2.GenerateVerifier()
-	now := time.Now()
-	f.cookieHash = sha256.Sum256([]byte(secret))
-	f.expires = now.Add(socialTTL)
+func (s *socialServer) issue(c *gin.Context, f socialFlow) *socialChallenge {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	now := time.Now()
 	for id, old := range s.flows {
 		if !now.Before(old.expires) {
 			delete(s.flows, id)
 		}
 	}
 	if len(s.flows) >= socialMaxFlows {
-		return ""
+		return nil
 	}
+
+	key, secret := oauth2.GenerateVerifier(), oauth2.GenerateVerifier()
+	if f.step == "callback" {
+		f.nonce, f.verifier = oauth2.GenerateVerifier(), oauth2.GenerateVerifier()
+	}
+	f.cookieHash = sha256.Sum256([]byte(secret))
+	f.expires = now.Add(socialTTL)
 	s.flows[key] = f
 	http.SetCookie(c.Writer, s.cookie(f.provider, secret, int(socialTTL/time.Second)))
-	return key
+	return &socialChallenge{state: key, nonce: f.nonce, verifier: f.verifier}
 }
 
 // take consumes a valid, browser-bound challenge exactly once, before any I/O.

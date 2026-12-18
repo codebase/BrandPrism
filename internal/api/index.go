@@ -3,7 +3,9 @@ package api
 import (
 	"errors"
 	"net/http"
+	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/dustin/go-humanize/english"
@@ -20,6 +22,58 @@ import (
 	"github.com/photoprism/photoprism/pkg/log/status"
 	"github.com/photoprism/photoprism/pkg/txt"
 )
+
+// indexTarget pins the requested directory while the path-based indexer runs.
+type indexTarget struct {
+	name string
+	dir  *os.Root
+}
+
+func openIndexTarget(base, request string) (*indexTarget, error) {
+	// The API accepts slash-separated subfolders and a single leading slash.
+	// Never turn a malformed subfolder into a scan of the entire library.
+	if strings.Contains(request, "//") || strings.ContainsAny(request, "\\:\x00") {
+		return nil, os.ErrInvalid
+	}
+	name := strings.Trim(request, "/")
+	if name == "" {
+		name = "."
+	}
+	local, err := filepath.Localize(name)
+	if err != nil || !filepath.IsLocal(local) {
+		return nil, os.ErrInvalid
+	}
+	root, err := os.OpenRoot(base)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	dir, err := root.OpenRoot(local)
+	if err != nil {
+		return nil, err
+	}
+	name = filepath.ToSlash(local)
+	// Preserve the existing purge scope for empty and dot selections. Only
+	// an explicit slash selects every row in the database for reconciliation.
+	if local == "." && request == "/" {
+		name = "/"
+	}
+	return &indexTarget{name: name, dir: dir}, nil
+}
+
+func (t *indexTarget) current(base string) bool {
+	again, err := openIndexTarget(base, t.name)
+	if err != nil {
+		return false
+	}
+	defer again.dir.Close()
+	expected, err := t.dir.Stat(".")
+	if err != nil {
+		return false
+	}
+	got, err := again.dir.Stat(".")
+	return err == nil && os.SameFile(expected, got)
+}
 
 // StartIndexing indexes media files in the "originals" folder.
 //
@@ -75,11 +129,13 @@ func StartIndexing(router *gin.RouterGroup) {
 			return
 		}
 
-		// Reject index paths that would escape the originals directory.
-		if _, err := photoprism.ResolveIndexPath(conf.OriginalsPath(), frm.Path); err != nil {
+		// Bind both the scan and its subsequent purge to the same directory.
+		target, err := openIndexTarget(conf.OriginalsPath(), frm.Path)
+		if err != nil {
 			AbortBadRequest(c)
 			return
 		}
+		defer target.dir.Close()
 
 		// Indexing waits for a face migration, so the request is refused before it reports progress.
 		if faceMigrationRunning(c) {
@@ -90,7 +146,7 @@ func StartIndexing(router *gin.RouterGroup) {
 		convert := settings.Index.Convert && conf.SidecarWritable()
 		skipArchived := settings.Index.SkipArchived
 
-		indOpt := photoprism.NewIndexOptions(filepath.Clean(frm.Path), frm.Rescan, convert, true, false, skipArchived, conf)
+		indOpt := photoprism.NewIndexOptions(target.name, frm.Rescan, convert, true, false, skipArchived, conf)
 		indOpt.SetUser(s.GetUser())
 
 		if len(indOpt.Path) > 1 {
@@ -105,6 +161,10 @@ func StartIndexing(router *gin.RouterGroup) {
 
 		// Update file index. A migration that started since the check above is refused with the same
 		// status, although the run was already announced.
+		if !target.current(conf.OriginalsPath()) {
+			AbortBadRequest(c)
+			return
+		}
 		found, indexed, indexErr := ind.Run(indOpt)
 
 		if errors.Is(indexErr, photoprism.ErrIndexBusy) {
@@ -120,6 +180,11 @@ func StartIndexing(router *gin.RouterGroup) {
 
 		// Update index?
 		if updateIndex {
+			// Never reconcile missing files against a replacement directory.
+			if !target.current(conf.OriginalsPath()) {
+				AbortBadRequest(c)
+				return
+			}
 			event.Publish("index.updating", event.Data{
 				"uid":    indOpt.UID,
 				"action": indOpt.Action,
@@ -139,7 +204,7 @@ func StartIndexing(router *gin.RouterGroup) {
 
 			// Purge worker options.
 			opt := photoprism.PurgeOptions{
-				Path:   filepath.Clean(frm.Path),
+				Path:   target.name,
 				Ignore: found,
 				Force:  forceUpdate,
 			}

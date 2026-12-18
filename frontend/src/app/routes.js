@@ -33,7 +33,6 @@ import { $config, $session } from "./session";
 // Vue Router loads these views only after their navigation guards pass.
 const Albums = () => import("page/albums.vue");
 const AlbumPhotos = () => import("page/album/photos.vue");
-const Places = () => import("page/places.vue");
 const Browse = () => import("page/library/browse.vue");
 const Errors = () => import("page/library/errors.vue");
 const Labels = () => import("page/labels.vue");
@@ -49,7 +48,6 @@ const Discover = () => import("page/discover.vue");
 const About = () => import("page/about/about.vue");
 const License = () => import("page/about/license.vue");
 const Help = () => import("page/help.vue");
-const Connect = () => import("page/connect.vue");
 const BrandResources = () => import("page/brand-resources.vue");
 
 const c = window.__CONFIG__;
@@ -280,28 +278,9 @@ export default [
       }
     },
   },
-  {
-    name: "upgrade",
-    path: "/upgrade",
-    component: Connect,
-    meta: {
-      title: siteTitle,
-      requiresAuth: true,
-      admin: true,
-      settings: true,
-    },
-  },
-  {
-    name: "connect",
-    path: "/upgrade/:token",
-    component: Connect,
-    meta: {
-      title: siteTitle,
-      requiresAuth: true,
-      admin: true,
-      settings: true,
-    },
-  },
+  // Drop any callback token, query and fragment from retired membership links.
+  { name: "upgrade", path: "/upgrade", redirect: { name: "home", query: {}, hash: "", params: {} } },
+  { name: "connect", path: "/upgrade/:token", redirect: { name: "home", query: {}, hash: "", params: {} } },
   {
     name: "browse",
     path: "/browse",
@@ -483,23 +462,14 @@ export default [
       }
     },
   },
-  {
-    name: "places",
-    path: "/places",
-    component: Places,
-    meta: { title: $gettext("Places"), requiresAuth: true },
-  },
-  {
-    name: "places_view",
-    path: "/places/view/:s",
-    component: Places,
-    meta: { title: $gettext("Places"), requiresAuth: true },
-  },
+  // Keep old map bookmarks local. Browsing existing geographic metadata still works.
+  { name: "places", path: "/places", redirect: { name: "home", query: {}, hash: "", params: {} } },
+  { name: "places_view", path: "/places/view/:s", redirect: { name: "home", query: {}, hash: "", params: {} } },
   {
     name: "places_browse",
     path: "/places/browse",
     component: Photos,
-    meta: { title: $gettext("Places"), requiresAuth: true },
+    meta: { title: $gettext("Regions"), requiresAuth: true },
     beforeEnter: (to, from, next) => {
       if ($session.loginRequired()) {
         next({ name: loginRoute });
@@ -514,7 +484,7 @@ export default [
     name: "states",
     path: "/states",
     component: Albums,
-    meta: { title: $gettext("Places"), requiresAuth: true },
+    meta: { title: $gettext("Regions"), requiresAuth: true },
     props: { view: "state", defaultOrder: "place", staticFilter: { type: "state" } },
   },
   {

@@ -32,9 +32,15 @@ func GenerateLabels(images Files, mediaSrc media.Src, labelSrc entity.Src) (clas
 	return labelsFunc(images, mediaSrc, labelSrc)
 }
 
-func labelsInternal(images Files, mediaSrc media.Src, labelSrc entity.Src) (result classify.Labels, err error) {
+// labelsInternal adapts the worker-facing label generator.
+func labelsInternal(images Files, mediaSrc media.Src, labelSrc entity.Src) (classify.Labels, error) {
+	return imageInputs(images, mediaSrc).GenerateLabels(labelSrc)
+}
+
+// GenerateLabels labels the selected inputs with the configured model.
+func (images ImageInputs) GenerateLabels(labelSrc entity.Src) (result classify.Labels, err error) {
 	// Return if no thumbnail filenames were given.
-	if len(images) == 0 {
+	if images.count() == 0 {
 		return result, errors.New("at least one image required")
 	}
 
@@ -64,10 +70,10 @@ func labelsInternal(images Files, mediaSrc media.Src, labelSrc entity.Src) (resu
 			var apiResponse *ApiResponse
 
 			if engine, ok := EngineFor(model.EndpointRequestFormat()); ok && engine.Builder != nil {
-				if apiRequest, err = engine.Builder.Build(context.Background(), model, images, mediaSrc); err != nil {
+				if apiRequest, err = engine.Builder.Build(context.Background(), model, images); err != nil {
 					return result, err
 				}
-			} else if apiRequest, err = NewApiRequest(model.EndpointRequestFormat(), images, model.EndpointFileScheme(), mediaSrc); err != nil {
+			} else if apiRequest, err = images.request(model.EndpointRequestFormat(), model.EndpointFileScheme()); err != nil {
 				return result, err
 			}
 
@@ -117,16 +123,16 @@ func labelsInternal(images Files, mediaSrc media.Src, labelSrc entity.Src) (resu
 			}
 		} else if tf := model.ClassifyModel(); tf != nil {
 			// Predict labels with a local ONNX model.
-			for i := range images {
+			for i := range images.count() {
 				var labels classify.Labels
 
-				switch mediaSrc {
+				switch images.source {
 				case media.SrcLocal:
-					labels, err = tf.File(images[i], Config.Thresholds.Confidence)
+					labels, err = tf.File(images.paths[i], Config.Thresholds.Confidence)
 				case media.SrcRemote:
-					labels, err = tf.Url(images[i], Config.Thresholds.Confidence)
+					labels, err = tf.Url(images.refs[i], Config.Thresholds.Confidence)
 				default:
-					return result, fmt.Errorf("invalid media source %s", clean.Log(mediaSrc))
+					return result, fmt.Errorf("invalid media source %s", clean.Log(images.source))
 				}
 
 				if err != nil {

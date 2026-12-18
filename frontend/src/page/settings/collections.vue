@@ -141,7 +141,7 @@
                 v-model="settings.albums.order.state"
                 :disabled="busy"
                 :options="sortOptions"
-                :label="$gettext('Places')"
+                :label="$gettext('Regions')"
                 class="input-state-order"
                 @update:model-value="onChange"
               ></p-sort-select>

@@ -281,9 +281,11 @@ describe("common/config", () => {
     expect(result.ui.language).toBe("en");
   });
 
-  it("should return feature", () => {
-    expect(defaultConfig.feature("places")).toBe(true);
-    expect(defaultConfig.feature("download")).toBe(true);
+  it("keeps retired maps off even with a legacy preference and preserves other features", () => {
+    const cfg = createTestConfig();
+    cfg.values.settings.features.places = true;
+    expect(cfg.feature("places")).toBe(false);
+    expect(cfg.feature("download")).toBe(true);
   });
 
   it("featAppPasswords mirrors the appPasswords feature flag", () => {
@@ -434,7 +436,6 @@ describe("common/config", () => {
       ["people", { people: true }, "people"],
       ["people", { people: true, edit: false }, "people"],
       ["favorites", { favorites: true }, "favorites"],
-      ["places", { places: true }, "places"],
       ["calendar", { calendar: true }, "calendar"],
       ["moments", { moments: true }, "moments"],
       ["labels", { labels: true }, "labels"],
@@ -457,6 +458,10 @@ describe("common/config", () => {
       ["folders", { folders: false }],
     ])("falls back to the default route for %s when its feature is disabled", (startPage, features) => {
       expect(startPageConfig(startPage, features).getDefaultRoute()).toBe("browse");
+    });
+
+    it("falls back from a saved map start page even with old feature settings", () => {
+      expect(startPageConfig("places", { places: true }).getDefaultRoute()).toBe("browse");
     });
 
     it("ignores the start page if the session may not update settings", () => {

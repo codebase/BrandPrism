@@ -45,7 +45,7 @@ High-Level Package Map (Go)
 - `internal/workers` — background schedulers (index, vision, sync, meta, backup)
 - `internal/auth` — ACL, sessions, OIDC, OAuth app flow
 - `internal/mcp` — MCP server: reference tools and resources (public mode, stdio) and the library server with per-tool authorization (`authorize.go`). Docs: `internal/mcp/README.md`.
-- `internal/service` — cluster/portal, maps, hub, webdav
+- `internal/service` — cluster/portal, local place data, webdav
   - WebDAV client docs: `internal/service/webdav/README.md`
   - Key WebDAV client behavior:
     - Recursive directory discovery prefers `PROPFIND Depth: infinity` and falls back to iterative `Depth: 1` traversal for incompatible servers.
@@ -194,7 +194,7 @@ Testing
 - CLI tests: `PHOTOPRISM_CLI=noninteractive` or pass `--yes` to avoid prompts; use `RunWithTestContext` to prevent `os.Exit`.
 - SQLite DSN in tests is per‑suite (not empty). Clean up files if you capture the DSN.
 - Frontend unit tests via Vitest are separate; see `frontend/CODEMAP.md`.
-- Config helpers automatically disable Hub service calls for tests (`hub.ApplyTestConfig()`).
+- Location tests use local GPS metadata and saved places. Hub and remote geocoding have been retired.
 - Test configs auto-discover the repo `assets/` folder, so avoid adding per-package `PHOTOPRISM_ASSETS_PATH` shims unless you have an unusual layout.
 
 Security & Hot Spots (Where to Look)

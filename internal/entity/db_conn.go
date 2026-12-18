@@ -10,8 +10,11 @@ import (
 	"github.com/photoprism/photoprism/pkg/dsn"
 )
 
-// dbConn is the global gorm.DB connection provider.
-var dbConn Gorm
+// dbConnMu protects the provider reference, not the lifetime of a connection.
+var (
+	dbConnMu sync.RWMutex
+	dbConn   Gorm
+)
 
 // Gorm is a gorm.DB connection provider interface.
 type Gorm interface {
@@ -112,10 +115,20 @@ func BatchSize() int {
 
 // SetDbProvider sets the Gorm database connection provider.
 func SetDbProvider(conn Gorm) {
+	dbConnMu.Lock()
 	dbConn = conn
+	dbConnMu.Unlock()
+}
+
+// dbProvider takes a snapshot so callers can open or use a connection without holding the lock.
+func dbProvider() Gorm {
+	dbConnMu.RLock()
+	defer dbConnMu.RUnlock()
+
+	return dbConn
 }
 
 // HasDbProvider returns true if a db provider exists.
 func HasDbProvider() bool {
-	return dbConn != nil
+	return dbProvider() != nil
 }

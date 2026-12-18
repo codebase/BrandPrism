@@ -1,6 +1,7 @@
 package security
 
 import (
+	"os"
 	"path"
 	"path/filepath"
 	"strings"
@@ -164,49 +165,53 @@ func OverlayPathBlocked(webPath string) bool {
 	return false
 }
 
-// OverlayResolveFile resolves an overlay file path and returns false when the
-// target cannot be served safely from inside the canonical overlay root.
+// OverlayResolveFile reports the canonical name of a public overlay file.
+// Servers must use OverlayOpenFile so a request never reopens a pathname.
 func OverlayResolveFile(webDir, webPath string) (string, bool) {
-	if webDir == "" || webPath == "" {
+	file, _ := OverlayOpenFile(webDir, webPath)
+	if file == nil {
 		return "", false
 	}
+	defer file.Close()
+	return file.Name(), true
+}
 
-	overlayPath := strings.Trim(strings.ReplaceAll(webPath, "\\", "/"), "/")
-	if overlayPath == "" {
-		return "", false
+// OverlayOpenFile opens a regular public file inside the configured overlay.
+// Check the resolved name too so a public alias cannot expose a blocked file.
+func OverlayOpenFile(webDir, webPath string) (*os.File, os.FileInfo) {
+	name, err := filepath.Localize(webPath)
+	if err != nil || name == "." || strings.ContainsAny(webPath, "\\:") || OverlayPathBlocked(webPath) {
+		return nil, nil
 	}
-
-	candidate := filepath.Join(webDir, filepath.FromSlash(overlayPath))
-	if !fs.FileExists(candidate) {
-		return "", false
-	}
-
-	rootRealPath, err := filepath.EvalSymlinks(webDir)
+	base, err := fs.Resolve(webDir)
 	if err != nil {
-		rootRealPath = webDir
+		return nil, nil
 	}
-
-	rootAbsPath, err := filepath.Abs(rootRealPath)
+	root, err := os.OpenRoot(base)
 	if err != nil {
-		return "", false
+		return nil, nil
 	}
-
-	fileRealPath, err := filepath.EvalSymlinks(candidate)
+	defer root.Close()
+	before, err := root.Stat(name)
+	if err != nil || !before.Mode().IsRegular() {
+		return nil, nil
+	}
+	resolved, err := fs.Resolve(filepath.Join(base, name))
 	if err != nil {
-		return "", false
+		return nil, nil
 	}
-
-	fileAbsPath, err := filepath.Abs(fileRealPath)
+	rel, err := filepath.Rel(base, resolved)
+	if err != nil || !filepath.IsLocal(rel) || OverlayPathBlocked(filepath.ToSlash(rel)) {
+		return nil, nil
+	}
+	file, err := root.Open(rel)
 	if err != nil {
-		return "", false
+		return nil, nil
 	}
-
-	relPath, err := filepath.Rel(rootAbsPath, fileAbsPath)
-	if err != nil {
-		return "", false
-	} else if relPath == ".." || strings.HasPrefix(relPath, ".."+string(filepath.Separator)) {
-		return "", false
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() || !os.SameFile(before, info) {
+		_ = file.Close()
+		return nil, nil
 	}
-
-	return fileAbsPath, true
+	return file, info
 }

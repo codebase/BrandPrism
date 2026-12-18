@@ -11,7 +11,6 @@ import (
 	"github.com/photoprism/photoprism/internal/server/limiter"
 	"github.com/photoprism/photoprism/pkg/authn"
 	"github.com/photoprism/photoprism/pkg/log/status"
-	"golang.org/x/oauth2"
 )
 
 // registerAccount separates signed-in identity management from login and app grants.
@@ -87,24 +86,23 @@ func (s *socialServer) beginAccountLink(c *gin.Context) {
 		limiter.AbortJSON(c)
 		return
 	}
-	f := socialFlow{provider: id, accountUID: sess.UserUID, uid: sess.ID, step: "callback", verifier: oauth2.GenerateVerifier(), nonce: oauth2.GenerateVerifier()}
-	state := s.issue(c, f)
-	if state == "" {
+	challenge := s.issue(c, socialFlow{provider: id, step: "callback", accountUID: sess.UserUID, uid: sess.ID})
+	if challenge == nil {
 		limiter.AbortJSON(c)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"url": s.clients[id].AuthURL(state, f.nonce, f.verifier)})
+	c.JSON(http.StatusOK, gin.H{"url": s.clients[id].AuthURL(challenge.state, challenge.nonce, challenge.verifier)})
 }
 
 // accountCallback never changes the linked account or creates a session on a redirect.
 func (s *socialServer) accountCallback(c *gin.Context, f socialFlow, digest string) {
 	next := socialFlow{provider: f.provider, accountUID: f.accountUID, uid: f.uid, step: "link", digest: digest}
 	flow := s.issue(c, next)
-	if flow == "" {
+	if flow == nil {
 		limiter.AbortJSON(c)
 		return
 	}
-	q := url.Values{"connect": {f.provider}, "challenge": {flow}}
+	q := url.Values{"connect": {f.provider}, "challenge": {flow.state}}
 	c.Redirect(http.StatusSeeOther, get.Config().FrontendUri("/settings/account")+"?"+q.Encode())
 }
 

@@ -97,6 +97,30 @@ func TestWebDAVFileName_PathTraversalRejected(t *testing.T) {
 	assert.Equal(t, insideFile, got)
 }
 
+// TestWebDAVFileName_UsesPutPolicy checks that metadata discovery cannot follow links.
+func TestWebDAVFileName_UsesPutPolicy(t *testing.T) {
+	conf := newWebDAVTestConfig(t)
+	dir := t.TempDir()
+	conf.Options().OriginalsPath = dir
+	group := gin.New().Group(conf.BaseUri(WebDAVOriginals))
+	prefix := group.BasePath() + "/"
+	file := filepath.Join(dir, "album", "photo.jpg")
+	assert.NoError(t, fs.WriteFile(file, []byte("image"), fs.ModeFile))
+	lookup := func(name string) string {
+		return WebDAVFileName(&http.Request{Method: header.MethodPut, URL: &url.URL{Path: name}}, group, conf)
+	}
+	assert.Equal(t, file, lookup(prefix+"album/photo.jpg"))
+	for _, name := range []string{"album/photo.jpg", prefix + "album", prefix + "/album/photo.jpg", prefix + "album/../album/photo.jpg", prefix + "album\\photo.jpg"} {
+		assert.Empty(t, lookup(name), name)
+	}
+	if err := os.Symlink("album", filepath.Join(dir, "linked")); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+	assert.Empty(t, lookup(prefix+"linked/photo.jpg"))
+	assert.NoError(t, os.Symlink(file, filepath.Join(dir, "leaf.jpg")))
+	assert.Empty(t, lookup(prefix+"leaf.jpg"))
+}
+
 func TestWebDAVFileName_DriveLetterRejected(t *testing.T) {
 	conf := newWebDAVTestConfig(t)
 	r := gin.New()

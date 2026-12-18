@@ -287,7 +287,7 @@ export default {
     const debug = this.$config.get("debug");
     const trace = this.$config.get("trace");
     const settings = this.$config.getSettings();
-    const featPlaces = settings.features.places;
+    const featPlaces = this.$config.feature("places");
     const featPrivate = settings.features.private;
     const featDownload = settings.features.download;
     const featArchive = settings.features.archive;

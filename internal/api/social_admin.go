@@ -11,7 +11,6 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
-	"golang.org/x/oauth2"
 
 	"github.com/photoprism/photoprism/internal/auth/social"
 	"github.com/photoprism/photoprism/internal/entity"
@@ -283,13 +282,12 @@ func (s *socialServer) beginTest(c *gin.Context, id, sessionID string) {
 		limiter.AbortJSON(c)
 		return
 	}
-	f := socialFlow{provider: id, step: "callback", testSession: sessionID, nonce: oauth2.GenerateVerifier(), verifier: oauth2.GenerateVerifier()}
-	state := s.issue(c, f)
-	if state == "" {
+	challenge := s.issue(c, socialFlow{provider: id, step: "callback", testSession: sessionID})
+	if challenge == nil {
 		limiter.AbortJSON(c)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"url": client.AuthURL(state, f.nonce, f.verifier)})
+	c.JSON(http.StatusOK, gin.H{"url": client.AuthURL(challenge.state, challenge.nonce, challenge.verifier)})
 }
 
 // finishTest validates the initiating admin session and registry revision after provider I/O.

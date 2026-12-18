@@ -9,9 +9,11 @@ import (
 func TestConfig_GeoApi(t *testing.T) {
 	c := NewConfig(CliTestContext())
 
-	assert.Equal(t, "places", c.GeoApi())
-	c.options.DisablePlaces = true
-	assert.Equal(t, "", c.GeoApi())
+	for _, disabled := range []bool{false, true} {
+		c.options.DisablePlaces = disabled
+		assert.True(t, c.DisablePlaces())
+		assert.Empty(t, c.GeoApi())
+	}
 }
 
 func TestConfig_PlacesLocale(t *testing.T) {

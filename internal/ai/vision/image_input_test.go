@@ -2,6 +2,8 @@ package vision
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	iofs "io/fs"
 	"os"
 	"path/filepath"
@@ -11,6 +13,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/photoprism/photoprism/internal/ai/classify"
+	"github.com/photoprism/photoprism/internal/ai/nsfw"
+	"github.com/photoprism/photoprism/internal/entity"
 	"github.com/photoprism/photoprism/pkg/clean"
 	"github.com/photoprism/photoprism/pkg/http/scheme"
 	"github.com/photoprism/photoprism/pkg/media"
@@ -141,5 +146,62 @@ func TestRemoteImageData(t *testing.T) {
 	t.Run("PrivateHostRejected", func(t *testing.T) {
 		_, err := remoteImageData("https://169.254.169.254/latest/meta-data/")
 		assert.Error(t, err)
+	})
+}
+
+// TestImageInputs verifies that remote model inputs never supply a local filename.
+func TestImageInputs(t *testing.T) {
+	filename := filepath.Join(samplesPath, "chameleon_lime.jpg")
+	inline := sampleImageDataUrl(t)
+	t.Run("SeparateSources", func(t *testing.T) {
+		local := imageInputs(Files{filename}, media.SrcLocal)
+		require.Equal(t, Files{filename}, local.paths)
+		require.Empty(t, local.refs)
+		remote := RemoteImages(Files{filename})
+		require.Empty(t, remote.paths)
+		require.Equal(t, Files{filename}, remote.refs)
+		for _, format := range []ApiFormat{ApiFormatUrl, ApiFormatImages, ApiFormatVision, ApiFormatOllama} {
+			_, err := remote.request(format, scheme.Https)
+			require.Error(t, err, format)
+			var pathErr *os.PathError
+			assert.False(t, errors.As(err, &pathErr), format)
+		}
+	})
+	t.Run("Empty", func(t *testing.T) {
+		_, err := RemoteImages(nil).request(ApiFormatUrl, scheme.Data)
+		require.Error(t, err)
+		_, _, err = RemoteImages(nil).GenerateCaption()
+		require.Error(t, err)
+	})
+	t.Run("LocalModelsRejectCallerPaths", func(t *testing.T) {
+		withConfig(t, &ConfigValues{Models: Models{
+			{Type: ModelTypeLabels, classifyModel: &classify.Model{}},
+			{Type: ModelTypeNsfw, nsfwModel: &nsfw.Model{}},
+		}, Thresholds: DefaultThresholds})
+		input := RemoteImages(Files{"file://" + filename})
+		_, err := input.GenerateLabels(entity.SrcAuto)
+		require.ErrorContains(t, err, "invalid url scheme")
+		results, err := input.DetectNSFW()
+		require.ErrorContains(t, err, "invalid url scheme")
+		require.Len(t, results, 1)
+		assert.True(t, results[0].IsUnavailable())
+	})
+	t.Run("RemoteModelBuilders", func(t *testing.T) {
+		for _, format := range []ApiFormat{ApiFormatOllama, ApiFormatOpenAI} {
+			model := &Model{Type: ModelTypeLabels, Engine: format}
+			model.ApplyEngineDefaults()
+			engine, ok := EngineFor(format)
+			require.True(t, ok, format)
+			_, err := engine.Builder.Build(context.Background(), model, RemoteImages(Files{inline, filename}))
+			require.Error(t, err, format)
+			req, err := engine.Builder.Build(context.Background(), model, RemoteImages(Files{inline}))
+			require.NoError(t, err, format)
+			require.Len(t, req.Images, 1)
+			encoded := inline
+			if format == ApiFormatOllama {
+				_, encoded, _ = strings.Cut(inline, ";base64,")
+			}
+			assert.Equal(t, encoded, req.Images[0])
+		}
 	})
 }

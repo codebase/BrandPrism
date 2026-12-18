@@ -209,6 +209,12 @@ All local launchers use password authentication, session-bound previews and a se
 
 In a current source build, open **Administration → Sign-In Methods** to register, test and enable providers. The [sign-in guide](sign-in.md) covers invitations, personal account links, passkeys and recovery.
 
+## Location data in source builds
+
+BrandPrism keeps GPS coordinates from your files and can reuse place names already saved in your library. You can still edit coordinates and filter by location. New coordinates may have no city or address because BrandPrism no longer sends them to a geocoding service. The map view, remote place search and Hub membership activation are retired.
+
+If you are upgrading from Preview 5 or an older build, no database conversion is needed for this change. Legacy Hub settings cannot turn the services back on. The upgrade leaves any existing `hub.yml` or `hub.yaml` file on disk. Keep those files and their backups private because they may contain old credentials.
+
 ## Brand Setup
 
 Starting with preview 2, an empty library offers a setup guide to unrestricted administrators who can edit kits and upload files. Open **Settings → General → Brand Setup** to replay it, even after dismissal. The older `v0.1.0-preview.1` image lacks this guide.

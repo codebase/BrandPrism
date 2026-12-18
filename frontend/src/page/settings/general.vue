@@ -419,21 +419,6 @@
               >
               </v-checkbox>
             </v-col>
-
-            <v-col v-if="!config.disable.places" cols="12" sm="6" lg="3" class="px-2 pb-2 pt-2">
-              <v-checkbox
-                v-model="settings.features.places"
-                :disabled="busy || isDemo"
-                class="ma-0 pa-0 input-places"
-                density="compact"
-                :label="$gettext('Places')"
-                :hint="$gettext('Show the Places view in the navigation, locations on cards, and maps in the sidebar and when editing pictures.')"
-                prepend-icon="mdi-map-marker"
-                persistent-hint
-                @update:model-value="onChange"
-              >
-              </v-checkbox>
-            </v-col>
           </v-row>
         </v-card-actions>
       </v-card>
@@ -507,51 +492,8 @@
           </v-row>
         </v-card-actions>
       </v-card>
-
-      <v-card v-if="!isPortal && settings.features.places && !config.disable.places" flat tile class="mt-0 px-1 bg-background">
-        <v-card-title class="pb-2 text-subtitle-2">
-          {{ $gettext(`Places`) }}
-        </v-card-title>
-
-        <v-card-actions>
-          <v-row class="align-start" density="compact">
-            <v-col cols="12" sm="6">
-              <v-select
-                v-model="settings.maps.style"
-                :disabled="busy"
-                :items="mapsStyle"
-                item-title="title"
-                item-value="value"
-                :label="$gettext('Maps')"
-                :menu-props="{ maxHeight: 346 }"
-                hide-details
-                class="input-style"
-                @update:model-value="onChangeMapsStyle"
-              >
-              </v-select>
-            </v-col>
-
-            <v-col cols="12" sm="6">
-              <v-select
-                v-model="settings.maps.animate"
-                :disabled="busy"
-                :items="options.MapsAnimate()"
-                item-title="text"
-                item-value="value"
-                :label="$gettext('Animation')"
-                :menu-props="{ maxHeight: 346 }"
-                hide-details
-                class="input-animate"
-                @update:model-value="onChange"
-              ></v-select>
-            </v-col>
-          </v-row>
-        </v-card-actions>
-      </v-card>
-
     </v-form>
     <p-about-footer></p-about-footer>
-    <p-confirm-sponsor :visible="dialog.sponsor" @close="dialog.sponsor = false"></p-confirm-sponsor>
   </div>
 </template>
 
@@ -561,13 +503,11 @@ import { canGuideSetup } from "common/library-setup";
 import * as options from "options/options";
 import * as themes from "options/themes";
 import PAboutFooter from "component/about/footer.vue";
-import PConfirmSponsor from "component/confirm/sponsor.vue";
 
 export default {
   name: "PSettingsGeneral",
   components: {
     PAboutFooter,
-    PConfirmSponsor,
   },
   data() {
     return {
@@ -584,12 +524,7 @@ export default {
       subscriptions: [],
       themes: [],
       currentTheme: this.$config.themeName,
-      mapsStyle: options.MapsStyle(this.$config.get("experimental")),
-      currentMapsStyle: this.$config.getSettings().maps.style,
       languages: options.Languages(),
-      dialog: {
-        sponsor: false,
-      },
     };
   },
   computed: {
@@ -610,7 +545,6 @@ export default {
     load() {
       this.$config.load().then(() => {
         this.themes = themes.Translated();
-        this.mapsStyle = options.MapsStyle(this.$config.get("experimental"));
         this.settings.setValues(this.$config.getSettings());
         this.busy = false;
       });
@@ -622,36 +556,6 @@ export default {
 
       this.currentTheme = value;
       this.onChange();
-    },
-    onChangeMapsStyle(value) {
-      if (!value) {
-        this.currentMapsStyle = value;
-        this.onChange();
-        return;
-      }
-
-      const style = this.mapsStyle.find((s) => s.value === value);
-
-      if (!style) {
-        return false;
-      }
-
-      this.$sponsorFeatures()
-        .then(() => {
-          this.currentMapsStyle = value;
-          this.onChange();
-        })
-        .catch(() => {
-          if (style.sponsor) {
-            this.dialog.sponsor = true;
-            this.$nextTick(() => {
-              this.settings.maps.style = this.currentMapsStyle;
-            });
-          } else {
-            this.currentMapsStyle = value;
-            this.onChange();
-          }
-        });
     },
     // onChange saves settings and refreshes the client config or UI language.
     onChange() {

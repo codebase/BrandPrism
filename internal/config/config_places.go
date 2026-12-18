@@ -1,20 +1,15 @@
 package config
 
-import (
-	"github.com/photoprism/photoprism/internal/service/hub/places"
-	"github.com/photoprism/photoprism/pkg/clean"
-)
+import "github.com/photoprism/photoprism/pkg/clean"
 
-// GeoApi returns the preferred geocoding api (places, or none).
+const legacyPlacesLocale = "local"
+
+// GeoApi reports no external geocoding provider, even with legacy settings.
 func (c *Config) GeoApi() string {
-	if c.options.DisablePlaces {
-		return ""
-	}
-
-	return "places"
+	return ""
 }
 
-// PlacesLocale returns the locale name used for geocoding.
+// PlacesLocale reads the saved locale for compatibility with older configuration files.
 func (c *Config) PlacesLocale() string {
-	return clean.WebLocale(c.options.PlacesLocale, places.LocalLocale)
+	return clean.WebLocale(c.options.PlacesLocale, legacyPlacesLocale)
 }

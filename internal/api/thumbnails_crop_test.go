@@ -123,6 +123,10 @@ func TestGetThumb_Crop(t *testing.T) {
 		// A cached crop is served without looking up its name, so it stays available once no source holds it.
 		restore()
 		assert.Equal(t, "image/jpeg", request(t, fileHash+"-016014058037", "tile_160").Header().Get("Content-Type"))
+		for _, alias := range []string{fileHash + "-016.014058037", fileHash + "-016014058037-", fileHash + "-01601", fileHash + "-", fileHash + "."} {
+			r := request(t, alias, "tile_160")
+			assert.Equal(t, "image/svg+xml", r.Header().Get("Content-Type"), alias)
+		}
 	})
 	t.Run("Download", func(t *testing.T) {
 		setup(t)

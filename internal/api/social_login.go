@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
-	"golang.org/x/oauth2"
 
 	"github.com/photoprism/photoprism/internal/auth/social"
 	"github.com/photoprism/photoprism/internal/entity"
@@ -119,14 +118,13 @@ func (s *socialServer) start(c *gin.Context) {
 		return
 	}
 	id := c.Param("provider")
-	f := socialFlow{provider: id, step: "callback", nonce: oauth2.GenerateVerifier(), verifier: oauth2.GenerateVerifier()}
-	state := s.issue(c, f)
-	if state == "" {
+	challenge := s.issue(c, socialFlow{provider: id, step: "callback"})
+	if challenge == nil {
 		limiter.AbortJSON(c)
 		return
 	}
 	r.Success()
-	c.Redirect(http.StatusSeeOther, s.clients[id].AuthURL(state, f.nonce, f.verifier))
+	c.Redirect(http.StatusSeeOther, s.clients[id].AuthURL(challenge.state, challenge.nonce, challenge.verifier))
 }
 
 // Use only stable, provider-verified identifiers, never a login name, profile or email.
@@ -235,12 +233,12 @@ func (s *socialServer) callback(c *gin.Context) {
 		}
 	}
 	flow := s.issue(c, next)
-	if flow == "" {
+	if flow == nil {
 		limiter.AbortJSON(c)
 		return
 	}
 	r.Success()
-	c.Redirect(http.StatusSeeOther, s.login+"?social="+id+"&step="+next.step+"&flow="+flow)
+	c.Redirect(http.StatusSeeOther, s.login+"?social="+id+"&step="+next.step+"&flow="+flow.state)
 }
 
 type socialCompletion struct {

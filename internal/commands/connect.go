@@ -1,36 +1,17 @@
 package commands
 
 import (
-	"github.com/urfave/cli/v2"
+	"errors"
 
-	"github.com/photoprism/photoprism/internal/config"
+	"github.com/urfave/cli/v2"
 )
 
-// ConnectCommand configures the command name, flags, and action.
+// ConnectCommand rejects legacy membership activation without consuming credentials.
 var ConnectCommand = &cli.Command{
-	Name:      "connect",
-	Usage:     "Connects your membership account",
-	ArgsUsage: "[activation code]",
-	Action:    connectAction,
-}
-
-// connectAction connects your membership account.
-func connectAction(ctx *cli.Context) error {
-	return CallWithDependencies(ctx, func(conf *config.Config) error {
-		token := ctx.Args().First()
-
-		// Fail if no code was provided.
-		if token == "" {
-			return ShowUsageError(ctx)
-		}
-
-		// Renew API keys with token.
-		if err := conf.RenewApiKeysWithToken(token); err != nil {
-			return err
-		}
-
-		log.Infof("successfully connected your account")
-
-		return nil
-	})
+	Name:   "connect",
+	Usage:  "Hub membership activation is unavailable",
+	Hidden: true,
+	Action: func(*cli.Context) error {
+		return errors.New("membership activation through Hub is no longer supported")
+	},
 }

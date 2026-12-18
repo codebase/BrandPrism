@@ -152,10 +152,10 @@
             :subtitle="locationSubtitle"
             :lines="locationSubtitle ? 'two' : 'one'"
             prepend-icon="mdi-map-marker"
-            :class="['metadata__item', 'meta-location', { 'meta-coordinates': model.Lat && model.Lng, 'clickable': locationRowClickable }]"
+            :class="['metadata__item', 'meta-location', { 'meta-coordinates': hasCoordinates, 'clickable': locationRowClickable }]"
             @click.stop.prevent="onLocationRowClick"
           >
-            <template v-if="isEditable && featPlaces" #append>
+            <template v-if="isEditable && canViewPlaces" #append>
               <v-btn
                 icon="mdi-pencil-outline"
                 density="compact"
@@ -166,9 +166,6 @@
                 @click.stop.prevent="openLocationDialog"
               ></v-btn>
             </template>
-          </v-list-item>
-          <v-list-item v-if="featPlaces && model.Lat && model.Lng" class="mx-0 px-0">
-            <p-map :latlng="[model.Lat, model.Lng]" :animate-duration="0" :marker-clickable="isEditable" @marker-clicked="openLocationDialog"></p-map>
           </v-list-item>
         </template>
 
@@ -461,7 +458,7 @@
     <p-meta-camera-dialog :visible="cameraDialog" :photo="photo" @close="cameraDialog = false" @confirm="confirmCamera"></p-meta-camera-dialog>
     <p-meta-location-dialog
       :visible="locationDialog"
-      :latlng="[photo ? Number(photo.Lat) || 0 : 0, photo ? Number(photo.Lng) || 0 : 0]"
+      :latlng="dialogCoordinates"
       @close="locationDialog = false"
       @confirm="confirmLocation"
     ></p-meta-location-dialog>
@@ -499,7 +496,7 @@ import { Album, MaxLength as AlbumMaxLength } from "model/album";
 import { MaxLength as LabelMaxLength } from "model/label";
 import { MaxLength as PhotoMaxLength } from "model/photo";
 import { MaxLength as SubjectMaxLength } from "model/subject";
-import PMap from "component/map.vue";
+import Thumb from "model/thumb";
 import PMetaDatetimeDialog from "component/meta/datetime/dialog.vue";
 import PMetaCameraDialog from "component/meta/camera/dialog.vue";
 import PMetaLocationDialog from "component/meta/location/dialog.vue";
@@ -509,7 +506,6 @@ import PLightboxSidebarToolbar from "component/lightbox/sidebar/toolbar.vue";
 export default {
   name: "PLightboxSidebar",
   components: {
-    PMap,
     PMetaDatetimeDialog,
     PMetaCameraDialog,
     PMetaLocationDialog,
@@ -537,7 +533,6 @@ export default {
       faceMarkers: $faceMarkers,
       actions: [],
       featPeople: this.$config.feature("people"),
-      featPlaces: this.$config.feature("places"),
       rules,
       SubjectMaxLength,
       dateTimeDialog: false,
@@ -954,11 +949,17 @@ export default {
       }
       return this.photo.Altitude + " m";
     },
+    hasCoordinates() {
+      return Thumb.hasCoordinates(this.model);
+    },
+    dialogCoordinates() {
+      return Thumb.hasCoordinates(this.photo) ? [this.photo.Lat, this.photo.Lng] : [0, 0];
+    },
     // Returns the lat/lng (shortened, with optional altitude) for the
     // combined Location row. Users without places-view ACL see only the
     // lat/lng so altitude isn't leaked through the sidebar.
     coordinatesLine() {
-      if (!this.model?.Lat || !this.model?.Lng) {
+      if (!this.hasCoordinates) {
         return "";
       }
       const coords = this.model.getLatLngShort();
@@ -971,7 +972,7 @@ export default {
     // has coordinates to display, OR the user holds places-view ACL and
     // has a place name / can edit a missing location.
     locationRowVisible() {
-      if (this.model?.Lat && this.model?.Lng) {
+      if (this.hasCoordinates) {
         return true;
       }
       if (!this.canViewPlaces) {
@@ -980,7 +981,7 @@ export default {
       if (this.placeName) {
         return true;
       }
-      return this.isEditable && this.featPlaces;
+      return this.isEditable && this.canViewPlaces;
     },
     // Returns the merged row's title: place name when the user holds
     // places-view ACL, else coordinates so the row never renders empty.
@@ -1009,10 +1010,10 @@ export default {
     // the location, copying the coordinates, or copying the place name.
     // Drives the .clickable cursor class on the row.
     locationRowClickable() {
-      if (this.isEditable && this.featPlaces) {
+      if (this.isEditable && this.canViewPlaces) {
         return true;
       }
-      if (this.model?.Lat && this.model?.Lng) {
+      if (this.hasCoordinates) {
         return true;
       }
       return this.canViewPlaces && !!this.placeName;
@@ -1159,10 +1160,10 @@ export default {
       this.cameraDialog = true;
     },
     // openLocationDialog mounts the location-edit dialog when the
-    // session is editable and the `places` feature is enabled. Shared by
+    // session is editable and has access to location metadata. Shared by
     // the Location row pencil and the row click in edit mode.
     openLocationDialog() {
-      if (!this.isEditable || !this.featPlaces) {
+      if (!this.isEditable || !this.canViewPlaces) {
         return;
       }
       this.locationDialog = true;
@@ -1171,11 +1172,11 @@ export default {
     // read-only copies coordinates if present, else the place name.
     // Coordinates-first preserves the existing copy-coords gesture.
     onLocationRowClick() {
-      if (this.isEditable && this.featPlaces) {
+      if (this.isEditable && this.canViewPlaces) {
         this.openLocationDialog();
-      } else if (this.model?.Lat && this.model?.Lng) {
+      } else if (this.hasCoordinates) {
         this.model.copyLatLng();
-      } else if (this.placeName) {
+      } else if (this.canViewPlaces && this.placeName) {
         this.$util.copyText(this.placeName);
       }
     },

@@ -86,14 +86,24 @@ func undecidedResults(count int, reason string) []nsfw.Result {
 	return result
 }
 
-// nsfwInternalContext evaluates a detector with the operating threshold for its caller.
-func nsfwInternalContext(images Files, mediaSrc media.Src, context nsfwThresholdContext) (result []nsfw.Result, err error) {
+// nsfwInternalContext adapts the worker-facing detector.
+func nsfwInternalContext(images Files, mediaSrc media.Src, context nsfwThresholdContext) ([]nsfw.Result, error) {
+	return imageInputs(images, mediaSrc).detectNSFW(context)
+}
+
+// DetectNSFW screens the selected inputs with the indexing threshold.
+func (images ImageInputs) DetectNSFW() ([]nsfw.Result, error) {
+	return images.detectNSFW(nsfwThresholdIndex)
+}
+
+// detectNSFW evaluates a detector with the operating threshold for its caller.
+func (images ImageInputs) detectNSFW(context nsfwThresholdContext) (result []nsfw.Result, err error) {
 	// Return if no thumbnail filenames were given.
-	if len(images) == 0 {
+	if images.count() == 0 {
 		return result, errors.New("at least one image required")
 	}
 
-	result = undecidedResults(len(images), "not evaluated")
+	result = undecidedResults(images.count(), "not evaluated")
 	threshold, thresholdIsSet := nsfwThreshold(context)
 
 	// Return if there is no configuration or no image classification models are configured.
@@ -110,7 +120,7 @@ func nsfwInternalContext(images Files, mediaSrc media.Src, context nsfwThreshold
 			var apiRequest *ApiRequest
 			var apiResponse *ApiResponse
 
-			if apiRequest, err = NewApiRequest(model.EndpointRequestFormat(), images, model.EndpointFileScheme(), mediaSrc); err != nil {
+			if apiRequest, err = images.request(model.EndpointRequestFormat(), model.EndpointFileScheme()); err != nil {
 				return result, err
 			}
 
@@ -135,28 +145,28 @@ func nsfwInternalContext(images Files, mediaSrc media.Src, context nsfwThreshold
 				return result, err
 			}
 
-			result = normalizeNsfwResults(apiResponse.Result.Nsfw, len(images), threshold)
+			result = normalizeNsfwResults(apiResponse.Result.Nsfw, images.count(), threshold)
 		} else if detector := model.NsfwModel(); detector != nil {
 			if !thresholdIsSet {
 				threshold = detector.DefaultThreshold()
 			}
 			// Detect with the local model.
-			for i := range images {
+			for i := range images.count() {
 				var detected nsfw.Result
 
-				switch mediaSrc {
+				switch images.source {
 				case media.SrcLocal:
-					detected, err = detector.File(images[i], threshold)
+					detected, err = detector.File(images.paths[i], threshold)
 				case media.SrcRemote:
-					detected, err = detector.Url(images[i], threshold)
+					detected, err = detector.Url(images.refs[i], threshold)
 				default:
-					return result, fmt.Errorf("invalid media source %s", clean.Log(mediaSrc))
+					return result, fmt.Errorf("invalid media source %s", clean.Log(images.source))
 				}
 
 				if err != nil {
 					// Remote (API) references fail closed so the handler returns 400 like
 					// labels; local files stay tolerant so one non-JPEG cannot abort a batch.
-					if mediaSrc == media.SrcRemote {
+					if images.source == media.SrcRemote {
 						return result, err
 					}
 

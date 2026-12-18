@@ -3,6 +3,8 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -36,6 +38,41 @@ func TestCancelIndex(t *testing.T) {
 		assert.Equal(t, http.StatusOK, r.Code)
 		assert.Equal(t, http.StatusOK, resp.Code)
 	})
+}
+
+func TestIndexTarget(t *testing.T) {
+	base := t.TempDir()
+	nested := filepath.Join(base, "Campaign", "Print")
+	require.NoError(t, os.MkdirAll(nested, 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(base, "file"), []byte("data"), 0o600))
+	for _, raw := range []string{"", ".", "/", "Campaign/Print", "/Campaign/Print/"} {
+		target, err := openIndexTarget(base, raw)
+		require.NoError(t, err, raw)
+		require.True(t, target.current(base))
+		switch raw {
+		case "", ".":
+			require.Equal(t, ".", target.name)
+		case "/":
+			require.Equal(t, "/", target.name)
+		default:
+			require.Equal(t, "Campaign/Print", target.name)
+		}
+		require.NoError(t, target.dir.Close())
+	}
+	for _, raw := range []string{"../", "Campaign/..", "//", "file", "missing", "D:/studio", "Campaign\\Print", "Campaign//Print", "/./Campaign"} {
+		_, err := openIndexTarget(base, raw)
+		require.Error(t, err, raw)
+	}
+	target, err := openIndexTarget(base, "Campaign/Print")
+	require.NoError(t, err)
+	defer target.dir.Close()
+	require.NoError(t, os.Rename(nested, nested+".old"))
+	require.NoError(t, os.Mkdir(nested, 0o700))
+	require.False(t, target.current(base))
+	if err := os.Symlink(t.TempDir(), filepath.Join(base, "outside")); err == nil {
+		_, err = openIndexTarget(base, "outside")
+		require.Error(t, err)
+	}
 }
 
 func TestStartIndexing(t *testing.T) {

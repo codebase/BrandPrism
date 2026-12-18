@@ -48,7 +48,7 @@ func (c *Config) Settings() *customize.Settings {
 	// Load settings from the "settings.yml" config file.
 	c.initSettings()
 
-	if c.DisablePlaces() {
+	if c.settings.Features.Places && c.DisablePlaces() {
 		c.settings.Features.Places = false
 	}
 

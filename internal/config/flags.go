@@ -17,7 +17,6 @@ import (
 	"github.com/photoprism/photoprism/internal/ffmpeg"
 	"github.com/photoprism/photoprism/internal/ffmpeg/encode"
 	"github.com/photoprism/photoprism/internal/service/cluster"
-	"github.com/photoprism/photoprism/internal/service/hub/places"
 	"github.com/photoprism/photoprism/internal/thumb"
 	"github.com/photoprism/photoprism/pkg/authn"
 	"github.com/photoprism/photoprism/pkg/fs"
@@ -62,13 +61,13 @@ var Flags = CliFlags{
 		Flag: &cli.StringFlag{
 			Name:    "admin-password",
 			Aliases: []string{"pw"},
-			Usage:   fmt.Sprintf("initial `PASSWORD` of the superadmin account (%d-%d characters)", entity.PasswordLength, txt.ClipPassword),
+			Usage:   fmt.Sprintf("initial `PASSWORD` of the superadmin account (default minimum %d characters, maximum %d bytes)", entity.PasswordLengthDefault, txt.ClipPassword),
 			EnvVars: EnvVars("ADMIN_PASSWORD"),
 		}, Secret: true}, {
 		Flag: &cli.IntFlag{
 			Name:    "password-length",
 			Usage:   "minimum password `LENGTH` in characters",
-			Value:   8,
+			Value:   entity.PasswordLengthDefault,
 			EnvVars: EnvVars("PASSWORD_LENGTH"),
 		}}, {
 		Flag: &cli.StringFlag{
@@ -548,7 +547,8 @@ var Flags = CliFlags{
 		}}, {
 		Flag: &cli.BoolFlag{
 			Name:    "disable-places",
-			Usage:   "disables interactive world maps and reverse geocoding",
+			Usage:   "legacy option, interactive maps and reverse geocoding are always disabled",
+			Value:   true,
 			EnvVars: EnvVars("DISABLE_PLACES"),
 		}}, {
 		Flag: &cli.BoolFlag{
@@ -649,8 +649,8 @@ var Flags = CliFlags{
 		}, Tags: []string{Portal, Pro}}, {
 		Flag: &cli.StringFlag{
 			Name:    "places-locale",
-			Usage:   "location details language `CODE`, e.g. en, de, or local",
-			Value:   places.LocalLocale,
+			Usage:   "legacy geocoding language `CODE`, retained for compatibility",
+			Value:   legacyPlacesLocale,
 			EnvVars: EnvVars("PLACES_LOCALE"),
 		}}, {
 		Flag: &cli.StringFlag{

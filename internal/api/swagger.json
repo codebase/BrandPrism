@@ -3657,14 +3657,6 @@
             },
             "type": "object"
         },
-        "form.Connect": {
-            "properties": {
-                "Token": {
-                    "type": "string"
-                }
-            },
-            "type": "object"
-        },
         "form.DeleteSelection": {
             "properties": {
                 "albums": {
@@ -5010,108 +5002,6 @@
                 "ResizeCenterCrop",
                 "ResizePad"
             ]
-        },
-        "places.Location": {
-            "properties": {
-                "category": {
-                    "type": "string"
-                },
-                "country": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "lat": {
-                    "type": "number"
-                },
-                "licence": {
-                    "type": "string"
-                },
-                "lng": {
-                    "type": "number"
-                },
-                "locale": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "place": {
-                    "$ref": "#/definitions/places.Place"
-                },
-                "postcode": {
-                    "type": "string"
-                },
-                "street": {
-                    "type": "string"
-                },
-                "timezone": {
-                    "type": "string"
-                }
-            },
-            "type": "object"
-        },
-        "places.Place": {
-            "properties": {
-                "city": {
-                    "type": "string"
-                },
-                "country": {
-                    "type": "string"
-                },
-                "district": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "keywords": {
-                    "type": "string"
-                },
-                "label": {
-                    "type": "string"
-                },
-                "state": {
-                    "type": "string"
-                }
-            },
-            "type": "object"
-        },
-        "places.SearchResult": {
-            "properties": {
-                "bbox": {
-                    "items": {
-                        "type": "number"
-                    },
-                    "type": "array"
-                },
-                "city": {
-                    "type": "string"
-                },
-                "country": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "importance": {
-                    "type": "number"
-                },
-                "lat": {
-                    "type": "number"
-                },
-                "licence": {
-                    "type": "string"
-                },
-                "lng": {
-                    "type": "number"
-                },
-                "name": {
-                    "type": "string"
-                }
-            },
-            "type": "object"
         },
         "query.Moment": {
             "properties": {
@@ -9786,38 +9676,21 @@
         },
         "/api/v1/connect/{name}": {
             "put": {
-                "consumes": [
-                    "application/json"
-                ],
+                "deprecated": true,
                 "operationId": "ConnectService",
                 "parameters": [
                     {
-                        "description": "service name (e.g., hub)",
+                        "description": "legacy service name",
                         "in": "path",
                         "name": "name",
                         "required": true,
                         "type": "string"
-                    },
-                    {
-                        "description": "connection token",
-                        "in": "body",
-                        "name": "connect",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/form.Connect"
-                        }
                     }
                 ],
                 "produces": [
                     "application/json"
                 ],
                 "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/gin.H"
-                        }
-                    },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
@@ -9843,7 +9716,7 @@
                         }
                     }
                 },
-                "summary": "confirm external service accounts using a token",
+                "summary": "rejects retired Hub activation requests",
                 "tags": [
                     "Config"
                 ]
@@ -13784,59 +13657,26 @@
         },
         "/api/v1/places/reverse": {
             "get": {
+                "deprecated": true,
                 "operationId": "GetPlacesReverse",
-                "parameters": [
-                    {
-                        "description": "Latitude",
-                        "in": "query",
-                        "name": "lat",
-                        "required": true,
-                        "type": "string"
-                    },
-                    {
-                        "description": "Longitude",
-                        "in": "query",
-                        "name": "lng",
-                        "required": true,
-                        "type": "string"
-                    },
-                    {
-                        "description": "Locale",
-                        "in": "query",
-                        "name": "locale",
-                        "type": "string"
-                    }
-                ],
                 "produces": [
                     "application/json"
                 ],
                 "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/places.Location"
-                        }
-                    },
-                    "400": {
-                        "description": "Missing latitude or longitude",
-                        "schema": {
-                            "$ref": "#/definitions/gin.H"
-                        }
-                    },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
                             "$ref": "#/definitions/i18n.Response"
                         }
                     },
-                    "500": {
-                        "description": "Internal Server Error",
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/i18n.Response"
                         }
                     }
                 },
-                "summary": "returns location details for the specified coordinates",
+                "summary": "rejects retired reverse geocoding requests",
                 "tags": [
                     "Places"
                 ]
@@ -13844,61 +13684,26 @@
         },
         "/api/v1/places/search": {
             "get": {
+                "deprecated": true,
                 "operationId": "GetPlacesSearch",
-                "parameters": [
-                    {
-                        "description": "Search query",
-                        "in": "query",
-                        "name": "q",
-                        "required": true,
-                        "type": "string"
-                    },
-                    {
-                        "description": "Locale for results (default: places locale, e.g. local)",
-                        "in": "query",
-                        "name": "locale",
-                        "type": "string"
-                    },
-                    {
-                        "description": "Maximum number of results (default: 10, max: 50)",
-                        "in": "query",
-                        "name": "count",
-                        "type": "integer"
-                    }
-                ],
                 "produces": [
                     "application/json"
                 ],
                 "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "items": {
-                                "$ref": "#/definitions/places.SearchResult"
-                            },
-                            "type": "array"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/i18n.Response"
-                        }
-                    },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
                             "$ref": "#/definitions/i18n.Response"
                         }
                     },
-                    "500": {
-                        "description": "Internal Server Error",
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/i18n.Response"
                         }
                     }
                 },
-                "summary": "returns locations that match the specified search query",
+                "summary": "rejects retired remote place search requests",
                 "tags": [
                     "Places"
                 ]

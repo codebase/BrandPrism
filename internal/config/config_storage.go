@@ -381,9 +381,7 @@ func (c *Config) DefaultsYaml() string {
 	return c.options.DefaultsYaml
 }
 
-// HubConfigFile returns the backend API config filename, honoring either the
-// traditional `.yml` suffix or an existing `.yaml` variant in the config
-// directory.
+// HubConfigFile resolves the legacy filename without loading its contents.
 func (c *Config) HubConfigFile() string {
 	return fs.ConfigFilePath(c.ConfigPath(), fs.ConfigHubName, fs.ExtYml)
 }

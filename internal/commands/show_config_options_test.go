@@ -31,5 +31,8 @@ func TestShowConfigOptionsPrivate(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Contains(t, out, "PHOTOPRISM_ADMIN_PASSWORD")
 		assert.NotContains(t, out, sentinel)
+		assert.Contains(t, out, "PHOTOPRISM_PASSWORD_LENGTH")
+		assert.Contains(t, out, "default minimum 8 characters")
+		assert.Contains(t, out, "maximum 72 bytes")
 	}
 }

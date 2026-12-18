@@ -75,17 +75,22 @@ func (r *ApiRequest) engineName(defaultName string) string {
 // paths supplied by internal workers) or a remote source (media.SrcRemote, caller-supplied URLs).
 // For media.SrcRemote the builders never open a local file — see NewApiRequestImages.
 func NewApiRequest(requestFormat ApiFormat, files Files, fileScheme scheme.Type, mediaSrc media.Src) (result *ApiRequest, err error) {
-	if len(files) == 0 {
+	return imageInputs(files, mediaSrc).request(requestFormat, fileScheme)
+}
+
+// request selects the model transport without converting references to paths.
+func (images ImageInputs) request(requestFormat ApiFormat, fileScheme scheme.Type) (result *ApiRequest, err error) {
+	if images.count() == 0 {
 		return result, errors.New("missing files")
 	}
 
 	switch requestFormat {
 	case ApiFormatUrl:
-		return NewApiRequestUrl(files[0], fileScheme, mediaSrc)
+		return images.urlRequest(fileScheme)
 	case ApiFormatImages, ApiFormatVision:
-		return NewApiRequestImages(files, fileScheme, mediaSrc)
+		return images.imagesRequest(fileScheme)
 	case ApiFormatOllama:
-		return NewApiRequestOllama(files, fileScheme, mediaSrc)
+		return images.ollamaRequest(fileScheme)
 	default:
 		return result, errors.New("invalid request format")
 	}
@@ -93,23 +98,33 @@ func NewApiRequest(requestFormat ApiFormat, files Files, fileScheme scheme.Type,
 
 // NewApiRequestUrl returns a new Vision API request with the specified image Url as payload.
 func NewApiRequestUrl(fileName string, fileScheme scheme.Type, mediaSrc media.Src) (result *ApiRequest, err error) {
+	return imageInputs(Files{fileName}, mediaSrc).urlRequest(fileScheme)
+}
+
+// urlRequest forwards one remote URL or publishes a worker-selected file.
+func (images ImageInputs) urlRequest(fileScheme scheme.Type) (result *ApiRequest, err error) {
+	if images.count() == 0 {
+		return nil, errors.New("missing files")
+	}
 	var imgUrl string
 
-	switch mediaSrc {
+	switch images.source {
 	case media.SrcRemote:
+		ref := images.refs[0]
 		// A remote reference is either a data URL that inlines the image, or an http(s)
 		// URL the model can fetch. Local file paths and other schemes are rejected, so a
 		// caller-supplied reference can never read a local file.
-		if strings.HasPrefix(strings.TrimSpace(fileName), "data:") {
-			if imgUrl, err = remoteImageDataUrl(fileName); err != nil {
+		if strings.HasPrefix(strings.TrimSpace(ref), "data:") {
+			if imgUrl, err = remoteImageDataUrl(ref); err != nil {
 				return result, err
 			}
-		} else if _, err = safe.URL(fileName); err != nil {
+		} else if _, err = safe.URL(ref); err != nil {
 			return result, err
 		} else {
-			imgUrl = fileName
+			imgUrl = ref
 		}
 	case media.SrcLocal:
+		fileName := images.paths[0]
 		switch fileScheme {
 		case scheme.Https:
 			// Return if no thumbnail filenames were given.
@@ -138,7 +153,7 @@ func NewApiRequestUrl(fileName string, fileScheme scheme.Type, mediaSrc media.Sr
 			return nil, fmt.Errorf("unsupported file scheme %s", clean.Log(fileScheme))
 		}
 	default:
-		return result, fmt.Errorf("invalid media source %s", clean.Log(mediaSrc))
+		return result, fmt.Errorf("invalid media source %s", clean.Log(images.source))
 	}
 
 	return &ApiRequest{
@@ -156,17 +171,25 @@ func NewApiRequestUrl(fileName string, fileScheme scheme.Type, mediaSrc media.Sr
 // through remoteImageDataUrl (which rejects local paths and non-images), so a request can never
 // turn a vision call into an arbitrary local-file read.
 func NewApiRequestImages(images Files, fileScheme scheme.Type, mediaSrc media.Src) (*ApiRequest, error) {
-	imageUrls := make(Files, len(images))
+	return imageInputs(images, mediaSrc).imagesRequest(fileScheme)
+}
+
+// imagesRequest resolves remote references or encodes local worker files.
+func (images ImageInputs) imagesRequest(fileScheme scheme.Type) (*ApiRequest, error) {
+	if images.source != media.SrcLocal && images.source != media.SrcRemote {
+		return nil, fmt.Errorf("invalid media source %s", clean.Log(images.source))
+	}
+	imageUrls := make(Files, images.count())
 
 	if fileScheme == scheme.Https && !strings.HasPrefix(DownloadUrl, "https://") {
 		log.Tracef("vision: file request scheme changed from https to data because https is not configured")
 		fileScheme = scheme.Data
 	}
 
-	for i := range images {
-		switch mediaSrc {
+	for i := range images.count() {
+		switch images.source {
 		case media.SrcRemote:
-			dataUrl, err := remoteImageDataUrl(images[i])
+			dataUrl, err := remoteImageDataUrl(images.refs[i])
 			if err != nil {
 				return nil, err
 			}
@@ -175,13 +198,13 @@ func NewApiRequestImages(images Files, fileScheme scheme.Type, mediaSrc media.Sr
 			switch fileScheme {
 			case scheme.Https:
 				fileUuid := rnd.UUID()
-				if err := download.Register(fileUuid, images[i]); err != nil {
+				if err := download.Register(fileUuid, images.paths[i]); err != nil {
 					return nil, fmt.Errorf("%s (create download url)", err)
 				} else {
 					imageUrls[i] = fmt.Sprintf("%s/%s", DownloadUrl, fileUuid)
 				}
 			case scheme.Data:
-				file, err := os.Open(images[i])
+				file, err := os.Open(images.paths[i])
 				if err != nil {
 					return nil, fmt.Errorf("%w (create data url)", err)
 				}
@@ -192,8 +215,6 @@ func NewApiRequestImages(images Files, fileScheme scheme.Type, mediaSrc media.Sr
 			default:
 				return nil, fmt.Errorf("unsupported file scheme %s", clean.Log(fileScheme))
 			}
-		default:
-			return nil, fmt.Errorf("invalid media source %s", clean.Log(mediaSrc))
 		}
 	}
 

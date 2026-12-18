@@ -22,7 +22,7 @@ type FeatureSettings struct {
 	Calendar     bool `json:"calendar" yaml:"Calendar"`
 	Moments      bool `json:"moments" yaml:"Moments"`
 	People       bool `json:"people" yaml:"People"`
-	Places       bool `json:"places" yaml:"Places"`
+	Places       bool `json:"places" yaml:"Places" default:"false"`
 	Private      bool `json:"private" yaml:"Private"`
 	Ratings      bool `json:"ratings" yaml:"Ratings"`
 	Reactions    bool `json:"reactions" yaml:"Reactions"`

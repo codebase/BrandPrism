@@ -252,7 +252,7 @@
 
               <!-- LIBRARY SECTION -->
               <hr
-                v-if="$config.feature('library') || (!config.disable.settings && $config.feature('settings')) || featMembership"
+                v-if="$config.feature('library') || (!config.disable.settings && $config.feature('settings'))"
                 class="nav-divider"
               >
 
@@ -367,20 +367,6 @@
                       </v-list-item-title>
                     </v-list-item>
 
-                    <v-list-item
-                      v-if="featUpgrade && !featMembership"
-                      :to="{ name: 'upgrade' }"
-                      variant="text"
-                      class="nav-upgrade"
-                      :exact="true"
-                      :ripple="false"
-                      @click.stop=""
-                    >
-                      <v-list-item-title class="menu-item">
-                        {{ $gettext(`Upgrade`) }}
-                      </v-list-item-title>
-                    </v-list-item>
-
                     <v-list-item :to="{ name: 'about' }" :exact="true" variant="text" class="nav-about" :ripple="false" @click.stop="">
                       <v-list-item-title class="menu-item">
                         {{ $gettext(`About`) }}
@@ -394,25 +380,6 @@
                 <v-list-item-title>
                   <v-icon>mdi-lock</v-icon>
                   {{ $gettext(`Login`) }}
-                </v-list-item-title>
-              </v-list-item>
-
-              <v-list-item v-if="isMini && featMembership" :aria-label="isPro ? $gettext('Upgrade') : $gettext('Support Our Mission')" :to="{ name: 'upgrade' }" variant="text" class="nav-upgrade" @click.stop="">
-                <v-icon v-if="isPro" class="ma-auto">mdi-check-decagram</v-icon>
-                <v-icon v-else class="ma-auto">mdi-diamond</v-icon>
-              </v-list-item>
-              <v-list-item v-if="!isMini && featMembership" :to="{ name: 'upgrade' }" variant="text" class="nav-upgrade" @click.stop="">
-                <v-list-item-title v-if="isPro" class="nav-menu-item">
-                  <v-icon>mdi-check-decagram</v-icon>
-                  <p class="nav-item-title">
-                    {{ $gettext(`Upgrade`) }}
-                  </p>
-                </v-list-item-title>
-                <v-list-item-title v-else class="nav-menu-item">
-                  <v-icon>mdi-diamond</v-icon>
-                  <p class="nav-item-title">
-                    {{ $gettext(`Support Our Mission`) }}
-                  </p>
                 </v-list-item-title>
               </v-list-item>
             </template>
@@ -532,12 +499,6 @@
               {{ $gettext(`People`) }}
             </router-link>
           </div>
-          <div v-if="auth && canSearchPlaces && !routeName('places') && $config.feature('places')" class="menu-action nav-places">
-            <router-link to="/places">
-              <v-icon>mdi-map-marker</v-icon>
-              {{ $gettext(`Places`) }}
-            </router-link>
-          </div>
           <div v-if="auth && !routeName('files') && $config.feature('files') && $config.feature('library')" class="menu-action nav-files">
             <router-link to="/index/files">
               <v-icon>mdi-folder</v-icon>
@@ -561,13 +522,6 @@
               <v-icon>mdi-book-open-page-variant</v-icon>
               {{ $gettext(`User Guide`) }}
             </a>
-          </div>
-          <div v-if="featUpgrade" class="menu-action nav-upgrade">
-            <router-link :to="{ name: 'upgrade' }">
-              <v-icon v-if="isPro">mdi-check-decagram</v-icon>
-              <v-icon v-else>mdi-diamond</v-icon>
-              {{ $gettext(`Upgrade`) }}
-            </router-link>
           </div>
           <div v-if="config.legalUrl" class="menu-action nav-legal">
             <a :href="config.legalUrl" target="_blank" rel="noopener">
@@ -608,17 +562,12 @@ export default {
 
     const canManagePhotos = this.$config.allow("photos", "manage");
     const canSeeUsage = this.$session.isAdmin() || (canManagePhotos && this.$config.feature("files"));
-    const isDemo = this.$config.get("demo");
-    const isPro = this.$config.isPro();
     const isPublic = this.$config.get("public");
     const isReadOnly = this.$config.get("readonly");
     const isRestricted = this.$config.deny("photos", "access_library");
-    const isSuperAdmin = this.$session.isSuperAdmin();
-    const tier = this.$config.getTier();
 
     return {
       links,
-      canSearchPlaces: this.$config.allow("places", "search"),
       canAccessPrivate: !isRestricted && this.$config.allow("photos", "access_private"),
       canManagePhotos: canManagePhotos,
       canManagePeople: this.$config.allow("people", "manage"),
@@ -631,19 +580,13 @@ export default {
       disconnected: this.$config.disconnected,
       indexing: false,
       drawer: null,
-      featUpgrade: tier < 6 && isSuperAdmin && !isPublic && !isDemo,
-      featMembership: tier < 3 && isSuperAdmin && !isPublic && !isDemo,
       featFiles: this.$config.feature("files"),
       featUsage: canSeeUsage && this.$config.values?.usage?.filesTotal,
       isRestricted: isRestricted,
       isMini: appStorage.getItem("navigation.mode") === "true" || isRestricted,
-      isDemo: isDemo,
-      isPro: isPro,
       isPublic: isPublic,
       isReadOnly: isReadOnly,
       isAdmin: this.$session.isAdmin(),
-      isSuperAdmin: isSuperAdmin,
-      isSponsor: this.$config.isSponsor(),
       isTest: this.$config.test,
       session: this.$session,
       config: this.$config.values,

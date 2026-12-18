@@ -168,7 +168,6 @@ func TestInitConfigErrors(t *testing.T) {
 		{name: "Moments", cmd: MomentsCommand, action: "momentsAction"},
 		{name: "Optimize", cmd: OptimizeCommand, action: "optimizeAction"},
 		{name: "Passwd", cmd: PasswdCommand, args: []string{"zz-passwd-user"}, action: "passwdAction"},
-		{name: "PlacesUpdate", cmd: findSubcommand(t, PlacesCommands, "update"), action: "placesUpdateAction"},
 		{name: "Purge", cmd: PurgeCommand, action: "purgeAction"},
 		{name: "Reset", cmd: ResetCommand, action: "resetAction"},
 		{name: "Restore", cmd: RestoreCommand, args: []string{"--database"}, action: "restoreAction"},

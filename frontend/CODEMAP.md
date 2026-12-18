@@ -18,9 +18,9 @@ Directory Map (src)
 - `src/app.js` — app bootstrap: creates Vue app, installs Vuetify + plugins, configures router, mounts to `#app`
 - `src/app/routes.js` — all route definitions (guards, titles, meta)
 - `src/app/session.js` — `$config` and `$session` singletons wired from server-provided `window.__CONFIG__` and storage
-- `src/common/map.js`, `src/common/maplibregl.js` — shared WebGL2 capability probe, concurrent lazy loading, MapLibre 6 worker URL, and language-label adapter; the worker is emitted into a versioned directory by `vite.config.mjs`.
-- `src/component/map.vue`, `src/page/places.vue` — mini-maps/location controls and Places; map-unavailable UI is confined to the map surface.
-- `src/common/sky.js` — WebGL2 star map behind the Places globe (`assets/static/img/sky/stars.avif`), the MapLibre atmosphere sky, and the CSS star fallback.
+- `src/common/map.js`, `src/common/maplibregl.js` — optional WebGL2 and MapLibre helpers for custom builds. The default bundle omits the renderer and worker.
+- `src/component/meta/location/input.vue` and `dialog.vue` — local coordinate entry for the lightbox, individual edits and batch edits. BrandPrism has retired PhotoPrism Hub, Places and online geocoding. Legacy map and upgrade routes redirect home.
+- `src/component/map.vue`, `src/common/sky.js` — upstream map components retained for compatibility. The map feature stays disabled even when old user preferences request it.
 - `src/common/*` — framework-agnostic helpers: `$api` (Axios), `$notify`, `$view`, `$event` (PubSub), i18n (`gettext`), util, fullscreen, map utils, websocket, `sphere.js` (lazy-loaded 360° viewer wrapper)
 - `src/common/export.js` — server-filtered Export capability check and pure file-group/size choices from full picture details.
 - `src/common/export-media.js` — metadata-based AVC choices for videos, animations, and live photos, marked ready when an indexed derivative has a name the server looks up; Insta360 only with such a derivative.
@@ -33,7 +33,7 @@ Directory Map (src)
 - `src/component/sort/row.vue` — one sort option with its two direction arrows, shared by the sort menu and the form select.
 - `src/component/sort/select.vue` — form select for a sort option and its direction, used for the picture order of an album (Edit Album dialog) and the defaults per album type (Settings > Collections).
 - `src/component/*` — Vue components; `src/component/components.js` registers global components
-- `src/page/*` — route views (Albums, Photos, Places, Settings, Admin, Discover, Help, Login, etc.)
+- `src/page/*` — route views (Albums, Photos, Settings, Admin, Discover, Help, Login, etc.)
 - `src/model/*` — REST models; base `Rest` class (`model/rest.js`) wraps Axios CRUD for collections and entities
 - `src/options/*` — UI/theme options, formats, auth options
 - `src/css/*` — global styles imported by the entries and bundled by Vite

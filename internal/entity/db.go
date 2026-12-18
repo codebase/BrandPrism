@@ -20,11 +20,13 @@ var associationCallbacks = []string{"gorm:save_before_associations", "gorm:save_
 
 // Db returns the default *gorm.DB connection.
 func Db() *gorm.DB {
-	if dbConn == nil {
+	provider := dbProvider()
+
+	if provider == nil {
 		return nil
 	}
 
-	return dbConn.Db()
+	return provider.Db()
 }
 
 // UnscopedDb returns an unscoped *gorm.DB connection
