@@ -97,7 +97,15 @@ func loadOrCreateOIDCSessionKey() []byte {
 	if conf == nil {
 		return nil
 	}
-	dir := filepath.Join(conf.PortalConfigPath(), "keys")
+	return loadOrCreateOIDCSessionKeyAt(conf.PortalConfigPath())
+}
+
+// loadOrCreateOIDCSessionKeyAt keeps key storage independent of shared app state.
+func loadOrCreateOIDCSessionKeyAt(portalDir string) []byte {
+	if portalDir == "" {
+		return nil
+	}
+	dir := filepath.Join(portalDir, "keys")
 	path := filepath.Join(dir, oidcSessionKeyFile)
 	if b, err := os.ReadFile(path); err == nil && len(b) >= oidcSessionKeyLen { //nolint:gosec // path is the portal config keys directory plus a fixed filename, not user input
 		return b

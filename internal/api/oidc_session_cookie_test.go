@@ -281,45 +281,30 @@ func TestOIDCSessionCookieSession(t *testing.T) {
 
 // TestLoadOrCreateOIDCSessionKey checks key persistence and storage errors.
 func TestLoadOrCreateOIDCSessionKey(t *testing.T) {
-	original := get.Config()
-	// Use a DB-backed config for the key store and restore the shared providers.
-	withTempConfig := func(t *testing.T, suffix string) *config.Config {
-		conf := config.NewMinimalTestConfigWithDb("oidc-session-key-"+suffix, t.TempDir())
-		orig := get.Config()
-		get.SetConfig(conf)
-		t.Cleanup(func() {
-			get.SetConfig(orig)
-			entity.SetDbProvider(orig)
-		})
-		closeConfigDb(t, conf)
-		return conf
-	}
+	require.Nil(t, loadOrCreateOIDCSessionKeyAt(""))
 	t.Run("PersistsAndReloads", func(t *testing.T) {
-		conf := withTempConfig(t, "persist")
+		portalDir := t.TempDir()
 
-		k1 := loadOrCreateOIDCSessionKey()
+		k1 := loadOrCreateOIDCSessionKeyAt(portalDir)
 		require.Len(t, k1, oidcSessionKeyLen)
 
 		// A second call returns the same persisted key, kept at 0600.
-		k2 := loadOrCreateOIDCSessionKey()
+		k2 := loadOrCreateOIDCSessionKeyAt(portalDir)
 		assert.Equal(t, k1, k2, "the key must be stable across calls")
 
-		path := filepath.Join(conf.PortalConfigPath(), "keys", oidcSessionKeyFile)
+		path := filepath.Join(portalDir, "keys", oidcSessionKeyFile)
 		info, err := os.Stat(path)
 		require.NoError(t, err)
 		assert.Equal(t, os.FileMode(0o600), info.Mode().Perm())
 	})
 	t.Run("UnwritableKeysDirReturnsNil", func(t *testing.T) {
-		conf := withTempConfig(t, "unwritable")
+		portalDir := t.TempDir()
 
 		// Place a regular file where the keys directory must be created so the
-		// MkdirAll inside loadOrCreateOIDCSessionKey fails and it returns nil.
-		require.NoError(t, fs.MkdirAll(conf.PortalConfigPath()))
-		require.NoError(t, os.WriteFile(filepath.Join(conf.PortalConfigPath(), "keys"), []byte("x"), fs.ModeSecretFile))
-		assert.Nil(t, loadOrCreateOIDCSessionKey())
+		// MkdirAll inside loadOrCreateOIDCSessionKeyAt fails and it returns nil.
+		require.NoError(t, os.WriteFile(filepath.Join(portalDir, "keys"), []byte("x"), fs.ModeSecretFile))
+		assert.Nil(t, loadOrCreateOIDCSessionKeyAt(portalDir))
 	})
-	require.Same(t, original, get.Config())
-	require.Same(t, original.Db(), entity.Db())
 }
 
 func TestOIDCSessionCookieAdmission(t *testing.T) {
