@@ -109,13 +109,12 @@ func GetThumb(router *gin.RouterGroup) {
 				return
 			}
 
-			// Add HTTP cache header.
-			AddImmutableCacheHeader(c)
-
+			var download string
 			if attachment {
-				c.FileAttachment(fileName, cropName.Jpeg())
-			} else {
-				c.File(fileName)
+				download = cropName.Jpeg()
+			}
+			if !serveThumbnail(c, conf.ThumbCachePath(), fileName, download, true) {
+				abortThumb(c, attachment, http.StatusNotFound, icon(brokenIconSvg))
 			}
 
 			return
@@ -161,7 +160,7 @@ func GetThumb(router *gin.RouterGroup) {
 
 			cached := cacheData.(ThumbCache)
 
-			if !fs.FileExists(cached.FileName) {
+			if !serveThumbnail(c, conf.ThumbCachePath(), cached.FileName, "", true) {
 				log.Errorf("%s: cached %s of %s is missing", logPrefix, sizeName, thumbLogName(fileHash))
 				event.SystemWarn([]string{"thumb", "cached file %s is missing"}, clean.Log(cached.FileName))
 				cache.Delete(cacheKey)
@@ -169,21 +168,15 @@ func GetThumb(router *gin.RouterGroup) {
 				return
 			}
 
-			// Add HTTP cache header.
-			AddImmutableCacheHeader(c)
-			c.File(cached.FileName)
-
 			return
 		}
 
 		// Return existing thumbs straight away.
 		if !attachment && !cover {
 			if fileName, err := size.ResolvedName(fileHash, conf.ThumbCachePath()); err == nil {
-				// Add HTTP cache header.
-				AddImmutableCacheHeader(c)
-
-				// Return requested content.
-				c.File(fileName)
+				if !serveThumbnail(c, conf.ThumbCachePath(), fileName, "", true) {
+					abortThumb(c, false, http.StatusNotFound, icon(brokenIconSvg))
+				}
 				return
 			}
 		}
@@ -217,7 +210,9 @@ func GetThumb(router *gin.RouterGroup) {
 			if cover && !attachment {
 				if thumbName, coverErr := coverWithoutOriginal(conf, photoprism.FileName(f.FileRoot, f.FileName), f); coverErr == nil {
 					c.Header(header.CacheControl, header.CacheControlNoStore)
-					c.File(thumbName)
+					if !serveThumbnail(c, conf.ThumbCachePath(), thumbName, "", false) {
+						abortThumb(c, false, http.StatusNotFound, icon(brokenIconSvg))
+					}
 					return
 				} else if !errors.Is(coverErr, thumb.ErrNotCached) {
 					log.Debugf("%s: %s in cover of %s", logPrefix, clean.Error(coverErr), clean.Log(f.FileName))
@@ -293,15 +288,16 @@ func GetThumb(router *gin.RouterGroup) {
 		// Add HTTP cache header; a fallback must not be stored for the requested size.
 		if fallback {
 			c.Header(header.CacheControl, header.CacheControlNoStore)
-		} else {
-			AddImmutableCacheHeader(c)
 		}
 
 		// Return requested content.
+		var download string
 		if attachment {
-			c.FileAttachment(thumbName, thumbDownloadName(f, DownloadName(c), sizeName, thumbName))
-		} else {
-			c.File(thumbName)
+			download = thumbDownloadName(f, DownloadName(c), sizeName, thumbName)
+		}
+		if !serveThumbnail(c, conf.ThumbCachePath(), thumbName, download, !fallback) {
+			cache.Delete(cacheKey)
+			abortThumb(c, attachment, http.StatusNotFound, icon(brokenIconSvg))
 		}
 	})
 }

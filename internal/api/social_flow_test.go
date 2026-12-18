@@ -7,7 +7,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -16,6 +15,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/oauth2"
 
 	"github.com/photoprism/photoprism/internal/config"
 	"github.com/photoprism/photoprism/internal/photoprism/get"
@@ -36,7 +36,7 @@ func TestSocialSettings(t *testing.T) {
 	s := newSocialServer(conf)
 	require.Len(t, s.clients, 1)
 	require.NotNil(t, s.clients["google"])
-	external, err := url.Parse(s.clients["google"].AuthURL("state", "nonce", strings.Repeat("a", 43)))
+	external, err := url.Parse(s.clients["google"].AuthURL(oauth2.GenerateVerifier(), oauth2.GenerateVerifier(), oauth2.GenerateVerifier()))
 	require.NoError(t, err)
 	assert.Equal(t, "https://workspace.example.org/studio/api/v1/auth/google/callback", external.Query().Get("redirect_uri"))
 	assert.NotContains(t, external.String(), "local-example")

@@ -187,7 +187,7 @@ func TestClusterRegister_Redirect(t *testing.T) {
 			p := newRedirectingPortal(t, shape, portalRegisterPath)
 
 			_, err := RunWithTestContext(ClusterRegisterCommand, []string{
-				"register", "--name", "pp-node-redirect", "--role", "instance", "--portal-url", p.URL, "--join-token", cluster.ExampleJoinToken, "--json",
+				"register", "--credentials-file", newCredentialPath(t), "--name", "pp-node-redirect", "--role", "instance", "--portal-url", p.URL, "--join-token", cluster.ExampleJoinToken, "--json",
 			})
 
 			assertPortalRedirect(t, err, p)

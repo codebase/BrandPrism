@@ -72,9 +72,8 @@ func DataBase64(r io.Reader) string {
 	return EncodeBase64String(data)
 }
 
-// ReadUrl reads binary data from a regular file path,
-// fetches its data from a remote http or https URL,
-// or decodes a base64 data URL as created by DataUrl.
+// ReadUrl downloads an allowed HTTP(S) URL or decodes an inline data URL.
+// Local files must be opened separately under the caller's trusted root.
 func ReadUrl(fileUrl string, schemes []string) (data []byte, err error) {
 	return ReadUrlWithOptions(fileUrl, schemes, nil)
 }
@@ -135,7 +134,7 @@ func ReadUrlWithOptions(fileUrl string, schemes []string, opt *safe.Options) (da
 		if data, err = readRemoteUrl(fileUrl, opt); err != nil {
 			return data, fmt.Errorf("invalid %s url (%w)", u.Scheme, err)
 		}
-	case scheme.Unix, scheme.HttpUnix:
+	case scheme.File, scheme.Unix, scheme.HttpUnix:
 		return data, fmt.Errorf("unsupported url scheme %s", clean.Log(u.Scheme))
 	case scheme.Data:
 		if _, binaryData, found := strings.Cut(u.Opaque, ";base64,"); !found || len(binaryData) == 0 {
@@ -146,17 +145,6 @@ func ReadUrlWithOptions(fileUrl string, schemes []string, opt *safe.Options) (da
 			return data, fmt.Errorf("%w (%d bytes)", ErrImageTooLarge, len(binaryData)/4*3)
 		} else {
 			return DecodeBase64String(binaryData)
-		}
-	case scheme.File:
-		path := u.Path
-		if path == "" {
-			path = u.Opaque
-		}
-		if path == "" {
-			return data, fmt.Errorf("invalid %s url (empty path)", u.Scheme)
-		}
-		if data, err = os.ReadFile(path); err != nil { //nolint:gosec // file path validated earlier
-			return data, fmt.Errorf("invalid %s url (%s)", u.Scheme, err)
 		}
 	default:
 		return data, fmt.Errorf("unsupported url scheme %s", clean.Log(u.Scheme))

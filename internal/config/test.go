@@ -238,16 +238,16 @@ func RestoreDBFromCache(c *Config) (cachedDB bool) {
 	// Try to restore test db from cache.
 	if len(testDbCache) > 0 && c.DatabaseDriver() == dsn.DriverSQLite3 && !fs.FileExists(c.DatabaseFile()) {
 		if err := os.WriteFile(c.DatabaseFile(), testDbCache, fs.ModeFile); err != nil {
-			log.Warnf("config: %s (restore test database)", err)
+			log.Warn("config: could not restore test database from cache")
 		} else {
-			log.Infof("config: restored %s from cache", c.DatabaseFile())
+			log.Info("config: restored test database from cache")
 			cachedDB = true
 		}
 
 		// Open the database
 		c.RegisterDb()
 	} else {
-		log.Infof("config: cache was not used for %s", c.DatabaseFile())
+		log.Info("config: test database cache not used")
 	}
 	return cachedDB
 }
@@ -293,7 +293,7 @@ func NewMinimalTestConfigWithDb(dbName, dataPath string) *Config {
 	// Try to restore test db from cache.
 	if len(testDbCache) > 0 && c.DatabaseDriver() == dsn.DriverSQLite3 && !fs.FileExists(c.DatabaseDSN()) {
 		if err := os.WriteFile(c.DatabaseDSN(), testDbCache, fs.ModeFile); err != nil {
-			log.Warnf("config: %s (restore test database)", err)
+			log.Warn("config: could not restore test database from cache")
 		} else {
 			cachedDb = true
 		}

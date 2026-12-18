@@ -39,7 +39,7 @@ const langFallbackDecorate = function (style, cfg) {
       newLayer.id += postfix ? "-" + postfix : "";
       newLayer.layout["text-field"] = decorator["layout.text-field"];
       if (newLayer.layout["symbol-placement"] === "line") {
-        newLayer.layout["text-field"] = newLayer.layout["text-field"].replace("\n", " ");
+        newLayer.layout["text-field"] = newLayer.layout["text-field"].replace(/\r\n?|\n/g, " ");
       }
       let filterPart = decorator["filter-all-part"].concat();
       if (!newLayer.filter) {

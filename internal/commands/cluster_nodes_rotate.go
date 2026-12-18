@@ -37,15 +37,17 @@ var (
 // ClusterNodesRotateCommand rotates a node's credentials, locally on a Portal and through
 // the Portal on an instance.
 var ClusterNodesRotateCommand = &cli.Command{
-	Name:      "rotate",
-	Usage:     "Rotates the database credentials and/or secret of a node",
-	ArgsUsage: "<id|name>",
+	Name:        "rotate",
+	Usage:       "Rotates the database credentials and/or secret of a node",
+	Description: "Provide --credentials-file FILE to receive new credentials. Console output omits credentials in every format.",
+	ArgsUsage:   "<id|name>",
 	Flags: append([]cli.Flag{
 		DryRunFlag("preview rotation without replacing any credentials"),
 		rotateDatabaseFlag,
 		rotateSecretFlag,
 		rotatePortalURL,
 		rotatePortalTok,
+		credentialsFileFlag(),
 		YesFlag(),
 	}, report.CliFlags...),
 	Action: clusterNodesRotateAction,
@@ -224,6 +226,9 @@ func clusterNodesRotateAction(ctx *cli.Context) error {
 // clusterNodesRotate returns the action that rotates the secret or database credentials of a node.
 func clusterNodesRotate(ctx *cli.Context) func(conf *config.Config) error {
 	return func(conf *config.Config) error {
+		if TrailingFlagToken(ctx) != "" {
+			return cli.Exit("put rotation flags before the node name", 2)
+		}
 		key := ctx.Args().First()
 		if key == "" {
 			return cli.Exit(fmt.Errorf("node id or name is required"), 2)
@@ -288,7 +293,7 @@ func clusterNodesRotate(ctx *cli.Context) func(conf *config.Config) error {
 			case portalURL == "":
 				log.Infof("dry-run: would rotate %s for %s (portal URL not set)", txt.JoinAnd(what), target)
 			default:
-				log.Infof("dry-run: would rotate %s for %s via %s", txt.JoinAnd(what), target, clean.Log(portalURL))
+				log.Infof("dry-run: would rotate %s for %s via %s", txt.JoinAnd(what), target, clean.LogUri(portalURL))
 			}
 			return nil
 		}
@@ -316,8 +321,16 @@ func clusterNodesRotate(ctx *cli.Context) func(conf *config.Config) error {
 			}
 		}
 
+		if !ctx.IsSet("credentials-file") {
+			return cli.Exit("use --credentials-file FILE to receive the new credentials", 2)
+		}
+		output, err := reservePrivateOutput(ctx.String("credentials-file"))
+		if err != nil {
+			return err
+		}
+		defer output.close()
+
 		var resp cluster.RegisterResponse
-		var err error
 
 		// The register endpoint accepts a node's own access token, which a Portal cannot hold
 		// for another node, so a Portal rotates through its local registry instead.
@@ -327,15 +340,14 @@ func clusterNodesRotate(ctx *cli.Context) func(conf *config.Config) error {
 			resp, err = rotateNodeViaPortal(conf, portalURL, token, name, rotateDatabase, rotateSecret)
 		}
 
-		return finishNodeRotation(ctx, conf, resp, err, rotateDatabase)
+		return finishNodeRotation(ctx, conf, resp, err, rotateDatabase, output)
 	}
 }
 
-// finishNodeRotation audits and prints the credentials a rotation issued, and returns err.
-// Issued credentials are reported even if a later step failed, since the previous ones are no longer valid.
-func finishNodeRotation(ctx *cli.Context, conf *config.Config, resp cluster.RegisterResponse, err error, rotateDatabase bool) error {
+// finishNodeRotation saves issued credentials even if a later rotation step failed.
+func finishNodeRotation(ctx *cli.Context, conf *config.Config, resp cluster.RegisterResponse, err error, rotateDatabase bool, output *privateOutput) error {
 	secretRotated := resp.Secrets != nil && resp.Secrets.ClientSecret != ""
-	dbRotated := rotateDatabase && (err == nil || resp.Database.Password != "")
+	dbRotated := rotateDatabase && (err == nil || resp.Database.Password != "" || resp.Database.DSN != "")
 
 	if err != nil && !secretRotated && !dbRotated {
 		return err
@@ -370,15 +382,18 @@ func finishNodeRotation(ctx *cli.Context, conf *config.Config, resp cluster.Regi
 
 	event.AuditInfo(append(who, segments...), args...)
 
+	if deliveryErr := output.saveRegistration(resp); deliveryErr != nil {
+		return cli.Exit(deliveryErr, 1)
+	}
 	printRotateResult(ctx, resp)
 
 	return err
 }
 
-// printRotateResult prints the rotated node and any credentials that will not be shown again.
+// printRotateResult reports the rotated node without printing credentials.
 func printRotateResult(ctx *cli.Context, resp cluster.RegisterResponse) {
 	if ctx.Bool("json") {
-		jb, _ := report.MarshalJSON(resp)
+		jb, _ := report.MarshalJSON(registrationSummary(resp))
 		fmt.Println(string(jb))
 		return
 	}
@@ -387,19 +402,4 @@ func printRotateResult(ctx *cli.Context, resp cluster.RegisterResponse) {
 	rows := [][]string{{resp.Node.UUID, resp.Node.ClientID, resp.Node.Name, resp.Node.Role, resp.Database.Driver, resp.Database.Name, resp.Database.User, resp.Database.Host, fmt.Sprintf("%d", resp.Database.Port)}}
 	out, _ := report.RenderFormat(rows, cols, report.CliFormat(ctx))
 	fmt.Printf("\n%s\n", out)
-
-	if (resp.Secrets != nil && resp.Secrets.ClientSecret != "") || resp.Database.Password != "" {
-		fmt.Println("PLEASE WRITE DOWN THE FOLLOWING CREDENTIALS; THEY WILL NOT BE SHOWN AGAIN:")
-		switch {
-		case resp.Secrets != nil && resp.Secrets.ClientSecret != "" && resp.Database.Password != "":
-			fmt.Printf("\n%s\n", report.Credentials("Node Client Secret", resp.Secrets.ClientSecret, "DB Password", resp.Database.Password))
-		case resp.Secrets != nil && resp.Secrets.ClientSecret != "":
-			fmt.Printf("\n%s\n", report.Credentials("Node Client Secret", resp.Secrets.ClientSecret, "", ""))
-		case resp.Database.Password != "":
-			fmt.Printf("\n%s\n", report.Credentials("DB User", resp.Database.User, "DB Password", resp.Database.Password))
-		}
-		if resp.Database.DSN != "" {
-			fmt.Printf("DSN: %s\n", clean.Display(resp.Database.DSN))
-		}
-	}
 }

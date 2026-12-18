@@ -28,6 +28,8 @@ The Swagger annotations in this package generate the public API reference. It is
 
 ### Security & Middleware
 
+- Serve the optional OIDC Portal over HTTPS, including behind a TLS-terminating proxy. Its short-lived `oidc_session` cookie always has `Secure`, `HttpOnly` and `SameSite=Lax` on issue and deletion. Plain HTTP portals on the LAN cannot rely on silent browser sign-in. Standalone local sign-in does not require the Portal.
+
 - Stored YAML exports use `File.Exportable` after download and row admission, consistently for by-hash, primary-photo, selection ZIP, and album ZIP downloads. Registered readers and files-only read credentials retain access; visitors and write-only credentials do not. Archive sidecar settings do not override this eligibility.
 - Generated photo YAML requires both `AccessAll` and effective photo-view permission, including credential scope. Row visibility is checked before complete metadata is serialized; export checks do not change stored sidecars.
 - Authenticate and admit requests with `Auth`, `AuthAny`, `AuthAccess` or `AuthDownload` (`api_auth.go`, `auth_tokens.go`), then decide what the request may do on the session's permissions (`Session.Grants`, `GrantsAny`, `GrantsAll`, `Denies`), never from role names. These read the roles; a decision about a resource other than the admitted one also checks the credential scope (`SeesAnyDetail`, `SeesFullDetail`, `SeesPrivatePeople`); `acl.ParseRole` parses roles, and `acl.ScopePermits` and `acl.ScopeAttrPermits` check scopes.

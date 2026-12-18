@@ -63,7 +63,10 @@ node -e 'const f=process.argv[1];const fs=require("fs");const j=JSON.parse(fs.re
 lint
 check "ignores key order" '[[ $rc -eq 0 && $(compiled) == 0 ]]'
 
-sed -i '/^msgid "Cancel"$/{n;s/^msgstr "Annuler"$/msgstr "Abandonner"/}' "$locales/fr.po"
+sed -i.bak '/^msgid "Cancel"$/{
+n
+s/^msgstr "Annuler"$/msgstr "Abandonner"/
+}' "$locales/fr.po"
 lint
 check "fails when a po file changed without a compile" '[[ $rc -eq 1 && $(compiled) == 1 ]]'
 check "names the stale locale and message" '[[ $out == *"\"locale\":\"fr\""*"stale (1 messages differ)"*"\"msgids\":[\"Cancel\"]"* && $out != *"\"locale\":\"de\""* ]]'
@@ -73,7 +76,7 @@ check "removes its temporary directory after a finding" '! compgen -G "$tmp/t/ge
 lint
 check "passes again after gettext-compile" '[[ $rc -eq 0 && $(compiled) == 0 ]]'
 
-sed -i 's/^msgstr "Abbrechen"$/msgstr ""/' "$locales/de.po"
+sed -i.bak 's/^msgstr "Abbrechen"$/msgstr ""/' "$locales/de.po"
 lint
 check "fails when a translation was removed" '[[ $rc -eq 1 && $out == *"\"locale\":\"de\""*"stale (1 messages differ)"*"\"msgids\":[\"Cancel\"]"* ]]'
 (cd "$tmp/tree/frontend" && npm run --silent gettext-compile >/dev/null 2>&1)
@@ -86,7 +89,7 @@ check "fails on a po file without json" '[[ $out == *"\"locale\":\"fr\",\"detail
 rm "$locales/json/xx.json"
 (cd "$tmp/tree/frontend" && npm run --silent gettext-compile >/dev/null 2>&1)
 
-sed -i '/^"Language: de\\n"$/d' "$locales/de.po"
+sed -i.bak '/^"Language: de\\n"$/d' "$locales/de.po"
 lint
 check "fails when gettext-compile fails" '[[ $rc -eq 1 && $out == *"gettext-compile failed: Error: No Language headers found!"* && $(compiled) == 1 ]]'
 check "removes its temporary directory after a failed compile" '! compgen -G "$tmp/t/gettext-lint-*" >/dev/null'

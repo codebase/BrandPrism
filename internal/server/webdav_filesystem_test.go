@@ -463,3 +463,53 @@ func TestWebDAVFileSystemRelativeRoot(t *testing.T) {
 		})
 	}
 }
+
+// TestWebDAVLinkedReadOnly keeps trusted linked originals readable while refusing mutations through them.
+func TestWebDAVLinkedReadOnly(t *testing.T) {
+	dir, linked := t.TempDir(), t.TempDir()
+	alias := filepath.Join(t.TempDir(), "originals")
+	require.NoError(t, os.Symlink(dir, alias))
+	require.NoError(t, os.Symlink(linked, filepath.Join(dir, "album")))
+	require.NoError(t, os.WriteFile(filepath.Join(linked, "photo.jpg"), []byte("photo"), fs.ModeSecretFile))
+	d := newWebDAVFileSystem(alias)
+	ctx := context.WithValue(context.Background(), webDAVManagedWriteKey{}, true)
+	src := "album/photo.jpg"
+	_, err := d.OpenFile(ctx, src, os.O_CREATE|os.O_RDWR|os.O_TRUNC, fs.ModeFile)
+	require.ErrorIs(t, err, os.ErrPermission)
+	assert.ErrorIs(t, d.Mkdir(ctx, "album/sub", fs.ModeDir), os.ErrPermission)
+	assert.ErrorIs(t, d.RemoveAll(ctx, src), os.ErrPermission)
+	assert.ErrorIs(t, d.Rename(ctx, src, "other.jpg"), os.ErrPermission)
+	assert.ErrorIs(t, d.RemoveAll(ctx, "/"), os.ErrPermission)
+	assert.ErrorIs(t, d.Rename(ctx, "/", "/other"), os.ErrPermission)
+	require.NoError(t, d.Mkdir(ctx, "local", fs.ModeDir))
+
+	req := httptest.NewRequest("COPY", "/originals/album", nil)
+	req.Header.Set("Destination", "/originals/local/copy")
+	require.Equal(t, http.StatusOK, d.preflight(req, "/originals"))
+	out := httptest.NewRecorder()
+	handler := &webdav.Handler{Prefix: "/originals", FileSystem: d, LockSystem: webdav.NewMemLS()}
+	handler.ServeHTTP(out, req)
+	require.Equal(t, http.StatusCreated, out.Code, out.Body.String())
+	assert.ErrorIs(t, d.Rename(ctx, "local/copy/photo.jpg", src), os.ErrPermission)
+	for _, filename := range []string{filepath.Join(dir, "local/copy/photo.jpg"), filepath.Join(linked, "photo.jpg")} {
+		data, readErr := os.ReadFile(filename)
+		require.NoError(t, readErr)
+		assert.Equal(t, "photo", string(data))
+	}
+}
+
+// TestWebDAVTemporaryFiles checks the in-progress upload namespace is inaccessible.
+func TestWebDAVTemporaryFiles(t *testing.T) {
+	dir := t.TempDir()
+	root, err := os.OpenRoot(dir)
+	require.NoError(t, err)
+	defer root.Close()
+	staged, err := newWebDAVPut(root, "image.jpg", fs.ModeFile, &webDAVPutBody{})
+	require.NoError(t, err)
+	d := newWebDAVFileSystem(dir)
+	_, err = d.Stat(context.Background(), staged.temp)
+	require.ErrorIs(t, err, os.ErrNotExist)
+	assert.False(t, d.allowed(strings.ToUpper(staged.temp)))
+	assert.ErrorIs(t, d.RemoveAll(context.Background(), staged.temp), os.ErrPermission)
+	require.ErrorIs(t, staged.Close(), io.ErrUnexpectedEOF)
+}

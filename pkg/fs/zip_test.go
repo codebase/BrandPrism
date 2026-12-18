@@ -477,7 +477,7 @@ func TestUnzipEntry(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		out := t.TempDir()
-		fileName, written, err := unzipEntry(r.File[1], out, 6)
+		fileName, written, err := unzipEntry(nil, r.File[1], out, 6)
 
 		require.NoError(t, err)
 		assert.Equal(t, filepath.Join(out, "a.txt"), fileName)
@@ -486,14 +486,14 @@ func TestUnzipEntry(t *testing.T) {
 	})
 	t.Run("DeclaredSizeWithoutCap", func(t *testing.T) {
 		out := t.TempDir()
-		_, written, err := unzipEntry(r.File[1], out, 0)
+		_, written, err := unzipEntry(nil, r.File[1], out, 0)
 
 		require.NoError(t, err)
 		assert.Equal(t, int64(6), written)
 	})
 	t.Run("Directory", func(t *testing.T) {
 		out := t.TempDir()
-		fileName, written, err := unzipEntry(r.File[0], out, 1)
+		fileName, written, err := unzipEntry(nil, r.File[0], out, 1)
 
 		require.NoError(t, err)
 		assert.Equal(t, int64(0), written)
@@ -505,7 +505,7 @@ func TestUnzipEntry(t *testing.T) {
 		short := openZipReader(t, shortZip)
 		out := t.TempDir()
 
-		fileName, _, err := unzipEntry(short.File[0], out, 0)
+		fileName, _, err := unzipEntry(nil, short.File[0], out, 0)
 
 		require.ErrorIs(t, err, io.ErrUnexpectedEOF)
 		require.Equal(t, filepath.Join(out, "short.txt"), fileName)
@@ -517,7 +517,7 @@ func TestUnzipEntry(t *testing.T) {
 		bad := openZipReader(t, crcZip)
 		out := t.TempDir()
 
-		fileName, _, err := unzipEntry(bad.File[0], out, 0)
+		fileName, _, err := unzipEntry(nil, bad.File[0], out, 0)
 
 		require.ErrorIs(t, err, zip.ErrChecksum)
 		require.Equal(t, filepath.Join(out, "bad.txt"), fileName)
@@ -525,7 +525,7 @@ func TestUnzipEntry(t *testing.T) {
 	})
 	t.Run("ExceedsCap", func(t *testing.T) {
 		out := t.TempDir()
-		fileName, written, err := unzipEntry(r.File[1], out, 4)
+		fileName, written, err := unzipEntry(nil, r.File[1], out, 4)
 
 		require.Error(t, err)
 		assert.LessOrEqual(t, written, int64(4))
@@ -554,7 +554,7 @@ func TestUnzipEntry(t *testing.T) {
 		out := t.TempDir()
 
 		for _, entry := range entries {
-			fileName, _, err := unzipEntry(entry, out, 0)
+			fileName, _, err := unzipEntry(nil, entry, out, 0)
 			require.NoError(t, err)
 			info, err := os.Stat(fileName)
 			require.NoError(t, err)
@@ -892,25 +892,132 @@ func TestUnzipReservedNames(t *testing.T) {
 	assert.NoDirExists(t, filepath.Join(dir, "single"))
 }
 
-// TestUnzipOperatorLinks preserves operator-managed directory mappings.
+// TestUnzipOperatorLinks accepts a linked root but blocks link components beneath it.
 func TestUnzipOperatorLinks(t *testing.T) {
 	dir := t.TempDir()
 	dest := filepath.Join(dir, "out")
 	require.NoError(t, MkdirAll(filepath.Join(dest, ".config")))
-	normal := filepath.Join(dir, "normal")
-	require.NoError(t, MkdirAll(normal))
-	require.NoError(t, os.Symlink(filepath.Join(dest, ".config"), filepath.Join(dest, "reserved-alias")))
-	require.NoError(t, os.Symlink(normal, filepath.Join(dest, "ordinary-alias")))
+	rootAlias := filepath.Join(dir, "root")
+	require.NoError(t, os.Symlink(dest, rootAlias))
+	require.NoError(t, os.Symlink(".config", filepath.Join(dest, "reserved-alias")))
+	require.NoError(t, os.Symlink(dir, filepath.Join(dest, "ordinary-alias")))
+	require.NoError(t, os.Symlink("good.txt", filepath.Join(dest, "file-alias.txt")))
+
 	archive := filepath.Join(dir, "alias.zip")
-	writeZip(t, archive, map[string][]byte{"reserved-alias/new.txt": []byte("excluded"), "ordinary-alias/new.txt": []byte("allowed")})
-	files, skipped, err := Unzip(archive, dest, 1024, 10000)
+	writeOrderedZip(t, archive, []zipTestEntry{
+		{"reserved-alias/new.txt", []byte("excluded")},
+		{"ordinary-alias/new.txt", []byte("excluded")},
+		{"good.txt", []byte("allowed")},
+		{"file-alias.txt", []byte("excluded")},
+	})
+	files, skipped, err := Unzip(archive, rootAlias, 1024, 10000)
 	require.NoError(t, err)
-	assert.Len(t, files, 2)
-	assert.Empty(t, skipped)
-	assert.FileExists(t, filepath.Join(dest, ".config/new.txt"))
-	data, err := os.ReadFile(filepath.Join(normal, "new.txt")) //nolint:gosec // Test reads its temporary transfer output.
+	assert.Equal(t, []string{filepath.Join(rootAlias, "good.txt")}, files)
+	assert.Equal(t, []string{"reserved-alias/new.txt", "ordinary-alias/new.txt", "file-alias.txt"}, skipped)
+	assert.NoFileExists(t, filepath.Join(dest, ".config/new.txt"))
+	assert.NoFileExists(t, filepath.Join(dir, "new.txt"))
+	got, err := os.ReadFile(filepath.Join(dest, "good.txt"))
 	require.NoError(t, err)
-	assert.Equal(t, "allowed", string(data))
+	assert.Equal(t, "allowed", string(got))
+
+	reader := openZipReader(t, archive)
+	_, err = UnzipFile(reader.File[0], rootAlias)
+	require.ErrorIs(t, err, ErrArchiveSymlink)
+}
+
+// TestUnzipRoot checks that the archive and all writes use the same caller-owned root.
+func TestUnzipRoot(t *testing.T) {
+	dir := t.TempDir()
+	dest := filepath.Join(dir, "inbox")
+	require.NoError(t, MkdirAll(dest))
+	writeOrderedZip(t, filepath.Join(dest, "batch.zip"), []zipTestEntry{
+		{"first.txt", []byte("123")},
+		{"win\\second.txt", []byte("456")},
+		{"extra.txt", []byte("789")},
+		{"later.txt", []byte("a")},
+	})
+	root, err := os.OpenRoot(dest)
+	require.NoError(t, err)
+	t.Cleanup(func() { assert.NoError(t, root.Close()) })
+
+	if runtime.GOOS != "windows" {
+		require.NoError(t, os.Rename(dest, filepath.Join(dir, "pinned")))
+		require.NoError(t, MkdirAll(dest))
+	}
+	files, skipped, err := UnzipRoot(root, "batch.zip", 4, 7, func(name string, _ bool) bool {
+		return name != "later.txt"
+	})
+	require.NoError(t, err)
+	assert.Equal(t, []string{"first.txt", filepath.Join("win", "second.txt")}, files)
+	assert.Equal(t, []string{"extra.txt", "later.txt"}, skipped)
+	got, err := root.ReadFile(filepath.Join("win", "second.txt"))
+	require.NoError(t, err)
+	assert.Equal(t, "456", string(got))
+	if runtime.GOOS != "windows" {
+		assert.Empty(t, regularFiles(t, dest))
+	}
+
+	require.NoError(t, root.Symlink("batch.zip", "alias.zip"))
+	_, _, err = UnzipRoot(root, "alias.zip", 0, -1)
+	require.ErrorIs(t, err, ErrArchiveSymlink)
+	for _, name := range []string{"", ".", "../batch.zip", ".config/batch.zip", dest, "win", "first.txt", "missing.zip"} {
+		_, _, err = UnzipRoot(root, name, 0, -1)
+		require.Error(t, err, name)
+	}
+}
+
+// TestUnzipReplacement verifies file publication and failure cleanup on a populated destination.
+func TestUnzipReplacement(t *testing.T) {
+	dir := t.TempDir()
+	dest := filepath.Join(dir, "out")
+	require.NoError(t, MkdirAll(dest))
+	original := filepath.Join(dir, "original.txt")
+	target := filepath.Join(dest, "file.txt")
+	require.NoError(t, os.WriteFile(original, []byte("original"), ModeSecretFile))
+	require.NoError(t, os.Link(original, target))
+
+	bad := filepath.Join(dir, "corrupt.zip")
+	writeZipWithHeader(t, bad, nil, "file.txt", []byte("bad"), 3, 1)
+	_, _, err := Unzip(bad, dest, 8, 100)
+	require.ErrorIs(t, err, zip.ErrChecksum)
+	got, err := os.ReadFile(target)
+	require.NoError(t, err)
+	assert.Equal(t, "original", string(got))
+	assert.Equal(t, []string{"file.txt"}, regularFiles(t, dest))
+
+	good := filepath.Join(dir, "good.zip")
+	writeOrderedZip(t, good, []zipTestEntry{{"file.txt", []byte("new")}})
+	_, _, err = Unzip(good, dest, 8, 100)
+	require.NoError(t, err)
+	got, err = os.ReadFile(target)
+	require.NoError(t, err)
+	assert.Equal(t, "new", string(got))
+	if runtime.GOOS != "windows" {
+		mode, statErr := os.Stat(target)
+		require.NoError(t, statErr)
+		assert.Zero(t, mode.Mode().Perm()&0o077)
+	}
+	got, err = os.ReadFile(original)
+	require.NoError(t, err)
+	assert.Equal(t, "original", string(got))
+	assert.Equal(t, []string{"file.txt"}, regularFiles(t, dest))
+}
+
+// TestUnzipFilePaths validates slash and legacy Windows paths on every host.
+func TestUnzipFilePaths(t *testing.T) {
+	dir := t.TempDir()
+	archive := filepath.Join(dir, "paths.zip")
+	writeOrderedZip(t, archive, []zipTestEntry{
+		{"../note.txt", nil}, {"nested\\..\\note.txt", nil}, {"/note.txt", nil},
+		{"C:/note.txt", nil}, {"C:\\note.txt", nil}, {"\\note.txt", nil}, {"./D:note.txt", nil},
+	})
+	reader := openZipReader(t, archive)
+	dest := filepath.Join(dir, "out")
+	for _, file := range reader.File {
+		_, err := UnzipFile(file, dest)
+		assert.Error(t, err, file.Name)
+	}
+	assert.NoDirExists(t, dest)
 }
 
 // TestUnzipSymlinkEntries checks omission of archive links before any destination write.

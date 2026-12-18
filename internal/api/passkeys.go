@@ -43,7 +43,7 @@ type passkeyServer struct {
 type passkeyFlow struct {
 	step, uid, sessionID, name string
 	credentialID, revision     string
-	password                   [32]byte
+	registrationProof          [sha256.Size]byte
 	method                     authn.MethodType
 	challenge                  *webauthn.SessionData
 	expires                    time.Time
@@ -332,7 +332,7 @@ func (s *passkeyServer) beginRegistration(c *gin.Context) {
 		denyPasskey(c)
 		return
 	}
-	flow := passkeyFlow{step: "register", uid: u.UserUID, name: name, sessionID: sess.ID, challenge: data, method: u.Method(), password: sha256.Sum256([]byte(pw.Hash))}
+	flow := passkeyFlow{step: "register", uid: u.UserUID, name: name, sessionID: sess.ID, challenge: data, method: u.Method(), registrationProof: s.store.RegistrationProof(pw)}
 	if s.issue(c, flow) {
 		c.JSON(http.StatusOK, options)
 	}
@@ -358,7 +358,7 @@ func (s *passkeyServer) finishRegistration(c *gin.Context) {
 		denyPasskey(c)
 		return
 	}
-	key, err := s.store.Create(u.UserUID, f.name, f.password, credential)
+	key, err := s.store.Create(u.UserUID, f.name, f.registrationProof, credential)
 	if err != nil {
 		Abort(c, http.StatusConflict, i18n.ErrSaveFailed)
 		return

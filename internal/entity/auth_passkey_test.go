@@ -23,7 +23,13 @@ func TestPasskeyStore(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, deletePasskeys(Db(), u.UserUID)) })
 	c := &webauthn.Credential{ID: []byte("credential-one"), PublicKey: []byte("public-test-key")}
-	proof := sha256.Sum256([]byte(pw.Hash))
+	proof := store.RegistrationProof(pw)
+	otherSecret := sha256.Sum256([]byte("second-test-instance"))
+	otherStore, err := NewPasskeyStore(otherSecret[:])
+	require.NoError(t, err)
+	require.NotEqual(t, proof, otherStore.RegistrationProof(pw))
+	require.NotEqual(t, proof, store.RegistrationProof(&Password{UID: other.UserUID, Hash: pw.Hash}))
+	require.NotEqual(t, proof, store.RegistrationProof(&Password{UID: pw.UID, Hash: "changed"}))
 	_, err = store.Create(u.UserUID, "Work", proof, c)
 	require.Error(t, err, "requires user verification")
 	c.Flags.UserVerified = true
@@ -40,7 +46,7 @@ func TestPasskeyStore(t *testing.T) {
 	require.NotContains(t, string(raw), "Credential")
 	require.NotContains(t, string(raw), key.Revision)
 	require.NotContains(t, string(raw), key.UserUID)
-	_, err = store.Create(other.UserUID, "Another", sha256.Sum256([]byte(otherpw.Hash)), c)
+	_, err = store.Create(other.UserUID, "Another", store.RegistrationProof(otherpw), c)
 	require.Error(t, err, "duplicate credential")
 	require.Error(t, store.Delete(other.UserUID, key.ID))
 	rows, credentials, err := store.List(u.UserUID, false)

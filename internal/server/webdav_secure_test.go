@@ -138,7 +138,12 @@ func TestWebDAVSetFileMtime_FutureIgnored(t *testing.T) {
 	assert.NoError(t, fs.WriteString(file, "x"))
 	before, _ := os.Stat(file)
 	future := time.Now().Add(2 * time.Hour).Unix()
-	WebDAVSetFileMtime(file, future)
+	parent, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer parent.Close()
+	WebDAVSetFileMtime(parent, filepath.Base(file), future)
 	after, _ := os.Stat(file)
 	assert.Equal(t, before.ModTime().Unix(), after.ModTime().Unix())
 }

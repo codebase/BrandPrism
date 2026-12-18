@@ -86,7 +86,8 @@ func TestClient_AuthURL(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			c, err := New(testConfig(tc.id))
 			require.NoError(t, err)
-			raw := c.AuthURL("state", "nonce", verifier)
+			state := oauth2.GenerateVerifier()
+			raw := c.AuthURL(state, "nonce", verifier)
 			u, err := url.Parse(raw)
 			require.NoError(t, err)
 			assert.Equal(t, tc.endpoint, u.Scheme+"://"+u.Host+u.Path)
@@ -95,7 +96,7 @@ func TestClient_AuthURL(t *testing.T) {
 			assert.Equal(t, "client", q.Get("client_id"))
 			assert.Equal(t, redirect, q.Get("redirect_uri"))
 			assert.Equal(t, tc.scope, q.Get("scope"))
-			assert.Equal(t, "state", q.Get("state"))
+			assert.Equal(t, state, q.Get("state"))
 			assert.Equal(t, tc.nonce, q.Get("nonce"))
 			assert.Equal(t, "S256", q.Get("code_challenge_method"))
 			assert.Equal(t, base64.RawURLEncoding.EncodeToString(hash[:]), q.Get("code_challenge"))
@@ -106,9 +107,13 @@ func TestClient_AuthURL(t *testing.T) {
 	t.Run("MissingBindings", func(t *testing.T) {
 		c, err := New(testConfig("google"))
 		require.NoError(t, err)
-		assert.Empty(t, c.AuthURL("", "nonce", verifier))
-		assert.Empty(t, c.AuthURL("state", "", verifier))
-		assert.Empty(t, c.AuthURL("state", "nonce", "short"))
+		state := oauth2.GenerateVerifier()
+		for _, invalid := range []string{"", state[:10], "!" + state[1:], verifier} {
+			assert.Empty(t, c.AuthURL(invalid, "nonce", verifier))
+		}
+		assert.Empty(t, c.AuthURL(state, state, verifier))
+		assert.Empty(t, c.AuthURL(state, "", verifier))
+		assert.Empty(t, c.AuthURL(state, "nonce", "short"))
 	})
 }
 

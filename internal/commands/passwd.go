@@ -28,7 +28,11 @@ var PasswdCommand = &cli.Command{
 		&cli.BoolFlag{
 			Name:    "show",
 			Aliases: []string{"s"},
-			Usage:   "shows bcrypt hash of new password",
+			Hidden:  true,
+		},
+		&cli.StringFlag{
+			Name:  "hash-file",
+			Usage: "write the bcrypt hash to a new private `FILE`",
 		},
 		&cli.BoolFlag{
 			Name:    "remove",
@@ -41,6 +45,9 @@ var PasswdCommand = &cli.Command{
 
 // passwdAction changes the password of the user specified as command argument.
 func passwdAction(ctx *cli.Context) error {
+	if TrailingFlagToken(ctx) != "" {
+		return cli.Exit("put password flags before the username", 2)
+	}
 	id := clean.Username(ctx.Args().First())
 
 	// Name or UID provided?
@@ -75,6 +82,13 @@ func passwdAction(ctx *cli.Context) error {
 		return fmt.Errorf("user %s has been deleted", clean.LogQuote(id))
 	}
 
+	if ctx.Bool("show") {
+		return cli.Exit("use --hash-file FILE to export the bcrypt hash privately", 2)
+	}
+	if ctx.IsSet("hash-file") && ctx.Bool("remove") {
+		return cli.Exit("cannot combine --hash-file with --remove", 2)
+	}
+
 	// Remove account password if the --remove or --rm flag is set.
 	if ctx.Bool("remove") {
 		if err = m.DeletePassword(); err != nil {
@@ -83,15 +97,13 @@ func passwdAction(ctx *cli.Context) error {
 
 		// Revoke login sessions and connected apps, but not app passwords or client access tokens.
 		m.RevokeDerivedSessions(nil)
-		log.Infof("password for %s has been removed", clean.Log(m.Username()))
+		log.Info("local account password removed")
 
 		return nil
 	}
 
 	// Otherwise, update the account password.
-	log.Infof("please enter a new password for %s (%d-%d characters)", clean.Log(m.Username()), entity.PasswordLength, txt.ClipPassword)
-
-	newPassword := getPassword("New Password: ")
+	newPassword := getPassword(fmt.Sprintf("New password (%d-%d characters): ", entity.PasswordLength, txt.ClipPassword))
 
 	if len([]rune(newPassword)) < entity.PasswordLength {
 		return fmt.Errorf("password must have at least %d characters", entity.PasswordLength)
@@ -105,6 +117,14 @@ func passwdAction(ctx *cli.Context) error {
 		return errors.New("passwords did not match, please try again")
 	}
 
+	var output *privateOutput
+	if ctx.IsSet("hash-file") {
+		if output, err = reservePrivateOutput(ctx.String("hash-file")); err != nil {
+			return err
+		}
+		defer output.close()
+	}
+
 	if err = m.SetPassword(newPassword); err != nil {
 		return err
 	}
@@ -112,11 +132,13 @@ func passwdAction(ctx *cli.Context) error {
 	// Revoke login sessions and connected apps, but not app passwords or client access tokens.
 	m.RevokeDerivedSessions(nil)
 
-	// Show bcrypt password hash?
-	if pw := entity.FindPassword(m.UserUID); ctx.Bool("show") && pw != nil {
-		log.Infof("password for %s has been set to %s", clean.Log(m.Username()), pw.Hash)
-	} else {
-		log.Infof("password for %s has been changed", clean.Log(m.Username()))
+	log.Info("local account password changed")
+	if output != nil {
+		pw := entity.FindPassword(m.UserUID)
+		if pw == nil || pw.Hash == "" {
+			return errors.New("password changed but its hash could not be exported")
+		}
+		return output.save([]byte(pw.Hash + "\n"))
 	}
 
 	return nil

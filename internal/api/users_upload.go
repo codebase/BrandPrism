@@ -6,7 +6,6 @@ import (
 	"math"
 	"net/http"
 	"os"
-	"path"
 	"path/filepath"
 	"slices"
 	"syscall"
@@ -89,8 +88,7 @@ func UploadUserFiles(router *gin.RouterGroup) {
 		}
 
 		start := time.Now()
-		token := clean.Token(c.Param("token"))
-		batch := uploadBatchName(s, token)
+		batch := uploadBatchName(s, c.Param("token"))
 
 		if batch == "" {
 			Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
@@ -129,21 +127,27 @@ func UploadUserFiles(router *gin.RouterGroup) {
 		mutex.BeginUploadRequest(batch)
 		defer mutex.EndUploadRequest(batch)
 
-		// Removes the files of a request that ends before its files were screened, also on a panic.
-		defer func() {
-			if !screened {
-				discardUnscreenedUploads(written)
-			}
-		}()
-
-		// Compose upload path.
-		uploadDir, err := conf.UserUploadBatchPath(s.UserUID, batch)
-
+		parent, err := openUserUploads(conf.StoragePath(), s.UserUID, true)
 		if err != nil {
-			log.Errorf("upload: failed to create storage folder (%s)", clean.Error(err))
+			log.Errorf("upload: failed to create storage folder (%s)", uploadFolderError(err))
 			Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
 			return
 		}
+		root, err := openUploadDir(parent, batch, true)
+		_ = parent.Close()
+		if err != nil {
+			log.Errorf("upload: failed to create storage folder (%s)", uploadFolderError(err))
+			Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
+			return
+		}
+		defer root.Close()
+
+		// Reject all files this request wrote if it fails or panics before screening.
+		defer func() {
+			if !screened {
+				discardUnscreenedUploads(root, written)
+			}
+		}()
 
 		mutex.UserUploads.Store(true)
 
@@ -159,12 +163,11 @@ func UploadUserFiles(router *gin.RouterGroup) {
 		// to "uploads" if they pass all checks.
 		for _, file := range files {
 			baseName := filepath.Base(file.Filename)
-			destName := path.Join(uploadDir, baseName)
 			fileType := fs.FileType(baseName)
 
 			// Reject unsupported files and files with extensions that aren't allowed.
 			switch {
-			case !clean.PortableName(baseName):
+			case !uploadLeaf(baseName):
 				log.Errorf("upload: rejected %s because of unsupported characters", clean.Log(baseName))
 				continue
 			case fs.FileNameHidden(baseName):
@@ -185,9 +188,7 @@ func UploadUserFiles(router *gin.RouterGroup) {
 			}
 
 			// Save uploaded file in the user upload path.
-			written = append(written, destName)
-
-			if err = c.SaveUploadedFile(file, destName); err != nil {
+			if err = saveUpload(root, baseName, file); err != nil {
 				log.Debugf("upload: %s in %s", clean.Error(err), clean.Log(baseName))
 
 				// Report a disk-full write failure as insufficient storage so the cause is clear.
@@ -202,6 +203,7 @@ func UploadUserFiles(router *gin.RouterGroup) {
 				Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
 				return
 			} else {
+				written = append(written, baseName)
 				log.Debugf("upload: saved %s in user upload path", clean.Log(baseName))
 				event.Publish("upload.saved", event.Data{"uid": s.UserUID})
 			}
@@ -209,21 +211,21 @@ func UploadUserFiles(router *gin.RouterGroup) {
 			// Extract contents if the uploaded file is an archive.
 			if ext := fs.ArchiveExt(baseName); ext != "" {
 				if rejectArchives {
-					logWarn("upload", os.Remove(destName))
+					logWarn("upload", root.Remove(baseName))
 					log.Errorf("upload: rejected %s because archive uploads are disabled", clean.Log(baseName))
 					continue
 				}
 
 				if totalSizeLimit == 0 {
-					logWarn("upload", os.Remove(destName))
+					logWarn("upload", root.Remove(baseName))
 					log.Errorf("upload: rejected %s because the total upload size limit has been reached", clean.Log(baseName))
 					continue
 				}
 
-				zipFiles, skippedFiles, zipErr := fs.Unzip(destName, uploadDir, fileSizeLimit, totalSizeLimit, uploadArchiveEntryAllowed)
+				zipFiles, skippedFiles, zipErr := fs.UnzipRoot(root, baseName, fileSizeLimit, totalSizeLimit, uploadArchiveEntryAllowed)
 				written = append(written, zipFiles...)
 
-				logWarn("upload", os.Remove(destName))
+				logWarn("upload", root.Remove(baseName))
 
 				if zipErr != nil {
 					log.Errorf("upload: failed to extract files from %s (%s)", clean.Log(baseName), clean.Error(zipErr))
@@ -237,7 +239,7 @@ func UploadUserFiles(router *gin.RouterGroup) {
 					continue
 				}
 
-				for _, destName = range zipFiles {
+				for _, destName := range zipFiles {
 					baseName = filepath.Base(destName)
 					fileType = fs.FileType(baseName)
 
@@ -245,15 +247,15 @@ func UploadUserFiles(router *gin.RouterGroup) {
 					if baseName == "" {
 						log.Errorf("upload: rejected unzipped file because it has no file name")
 					} else if fs.FileNameHidden(baseName) {
-						logWarn("upload", os.Remove(destName))
+						logWarn("upload", root.Remove(destName))
 						log.Errorf("upload: rejected unzipped file %s because it is hidden", clean.Log(baseName))
 					} else if fileType == fs.TypeUnknown {
-						logWarn("upload", os.Remove(destName))
+						logWarn("upload", root.Remove(destName))
 						log.Errorf("upload: rejected unzipped file %s because it has an unsupported file extension", clean.Log(baseName))
 					} else if allowedExt.Excludes(fileType.DefaultExt()) {
-						logWarn("upload", os.Remove(destName))
+						logWarn("upload", root.Remove(destName))
 						log.Errorf("upload: rejected unzipped file %s because its extension is not allowed", clean.Log(baseName))
-					} else if totalSizeLimit, err = UploadCheckFile(destName, rejectRaw, resolutionLimit, totalSizeLimit); err != nil {
+					} else if totalSizeLimit, err = checkUploadFile(root, destName, rejectRaw, resolutionLimit, totalSizeLimit); err != nil {
 						log.Errorf("upload: %s", clean.Error(err))
 					} else {
 						// Add to the list of uploaded files after having verified that
@@ -261,12 +263,12 @@ func UploadUserFiles(router *gin.RouterGroup) {
 						uploads = append(uploads, destName)
 					}
 				}
-			} else if totalSizeLimit, err = UploadCheckFile(destName, rejectRaw, resolutionLimit, totalSizeLimit); err != nil {
+			} else if totalSizeLimit, err = checkUploadFile(root, baseName, rejectRaw, resolutionLimit, totalSizeLimit); err != nil {
 				log.Errorf("upload: %s", clean.Error(err))
 			} else {
 				// Add to the list of uploaded files after having verified that
 				// the uploaded file has the correct extension and format.
-				uploads = append(uploads, destName)
+				uploads = append(uploads, baseName)
 			}
 		}
 
@@ -274,12 +276,16 @@ func UploadUserFiles(router *gin.RouterGroup) {
 		if len(uploads) > 0 && !conf.UploadNSFW() {
 			screeningStatus := nsfw.StatusSafe
 
-			for _, filename := range uploads {
+			for _, name := range uploads {
+				filename, pathErr := stagedUploadPath(root, name)
+				if pathErr != nil {
+					Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
+					return
+				}
 				screeningStatus = aggregateNSFWStatus(screeningStatus, nsfwUploadStatus(filename))
 			}
 
 			if rejectNSFWUpload(screeningStatus) {
-				removeScreenedUploads(uploads)
 				Abort(c, http.StatusForbidden, i18n.ErrOffensiveUpload)
 				return
 			} else if screeningStatus == nsfw.StatusUnavailable {
@@ -310,25 +316,22 @@ func uploadBatchName(s *entity.Session, token string) string {
 		return ""
 	}
 
-	return clean.Token(s.RefID + token)
+	batch := s.RefID + token
+	if clean.Token(batch) != batch || !uploadLeaf(batch) {
+		return ""
+	}
+	return batch
 }
 
-// discardUpload removes the folder in which the session staged the files uploaded with the token.
-func discardUpload(s *entity.Session, token string) {
-	batch := uploadBatchName(s, token)
-
-	if batch == "" {
+// discardUpload only removes the batch the processing request opened for this user.
+func discardUpload(parent, root *os.Root, batch string) {
+	if !sameUploadDir(parent, root, batch) {
 		return
 	}
-
-	dir, err := get.Config().UserUploadBatchDir(s.UserUID, batch)
-
-	if err != nil {
-		return
-	} else if err = os.RemoveAll(dir); err != nil {
-		log.Warnf("upload: failed to remove staged files (%s)", clean.Error(err))
+	if err := parent.RemoveAll(batch); err != nil {
+		log.Warnf("upload: failed to remove staged files (%s)", uploadFolderError(err))
 	} else {
-		log.Infof("upload: removed rejected files of upload %s", clean.Log(batch))
+		log.Info("upload: removed rejected batch")
 	}
 }
 
@@ -375,32 +378,45 @@ func uploadAlbums(c *gin.Context, s *entity.Session, albums []string) []string {
 // UploadCheckFile checks if the file is supported, has the correct extension, and does not exceed
 // the resolution limit in megapixels, which is read from the image header where available.
 func UploadCheckFile(destName string, rejectRaw bool, resolutionLimit int, totalSizeLimit int64) (remainingSizeLimit int64, err error) {
+	// This entry point accepts a caller-owned file. Web requests pass the
+	// pinned batch to checkUploadFile directly, including for nested ZIP files.
+	root, err := os.OpenRoot(filepath.Dir(destName))
+	if err != nil {
+		return totalSizeLimit, err
+	}
+	defer root.Close()
+	return checkUploadFile(root, filepath.Base(destName), rejectRaw, resolutionLimit, totalSizeLimit)
+}
+
+func checkUploadFile(root *os.Root, name string, rejectRaw bool, resolutionLimit int, totalSizeLimit int64) (remainingSizeLimit int64, err error) {
+	destName, err := stagedUploadPath(root, name)
+	if err != nil {
+		return totalSizeLimit, err
+	}
+	defer func() {
+		if err != nil {
+			logWarn("upload", root.Remove(name))
+		}
+	}()
 	baseName := filepath.Base(destName)
 
 	if fs.FileType(baseName) != fs.TypeUnknown && !uploadSidecarAllowed(baseName) {
-		logWarn("upload", os.Remove(destName))
 		return totalSizeLimit, fmt.Errorf("rejected %s because its sidecar format is not supported", clean.Log(baseName))
 	}
 
 	if mediaFile, mediaErr := photoprism.NewMediaFile(destName); mediaErr != nil {
-		logWarn("upload", os.Remove(destName))
 		return totalSizeLimit, fmt.Errorf("rejected %s (%w)", clean.Log(baseName), mediaErr)
 	} else if typeErr := mediaFile.CheckType(); typeErr != nil {
-		logWarn("upload", os.Remove(destName))
 		return totalSizeLimit, fmt.Errorf("rejected %s (%w)", clean.Log(baseName), typeErr)
 	} else if rejectRaw && mediaFile.IsRaw() {
-		logWarn("upload", os.Remove(destName))
 		return totalSizeLimit, fmt.Errorf("rejected %s because raw support is disabled", clean.Log(baseName))
 	} else if resolution := uploadMegapixels(mediaFile); resolutionLimit > 0 && resolution > resolutionLimit {
-		logWarn("upload", os.Remove(destName))
 		return totalSizeLimit, fmt.Errorf("rejected %s because it exceeds the resolution limit (%d / %d MP)", clean.Log(baseName), resolution, resolutionLimit)
 	} else if scanErr := fs.CheckJpegScansFile(destName); scanErr != nil {
-		logWarn("upload", os.Remove(destName))
 		return totalSizeLimit, fmt.Errorf("rejected %s because its format is not supported", clean.Log(baseName))
 	} else if totalSizeLimit < 0 {
 		return -1, nil
 	} else if remainingSizeLimit = totalSizeLimit - mediaFile.FileSize(); totalSizeLimit == 0 || remainingSizeLimit < 1 {
-		logWarn("upload", os.Remove(destName))
 		return 0, fmt.Errorf("rejected %s because the total upload size limit has been reached", clean.Log(baseName))
 	} else {
 		return remainingSizeLimit, nil
@@ -488,8 +504,7 @@ func ProcessUserUpload(router *gin.RouterGroup) {
 		// Reads the rest of the body, so that a disconnect ends the wait for a processing slot.
 		discardRequestBody(c)
 
-		token := clean.Token(c.Param("token"))
-		batch := uploadBatchName(s, token)
+		batch := uploadBatchName(s, c.Param("token"))
 
 		if batch == "" {
 			Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
@@ -499,35 +514,39 @@ func ProcessUserUpload(router *gin.RouterGroup) {
 		mutex.BeginUploadProcessing(batch)
 		defer mutex.EndUploadProcessing(batch)
 
-		uploadPath, err := conf.UserUploadBatchDir(s.UserUID, batch)
-
-		if err != nil {
-			log.Errorf("upload: invalid storage folder (%s)", clean.Error(err))
-			Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
-			return
+		// Look up an existing batch under the session owner's upload root.
+		// Only the POST handler creates directories.
+		parent, err := openUserUploads(conf.StoragePath(), s.UserUID, false)
+		var root *os.Root
+		if err == nil {
+			defer parent.Close()
+			root, err = openUploadDir(parent, batch, false)
 		}
-
-		// Only existing batches can be processed; they are created by uploading files, not here.
-		if _, statErr := os.Lstat(uploadPath); os.IsNotExist(statErr) {
-			log.Warnf("upload: found no staged files to process in upload %s", clean.Log(batch))
+		if errors.Is(err, os.ErrNotExist) {
+			log.Warn("upload: found no staged files to process")
 			Abort(c, http.StatusNotFound, i18n.ErrUploadFailed)
 			return
-		} else if errors.Is(statErr, syscall.ENAMETOOLONG) {
-			log.Errorf("upload: failed to access storage folder (%s)", clean.Error(statErr))
+		} else if errors.Is(err, syscall.ENAMETOOLONG) || errors.Is(err, errUploadSymlink) || errors.Is(err, errUploadPath) {
+			if parent != nil && errors.Is(err, errUploadSymlink) {
+				// A link at the batch name may be unlinked, never followed.
+				logWarn("upload", parent.Remove(batch))
+			}
+			log.Errorf("upload: failed to access storage folder (%s)", uploadFolderError(err))
 			Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
 			return
-		} else if statErr != nil {
-			log.Errorf("upload: failed to access storage folder (%s)", clean.Error(statErr))
+		} else if err != nil {
+			log.Errorf("upload: failed to access storage folder (%s)", uploadFolderError(err))
 			Abort(c, http.StatusInternalServerError, i18n.ErrUploadFailed)
 			return
 		}
+		defer root.Close()
 
 		// Discard the staged files if they are rejected, since they can never be imported.
-		if err = pruneUploadSidecars(uploadPath); err != nil {
+		if err = pruneUploadSidecars(root); err != nil {
 			log.Errorf("upload: could not prepare staged files (%s)", clean.Error(err))
 
 			if errors.Is(err, errUploadSymlink) {
-				discardUpload(s, token)
+				discardUpload(parent, root, batch)
 			}
 
 			Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
@@ -539,12 +558,18 @@ func ProcessUserUpload(router *gin.RouterGroup) {
 			release, waitErr := mutex.AcquireUploadWorker(c.Request.Context(), limit)
 
 			if waitErr != nil {
-				log.Debugf("upload: stopped waiting to process upload %s (%s)", clean.Log(batch), clean.Error(waitErr))
+				log.Debugf("upload: stopped waiting to process batch (%s)", clean.Error(waitErr))
 				Abort(c, http.StatusServiceUnavailable, i18n.ErrBusy)
 				return
 			}
 
 			defer release()
+		}
+
+		uploadPath, err := stagedUploadPath(root, ".")
+		if err != nil {
+			Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
+			return
 		}
 
 		imp := get.Import()
@@ -579,17 +604,17 @@ func ProcessUserUpload(router *gin.RouterGroup) {
 		imported, importErr := imp.Run(opt)
 
 		// Delete empty import directory.
-		if fs.DirIsEmpty(uploadPath) {
-			if err = os.Remove(uploadPath); err != nil {
-				event.SystemError([]string{"upload", "delete empty folder %s", "%s"}, clean.Log(uploadPath), clean.ErrorFull(err))
+		if isEmptyUploadDir(parent, root, batch) {
+			if err = parent.Remove(batch); err != nil {
+				event.SystemError([]string{"upload", "delete empty folder", "%s"}, uploadFolderError(err))
 			} else {
-				event.SystemInfo([]string{"upload", "deleted empty folder %s"}, clean.Log(uploadPath))
+				event.SystemInfo([]string{"upload", "deleted empty folder"})
 			}
 		}
 
 		// Update moments if files have been imported.
 		if imported.Processed() == 0 {
-			event.SystemInfo([]string{"upload", "found no new files in %s"}, clean.Log(uploadPath))
+			event.SystemInfo([]string{"upload", "found no new staged files"})
 		} else {
 			if moments := get.Moments(); moments == nil {
 				log.Warnf("upload: moments service not set - you may have found a bug")
@@ -735,19 +760,10 @@ func nsfwUploadStatus(fileName string) nsfw.Status {
 
 // discardUnscreenedUploads removes the files a request wrote before it ended without screening them, in
 // reverse order so that extracted folders are empty when their turn comes.
-func discardUnscreenedUploads(files []string) {
+func discardUnscreenedUploads(root *os.Root, files []string) {
 	for _, filename := range slices.Backward(files) {
-		if err := os.Remove(filename); err != nil && !os.IsNotExist(err) && !errors.Is(err, syscall.ENAMETOOLONG) {
+		if err := root.Remove(filename); err != nil && !os.IsNotExist(err) && !errors.Is(err, syscall.ENAMETOOLONG) {
 			log.Warnf("upload: failed to remove unscreened file %s", clean.Log(filepath.Base(filename)))
-		}
-	}
-}
-
-// removeScreenedUploads deletes the files of an upload request rejected by content screening.
-func removeScreenedUploads(uploads []string) {
-	for _, filename := range uploads {
-		if err := os.Remove(filename); err != nil {
-			log.Errorf("nsfw: could not delete %s", clean.Log(filepath.Base(filename)))
 		}
 	}
 }

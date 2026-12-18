@@ -70,7 +70,7 @@ func GetSession(router *gin.RouterGroup) {
 		// On the Portal (OIDC OP), refresh the narrowly-scoped session cookie so the
 		// short-lived signed session reference stays available to /api/v1/oauth/authorize.
 		if conf.Portal() && authToken != "" {
-			SetOIDCSessionCookie(c, s, OIDCSessionCookiePath(conf), conf.SiteHttps())
+			SetOIDCSessionCookie(c, s, OIDCSessionCookiePath(conf))
 		}
 
 		// Response includes user data, session data, and client config values.

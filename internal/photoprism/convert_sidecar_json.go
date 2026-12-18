@@ -48,7 +48,7 @@ func (w *Convert) ToJson(f *MediaFile, force bool) (jsonName string, err error) 
 	cmd := exec.Command(w.conf.ExifToolBin(), args...)
 
 	// Command environment, output and errors.
-	out := jsonOutputBuffer{limit: int(meta.JSONFileLimit()), failOnLimit: true}
+	out := jsonOutputBuffer{limit: meta.JSONFileLimit(), failOnLimit: true}
 	stderr := jsonOutputBuffer{limit: 64 << 10}
 	cmd.Stdout = &out
 	cmd.Stderr = &stderr

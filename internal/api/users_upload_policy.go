@@ -42,25 +42,7 @@ func uploadArchiveEntryAllowed(name string, isDir bool) bool {
 var errUploadSymlink = errors.New("symbolic links are not supported in web uploads")
 
 // pruneUploadSidecars removes disallowed paths and sidecars before a web batch is imported.
-func pruneUploadSidecars(dir string) error {
-	info, err := os.Lstat(dir)
-
-	if err != nil {
-		return err
-	}
-
-	if info.Mode()&os.ModeSymlink != 0 {
-		return errUploadSymlink
-	}
-
-	root, err := os.OpenRoot(dir)
-
-	if err != nil {
-		return err
-	}
-
-	defer root.Close()
-
+func pruneUploadSidecars(root *os.Root) error {
 	return iofs.WalkDir(root.FS(), ".", func(name string, entry iofs.DirEntry, err error) error {
 		if err != nil {
 			return err

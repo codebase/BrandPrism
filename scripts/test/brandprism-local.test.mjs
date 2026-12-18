@@ -4,7 +4,15 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { localPaths, prepare, serverEnv, status } from "../brandprism-local.mjs";
+import { localPaths, prepare, serverEnv, setupSummary, status } from "../brandprism-local.mjs";
+
+test("setup output includes only a relative sign-in hint", () => {
+  const paths = localPaths("/private/example-account");
+  const result = setupSummary(paths.url);
+  assert.deepEqual(Object.keys(result).sort(), ["next", "ok", "url", "user"]);
+  assert.match(result.next, /admin-password/);
+  assert.ok(!JSON.stringify(result).includes(paths.home));
+});
 
 const native = { skip: !["darwin", "linux"].includes(process.platform) };
 

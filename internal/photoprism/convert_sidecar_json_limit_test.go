@@ -21,6 +21,20 @@ import (
 
 // TestJSONOutputBuffer checks inclusive capture limits and diagnostic truncation.
 func TestJSONOutputBuffer(t *testing.T) {
+	t.Run("WideLimit", func(t *testing.T) {
+		b := jsonOutputBuffer{limit: 1 << 33, failOnLimit: true}
+		n, err := b.Write([]byte("[]"))
+		require.NoError(t, err)
+		assert.Equal(t, 2, n)
+		assert.Equal(t, "[]", string(b.data))
+	})
+	t.Run("RefuseNonpositiveLimit", func(t *testing.T) {
+		b := jsonOutputBuffer{limit: -1, failOnLimit: true}
+		n, err := b.Write([]byte("[]"))
+		assert.ErrorIs(t, err, meta.ErrJSONFileTooLarge)
+		assert.Zero(t, n)
+		assert.Empty(t, b.data)
+	})
 	t.Run("JSONOutput", func(t *testing.T) {
 		b := jsonOutputBuffer{limit: 4, failOnLimit: true}
 		n, err := b.Write([]byte("ab"))

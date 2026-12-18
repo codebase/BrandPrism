@@ -4,8 +4,6 @@ import (
 	"image"
 	"net/http"
 	"os"
-	"path"
-	"path/filepath"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -68,13 +66,25 @@ func SharePreview(router *gin.RouterGroup) {
 
 		r.Success()
 
-		thumbPath := path.Join(conf.ThumbCachePath(), "share")
-		previewFilename := filepath.Join(thumbPath, shared+fs.ExtJpeg)
+		writable := !conf.InsufficientStorage()
+		cache, err := openShareCache(conf.ThumbCachePath(), writable)
+		if err != nil {
+			if writable {
+				log.Errorf("share: %s (create preview path)", clean.Error(err))
+			}
+			c.Redirect(http.StatusTemporaryRedirect, conf.SitePreview())
+			return
+		}
+		defer cache.Close()
+		previewFilename := shared + fs.ExtJpeg
 
 		expires := entity.Now().Add(-1 * time.Hour)
 
-		if info, err := os.Stat(previewFilename); err != nil {
+		if info, err := cache.Lstat(previewFilename); os.IsNotExist(err) {
 			log.Debugf("share: creating new preview for %s", clean.Log(shared))
+		} else if err != nil || !info.Mode().IsRegular() {
+			c.Redirect(http.StatusTemporaryRedirect, conf.SitePreview())
+			return
 		} else if info.ModTime().After(expires) {
 			// An empty file marks an album that composed no image, so that answer is as cheap to
 			// repeat as a cached card and expires on the same schedule.
@@ -84,23 +94,19 @@ func SharePreview(router *gin.RouterGroup) {
 			}
 
 			log.Debugf("share: using cached preview for %s", clean.Log(shared))
-			c.File(previewFilename)
+			if !serveCacheImage(c, cache, previewFilename, "", false) {
+				c.Redirect(http.StatusTemporaryRedirect, conf.SitePreview())
+			}
 			return
-		} else if err := os.Remove(previewFilename); err != nil {
+		} else if err := cache.Remove(previewFilename); err != nil {
 			log.Errorf("share: could not remove old preview of %s", clean.Log(shared))
 			c.Redirect(http.StatusTemporaryRedirect, conf.SitePreview())
 			return
 		}
 
 		// Without sufficient storage, nothing is written to the cache and the default preview is used.
-		if conf.InsufficientStorage() {
+		if !writable {
 			log.Debugf("share: preview for %s not created, insufficient storage", clean.Log(shared))
-			c.Redirect(http.StatusTemporaryRedirect, conf.SitePreview())
-			return
-		}
-
-		if err := fs.MkdirAll(thumbPath); err != nil {
-			log.Errorf("share: %s (create preview path)", clean.Error(err))
 			c.Redirect(http.StatusTemporaryRedirect, conf.SitePreview())
 			return
 		}
@@ -184,7 +190,7 @@ func SharePreview(router *gin.RouterGroup) {
 		// preview and marks the album with an empty file for the lifetime of a preview.
 		if len(images) == 0 {
 			log.Debugf("share: no image to compose for %s", clean.Log(shared))
-			markEmptyPreview(previewFilename)
+			markEmptyPreview(cache, previewFilename)
 			c.Redirect(http.StatusTemporaryRedirect, conf.SitePreview())
 			return
 		}
@@ -201,7 +207,7 @@ func SharePreview(router *gin.RouterGroup) {
 		preview = thumb.Resample(preview, 1200, 675, thumb.ResampleResize)
 
 		// Save the resulting album preview as JPEG.
-		err = thumb.Save(preview, previewFilename, thumb.JpegQualitySmall())
+		err = thumb.SaveInRoot(cache, preview, previewFilename, thumb.JpegQualitySmall())
 
 		if err != nil {
 			log.Errorf("share: %s (save preview)", clean.Error(err))
@@ -209,15 +215,16 @@ func SharePreview(router *gin.RouterGroup) {
 			return
 		}
 
-		c.File(previewFilename)
+		if !serveCacheImage(c, cache, previewFilename, "", false) {
+			c.Redirect(http.StatusTemporaryRedirect, conf.SitePreview())
+		}
 	})
 }
 
 // markEmptyPreview creates the empty file that marks an album as composing no preview image. The
 // name is claimed exclusively, so only a call that finds it free writes the marker.
-func markEmptyPreview(fileName string) {
-	// #nosec G304 -- the name is a validated UID under the thumbnail cache.
-	f, err := os.OpenFile(fileName, os.O_CREATE|os.O_EXCL|os.O_WRONLY, fs.ModeFile)
+func markEmptyPreview(cache *os.Root, fileName string) {
+	f, err := cache.OpenFile(fileName, os.O_CREATE|os.O_EXCL|os.O_WRONLY, fs.ModeFile)
 
 	if err != nil {
 		log.Debugf("share: %s (mark preview)", clean.Error(err))

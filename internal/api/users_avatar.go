@@ -3,7 +3,6 @@ package api
 import (
 	"mime/multipart"
 	"net/http"
-	"path"
 	"time"
 
 	"github.com/dustin/go-humanize/english"
@@ -107,13 +106,15 @@ func UploadUserAvatar(router *gin.RouterGroup) {
 		}
 
 		// Get user upload folder.
-		uploadDir, err := conf.UserUploadPath(uid, "")
+		uploadDir, err := openUserUploads(conf.StoragePath(), m.UserUID, true)
 
 		if err != nil {
 			event.AuditErr([]string{ClientIP(c), "session %s", "upload avatar", "failed to create folder", status.Error(err)}, s.RefID)
 			Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
 			return
 		}
+
+		defer uploadDir.Close()
 
 		file := files[0]
 		var fileName string
@@ -140,11 +141,8 @@ func UploadUserAvatar(router *gin.RouterGroup) {
 			}
 		}
 
-		// Get absolute file path.
-		filePath := path.Join(uploadDir, fileName)
-
-		// Save avatar image.
-		if err = c.SaveUploadedFile(file, filePath); err != nil {
+		// Save the avatar under its server-assigned name in the target user's upload folder.
+		if err = saveUpload(uploadDir, fileName, file); err != nil {
 			// Report a disk-full write failure as insufficient storage so the cause is clear.
 			if disk.IsNoSpace(err) {
 				disk.FlushFree()
@@ -153,11 +151,17 @@ func UploadUserAvatar(router *gin.RouterGroup) {
 				return
 			}
 
-			event.AuditErr([]string{ClientIP(c), "session %s", "upload avatar", "failed to save %s"}, s.RefID, clean.Log(filePath))
+			event.AuditErr([]string{ClientIP(c), "session %s", "upload avatar", "failed to save %s"}, s.RefID, clean.Log(fileName))
 			Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
 			return
 		} else {
-			event.AuditInfo([]string{ClientIP(c), "session %s", "upload avatar", "saved as %s"}, s.RefID, clean.Log(filePath))
+			event.AuditInfo([]string{ClientIP(c), "session %s", "upload avatar", "saved as %s"}, s.RefID, clean.Log(fileName))
+		}
+
+		filePath, err := stagedUploadPath(uploadDir, fileName)
+		if err != nil {
+			Abort(c, http.StatusBadRequest, i18n.ErrUploadFailed)
+			return
 		}
 
 		// Set user avatar image.
